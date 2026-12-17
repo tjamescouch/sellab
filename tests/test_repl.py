@@ -1,0 +1,60 @@
+"""The paste contract: a fenced sel block pasted into the REPL -- with
+or without transcript prompts -- behaves exactly like the same program
+loaded from a file. Layout closes blocks: column 0 or a blank line."""
+import matplotlib
+
+matplotlib.use("Agg")
+
+import numpy as np  # noqa: E402
+import pytest  # noqa: E402
+
+sel = pytest.importorskip("sel")
+
+from sellab import Repl  # noqa: E402
+
+
+def feed_block(r, text):
+    for line in text.splitlines():
+        r.feed(line)
+    r.flush()
+
+
+def test_pasted_multiline_block_does_not_land_early():
+    # the first two lines parse alone; the st line must still join them
+    r = Repl()
+    feed_block(r, """
+h0 = @[u0: R -> R]
+  int[x: 0..1] (u0(x) - x)^2
+h1 = @[u1: R -> R]
+  int[x: 0..1] (u1(x) - 1)^2
+  st int[x: 0..1] u1(x) u0(x) = 0
+h0 via newton disc u0: cheb(8)
+h1 via newton disc u1: cheb(8)
+""")
+    assert r.s.names() == ["h0", "h1"]
+    assert "st" in r.s.blocks[("def", "h1")]
+    r.feed("h0")
+    r.feed("h1")
+    assert r.last_witness.converged
+    assert float(r.last_witness.violation) < 1e-6
+
+
+def test_single_line_def_with_trailing_where_line():
+    r = Repl()
+    feed_block(r, """
+fit = @[v: R -> R] int[x: 0..1] (u(x) - 1)^2
+  where u(x) = v(x) + x
+fit via newton disc v: cheb(8)
+""")
+    assert "where" in r.s.blocks[("def", "fit")]
+    r.feed("fit")
+    assert r.last_witness.converged
+    assert abs(float(r.last_witness.fn("u")(0.25)) - 1.0) < 1e-5
+
+
+def test_pasted_transcript_prompts_are_stripped():
+    r = Repl()
+    feed_block(r, """sel> a = 2
+sel> b = a + 1
+""")
+    assert float(np.asarray(r.s.eval("b"))) == 3.0

@@ -40,6 +40,7 @@ class Repl:
         self.last_witness = None
         self.last_name = None
         self.last_fig = None
+        self._buf: list[str] = []
 
     def say(self, *a):
         print(*a)
@@ -161,36 +162,64 @@ class Repl:
         except Exception as e:
             self.say(f"error: {e}")
 
+    def feed(self, line: str):
+        """One line of input (typed or pasted). Definitions buffer until
+        the layout closes them -- a column-0 line or a blank line, as in
+        sel files -- so a pasted multi-line block never lands early.
+        Pasted transcript prompts (sel> , ...) are stripped."""
+        for p in ("sel> ", "  ... ", "... "):
+            if line.startswith(p):
+                line = line[len(p):]
+                break
+        if not line.strip():
+            self.flush()
+            return
+        if line[0].isspace():                  # continuation, by layout
+            if self._buf:
+                self._buf.append(line)
+                return
+            line = line.strip()                # stray indent: treat as typed
+        self.flush()                           # column 0 closes any block
+        if line.lstrip().startswith(":"):
+            self.command(line.strip())
+            return
+        try:
+            key = stmt_key(line)
+            looks_def = "=" in line or key[0] == "via"
+        except ValueError:
+            looks_def = False
+        if looks_def:
+            self._buf = [line]                 # may grow; lands at close
+            return
+        try:
+            self.handle(line)
+        except Incomplete as e:
+            self.say(f"error: {e}")
+
+    def flush(self):
+        """Close and execute the buffered block, if any."""
+        if not self._buf:
+            return
+        text = "\n".join(self._buf)
+        self._buf = []
+        try:
+            self.handle(text)
+        except Incomplete as e:
+            self.say(f"error: {e}")
+
     def loop(self):  # pragma: no cover -- interactive
         self.say("sellab (sel REPL) -- :help for commands")
-        buf: list[str] = []
-        err: str = ""
         while True:
             try:
-                line = input("  ... " if buf else "sel> ")
-            except EOFError:
-                break
-            except KeyboardInterrupt:
-                buf, err = [], ""
+                line = input("  ... " if self._buf else "sel> ")
+            except (EOFError, KeyboardInterrupt):  # ^D or ^C at the prompt: leave
                 self.say("")
-                continue
-            if not buf:
-                if not line.strip():
-                    continue
-                try:
-                    self.handle(line)
-                except Incomplete as e:
-                    buf, err = [line], str(e)
-                except SystemExit:
-                    raise
-            else:
-                if not line.strip():               # empty line ends the block
-                    self.say(f"error: {err}")
-                    buf, err = [], ""
-                    continue
-                buf.append(line)
-                try:
-                    self.handle("\n".join(buf))
-                    buf, err = [], ""
-                except Incomplete as e:
-                    err = str(e)
+                self.flush()
+                break
+            try:
+                self.feed(line)
+            except KeyboardInterrupt:
+                # ^C mid-operation (usually a solve): cancel it, keep the
+                # session and its witnesses
+                self._buf = []
+                self.say("^C -- interrupted")
