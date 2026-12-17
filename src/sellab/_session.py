@@ -35,8 +35,9 @@ def _split_statements(block: str) -> list[str]:
     with the statement above. A single statement comes back whole."""
     chunks, cur, depth = [], [], 0
     for line in block.split("\n"):
-        starts = (line and not line[0].isspace() and depth == 0
-                  and not re.match(r"where\b", line))
+        code0 = line.split("--", 1)[0]      # a comment-only line never
+        starts = (code0 and not line[0].isspace() and depth == 0  # starts one
+                  and code0.strip() and not re.match(r"where\b", line))
         if starts and cur:
             chunks.append("\n".join(cur))
             cur = []
@@ -49,8 +50,9 @@ def _split_statements(block: str) -> list[str]:
                 depth = max(0, depth - 1)
     if cur:
         chunks.append("\n".join(cur))
-    # drop leading/trailing all-blank chunks
-    return [c for c in chunks if c.strip()]
+    # drop chunks with no code (all blank, or all comments)
+    return [c for c in chunks
+            if any(ln.split("--", 1)[0].strip() for ln in c.split("\n"))]
 
 
 def stmt_key(block: str) -> tuple[str, str]:
@@ -58,14 +60,18 @@ def stmt_key(block: str) -> tuple[str, str]:
     ('def', 'h0'); h0 via newton ... is ('via', 'h0'); f(x) = ... is
     ('def', 'f'). Indexed definitions keep their index in the key --
     V[k: 1..K] and its base case V[0] are different statements."""
-    m = _NAME.match(block)
+    lines = block.split("\n")
+    while lines and not lines[0].split("--", 1)[0].strip():
+        lines.pop(0)                        # leading comments ride along
+    body = "\n".join(lines)
+    m = _NAME.match(body)
     if not m:
         raise ValueError(f"not a definition: {block[:40]!r}")
     name = m.group(1)
-    rest = block[m.end():].lstrip()
+    rest = body[m.end():].lstrip()
     if rest.startswith("via") or rest.startswith("disc"):
         return ("via", name)
-    mi = _INDEXED.match(block)
+    mi = _INDEXED.match(body)
     if mi:
         idx = re.sub(r"\s+", " ", mi.group(2).strip())
         return ("def", f"{name}[{idx}]")
@@ -247,6 +253,8 @@ class Session:
         if re.match(r"\s*where\b", block):
             return self._attach_where(block)
         chunks = _split_statements(block)
+        if not chunks:
+            raise ValueError("nothing to define: the block is only comments")
         if len(chunks) > 1:
             key = None
             for c in chunks:
@@ -375,6 +383,30 @@ class Session:
     def set_data(self, name: str, value):
         self.data[name] = value
         self._invalidate()
+
+    def use(self, name: str):
+        """Bind a registered dataloader's dict: plain keys as data, keys
+        spelled "start <unknown>" as starting iterates. The gallery's
+        `:use <name>` fences land here."""
+        import numpy as np
+
+        from . import _data
+        d = _data.load(name)
+        bound, starts = [], []
+        for k, v in d.items():
+            if k.startswith("start "):
+                n = k.split(None, 1)[1]
+                self._user_starts[n] = np.asarray(v, dtype=float)
+                self._start_exprs[n] = f"(:use {name})"
+                starts.append(n)
+                label = next((s2 for s2 in self.selections()
+                              if n in self._published_names(s2)), None)
+                if label is not None:
+                    self._invalidate(label)
+            else:
+                self.set_data(k, v)
+                bound.append(k)
+        return bound, starts
 
     def set_start(self, name: str, expr: str):
         """A starting iterate for an unknown -- how a saddle at zero is

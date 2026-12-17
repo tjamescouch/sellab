@@ -22,7 +22,10 @@ try:
 except OSError:
     pass
 
+from ._data import load as load_data
+from ._data import names as loader_names
+from ._data import register as register_loader
 from ._repl import Repl
 from ._session import Session
 
-__all__ = ["Session", "Repl"]
+__all__ = ["Session", "Repl", "register_loader", "loader_names", "load_data"]

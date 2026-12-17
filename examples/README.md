@@ -4,9 +4,9 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 **The gap between the columns is the score.** The closer the default comes to the handcrafted picture, the better sellab's judgment is doing; an example that cannot run without its driver says so in its row, and that distance is measured too, not hidden.
 
-**Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are plain sel, no prompts to strip. Where the row draws, that paste is all it took.
+**Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are paste-ready, no prompts to strip; a leading `:use` line binds the example's data through sellab's dataloader registry. Where the row draws, that paste is all it took.
 
-24 of 52 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+45 of 52 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -14,11 +14,15 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 | sellab default | handcrafted ([vortex](https://github.com/tjamescouch/sel/tree/main/examples/vortex)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'nu_high' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/vortex/vortex.png" width="420"> |
+| <img src="vortex.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/vortex/vortex.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `viscous` -- 'v' is the only drawable value in the witness*  
+*argmin viscous: objective 3.90993e-23 via newton, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use vortex
 -- Steady axisymmetric 3D Navier-Stokes vortex (the Burgers-Rott family).
 --
 -- Fluid spirals inward (u_r = -0.5 * gam * r) while stretching along the
@@ -92,17 +96,66 @@ fit via lbfgs start th: th0
 
 | sellab default | handcrafted ([orbitals](https://github.com/tjamescouch/sel/tree/main/examples/orbitals)) |
 |---|---|
-| **timeout** -- no answer in 420s -- a staged or long solve | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/orbitals/orbitals.png" width="420"> |
+| <img src="orbitals.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/orbitals/orbitals.png" width="420"> |
+
+*default chose `s1` -- nothing drawable in the witness*  
+*argmin s1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00*
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- The orbitals of an artificial atom.
+--
+-- A quantum dot is an electron in a (roughly harmonic) trap: an atom built
+-- inside a semiconductor, with s, p and d shells like any other atom. Each
+-- orbital is a selection -- the lowest-energy normalised wavefunction
+-- orthogonal to the shells below it -- over a function of THREE variables:
+-- 16^3 = 4,096 Chebyshev coefficients per orbital, so Newton runs
+-- matrix-free. The witness objective is the energy level, and the trap has
+-- exact answers: E = 3/2, 5/2, 7/2 and Gaussian-times-polynomial orbitals.
+
+V(x, y, z) = 0.5 (x^2 + y^2 + z^2)
+
+s1 = @[us: (R, R, R) -> R]
+  int[x: -4..4, y: -4..4, z: -4..4]
+    (0.5 (('[x] us(x, y, z))^2 + ('[y] us(x, y, z))^2 + ('[z] us(x, y, z))^2)
+     + V(x, y, z) us(x, y, z)^2)
+  st int[x: -4..4, y: -4..4, z: -4..4] us(x, y, z)^2 = 1
+s1 via newton disc us: cheb(16, 16, 16) quad 20
+
+p2 = @[up: (R, R, R) -> R]
+  int[x: -4..4, y: -4..4, z: -4..4]
+    (0.5 (('[x] up(x, y, z))^2 + ('[y] up(x, y, z))^2 + ('[z] up(x, y, z))^2)
+     + V(x, y, z) up(x, y, z)^2)
+  st int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z)^2 = 1,
+     int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z) us(x, y, z) = 0
+p2 via newton disc up: cheb(16, 16, 16) quad 20
+
+d3 = @[ud: (R, R, R) -> R]
+  int[x: -4..4, y: -4..4, z: -4..4]
+    (0.5 (('[x] ud(x, y, z))^2 + ('[y] ud(x, y, z))^2 + ('[z] ud(x, y, z))^2)
+     + V(x, y, z) ud(x, y, z)^2)
+  st int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z)^2 = 1,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) us(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) up(x, y, z) = 0
+d3 via newton disc ud: cheb(16, 16, 16) quad 20
+```
+
+</details>
 
 ### maxwell
 
 | sellab default | handcrafted ([maxwell](https://github.com/tjamescouch/sel/tree/main/examples/maxwell)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: cannot read the integration ranges in int[t: 0..Tend, x: 0..1, y: 0..1] ((gauss(t, x, y) - rho(t, x, y))^2 + (ampx(t, x, | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/maxwell/maxwell.png" width="420"> |
+| <img src="maxwell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/maxwell/maxwell.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `em` -- nothing drawable in the witness*  
+*argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use maxwell
 -- Maxwell's equations in tensor form, solved for the field-strength
 -- tensor itself.
 --
@@ -308,11 +361,15 @@ w1 via newton disc v1: cheb(48)
 
 | sellab default | handcrafted ([bell](https://github.com/tjamescouch/sel/tree/main/examples/bell)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'bead' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bell/bell.png" width="420"> |
+| <img src="bell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bell/bell.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `m1` -- 'v1' is the only drawable value in the witness*  
+*argmin m1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use bell
 -- The bead-loaded string: turning a harmonic string into a metallic bell.
 -- Contributed from a live run (2026-12-17).
 --
@@ -402,11 +459,15 @@ mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
 
 | sellab default | handcrafted ([nls3d](https://github.com/tjamescouch/sel/tree/main/examples/nls3d)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'A0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nls3d/nls3d.png" width="420"> |
+| <img src="nls3d.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nls3d/nls3d.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `nls3d` -- 'f' is the selection's first unknown*  
+*argmin nls3d: objective 4.69278e-06 via newton, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use nls3d
 -- 3D Supercritical Cubic Nonlinear Schrodinger (i psi_t + lap psi + |psi|^2 psi = 0)
 -- Self-similar blow-up profile Q(y) = u(y) + i w(y) and unknown collapse rate b,
 -- solved jointly for BOTH the complex spatial profile and the two nonlinear
@@ -503,11 +564,15 @@ stokes via newton disc v: cheb(14, 12)
 
 | sellab default | handcrafted ([trefoil](https://github.com/tjamescouch/sel/tree/main/examples/trefoil)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'cx' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/trefoil/trefoil.png" width="420"> |
+| <img src="trefoil.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/trefoil/trefoil.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `field` -- nothing drawable in the witness*  
+*argmin field: objective -2.49118e-06 via newton, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use trefoil
 -- The electrostatic potential of a charged trefoil knot.
 --
 -- The charge density is a Gaussian tube along a trefoil curve (M sample
@@ -572,11 +637,15 @@ swing via lsq disc th: cheb(48)
 
 | sellab default | handcrafted ([ct](https://github.com/tjamescouch/sel/tree/main/examples/ct)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'm' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/ct/ct.png" width="420"> |
+| <img src="ct.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/ct/ct.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `ridge` -- 'x' is the only drawable value in the witness*  
+*argmin ridge: objective 6.60092 via newton, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use ct
 -- Computed tomography: recover the attenuation map mu from photon counts.
 --
 -- Data: counts I [V, T] (view v, detector bin t), counts per ray I0, angles
@@ -865,11 +934,15 @@ surface via lbfgs(300)
 
 | sellab default | handcrafted ([transport](https://github.com/tjamescouch/sel/tree/main/examples/transport)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'n' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transport/transport.png" width="420"> |
+| <img src="transport.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transport/transport.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `plan` -- 'f' is the selection's first unknown*  
+*argmax plan: objective 0.128304 via lbfgs, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use transport
 -- Entropic optimal transport, stated as the concave problem it is.
 --
 -- Two clouds of points with weights a and b (here: the glyphs "@" and
@@ -1135,11 +1208,15 @@ geo via lbfgs start p: p0
 
 | sellab default | handcrafted ([paths](https://github.com/tjamescouch/sel/tree/main/examples/paths)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'n' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/paths/paths.png" width="420"> |
+| <img src="paths.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/paths/paths.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `field` -- 'u' is the only drawable value in the witness*  
+*argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use paths
 -- Shortest paths as selections: the distance-to-goal field is one argmax,
 -- and Dijkstra, A* and value iteration are fast ways of reaching it.
 --
@@ -1278,11 +1355,15 @@ time via newton disc v: cheb(12) quad 64
 
 | sellab default | handcrafted ([nosecone](https://github.com/tjamescouch/sel/tree/main/examples/nosecone)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: '*' needs tensors on both sides | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nosecone/nosecone.png" width="420"> |
+| <img src="nosecone.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nosecone/nosecone.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `cone` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use nosecone
 -- Newton's minimal-resistance nose cone (1685). Contributed from a live
 -- run (2026-12-17); the reformulation is ours. The contribution solved
 -- for the whole profile y(r) as one function and fought the solution's
@@ -1315,11 +1396,15 @@ cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 
 | sellab default | handcrafted ([swarm](https://github.com/tjamescouch/sel/tree/main/examples/swarm)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'T1' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/swarm/swarm.png" width="420"> |
+| <img src="swarm.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/swarm/swarm.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `traj` -- nothing drawable in the witness*  
+*argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use swarm
 -- A swarm crossing itself: the shortest smooth trajectories for N agents
 -- flying from a ring to the almost-opposite point of the ring, no two ever
 -- closer than dmin.
@@ -1395,11 +1480,15 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 
 | sellab default | handcrafted ([wiener](https://github.com/tjamescouch/sel/tree/main/examples/wiener)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'zs' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/wiener/wiener.png" width="420"> |
+| <img src="wiener.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/wiener/wiener.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `hedge` -- 'h' is the selection's first unknown*  
+*argmin hedge: objective 0.000213654 via lbfgs, NOT CONVERGED*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use wiener
 -- Hedging a call option, with no formula in sight. The unknown is a whole
 -- trading strategy h(t, moneyness) plus a premium c; the objective is the
 -- variance of the hedged book over the Wiener process: sell the option,
@@ -1427,11 +1516,15 @@ hedge via lbfgs disc h: cheb(8, 8) samples 2048
 
 | sellab default | handcrafted ([frontier](https://github.com/tjamescouch/sel/tree/main/examples/frontier)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: int() argument must be a string, a bytes-like object or a real number, not 'NormalFamily' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/frontier/frontier.png" width="420"> |
+| <img src="frontier.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/frontier/frontier.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `port` -- 'w' is the only drawable value in the witness*  
+*argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use frontier
 -- Markowitz portfolio selection: the efficient frontier as a family of
 -- constrained argmins. The unknown is the weight vector w; the objective
 -- is portfolio variance w' S w; the constraints say the mandate: fully
@@ -1505,11 +1598,15 @@ kan via lbfgs(8000) start A: A0, B: B0
 
 | sellab default | handcrafted ([diffusion](https://github.com/tjamescouch/sel/tree/main/examples/diffusion)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'Xin' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/diffusion/diffusion.png" width="420"> |
+| <img src="diffusion.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/diffusion/diffusion.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `fit` -- 'lin0.W' is the selection's first unknown*  
+*argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use diffusion
 -- Class-conditional denoising diffusion (DDPM) denoiser in pure SEL.
 -- Input x = [noisy_signal (64), time_features (4), class_onehot (4)] (72 dims)
 -- Target y = true Gaussian noise epsilon (64 dims)
@@ -1646,11 +1743,15 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 | sellab default | handcrafted ([video](https://github.com/tjamescouch/sel/tree/main/examples/video)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'n' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/video/video.png" width="420"> |
+| <img src="video.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/video/video.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `flow` -- 'u' is the selection's first unknown*  
+*argmin flow: objective 0.00388162 via lbfgs, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use video
 -- Optical flow as a selection: Horn and Schunck's 1981 energy, verbatim.
 -- The data term wants the flow to explain the next frame's change
 -- (Ix u + Iy v = It is the linearized brightness-constancy equation);
@@ -1872,11 +1973,15 @@ schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 
 | sellab default | handcrafted ([pll](https://github.com/tjamescouch/sel/tree/main/examples/pll)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'k0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pll/pll.png" width="420"> |
+| <img src="pll.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pll/pll.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `tune` -- 'k' is the only drawable value in the witness*  
+*argmin tune: objective 0.0399526 via lbfgs, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use pll
 -- A phase-locked loop: the oscillator phase ph chases a drifting input
 -- phase through a noisy observation, om learning the frequency. The
 -- detector sin(e) is the negative gradient of 1 - cos(e), so the
@@ -1903,11 +2008,15 @@ tune via lbfgs start k: k0
 
 | sellab default | handcrafted ([lqr](https://github.com/tjamescouch/sel/tree/main/examples/lqr)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: int() argument must be a string, a bytes-like object or a real number, not 'Builtin' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/lqr/lqr.png" width="420"> |
+| <img src="lqr.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/lqr/lqr.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `lqr` -- 'u' is the only drawable value in the witness*  
+*argmin lqr: objective 69.2179 via newton, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use lqr
 -- Finite-horizon LQR on a double integrator: position p, velocity v,
 -- controllable acceleration u. Move to the origin, paying for state error
 -- and control effort:
@@ -1978,11 +2087,15 @@ bec via lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 50
 
 | sellab default | handcrafted ([codec](https://github.com/tjamescouch/sel/tree/main/examples/codec)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'X' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/codec/codec.png" width="420"> |
+| <img src="codec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/codec/codec.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `elbo` -- 'enc0.W2' is the selection's first unknown*  
+*argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use codec
 -- A tiny image codec: a VAE trained on the 32x32 patches of one image, so
 -- the whole model is part of the compressed file, tuned to that image.
 --
@@ -2077,7 +2190,7 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 | sellab default | handcrafted ([grpo](https://github.com/tjamescouch/sel/tree/main/examples/grpo)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'W0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/grpo/grpo.png" width="420"> |
+| **needs-driver** -- no selection solves alone: even with :use grpo: 'th' is not a selection | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/grpo/grpo.png" width="420"> |
 
 <details><summary>the program (needs its driver's data today)</summary>
 
@@ -2114,11 +2227,15 @@ curve[k]  = score(th[k])
 
 | sellab default | handcrafted ([zoo](https://github.com/tjamescouch/sel/tree/main/examples/zoo)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'zoo_C' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/zoo/zoo.png" width="420"> |
+| <img src="zoo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/zoo/zoo.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `oracle` -- 'W' is the only drawable value in the witness*  
+*argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use zoo
 -- The policy-gradient family on the same testbed. Each method is an
 -- iterated selection: step k maximises a surrogate built from G answers
 -- sampled from the previous iterate, minus a KL penalty to the reference --
@@ -2228,11 +2345,15 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 
 | sellab default | handcrafted ([optimizers](https://github.com/tjamescouch/sel/tree/main/examples/optimizers)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'p0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/optimizers/optimizers.png" width="420"> |
+| <img src="optimizers.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/optimizers/optimizers.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `fit` -- 'p' is the only drawable value in the witness*  
+*argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use optimizers
 -- Three optimizers written in SEL, raced down the Rosenbrock valley.
 --
 -- A step rule is an ordinary function (x, g, state...) -> (x', state'...);
@@ -2273,11 +2394,15 @@ ms[0] = [0.0, 0.0]
 
 | sellab default | handcrafted ([bilevel](https://github.com/tjamescouch/sel/tree/main/examples/bilevel)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'yva' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bilevel/bilevel.png" width="420"> |
+| <img src="bilevel.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bilevel/bilevel.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `tune` -- 'l' is the only drawable value in the witness*  
+*argmin tune: objective 149.748 via lbfgs, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use bilevel
 -- A hyperparameter tuned through an inner solve.
 --
 -- The inner selection is ridge regression at penalty l; the outer selection

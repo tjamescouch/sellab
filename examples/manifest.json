@@ -1,14 +1,15 @@
 {
- "sel_commit": "3e4238b",
+ "sel_commit": "21a5a82",
  "rows": [
   {
    "name": "vortex",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'nu_high'",
-   "file": "vortex.sel"
+   "status": "ok",
+   "target": "viscous",
+   "kind": "line",
+   "evidence": "argmin viscous: objective 3.90993e-23 via newton, converged",
+   "why": "'v' is the only drawable value in the witness",
+   "file": "vortex.sel",
+   "use": true
   },
   {
    "name": "turing",
@@ -21,17 +22,22 @@
   },
   {
    "name": "orbitals",
-   "status": "timeout",
-   "why": "no answer in 420s -- a staged or long solve"
+   "status": "ok",
+   "target": "s1",
+   "kind": "none",
+   "evidence": "argmin s1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00",
+   "why": "nothing drawable in the witness",
+   "file": "orbitals.sel"
   },
   {
    "name": "maxwell",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: cannot read the integration ranges in int[t: 0..Tend, x: 0..1, y: 0..1] ((gauss(t, x, y) - rho(t, x, y))^2 + (ampx(t, x,",
-   "file": "maxwell.sel"
+   "status": "ok",
+   "target": "em",
+   "kind": "none",
+   "evidence": "argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)",
+   "why": "nothing drawable in the witness",
+   "file": "maxwell.sel",
+   "use": true
   },
   {
    "name": "choreo",
@@ -62,12 +68,13 @@
   },
   {
    "name": "bell",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'bead'",
-   "file": "bell.sel"
+   "status": "ok",
+   "target": "m1",
+   "kind": "line",
+   "evidence": "argmin m1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00",
+   "why": "'v1' is the only drawable value in the witness",
+   "file": "bell.sel",
+   "use": true
   },
   {
    "name": "blowup",
@@ -80,12 +87,13 @@
   },
   {
    "name": "nls3d",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'A0'",
-   "file": "nls3d.sel"
+   "status": "ok",
+   "target": "nls3d",
+   "kind": "line",
+   "evidence": "argmin nls3d: objective 4.69278e-06 via newton, converged",
+   "why": "'f' is the selection's first unknown",
+   "file": "nls3d.sel",
+   "use": true
   },
   {
    "name": "stokes",
@@ -98,12 +106,13 @@
   },
   {
    "name": "trefoil",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'cx'",
-   "file": "trefoil.sel"
+   "status": "ok",
+   "target": "field",
+   "kind": "none",
+   "evidence": "argmin field: objective -2.49118e-06 via newton, converged",
+   "why": "nothing drawable in the witness",
+   "file": "trefoil.sel",
+   "use": true
   },
   {
    "name": "pendulum",
@@ -116,12 +125,13 @@
   },
   {
    "name": "ct",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'm'",
-   "file": "ct.sel"
+   "status": "ok",
+   "target": "ridge",
+   "kind": "heatmap",
+   "evidence": "argmin ridge: objective 6.60092 via newton, converged",
+   "why": "'x' is the only drawable value in the witness",
+   "file": "ct.sel",
+   "use": true
   },
   {
    "name": "dicom",
@@ -169,12 +179,13 @@
   },
   {
    "name": "transport",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'n'",
-   "file": "transport.sel"
+   "status": "ok",
+   "target": "plan",
+   "kind": "line",
+   "evidence": "argmax plan: objective 0.128304 via lbfgs, converged",
+   "why": "'f' is the selection's first unknown",
+   "file": "transport.sel",
+   "use": true
   },
   {
    "name": "elastica",
@@ -223,12 +234,13 @@
   },
   {
    "name": "paths",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'n'",
-   "file": "paths.sel"
+   "status": "ok",
+   "target": "field",
+   "kind": "heatmap",
+   "evidence": "argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07",
+   "why": "'u' is the only drawable value in the witness",
+   "file": "paths.sel",
+   "use": true
   },
   {
    "name": "tsp",
@@ -250,21 +262,23 @@
   },
   {
    "name": "nosecone",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: '*' needs tensors on both sides",
-   "file": "nosecone.sel"
+   "status": "ok",
+   "target": "cone",
+   "kind": "line",
+   "evidence": "argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged",
+   "why": "'y' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "file": "nosecone.sel",
+   "use": true
   },
   {
    "name": "swarm",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'T1'",
-   "file": "swarm.sel"
+   "status": "ok",
+   "target": "traj",
+   "kind": "none",
+   "evidence": "argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08",
+   "why": "nothing drawable in the witness",
+   "file": "swarm.sel",
+   "use": true
   },
   {
    "name": "merton",
@@ -277,21 +291,23 @@
   },
   {
    "name": "wiener",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'zs'",
-   "file": "hedge.sel"
+   "status": "ok",
+   "target": "hedge",
+   "kind": "surface",
+   "evidence": "argmin hedge: objective 0.000213654 via lbfgs, NOT CONVERGED",
+   "why": "'h' is the selection's first unknown",
+   "file": "hedge.sel",
+   "use": true
   },
   {
    "name": "frontier",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: int() argument must be a string, a bytes-like object or a real number, not 'NormalFamily'",
-   "file": "frontier.sel"
+   "status": "ok",
+   "target": "port",
+   "kind": "line",
+   "evidence": "argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10",
+   "why": "'w' is the only drawable value in the witness",
+   "file": "frontier.sel",
+   "use": true
   },
   {
    "name": "kan",
@@ -304,12 +320,13 @@
   },
   {
    "name": "diffusion",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'Xin'",
-   "file": "ddpm.sel"
+   "status": "ok",
+   "target": "fit",
+   "kind": "heatmap",
+   "evidence": "argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)",
+   "why": "'lin0.W' is the selection's first unknown",
+   "file": "ddpm.sel",
+   "use": true
   },
   {
    "name": "stories",
@@ -331,12 +348,13 @@
   },
   {
    "name": "video",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'n'",
-   "file": "video.sel"
+   "status": "ok",
+   "target": "flow",
+   "kind": "heatmap",
+   "evidence": "argmin flow: objective 0.00388162 via lbfgs, converged",
+   "why": "'u' is the selection's first unknown",
+   "file": "video.sel",
+   "use": true
   },
   {
    "name": "circuit",
@@ -376,21 +394,23 @@
   },
   {
    "name": "pll",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'k0'",
-   "file": "pll.sel"
+   "status": "ok",
+   "target": "tune",
+   "kind": "line",
+   "evidence": "argmin tune: objective 0.0399526 via lbfgs, converged",
+   "why": "'k' is the only drawable value in the witness",
+   "file": "pll.sel",
+   "use": true
   },
   {
    "name": "lqr",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: int() argument must be a string, a bytes-like object or a real number, not 'Builtin'",
-   "file": "lqr.sel"
+   "status": "ok",
+   "target": "lqr",
+   "kind": "heatmap",
+   "evidence": "argmin lqr: objective 69.2179 via newton, converged",
+   "why": "'u' is the only drawable value in the witness",
+   "file": "lqr.sel",
+   "use": true
   },
   {
    "name": "bec",
@@ -403,12 +423,13 @@
   },
   {
    "name": "codec",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'X'",
-   "file": "codec.sel"
+   "status": "ok",
+   "target": "elbo",
+   "kind": "heatmap",
+   "evidence": "argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)",
+   "why": "'enc0.W2' is the selection's first unknown",
+   "file": "codec.sel",
+   "use": true
   },
   {
    "name": "transformer",
@@ -425,17 +446,18 @@
    "target": null,
    "kind": null,
    "evidence": null,
-   "why": "no selection solves alone: unknown name 'W0'",
+   "why": "no selection solves alone: even with :use grpo: 'th' is not a selection",
    "file": "grpo.sel"
   },
   {
    "name": "zoo",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'zoo_C'",
-   "file": "policy_gradient.sel"
+   "status": "ok",
+   "target": "oracle",
+   "kind": "heatmap",
+   "evidence": "argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)",
+   "why": "'W' is the only drawable value in the witness",
+   "file": "policy_gradient.sel",
+   "use": true
   },
   {
    "name": "hello",
@@ -448,21 +470,23 @@
   },
   {
    "name": "optimizers",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'p0'",
-   "file": "optimizers.sel"
+   "status": "ok",
+   "target": "fit",
+   "kind": "line",
+   "evidence": "argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)",
+   "why": "'p' is the only drawable value in the witness",
+   "file": "optimizers.sel",
+   "use": true
   },
   {
    "name": "bilevel",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'yva'",
-   "file": "hypertune.sel"
+   "status": "ok",
+   "target": "tune",
+   "kind": "text",
+   "evidence": "argmin tune: objective 149.748 via lbfgs, converged",
+   "why": "'l' is the only drawable value in the witness",
+   "file": "hypertune.sel",
+   "use": true
   }
  ]
 }

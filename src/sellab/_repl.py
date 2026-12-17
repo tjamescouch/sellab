@@ -23,6 +23,7 @@ sellab -- type sel, see the picture
   :plot expr ; v=a..b    plot any expression over a range
   :load file.sel         load a file as definitions
   :data name=0.88        bind a data symbol (number or .npy path)
+  :use name              bind a registered dataloader's data (:use lists them)
   :start u = expr        starting iterate, as a sel expression
   :warm [on|off]         warm-start re-solves from the last witness
   :defs                  list definitions
@@ -106,6 +107,16 @@ class Repl:
                 value = np.load(val)               # :data y=path.npy
             self.s.set_data(name.strip(), value)
             self.say(f"data {name.strip()} bound")
+        elif cmd == "use":
+            from . import _data
+            if not arg:
+                self.say("loaders: " + ", ".join(_data.names()))
+            else:
+                bound, starts = self.s.use(arg)
+                msg = f"data for {arg}: " + ", ".join(bound)
+                if starts:
+                    msg += "; starts: " + ", ".join(starts)
+                self.say(msg)
         elif cmd == "start":
             name, _, expr = arg.partition("=")
             c = self.s.set_start(name.strip(), expr.strip())

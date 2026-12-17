@@ -87,7 +87,13 @@ the runtime per point and is about 100x slower.
 - **Re-solves start cold**; `:warm` opts into warm starting (faster,
   but it can change which local minimum you reach — the choice is
   yours, stated).
-- Commands: `:plot`, `:load`, `:data`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- Commands: `:plot`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- `:use <name>` binds a registered dataloader's dict -- the data an
+  example's driver would have built. The built-in loaders cover sel's
+  gallery (`:use` alone lists them; the file-backed ones want
+  `SEL_REPO=/path/to/sel`), and `sellab.register_loader(name, fn)` adds
+  your own: any callable returning `{name: value}`, where a key spelled
+  `"start x"` sets x's starting iterate instead of binding data.
 
 ## Build order
 

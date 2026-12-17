@@ -47,38 +47,56 @@ def main():
 
     src = sel_files[0].read_text()
     row["file"] = sel_files[0].name
-    try:
-        p = sel.Program(src)
-    except Exception as e:
-        row["status"] = "needs-driver"
-        row["why"] = f"does not load alone: {str(e).splitlines()[0][:120]}"
-        print(json.dumps(row))
-        return
 
-    # the targets, in the program's own order: strategy lines first
-    targets = re.findall(r"^\s*([A-Za-z_]\w*)\s+via\s", src, re.M)
-    targets += [t for t in re.findall(r"^\s*([A-Za-z_]\w*)\s*=\s*@", src, re.M)
-                if t not in targets]
-    # prefer the first CONVERGED solve, as a person pasting the file
-    # would; keep the first honest failure picture when none converge
-    w, first, err = None, None, None
-    for t in targets:
+    def attempt(data, starts):
+        """Build the program and solve the first converging target."""
+        p = sel.Program(src, data=data) if data else sel.Program(src)
+        targets = re.findall(r"^\s*([A-Za-z_]\w*)\s+via\s", src, re.M)
+        targets += [t for t in re.findall(r"^\s*([A-Za-z_]\w*)\s*=\s*@", src, re.M)
+                    if t not in targets]
+        w, first, ft, err = None, None, None, None
+        for t in targets:
+            try:
+                try:
+                    cand = p.run(t, start=starts) if starts else p.run(t)
+                except Exception:
+                    if not starts:
+                        raise
+                    cand = p.run(t)   # starts may name another target's unknown
+            except Exception as e:
+                err = str(e).splitlines()[0][:120]
+                continue
+            if first is None:
+                first, ft = cand, t
+            if cand.converged:
+                return cand, t, err
+        return (first, ft, err) if first is not None else (None, None, err)
+
+    # first as a bare paste; if nothing solves, the way `:use` would
+    try:
+        w, target, err = attempt(None, {})
+    except Exception as e:
+        w, target, err = None, None, str(e).splitlines()[0][:120]
+    if w is None or not w.converged:
         try:
-            cand = p.run(t)
-        except Exception as e:
-            err = str(e).splitlines()[0][:120]
-            continue
-        if first is None:
-            first, row["target"] = cand, t
-        if cand.converged:
-            w, row["target"] = cand, t
-            break
-    w = w or first
+            import sellab
+            raw = sellab.load_data(name)
+            starts = {k.split(None, 1)[1]: raw[k]
+                      for k in raw if k.startswith("start ")}
+            data = {k: v for k, v in raw.items() if not k.startswith("start ")}
+            w2, t2, e2 = attempt(data, starts)
+            if w2 is not None and (w is None or (w2.converged and not w.converged)):
+                w, target, err, row["use"] = w2, t2, e2, True
+            elif w is None and e2:
+                err = f"even with :use {name}: {e2}"
+        except Exception:
+            pass
     if w is None:
         row["status"] = "needs-driver"
         row["why"] = f"no selection solves alone: {err}"
         print(json.dumps(row))
         return
+    row["target"] = target
 
     try:
         d = inspect(w)

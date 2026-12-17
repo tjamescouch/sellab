@@ -44,3 +44,14 @@ sellab's session model (later lines see earlier solutions) depends on
 sel >= the commit fixing free_names: published solutions are values
 inside `st`, never for-all variables. Regression tests live in sel's
 tests/test_schrodinger.py.
+
+## The dataloader registry (`:use`)
+
+A gallery fence that starts with `:use <name>` binds that example's data
+through `sellab/_data.py` before the program defines -- the same dict the
+example's `run.py` would have passed as `data=`. Each built-in loader
+restates the driver's recipe or imports the example's own `reference.py`
+(the single source of the recipe); file-backed loaders find the sel
+checkout via `$SEL_REPO`. A loader key spelled `"start p"` becomes a
+starting iterate, which is how swarm's straight-line seed travels with
+its data. Register your own with `sellab.register_loader(name, fn)`.

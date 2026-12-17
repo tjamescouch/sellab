@@ -197,3 +197,17 @@ def test_define_does_not_split_inside_brackets_or_where():
   where y(x) = x * h(x)""")
     s2.define("route via lbfgs disc h: cheb(6) quad 12")
     assert s2.run("route").converged
+
+
+def test_define_tolerates_a_pasted_files_comment_lines():
+    """A gallery fence starts with its header comment; the paste still
+    defines, and a comment-only paste says so instead of crashing."""
+    s = Session()
+    key = s.define("-- the whole file, header and all\n"
+                   "a = 2.0\n"
+                   "fit = @[x] (x - a)^2   -- trailing comment\n"
+                   "fit via newton")
+    assert key == ("via", "fit")
+    assert s.run("fit").converged
+    with pytest.raises(ValueError, match="only comments"):
+        s.define("-- nothing but commentary")

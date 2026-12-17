@@ -1,0 +1,47 @@
+"""The dataloader registry: :use binds a named recipe's data (and starts)
+so a pasted gallery program solves as written."""
+import os
+import pathlib
+
+import numpy as np
+import pytest
+
+import sellab
+
+
+def test_the_registry_lists_builtin_loaders_and_rejects_unknown_names():
+    names = sellab.loader_names()
+    for expected in ("nosecone", "lqr", "trefoil", "ct"):
+        assert expected in names
+    with pytest.raises(LookupError) as e:
+        sellab.load_data("no-such-example")
+    assert "register_loader" in str(e.value)
+
+
+def test_use_binds_data_and_starts_from_a_registered_loader():
+    sellab.register_loader(
+        "_test_recipe",
+        lambda: {"a": 3.0, "start x": np.array(2.5)})
+    try:
+        s = sellab.Session()
+        s.define("fit = @[x] (x - a)^2\nfit via newton")
+        bound, starts = s.use("_test_recipe")
+        assert bound == ["a"] and starts == ["x"]
+        w = s.run("fit")
+        assert w.converged
+        assert abs(float(np.asarray(w.values["x"])) - 3.0) < 1e-8
+    finally:
+        from sellab import _data
+        _data.REGISTRY.pop("_test_recipe", None)
+
+
+@pytest.mark.skipif(not os.environ.get("SEL_REPO"),
+                    reason="needs a sel checkout (set SEL_REPO)")
+def test_use_makes_the_nosecone_gallery_paste_solve():
+    repo = pathlib.Path(os.environ["SEL_REPO"])
+    src = (repo / "examples" / "nosecone" / "nosecone.sel").read_text()
+    s = sellab.Session()
+    s.use("nosecone")            # the fence's first line
+    s.define(src)
+    w = s.run("cone")
+    assert w.converged, w.note

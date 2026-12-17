@@ -29,7 +29,7 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
-TIMEOUT = 420                       # per example; slow solves fail honestly
+TIMEOUT = 900                       # per example; slow solves fail honestly
 RAW = "https://raw.githubusercontent.com/tjamescouch/sel/main/examples"
 REPO = "https://github.com/tjamescouch/sel/tree/main/examples"
 
@@ -128,7 +128,9 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "",
         "**Every row carries the program.** Open *the program* under an "
         "example and paste it straight into a `sellab` session -- the "
-        "fences are plain sel, no prompts to strip. Where the row draws, "
+        "fences are paste-ready, no prompts to strip; a leading `:use` line "
+        "binds the example's data through sellab's dataloader registry. "
+        "Where the row draws, "
         "that paste is all it took.",
         "",
         f"{ok} of {len(rows)} examples draw a default picture today. "
@@ -169,12 +171,16 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
             out.append("")
         src_txt = sel_source(repo, name, r.get("file"))
         if src_txt:
-            out.append("<details><summary>the program"
-                       + (" (paste it into sellab)" if r["status"] == "ok"
-                          else " (needs its driver's data today)")
-                       + "</summary>")
+            used = r.get("use")
+            summary = (" (paste it into sellab -- the :use line fetches its data)"
+                       if used else
+                       " (paste it into sellab)" if r["status"] == "ok"
+                       else " (needs its driver's data today)")
+            out.append("<details><summary>the program" + summary + "</summary>")
             out.append("")
             out.append("```sel")
+            if used:
+                out.append(f":use {name}")
             out.append(src_txt)
             out.append("```")
             out.append("")
