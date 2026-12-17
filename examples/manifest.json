@@ -1,5 +1,5 @@
 {
- "sel_commit": "9215dc9",
+ "sel_commit": "3e4238b",
  "rows": [
   {
    "name": "vortex",
@@ -175,6 +175,42 @@
    "evidence": null,
    "why": "no selection solves alone: unknown name 'n'",
    "file": "transport.sel"
+  },
+  {
+   "name": "elastica",
+   "status": "ok",
+   "target": "elastica",
+   "kind": "line",
+   "evidence": "argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17",
+   "why": "'thp' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "file": "elastica.sel"
+  },
+  {
+   "name": "catenoid",
+   "status": "ok",
+   "target": "catenoid",
+   "kind": "line",
+   "evidence": "argmin catenoid: objective 5.9918 via lbfgs(600) >> newton, converged",
+   "why": "'r' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "file": "catenoid.sel"
+  },
+  {
+   "name": "allencahn",
+   "status": "ok",
+   "target": "ac",
+   "kind": "surface",
+   "evidence": "argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged",
+   "why": "'u' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "file": "allencahn.sel"
+  },
+  {
+   "name": "routes",
+   "status": "ok",
+   "target": "north",
+   "kind": "line",
+   "evidence": "argmin north: objective 0.572109 via lbfgs(400) >> newton, converged",
+   "why": "'y' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "file": "routes.sel"
   },
   {
    "name": "geodesic",

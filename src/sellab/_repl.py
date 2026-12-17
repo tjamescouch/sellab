@@ -409,9 +409,19 @@ class Repl:
                 readline.parse_and_bind("set enable-bracketed-paste on")
             except Exception:
                 pass
+        # the word is blue, the '>' is not; \001/\002 tell readline the
+        # escapes take no columns (GNU readline; libedit may show them,
+        # so it gets the raw escapes, which it renders but miscounts
+        # only while editing past the margin)
+        import readline as _rl
+        esc = ("\x1b[34m", "\x1b[0m")
+        if "libedit" not in (getattr(_rl, "__doc__", "") or ""):
+            esc = ("\001\x1b[34m\002", "\001\x1b[0m\002")
+        blue = f"{esc[0]}sel{esc[1]}> "
         self.say("sellab (sel REPL) -- :help for commands")
         while True:
             prompt = "  ... " if self._buf else "sel> "
+            shown = "  ... " if self._buf else (blue if tty else prompt)
             try:
                 import matplotlib.pyplot as plt
                 if plt.get_fignums():   # let open windows repaint; never
@@ -424,7 +434,7 @@ class Repl:
                 pass
             try:
                 if tty:
-                    line = input(prompt)
+                    line = input(shown)
                 else:
                     line = input()
                     self.say(prompt + line)

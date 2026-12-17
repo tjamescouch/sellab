@@ -6,7 +6,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are plain sel, no prompts to strip. Where the row draws, that paste is all it took.
 
-20 of 48 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+24 of 52 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -893,6 +893,188 @@ plan via lbfgs
 
 P[i, j] = a[i] b[j] exp((f[i] + g[j] - cost[i, j]) / eps)
 ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
+```
+
+</details>
+
+### elastica
+
+| sellab default | handcrafted ([elastica](https://github.com/tjamescouch/sel/tree/main/examples/elastica)) |
+|---|---|
+| <img src="elastica.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/elastica/elastica.png" width="420"> |
+
+*default chose `elastica` -- 'thp' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17*
+
+$$\min_{\theta}\ \int_0^1\Big(\tfrac12\,\theta'(s)^2 + \lambda\cos\theta(s)\Big)\,ds\qquad \text{s.t.}\ \int_0^1 \sin\theta(s)\,ds = 0$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Euler's elastica: a thin rod of unit length, compressed end to end by a
+-- load lam. th(s) is the rod's angle; the energy is bending plus the work
+-- of the load, and the constraint pins the two ends to one height.
+--
+-- The straight rod th = 0 satisfies the constraint and the first-order
+-- conditions at EVERY load, but above the critical load lam_c = pi^2 it is
+-- a constrained saddle: the rod buckles. The solver's tangent-space
+-- curvature check sees that from a cold start and walks down to the
+-- buckled branch -- no seed needed. Below pi^2 the straight rod really is
+-- the minimum, and it stays.
+
+lam = 10.5
+
+elastica = @[th: R -> R]
+  int[s: 0.0..1.0] (0.5 * thp(s)^2 + lam * cos(th(s)))
+  st int[s: 0.0..1.0] sin(th(s)) = 0.0
+  where thp(s) = '[s] th(s)
+
+elastica via newton disc th: cheb(20) quad 48
+```
+
+</details>
+
+### catenoid
+
+| sellab default | handcrafted ([catenoid](https://github.com/tjamescouch/sel/tree/main/examples/catenoid)) |
+|---|---|
+| <img src="catenoid.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/catenoid/catenoid.png" width="420"> |
+
+*default chose `catenoid` -- 'r' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*argmin catenoid: objective 5.9918 via lbfgs(600) >> newton, converged*
+
+$$\min_{v}\ \int_{-1}^{1} 2\pi\,r\,\sqrt{(H/2)^2 + r'^2}\,dt,\qquad r = e^{-\mathrm{softplus}(v)\,(1-t^2)}$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- The soap film between two parallel unit rings a distance H apart: the
+-- surface of revolution of least area. r(t) is the radius profile over
+-- t in [-1, 1] (so z = t H/2), written as exp(-softplus(v) (1 - t^2)):
+-- strictly positive everywhere, and exactly 1 on both rings, whatever v
+-- does -- the boundary conditions cost nothing.
+--
+-- Below the existence limit H_c ~ 1.3255 this converges to the catenoid,
+-- r = c cosh(z / c), and the area matches the closed form. Past H_c no
+-- smooth film exists: the true optimum is the Goldschmidt two-disk
+-- solution, the optimizer squeezes boundary layers between the
+-- quadrature nodes, and the witness says so -- not converged, with the
+-- under-resolved-integral note naming the quadrature.
+
+H = 1.0
+
+catenoid = @[v: R -> R]
+  int[t: -1.0..1.0] (2.0 * pi * r(t) * sqrt((H / 2.0)^2 + rp(t)^2))
+  where r(t)  = exp(-log(1.0 + exp(v(t))) * (1.0 - t^2))
+        rp(t) = '[t] r(t)
+
+catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
+```
+
+</details>
+
+### allencahn
+
+| sellab default | handcrafted ([allencahn](https://github.com/tjamescouch/sel/tree/main/examples/allencahn)) |
+|---|---|
+| <img src="allencahn.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/allencahn/allencahn.png" width="420"> |
+
+*default chose `ac` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*
+
+$$\min_{v}\ \int_{-1}^{1}\!\!\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Allen-Cahn on the square, twice.
+--
+-- 'ac' is frustrated: the boundary term x^2 - y^2 forces the +1 phase on
+-- the left and right edges and the -1 phase on the top and bottom, so the
+-- two phases must meet somewhere inside. The minimum is a bridge -- one
+-- phase connects its two edges through the centre, the other is cut in
+-- two -- and there are two of them, images of each other under a quarter
+-- turn. A cold start lands on one, with a positive-definite Hessian.
+--
+-- 'well' is the bare double well. The uniform state u = 0 is a perfect
+-- stationary point and a perfect saddle: from a cold start the solver
+-- says so and refuses (the witness suggests seeds); with seeds it drops
+-- into a pure phase at essentially zero energy.
+
+eps = 0.14
+
+ac = @[v: (R, R) -> R]
+  int[x: -1..1, y: -1..1] (
+    0.5 * eps^2 * (dx(u)(x, y)^2 + dy(u)(x, y)^2)
+    + 0.25 * (u(x, y)^2 - 1.0)^2
+  )
+  where u(x, y) = (x^2 - y^2) + (1.0 - x^2) * (1.0 - y^2) * v(x, y)
+
+ac via lbfgs(500) >> newton disc v: cheb(18, 18) quad 28
+
+well = @[u: (R, R) -> R]
+  int[x: -1..1, y: -1..1] (
+    0.5 * eps^2 * (dx(u)(x, y)^2 + dy(u)(x, y)^2)
+    + 0.25 * (u(x, y)^2 - 1.0)^2
+  )
+
+well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
+```
+
+</details>
+
+### routes
+
+| sellab default | handcrafted ([routes](https://github.com/tjamescouch/sel/tree/main/examples/routes)) |
+|---|---|
+| <img src="routes.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/routes/routes.png" width="420"> |
+
+*default chose `north` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*argmin north: objective 0.572109 via lbfgs(400) >> newton, converged*
+
+$$\min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Four ways around three hills. A path y(x) from (0,0) to (1,0) pays its
+-- length, weighted by a terrain of three Gaussian hills. The functional
+-- is the same in all four selections; what differs is the base path the
+-- unknown bends: over all three hills, under all three, or weaving
+-- between them. Each base path is a homotopy class's representative and
+-- the cold start flows from it. Three classes are stable and give three
+-- distinct local minima; the fourth (north-south-north) is not -- smooth
+-- descent slides out of it, and run.py measures that instead of hiding it.
+
+wl = 0.35
+
+V(x, y) = 2.6 * exp(-((x - 0.28)^2 + (y - 0.08)^2) / 0.018)
+        + 2.8 * exp(-((x - 0.56)^2 + (y + 0.10)^2) / 0.020)
+        + 2.3 * exp(-((x - 0.80)^2 + (y - 0.04)^2) / 0.016)
+
+north = @[h: R -> R]
+  int[x: 0.0..1.0] ((wl + V(x, y(x))) * sqrt(1.0 + yp(x)^2))
+  where y(x)  = (2.2 + h(x)) * x * (1.0 - x)
+        yp(x) = '[x] y(x)
+north via lbfgs(400) >> newton disc h: cheb(28) quad 240
+
+south = @[h: R -> R]
+  int[x: 0.0..1.0] ((wl + V(x, y(x))) * sqrt(1.0 + yp(x)^2))
+  where y(x)  = (0.0 - 2.0 + h(x)) * x * (1.0 - x)
+        yp(x) = '[x] y(x)
+south via lbfgs(400) >> newton disc h: cheb(28) quad 240
+
+weave_nsn = @[h: R -> R]
+  int[x: 0.0..1.0] ((wl + V(x, y(x))) * sqrt(1.0 + yp(x)^2))
+  where y(x)  = (2.6 * sin(3.0 * pi * x) + h(x)) * x * (1.0 - x)
+        yp(x) = '[x] y(x)
+weave_nsn via lbfgs(400) >> newton disc h: cheb(28) quad 240
+
+weave_sns = @[h: R -> R]
+  int[x: 0.0..1.0] ((wl + V(x, y(x))) * sqrt(1.0 + yp(x)^2))
+  where y(x)  = (0.0 - 2.4 * sin(3.0 * pi * x) + h(x)) * x * (1.0 - x)
+        yp(x) = '[x] y(x)
+weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 ```
 
 </details>
