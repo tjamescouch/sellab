@@ -1,0 +1,102 @@
+"""Stage 2 of selplot: a chosen subject becomes a plain plot spec.
+
+A PlotSpec is data: the kind, the sampled values, labels, and the
+evidence line. No matplotlib here, so subject choice and sampling are
+testable without comparing images.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from ._inspect import Description, inspect
+
+
+@dataclass
+class PlotSpec:
+    kind: str                  # line | surface | heatmap | text
+    title: str
+    evidence: str
+    x: np.ndarray | None = None
+    y: np.ndarray | None = None
+    z: np.ndarray | None = None       # surface / heatmap values
+    xlabel: str = ""
+    ylabel: str = ""
+    text: str = ""
+    warn: str = ""             # set when the solve did not converge
+    extras: dict = field(default_factory=dict)
+
+
+def _sample1(fn, a: float, b: float, n: int = 257) -> tuple[np.ndarray, np.ndarray]:
+    xs = np.linspace(a, b, n)
+    try:                                   # solved functions often vectorize
+        ys = np.asarray(fn(xs), dtype=float)
+        if ys.shape == xs.shape:
+            return xs, ys
+    except Exception:
+        pass
+    return xs, np.array([float(fn(x)) for x in xs])
+
+
+def _sample2(fn, dom, n: int = 61) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    (a0, b0), (a1, b1) = dom
+    xs = np.linspace(a0, b0, n)
+    ys = np.linspace(a1, b1, n)
+    z = np.array([[float(fn(x, y)) for x in xs] for y in ys])
+    return xs, ys, z
+
+
+def spec(w, subject: str | None = None) -> PlotSpec:
+    """Build the plot spec for a witness (or for one of its subjects)."""
+    d: Description = inspect(w) if subject is None else __import__(
+        "selplot"
+    ).describe(w, subject)
+    s, e = d.subject, d.evidence
+    warn = "" if e.converged else "NOT CONVERGED -- this picture is not a solution"
+    title = f"{s.name} -- {e.line()}"
+
+    if s.kind == "fun1":
+        (a, b) = s.domains[0]
+        xs, ys = _sample1(s.fn, a, b)
+        return PlotSpec("line", title, e.line(), x=xs, y=ys,
+                        xlabel="x", ylabel=s.name, warn=warn)
+    if s.kind == "fun2":
+        xs, ys, z = _sample2(s.fn, s.domains)
+        return PlotSpec("surface", title, e.line(), x=xs, y=ys, z=z,
+                        xlabel="x", ylabel="y", warn=warn)
+    if s.kind == "array":
+        v = np.asarray(s.value, dtype=float)
+        return PlotSpec("line", title, e.line(), x=np.arange(v.size), y=v,
+                        xlabel="index", ylabel=s.name, warn=warn,
+                        extras={"steps": True})
+    if s.kind == "matrix":
+        return PlotSpec("heatmap", title, e.line(),
+                        z=np.asarray(s.value, dtype=float), warn=warn)
+    if s.kind == "scalar":
+        return PlotSpec("text", title, e.line(),
+                        text=f"{s.name} = {s.value:.8g}", warn=warn)
+    raise ValueError(f"subject {s.name} ({s.kind}) is not drawable")
+
+
+def expr_spec(target, expr: str, n: int = 257, **domains) -> PlotSpec:
+    """Sample any sel expression over one named domain:
+    expr_spec(w, "g(r) / r", r=(0.02, 1)). A witness evaluates in the
+    solved selection's own scope, so where-helpers like g are visible;
+    a program evaluates in program scope, published solutions included."""
+    from sel.parser import parse_expr
+
+    if len(domains) != 1:
+        raise ValueError("give exactly one domain, e.g. r=(0.02, 1)")
+    (var, (a, b)), = domains.items()
+    if hasattr(target, "values") and hasattr(target, "converged"):   # witness
+        if target.scope is None:
+            raise ValueError("this witness keeps no scope to evaluate in")
+        ev, env = target.scope
+    else:                                                            # program
+        ev, env = target.ev, target.scope
+    f = ev.eval(parse_expr(f"\\{var}. ({expr})"), env)   # compiled once
+    xs = np.linspace(float(a), float(b), n)
+    ys = np.array([float(ev.value(f.call(ev, (float(x),)))) for x in xs])
+    return PlotSpec("line", expr, f"{expr} over {var} in [{a:g}, {b:g}]",
+                    x=xs, y=ys, xlabel=var, ylabel=expr)

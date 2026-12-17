@@ -1,8 +1,5 @@
-# The scaffold's only claim: the packages import and their API surface
-# exists. Each build-order step replaces a NotImplementedError here with
-# real tests before shipping behaviour.
-import pytest
-
+# The packages import and expose their API. Implemented behaviour is
+# covered by test_describe / test_session / test_plot.
 import selplot
 import sellab
 
@@ -10,7 +7,6 @@ import sellab
 def test_api_surface_exists():
     assert callable(selplot.describe)
     assert callable(selplot.plot)
-    with pytest.raises(NotImplementedError):      # build order step 3
-        selplot.plot(None)
-    with pytest.raises(NotImplementedError):      # build order step 4
-        sellab.Session()
+    assert callable(selplot.spec)
+    assert callable(sellab.Session)
+    assert callable(sellab.Repl)

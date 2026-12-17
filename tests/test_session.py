@@ -1,0 +1,106 @@
+"""The session rules, on live solves: redefining replaces in place,
+witnesses cache until a change, solves happen on reference."""
+import numpy as np
+import pytest
+
+sel = pytest.importorskip("sel")
+
+from sellab import Session  # noqa: E402
+from sellab._session import stmt_key  # noqa: E402
+
+
+def test_stmt_keys():
+    assert stmt_key("h0 = @[u: R -> R] ...") == ("def", "h0")
+    assert stmt_key("h0 via newton disc u: cheb(8)") == ("via", "h0")
+    assert stmt_key("g(x) = x^2") == ("def", "g")
+
+
+def test_redefine_replaces_in_place():
+    s = Session()
+    s.define("a = 2")
+    s.define("b = a + 1")
+    assert float(np.asarray(s.eval("b"))) == 3.0
+    s.define("a = 10")                 # replaces, keeps position before b
+    assert float(np.asarray(s.eval("b"))) == 11.0
+    assert [k for k in s.order] == [("def", "a"), ("def", "b")]
+
+
+def test_solve_on_reference_and_cache():
+    s = Session()
+    s.define("fit = @[v: R -> R] int[x: 0..1] (v(x) - x)^2")
+    s.define("fit via newton disc v: cheb(8)")
+    w1 = s.run("fit")
+    assert w1.converged
+    assert s.run("fit") is w1          # cached
+    s.define("fit = @[v: R -> R] int[x: 0..1] (v(x) - x^2)^2")
+    w2 = s.run("fit")                  # invalidated by the redefinition
+    assert w2 is not w1
+    assert abs(float(w2["v"](0.5)) - 0.25) < 1e-6
+
+
+def test_try_define_rolls_back_on_parse_error():
+    s = Session()
+    s.define("a = 2")
+    with pytest.raises(Exception):
+        s.try_define("bad = @[v: R -> R")    # does not parse
+    assert ("def", "bad") not in s.blocks
+    assert float(np.asarray(s.eval("a"))) == 2.0
+
+
+def test_load_splits_blocks(tmp_path):
+    f = tmp_path / "p.sel"
+    f.write_text("""-- comment
+g(x) = x + 1
+
+fit = @[v: R -> R]
+  int[x: 0..1] (v(x) - g(x))^2
+fit via newton disc v: cheb(8)
+""")
+    s = Session()
+    keys = s.load(f)
+    assert keys == [("def", "g"), ("def", "fit"), ("via", "fit")]
+    w = s.run("fit")
+    assert w.converged and abs(float(w["v"](0.0)) - 1.0) < 1e-5
+
+
+def test_new_definition_keeps_witnesses_and_sees_them():
+    # the vortex flow: solve, then define a profile over the published
+    # unknown -- the solve must survive and the new name must see it
+    s = Session()
+    s.define("fit = @[v: R -> R] int[x: 0..1] (v(x) - x)^2")
+    s.define("fit via newton disc v: cheb(8)")
+    w = s.run("fit")
+    s.define("g(r) = r + v(r)")            # new name: nothing re-solves
+    assert s.run("fit") is w
+    assert abs(float(np.asarray(s.eval("g(0.5)"))) - 1.0) < 1e-5
+
+
+def test_redefining_a_dependency_drops_only_dependents():
+    s = Session()
+    s.define("a = 1")
+    s.define("f1 = @[v: R -> R] int[x: 0..1] (v(x) - a)^2")
+    s.define("f1 via newton disc v: cheb(6)")
+    s.define("f2 = @[u: R -> R] int[x: 0..1] (u(x) - x)^2")
+    s.define("f2 via newton disc u: cheb(6)")
+    w1, w2 = s.run("f1"), s.run("f2")
+    s.define("a = 3")                      # f1 depends on a; f2 does not
+    assert s.run("f2") is w2
+    w1b = s.run("f1")
+    assert w1b is not w1
+    assert abs(float(w1b["v"](0.5)) - 3.0) < 1e-5
+
+
+def test_new_selection_chains_on_a_published_solve():
+    # the schrodinger REPL flow: solve the ground state, then TYPE the
+    # excited state -- its constraint must see the published u0 without
+    # re-solving anything
+    s = Session()
+    s.define("h0 = @[u0: R -> R] int[x: 0..1] (u0(x) - x)^2")
+    s.define("h0 via newton disc u0: cheb(8)")
+    w0 = s.run("h0")
+    s.define("h1 = @[u1: R -> R] int[x: 0..1] (u1(x) - 1)^2"
+             " st int[x: 0..1] u1(x) u0(x) = 0")
+    s.define("h1 via newton disc u1: cheb(8)")
+    assert s.run("h0") is w0               # untouched by the additions
+    w1 = s.run("h1")
+    assert w1.converged and float(w1.violation) < 1e-6

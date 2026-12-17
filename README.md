@@ -58,13 +58,36 @@ stated in the witness's own units.
 
 1. ~~Fix the `st` chaining bug in sel and add a schrodinger test.~~
    (landed in sel)
-2. `describe`, with expected subjects for the gallery examples as tests.
-3. `plot(w)`, then expression plots. Done when vortex's swirl profile
-   takes one line.
-4. The REPL. Done when you can load soapfilm, change `a`, and see the
-   new film.
+2. ~~`describe`~~ (first slice: function unknowns, where-helpers,
+   arrays; more gallery subjects join as groups come up).
+3. ~~`plot(w)` and expression plots.~~ The vortex caveat: its `where`
+   block belongs to the helper `res`, not the selection, so `g` is not
+   in any witness's scope — you define the profile in the session
+   (`g(r) = r^2 + r (1 - r) v(r)`, over the published `v`) and then
+   `:plot g(r) / r ; r=0.02..1`. Selections carrying their own `where`
+   (soapfilm) need no such line.
+4. ~~The REPL.~~ Load soapfilm, change `a`, the new film appears; new
+   definitions and via lines bind into the live program, so published
+   solutions stay visible and nothing re-solves unless a dependency
+   actually changed.
 5. Sweep and refinement plots. Solver paths last — sel does not record
    them yet.
+
+## Try it
+
+```sh
+python -m venv .venv
+.venv/bin/pip install -e '.[dev]' -e path/to/sel
+.venv/bin/python -m sellab          # or: .venv/bin/sellab
+```
+
+```
+sel> :load path/to/sel/examples/soapfilm/soapfilm.sel
+sel> area                      -- solves, figure appears
+sel> a = 0.6                   -- redefine the wire amplitude
+sel> area                      -- re-solves, the new film appears
+sel> :save film.png
+```
 
 ## Development
 

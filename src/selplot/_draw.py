@@ -1,0 +1,39 @@
+"""Stage 3 of selplot: a PlotSpec becomes a matplotlib figure."""
+from __future__ import annotations
+
+from ._spec import PlotSpec
+
+
+def draw(sp: PlotSpec, fig=None):
+    import matplotlib.pyplot as plt
+
+    if sp.kind == "surface":
+        fig = fig or plt.figure(figsize=(7, 5))
+        ax = fig.add_subplot(111, projection="3d")
+        X, Y = __import__("numpy").meshgrid(sp.x, sp.y)
+        ax.plot_surface(X, Y, sp.z, cmap="viridis", linewidth=0, antialiased=True)
+    else:
+        fig = fig or plt.figure(figsize=(7, 4.5))
+        ax = fig.add_subplot(111)
+        if sp.kind == "line":
+            if sp.extras.get("steps"):
+                ax.plot(sp.x, sp.y, "o-", ms=4)
+            else:
+                ax.plot(sp.x, sp.y)
+            ax.grid(True, alpha=0.3)
+        elif sp.kind == "heatmap":
+            im = ax.imshow(sp.z, aspect="auto", cmap="viridis")
+            fig.colorbar(im, ax=ax)
+        elif sp.kind == "text":
+            ax.axis("off")
+            ax.text(0.5, 0.5, sp.text, ha="center", va="center", fontsize=18)
+        else:
+            raise ValueError(f"unknown plot kind '{sp.kind}'")
+    ax.set_xlabel(sp.xlabel)
+    ax.set_ylabel(sp.ylabel)
+    ax.set_title(sp.title, fontsize=9)
+    if sp.warn:
+        fig.text(0.5, 0.01, sp.warn, ha="center", color="crimson",
+                 fontsize=11, fontweight="bold")
+    fig.tight_layout()
+    return fig

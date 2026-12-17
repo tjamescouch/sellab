@@ -1,0 +1,184 @@
+"""The sellab REPL loop.
+
+A definition is free; typing a selection's name solves it and shows the
+picture. Lines starting with ':' are commands. A definition that does
+not parse yet opens a continuation prompt; an empty line ends the block
+(matching sel's own layout, where continuations are indented).
+"""
+from __future__ import annotations
+
+from ._session import Session, stmt_key
+
+HELP = """\
+sellab -- type sel, see the picture
+
+  name = @[...] ...      define (free; nothing solves yet)
+  name via newton ...    attach a strategy
+  name                   solve it (cached) and plot
+  any sel expression     evaluate and print
+
+  :plot [name]           plot the last witness, or that subject/name
+  :plot expr ; v=a..b    plot any expression over a range
+  :load file.sel         load a file as definitions
+  :data name=file.npy    bind a data symbol
+  :warm [on|off]         warm-start re-solves from the last witness
+  :defs                  list definitions
+  :save [file.png]       save the last figure
+  :help                  this text
+  :quit                  leave
+"""
+
+
+class Incomplete(Exception):
+    """The input does not parse as a complete statement yet."""
+
+
+class Repl:
+    def __init__(self, session: Session | None = None):
+        self.s = session or Session()
+        self.last_witness = None
+        self.last_name = None
+        self.last_fig = None
+
+    def say(self, *a):
+        print(*a)
+
+    def show(self, w, subject=None):
+        import selplot
+        self.last_fig = selplot.plot(w, subject)
+        if not w.converged:
+            note = str(getattr(w, "note", "") or getattr(w, "reason", "") or "").strip()
+            self.say("!! NOT CONVERGED --", note)
+
+    # ------------------------------------------------------------- commands
+    def command(self, line: str):
+        cmd, _, arg = line[1:].partition(" ")
+        arg = arg.strip()
+        if cmd in ("q", "quit", "exit"):
+            raise SystemExit(0)
+        elif cmd == "help":
+            self.say(HELP)
+        elif cmd == "defs":
+            for key in self.s.order:
+                self.say(self.s.blocks[key].splitlines()[0])
+        elif cmd == "warm":
+            self.s.warm = arg != "off" if arg else not self.s.warm
+            self.say(f"warm starts {'on' if self.s.warm else 'off'}"
+                     + (" (can change which local minimum you reach)"
+                        if self.s.warm else ""))
+        elif cmd == "load":
+            keys = self.s.load(arg)
+            self.say(f"loaded {len(keys)} definitions from {arg}")
+        elif cmd == "data":
+            import numpy as np
+            name, _, path = arg.partition("=")
+            self.s.set_data(name.strip(), np.load(path.strip()))
+            self.say(f"data {name.strip()} bound")
+        elif cmd == "save":
+            if self.last_fig is None:
+                self.say("nothing drawn yet")
+                return
+            path = arg or f"{self.last_name or 'sellab'}.png"
+            self.last_fig.savefig(path, dpi=160)
+            self.say(f"wrote {path}")
+        elif cmd == "plot":
+            self.plot_command(arg)
+        else:
+            self.say(f"unknown command :{cmd} (:help lists them)")
+
+    def plot_command(self, arg: str):
+        import selplot
+        if not arg:
+            if self.last_witness is None:
+                self.say("nothing solved yet")
+                return
+            self.show(self.last_witness)
+            return
+        if ";" in arg:                             # :plot g(r)/r ; r=0.02..1
+            expr, _, dom = arg.partition(";")
+            var, _, rng = dom.partition("=")
+            a, _, b = rng.partition("..")
+            self.last_fig = selplot.plot(self.s.program, expr.strip(),
+                                         **{var.strip(): (float(a), float(b))})
+            return
+        if self.last_witness is not None and arg in [
+                c.name for c in selplot.describe(self.last_witness).candidates]:
+            self.show(self.last_witness, arg)      # a subject of the last witness
+            return
+        self.show(self.s.run(arg))                 # a selection's name
+
+    # ---------------------------------------------------------------- input
+    def handle(self, text: str):
+        """One complete input. Raises Incomplete when a definition does
+        not parse yet and deserves a continuation prompt."""
+        text = text.rstrip()
+        if not text:
+            return
+        if text.lstrip().startswith(":"):
+            self.command(text.lstrip())
+            return
+        bare = text.strip()
+        if bare in self.s.names() and bare in self.s.selections():
+            import time
+            t0 = time.time()
+            w = self.s.run(bare)
+            self.last_witness, self.last_name = w, bare
+            self.say(f"{w.kind} {bare}: objective {float(w.objective):.6g} via "
+                     f"{w.method}, "
+                     f"{'converged' if w.converged else 'NOT CONVERGED'} "
+                     f"({time.time() - t0:.1f} s)")
+            self.show(w)
+            return
+        try:
+            key = stmt_key(text)
+            looks_def = "=" in text or key[0] == "via"
+        except ValueError:
+            looks_def = False
+        if looks_def:
+            try:
+                self.s.try_define(text)
+            except Incomplete:
+                raise
+            except Exception as e:
+                # an unparseable def might be an unfinished block
+                raise Incomplete(str(e)) from e
+            return
+        try:
+            v = self.s.eval(text)
+            self.say(repr(self.s.program.ev.value(v)))
+        except Exception as e:
+            self.say(f"error: {e}")
+
+    def loop(self):  # pragma: no cover -- interactive
+        self.say("sellab (sel REPL) -- :help for commands")
+        buf: list[str] = []
+        err: str = ""
+        while True:
+            try:
+                line = input("  ... " if buf else "sel> ")
+            except EOFError:
+                break
+            except KeyboardInterrupt:
+                buf, err = [], ""
+                self.say("")
+                continue
+            if not buf:
+                if not line.strip():
+                    continue
+                try:
+                    self.handle(line)
+                except Incomplete as e:
+                    buf, err = [line], str(e)
+                except SystemExit:
+                    raise
+            else:
+                if not line.strip():               # empty line ends the block
+                    self.say(f"error: {err}")
+                    buf, err = [], ""
+                    continue
+                buf.append(line)
+                try:
+                    self.handle("\n".join(buf))
+                    buf, err = [], ""
+                except Incomplete as e:
+                    err = str(e)
