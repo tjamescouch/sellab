@@ -230,9 +230,12 @@ class Session:
         (file.sel.yaml) is picked up the way sel's own loader picks it
         up."""
         import os
-        # relative csv()/text()/npz() paths in the file resolve beside it
-        self.base_dir = os.path.dirname(os.path.abspath(str(path))) or None
-        self._invalidate()
+        # relative csv()/text()/npz() paths resolve beside the FIRST loaded
+        # file, matching sel.load's multi-file rule; later :loads join the
+        # same program and keep its root
+        if self.base_dir is None:
+            self.base_dir = os.path.dirname(os.path.abspath(str(path))) or None
+            self._invalidate()
         sidecar = f"{path}.yaml"
         if os.path.exists(sidecar):
             self.config = sidecar

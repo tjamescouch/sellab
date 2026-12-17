@@ -116,3 +116,18 @@ def test_plot_of_a_plain_array_name_draws_without_domains():
     assert r.last_fig is not None
     ax = r.last_fig.axes[0]
     assert len(ax.images) == 1          # a heatmap, not a text dump
+
+
+def test_relative_paths_follow_the_first_loaded_file(tmp_path):
+    """Loading corpus.sel then models/parrot.sel must keep resolving
+    the corpus's text("../c.txt") beside the first file, as sel.load
+    does for a multi-file program (the babytalk layout)."""
+    (tmp_path / "models").mkdir()
+    (tmp_path / "c.txt").write_text("abcd")
+    (tmp_path / "src.sel").write_text('C = text("c.txt")\nV = vocab(C)\n')
+    (tmp_path / "models" / "m.sel").write_text("W = V + 1\n")
+    r = Repl()
+    r.feed(f":load {tmp_path / 'src.sel'}")
+    r.feed(f":load {tmp_path / 'models' / 'm.sel'}")
+    r.flush()
+    assert int(r.s.eval("W")) == 5
