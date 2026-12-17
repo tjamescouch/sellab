@@ -101,7 +101,11 @@ class Repl:
         elif cmd == "start":
             name, _, expr = arg.partition("=")
             c = self.s.set_start(name.strip(), expr.strip())
-            self.say(f"start for {name.strip()}: cheb{getattr(c, 'shape', ())} projected")
+            n = name.strip()
+            if self.s._start_is_projection(n):
+                self.say(f"start for {n}: cheb{getattr(c, 'shape', ())} projected")
+            else:
+                self.say(f"start for {n}: shape {getattr(c, 'shape', ())} set")
         elif cmd == "save":
             if self.last_fig is None:
                 self.say("nothing drawn yet")

@@ -251,3 +251,17 @@ def test_an_indented_head_still_groups_its_deeper_where():
   f(2.0)""")
     assert r.last_error is None
     assert abs(val(r, "f(2.0)") - 5.0) < 1e-12
+
+
+def test_start_seeds_an_array_unknown():
+    # :start only spoke function unknowns; an array unknown whose zero
+    # start is infeasible-stationary (||x||=1 with grad 2x = 0 at the
+    # origin) had no REPL escape
+    r = drive("""A = [[2.0, 1.0], [1.0, 3.0]]
+top = @[x: [2]] -(+[i] +[j] x[i] A[i, j] x[j]) st +[i] x[i] x[i] = 1
+:start x = [1.0, 0.0]
+top""")
+    assert r.last_error is None
+    w = r.s._witnesses["top"]
+    assert w.converged
+    assert abs(float(w.objective) + (5 + 5 ** 0.5) / 2) < 1e-6

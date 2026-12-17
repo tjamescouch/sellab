@@ -343,19 +343,45 @@ class Session:
         self._invalidate()
 
     def set_start(self, name: str, expr: str):
-        """A starting iterate for a function unknown, written as a sel
-        expression over the integral's variables and projected onto the
-        unknown's own Chebyshev discretization (degrees from the via
-        line, domain from the integral) -- how a saddle at zero is
-        escaped without leaving the REPL (schrodinger, bec)."""
+        """A starting iterate for an unknown -- how a saddle at zero is
+        escaped without leaving the REPL. A function unknown's start is a
+        sel expression over the integral's variables, projected onto its
+        Chebyshev discretization (degrees from the via line, domain from
+        the integral: schrodinger, bec). An array or scalar unknown's
+        start is any sel expression of the right shape, evaluated as it
+        stands (:start x = [1.0, 0.0])."""
+        try:
+            label, _ = self._disc_of(name)
+        except Exception:
+            # no disc line: an array/scalar unknown. Evaluate the
+            # expression directly; the label is whichever selection
+            # binds this name.
+            import numpy as np
+            coeffs = np.asarray(self.program.ev.value(self.eval(expr)))
+            label = next((n for n in self.selections()
+                          if name in self._published_names(n)), None)
+            if label is None:
+                raise ValueError(f"no selection binds '{name}'")
+            self._user_starts[name] = coeffs
+            self._start_exprs[name] = expr
+            self._invalidate(label)
+            return coeffs
         coeffs = self._project_start(name, expr)
-        label, _ = self._disc_of(name)
         self._user_starts[name] = coeffs
         self._start_exprs[name] = expr
         # the start seeds the NEXT solve of that selection; whatever
         # chains on the selection's published values re-solves too
         self._invalidate(label)
         return coeffs
+
+    def _start_is_projection(self, name: str) -> bool:
+        """True when `name` is a function unknown (has a disc line), so
+        its start was Chebyshev-projected rather than evaluated."""
+        try:
+            self._disc_of(name)
+            return True
+        except Exception:
+            return False
 
     def _project_start(self, name: str, expr: str):
         import numpy as np
