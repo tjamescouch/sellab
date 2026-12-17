@@ -87,6 +87,26 @@ def run_one(repo: pathlib.Path, name: str, out_dir: pathlib.Path) -> dict:
     return row
 
 
+def math_for(name: str) -> str:
+    """Hand-written TeX for an example's objective; examples/math.json.
+    Every entry restates what the .sel program itself says -- a caption
+    in notation, never a claim beyond the code."""
+    p = HERE / "math.json"
+    if not p.exists():
+        return ""
+    return json.loads(p.read_text()).get(name, "")
+
+
+def sel_source(repo: pathlib.Path, name: str, fname: str | None) -> str:
+    if not fname:
+        return ""
+    f = repo / "examples" / name / fname
+    try:
+        return f.read_text().rstrip()
+    except OSError:
+        return ""
+
+
 def build_md(rows: list[dict], repo: pathlib.Path) -> str:
     ok = sum(1 for r in rows if r["status"] == "ok")
     by = {r["name"]: r for r in rows}
@@ -105,6 +125,11 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "judgment is doing; an example that cannot run without its driver "
         "says so in its row, and that distance is measured too, not "
         "hidden.",
+        "",
+        "**Every row carries the program.** Open *the program* under an "
+        "example and paste it straight into a `sellab` session -- the "
+        "fences are plain sel, no prompts to strip. Where the row draws, "
+        "that paste is all it took.",
         "",
         f"{ok} of {len(rows)} examples draw a default picture today. "
         "Generated against the sel checkout named in "
@@ -138,6 +163,23 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         else:
             out.append(f"| **{r['status']}** -- {r.get('why') or ''} | {right} |")
         out.append("")
+        tex = math_for(name)
+        if tex:
+            out.append("$$" + tex + "$$")
+            out.append("")
+        src_txt = sel_source(repo, name, r.get("file"))
+        if src_txt:
+            out.append("<details><summary>the program"
+                       + (" (paste it into sellab)" if r["status"] == "ok"
+                          else " (needs its driver's data today)")
+                       + "</summary>")
+            out.append("")
+            out.append("```sel")
+            out.append(src_txt)
+            out.append("```")
+            out.append("")
+            out.append("</details>")
+            out.append("")
     return "\n".join(out) + "\n"
 
 
@@ -146,9 +188,17 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--check", default="")
     ap.add_argument("--jobs", type=int, default=3)
+    ap.add_argument("--md-only", action="store_true",
+                    help="rebuild README.md from the committed manifest")
     args = ap.parse_args()
     repo = sel_repo()
     order = gallery_order(repo)
+
+    if args.md_only:
+        manifest = json.loads((HERE / "manifest.json").read_text())
+        (HERE / "README.md").write_text(build_md(manifest["rows"], repo))
+        print("wrote examples/README.md")
+        return
 
     if args.check:
         names = [n for n in args.check.split(",") if n]

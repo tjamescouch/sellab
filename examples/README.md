@@ -4,6 +4,8 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 **The gap between the columns is the score.** The closer the default comes to the handcrafted picture, the better sellab's judgment is doing; an example that cannot run without its driver says so in its row, and that distance is measured too, not hidden.
 
+**Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are plain sel, no prompts to strip. Where the row draws, that paste is all it took.
+
 12 of 48 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
@@ -14,11 +16,77 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'nu_high' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/vortex/vortex.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Steady axisymmetric 3D Navier-Stokes vortex (the Burgers-Rott family).
+--
+-- Fluid spirals inward (u_r = -0.5 * gam * r) while stretching along the
+-- axis (u_z = gam * z), upward above z = 0 and downward below it. As parcels
+-- move inward they conserve angular momentum and spin faster, balanced by
+-- viscosity nu in the azimuthal Navier-Stokes momentum equation:
+--
+--   -0.5 * gam * r * g'(r) = nu * (g''(r) - g'(r) / r),   g(0) = 0, g(1) = 1
+--
+-- where g(r) = r * u_theta(r) is the circulation profile. Lowering viscosity
+-- concentrates the swirl into a tighter, faster core.
+
+res(v, nu) = int[r: 0.02..1.0] (0.5 * gam * r * gp(r) + nu * (gpp(r) - gp(r) / r))^2
+  where g(r)   = r^2 + r * (1.0 - r) * v(r)
+        gp(r)  = '[r] g(r)
+        gpp(r) = '[r] gp(r)
+
+viscous   = @[v: R -> R] res(v, nu_low)
+balanced  = @[v: R -> R] res(v, nu_mid)
+stretched = @[v: R -> R] res(v, nu_high)
+
+viscous   via newton disc v: cheb(16) quad 32
+balanced  via newton disc v: cheb(16) quad 32
+stretched via newton disc v: cheb(16) quad 32
+```
+
+</details>
+
 ### turing
 
 | sellab default | handcrafted ([turing](https://github.com/tjamescouch/sel/tree/main/examples/turing)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'th0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/turing/turing.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Gray-Scott reaction-diffusion: Turing patterns from two coupled
+-- recurrences, and the inverse problem solved through them.
+--
+-- Two chemicals on a periodic grid. U feeds in at rate f and is eaten by
+-- V (the reaction U + 2V -> 3V); V decays at rate f + k. The whole
+-- simulation is the two recurrences below -- the Laplacian is the matrix A
+-- (the periodic second difference, built right here: mod wraps the
+-- off-diagonals around the torus) applied on each side, and the T steps
+-- run as one scan.
+--
+-- fit is the inverse problem: given the pattern at step T0 and the pattern
+-- W steps later, recover the feed and kill rates by differentiating
+-- straight through the W-step rollout.
+
+A[i: 0..n-1, j: 0..n-1] = (j = mod(i + 1, n)) * 1.0 + (j = mod(i - 1, n)) - 2 (i = j)
+
+U[t: 0..T] = U[t-1] + dt (Du (A U[t-1] + U[t-1] A) - U[t-1] * V[t-1]^2 + f (1 - U[t-1]))
+V[t: 0..T] = V[t-1] + dt (Dv (A V[t-1] + V[t-1] A) + U[t-1] * V[t-1]^2 - (f + k) V[t-1])
+U[0] = U0
+V[0] = V0
+
+fit = @[th: [2] >= 0] +[i] +[j] ((Uf[W, i, j] - U[T0 + W, i, j])^2
+                                 + (Vf[W, i, j] - V[T0 + W, i, j])^2)
+  where Uf[t: 0..W] = Uf[t-1] + dt (Du (A Uf[t-1] + Uf[t-1] A) - Uf[t-1] * Vf[t-1]^2 + th[0] (1 - Uf[t-1]))
+        Vf[t: 0..W] = Vf[t-1] + dt (Dv (A Vf[t-1] + Vf[t-1] A) + Uf[t-1] * Vf[t-1]^2 - (th[0] + th[1]) Vf[t-1])
+        Uf[0] = U[T0]
+        Vf[0] = V[T0]
+fit via lbfgs start th: th0
+```
+
+</details>
 
 ### orbitals
 
@@ -32,11 +100,110 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: cannot read the integration ranges in int[t: 0..Tend, x: 0..1, y: 0..1] ((gauss(t, x, y) - rho(t, x, y))^2 + (ampx(t, x, | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/maxwell/maxwell.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Maxwell's equations in tensor form, solved for the field-strength
+-- tensor itself.
+--
+-- In 2+1-dimensional spacetime (t, x, y) the electromagnetic field is the
+-- antisymmetric tensor F_mn with three independent components,
+--
+--     F_01 = Ex,   F_02 = Ey,   F_12 = -B,
+--
+-- and ALL of electromagnetism is two tensor equations:
+--
+--     d_mu F^{mu nu} = J^nu          (Gauss + Ampere; indices raised
+--                                     with eta = diag(-1, 1, 1))
+--     d_mu Ftil^mu   = 0             (the Bianchi identity -- Faraday --
+--                                     with Ftil^mu = 1/2 eps^{mu p q} F_pq)
+--
+-- The program selects the tensor field that satisfies both, least-squares
+-- over spacetime: the residuals below are the nu = 0, 1, 2 components of
+-- the first equation and the (dual of the) second, written out. The
+-- factors t, y (1 - y), x (1 - x) make the initial condition F = 0 and the
+-- conducting walls (tangential E = 0) exact by construction.
+--
+-- The source is an oscillating dipole: a current s(t) G(x, y) along x with
+-- the compensating charge density that conserves charge, d_mu J^mu = 0.
+-- F, Fup and Ftil at the end are the tensor itself, its raised form and
+-- its dual, read from the solved field -- run.py checks these contractions
+-- against explicit numpy einsums, and the whole field against an
+-- independent FDTD (Yee) solve.
+
+G(x, y)  = exp(-((x - 0.5)^2 + (y - 0.5)^2) / (2 sg^2))
+s(t)     = sin(om t)
+Sq(t)    = (1 - cos(om t)) / om
+rho(t, x, y) = 0 - Sq(t) ('[x] G(x, y))
+jx(t, x, y)  = s(t) G(x, y)
+
+em = @[p: (R, R, R) -> R, q: (R, R, R) -> R, r: (R, R, R) -> R]
+  int[t: 0..Tend, x: 0..1, y: 0..1]
+    ((gauss(t, x, y) - rho(t, x, y))^2 + (ampx(t, x, y) - jx(t, x, y))^2
+     + (ampy(t, x, y))^2 + (faraday(t, x, y))^2)
+  where
+    f1(t, x, y) = t y (1 - y) p(t, x, y)             -- F_01 = Ex
+    f2(t, x, y) = t x (1 - x) q(t, x, y)             -- F_02 = Ey
+    f3(t, x, y) = t r(t, x, y)                       -- F_12 = -B
+    gauss(t, x, y)   = ('[x] f1(t, x, y)) + ('[y] f2(t, x, y))
+    ampx(t, x, y)    = 0 - ('[t] f1(t, x, y)) - ('[y] f3(t, x, y))
+    ampy(t, x, y)    = 0 - ('[t] f2(t, x, y)) + ('[x] f3(t, x, y))
+    faraday(t, x, y) = ('[t] f3(t, x, y)) - ('[x] f2(t, x, y)) + ('[y] f1(t, x, y))
+    F(t, x, y) = [[0, f1(t, x, y), f2(t, x, y)],
+                  [0 - f1(t, x, y), 0, f3(t, x, y)],
+                  [0 - f2(t, x, y), 0 - f3(t, x, y), 0]]
+    Fup(t, x, y)[m, n] = eta[m, mu] eta[n, nu] F(t, x, y)[mu, nu]
+    Ftil(t, x, y)[m] = 0.5 eps[m, mu, nu] F(t, x, y)[mu, nu]
+em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12, 16, 16) quad 22
+```
+
+</details>
+
 ### choreo
 
 | sellab default | handcrafted ([choreo](https://github.com/tjamescouch/sel/tree/main/examples/choreo)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'K' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/choreo/choreo.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Choreographies: n equal bodies under gravity, every one chasing the
+-- next around a single closed curve, one n-th of a period apart. The
+-- whole problem is one selection over the curve's Fourier coefficients:
+-- minimise the action of the least-action principle, and the orbit --
+-- including the figure-eight of Chenciner and Montgomery -- comes out
+-- as a strict local minimum selected by the seed. Nothing here names
+-- an orbit; the shape is the answer the seed's valley holds.
+--
+-- The curve is x a cosine series, y a sine series. That symmetry
+-- (x even in time, y odd) quotients out rotation, translation and
+-- time-slide, and sharpens the minimum from flat to strict. It does
+-- not exclude the circle (which fits the same basis, with lower
+-- action): the Lissajous seed is what picks the eight's valley.
+--
+-- data: n (bodies), K (harmonics), M (time samples), soft (softening^2)
+
+t[m: 0..M-1] = 2 pi m / M
+
+-- action = kinetic + potential; gravity enters the action with +1/r.
+-- The n bodies share one speed profile, and each unordered pair appears
+-- once for each of the n time shifts, hence the n/2 factors.
+action(A, B) = (n / 2) * mean(dX^2 + dY^2)
+             + (n / 2) * (+[d: 1..n-1] mean(gap(d)^(-1/2)))
+  where dX[m: 0..M-1] = +[k: 0..K-1] -(k + 1) A[k] sin((k + 1) t[m])
+        dY[m: 0..M-1] = +[k: 0..K-1]  (k + 1) B[k] cos((k + 1) t[m])
+        cx(d)[m: 0..M-1] = +[k: 0..K-1] A[k] cos((k + 1) (t[m] + 2 pi d / n))
+        cy(d)[m: 0..M-1] = +[k: 0..K-1] B[k] sin((k + 1) (t[m] + 2 pi d / n))
+        gap(d)[m: 0..M-1] = (cx(0)[m] - cx(d)[m])^2
+                          + (cy(0)[m] - cy(d)[m])^2 + soft
+
+orbit = @[A: [K], B: [K]] action(A, B)
+
+orbit via lbfgs
+```
+
+</details>
 
 ### soapfilm
 
@@ -47,6 +214,30 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `area` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin area: objective 1.16242 via lbfgs, converged*
 
+$$\min_{v}\ \int_0^1\!\!\int_0^1 \sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- A soap film: the surface of least area whose boundary is pinned to a wavy
+-- wire frame. This is the minimal-surface equation -- a nonlinear PDE -- and
+-- the whole problem is the three lines at the bottom of this file.
+--
+-- The unknown v: (R, R) -> R is a Chebyshev surface. The boundary condition
+-- u = g on the edges of the square needs no constraints: the bubble factor
+-- x (1 - x) y (1 - y) vanishes exactly on the boundary, so u = g there by
+-- construction, whatever v does.
+
+a = 0.4
+g(x, y) = a sin(2 pi x) (1 - y)          -- the wire: wavy bottom edge, flat top
+
+area = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] sqrt(1 + dx(u)(x, y)^2 + dy(u)(x, y)^2)
+  where u(x, y) = g(x, y) + x (1 - x) y (1 - y) v(x, y)
+area via lbfgs disc v: cheb(14, 12)
+```
+
+</details>
+
 ### schrodinger
 
 | sellab default | handcrafted ([schrodinger](https://github.com/tjamescouch/sel/tree/main/examples/schrodinger)) |
@@ -56,11 +247,107 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `h0` -- 'u0' is the only drawable value in the witness*  
 *argmin h0: objective 0 via newton, NOT CONVERGED, violation 1.0e+00*
 
+$$\min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- The time-independent Schrodinger equation, solved as what it is: a
+-- selection. The ground state minimises the energy <psi| H |psi> over
+-- normalised wavefunctions,
+--
+--     E[psi] = int ( 0.5 psi'(x)^2 + V(x) psi(x)^2 )   st   int psi^2 = 1,
+--
+-- and each excited state minimises the same energy orthogonally to the
+-- states below it -- deflation is just one more constraint. The witness
+-- objective IS the energy eigenvalue.
+--
+-- Two potentials: the harmonic oscillator (exact: E_n = n + 1/2, Hermite-
+-- Gaussian states) and a double well, whose lowest pair splits only by
+-- tunnelling through the barrier.
+
+Vh(x) = 0.5 x^2
+Vw(x) = (x^2 - 4)^2 / 8
+dpsi(u) = \x. '[x] u(x)
+
+-- the harmonic oscillator: ground state and two excited states
+h0 = @[u0: R -> R]
+  int[x: -6..6] (0.5 dpsi(u0)(x)^2 + Vh(x) u0(x)^2)
+  st int[x: -6..6] u0(x)^2 = 1
+h0 via newton disc u0: cheb(48)
+
+h1 = @[u1: R -> R]
+  int[x: -6..6] (0.5 dpsi(u1)(x)^2 + Vh(x) u1(x)^2)
+  st int[x: -6..6] u1(x)^2 = 1,
+     int[x: -6..6] u1(x) u0(x) = 0
+h1 via newton disc u1: cheb(48)
+
+h2 = @[u2: R -> R]
+  int[x: -6..6] (0.5 dpsi(u2)(x)^2 + Vh(x) u2(x)^2)
+  st int[x: -6..6] u2(x)^2 = 1,
+     int[x: -6..6] u2(x) u0(x) = 0,
+     int[x: -6..6] u2(x) u1(x) = 0
+h2 via newton disc u2: cheb(48)
+
+-- the double well: the tunnelling pair
+w0 = @[v0: R -> R]
+  int[x: -6..6] (0.5 dpsi(v0)(x)^2 + Vw(x) v0(x)^2)
+  st int[x: -6..6] v0(x)^2 = 1
+w0 via newton disc v0: cheb(48)
+
+w1 = @[v1: R -> R]
+  int[x: -6..6] (0.5 dpsi(v1)(x)^2 + Vw(x) v1(x)^2)
+  st int[x: -6..6] v1(x)^2 = 1,
+     int[x: -6..6] v1(x) v0(x) = 0
+w1 via newton disc v1: cheb(48)
+```
+
+</details>
+
 ### bell
 
 | sellab default | handcrafted ([bell](https://github.com/tjamescouch/sel/tree/main/examples/bell)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'bead' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bell/bell.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- The bead-loaded string: turning a harmonic string into a metallic bell.
+-- Contributed from a live run (2026-12-17).
+--
+-- A string on [0, 1] pinned at both ends (bubble factor x (1 - x) v(x))
+-- has standing-wave modes minimising the Rayleigh quotient: the witness
+-- objective is 0.5 * omega_k^2, each higher mode held rho-orthogonal to
+-- the ones below it -- the same deflation as schrodinger and orbitals.
+--
+-- With uniform density the partials are the harmonic series 1 : 2 : 3.
+-- Loading the middle (rho = 1 - bead cos(2 pi x), heavy at the centre)
+-- drags down the fundamental, whose antinode sits on the load, while the
+-- second mode, with a node there, barely moves: the ratios stretch to
+-- the inharmonic series of a bell, and you can hear it.
+
+rho(x) = 1.0 - bead * cos(2.0 * pi * x)
+bubble(v) = \x. x * (1.0 - x) * v(x)
+du(f) = \x. '[x] f(x)
+
+m1 = @[v1: R -> R] int[x: 0..1] 0.5 * du(bubble(v1))(x)^2
+  st int[x: 0..1] rho(x) * bubble(v1)(x)^2 = 1
+m1 via newton disc v1: cheb(28) quad 40
+
+m2 = @[v2: R -> R] int[x: 0..1] 0.5 * du(bubble(v2))(x)^2
+  st int[x: 0..1] rho(x) * bubble(v2)(x)^2 = 1,
+     int[x: 0..1] rho(x) * bubble(v2)(x) * bubble(v1)(x) = 0
+m2 via newton disc v2: cheb(28) quad 40
+
+m3 = @[v3: R -> R] int[x: 0..1] 0.5 * du(bubble(v3))(x)^2
+  st int[x: 0..1] rho(x) * bubble(v3)(x)^2 = 1,
+     int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v1)(x) = 0,
+     int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v2)(x) = 0
+m3 via newton disc v3: cheb(28) quad 40
+```
+
+</details>
 
 ### blowup
 
@@ -68,11 +355,93 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: cannot read the integration range in int[y: 0.0..L] (Fpp(y) - 0.5 * y * Fp(y) - lam * F(y) + F(y)^3)^2 to give the funct | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/blowup/blowup.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Self-similar blow-up profiles F(y) and eigenvalues lam of a nonlinear
+-- reaction-diffusion PDE (u_t = u_xx + u^3) solved jointly in SEL:
+--
+--   F''(y) - 0.5 * y * F'(y) - lam * F(y) + F(y)^3 = 0
+--
+-- with F'(0) = 0, F(0) = A, F(L) = 0. Fixing the peak amplitude A leaves a
+-- discrete ladder of self-similar modes (sign-changing, monotone bell, and
+-- hollow-core peak), each at its own quantized eigenvalue lam_k.
+
+res(v, lam) = int[y: 0.0..L] (Fpp(y) - 0.5 * y * Fp(y) - lam * F(y) + F(y)^3)^2
+  where F(y)  = (1.0 - (y / L)^2) * (A + y^2 * v(y))
+        Fp(y) = '[y] F(y)
+        Fpp(y)= '[y] Fp(y)
+
+-- 1. Zero-crossing mode (lam < 0)
+mode0 = @[v: R -> R, lam: R] res(v, lam)
+  st (1.0 - (2.5 / L)^2) * (A + 2.5^2 * v(2.5)) <= -0.5
+
+-- 2. Positive monotone bell (0.2 <= lam <= 1.6)
+mode1 = @[v: R -> R, lam: R] res(v, lam)
+  st lam >= 0.2, lam <= 1.6
+
+-- 3. Hollow-core mode with off-center peak (lam >= 1.8)
+mode2 = @[v: R -> R, lam: R] res(v, lam)
+  st lam >= 1.8
+
+mode0 via newton disc v: cheb(20) quad 40 start lam: -0.4
+mode1 via newton disc v: cheb(20) quad 40 start lam: 0.9
+mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
+```
+
+</details>
+
 ### nls3d
 
 | sellab default | handcrafted ([nls3d](https://github.com/tjamescouch/sel/tree/main/examples/nls3d)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'A0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nls3d/nls3d.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- 3D Supercritical Cubic Nonlinear Schrodinger (i psi_t + lap psi + |psi|^2 psi = 0)
+-- Self-similar blow-up profile Q(y) = u(y) + i w(y) and unknown collapse rate b,
+-- solved jointly for BOTH the complex spatial profile and the two nonlinear
+-- eigenvalues (peak amplitude A and blow-up rate b) -- neither has a closed form:
+--
+--   Q'' + (2/y) Q' - Q + i b (Q + y Q') + |Q|^2 Q = 0
+--
+-- with Q'(0) = 0, Im Q(0) = 0, and outgoing radiation at y = L:
+--   L Q'(L) + (1 + i/b) Q(L) = 0.
+
+obj(f, g, A, b) =
+  (int[y: 0.05..L] (ru(y)^2 + rw(y)^2))
+  + 10.0 * ((L * up(L) + u(L) - w(L) / b)^2 + (L * wp(L) + w(L) + u(L) / b)^2)
+  -- the decay factor keeps u(0) = A but lets a branch start (f = 0) from a
+  -- decaying profile instead of a constant one: the first newton steps are
+  -- then tame on every platform, and the basin stops depending on the
+  -- machine's arithmetic. d is per-branch data, like the starts: 1 for the
+  -- low branches, 0 for the multi-oscillation branch whose basin needs the
+  -- flat start.
+  where u(y)  = A / (1 + d * y^2 / 4) + (y / L)^2 * f(y)
+        w(y)  = (y / L)^2 * g(y)
+        up(y) = '[y] u(y)
+        wp(y) = '[y] w(y)
+        upp(y)= '[y] up(y)
+        wpp(y)= '[y] wp(y)
+        r2(y) = u(y)^2 + w(y)^2
+        ru(y) = y * upp(y) + 2.0 * up(y) - y * (u(y) + b * (w(y) + y * wp(y)) - r2(y) * u(y))
+        rw(y) = y * wpp(y) + 2.0 * wp(y) - y * (w(y) - b * (u(y) + y * up(y)) - r2(y) * w(y))
+
+-- The low branches sit in basins newton reaches directly from their tuned
+-- starts. The multi-oscillation branch does not: from any nearby start,
+-- newton's early steps on this residual are platform-sensitive enough to
+-- fall into the ground state's basin on some machines. lbfgs first walks
+-- the residual down stably on every platform; newton then certifies.
+nls3d = @[f: R -> R, g: R -> R, A: R, b: R] obj(f, g, A, b)
+nls3d via newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: b0
+
+nls3d_far = @[f: R -> R, g: R -> R, A: R, b: R] obj(f, g, A, b)
+nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: b0
+```
+
+</details>
 
 ### stokes
 
@@ -83,11 +452,78 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `stokes` -- 'u1' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14*
 
+$$\min_{u}\ \int_0^1\!\!\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\!\cdot u = 0$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Stokes flow: minimise the viscous dissipation of a velocity field under
+-- the incompressibility constraint div(u) = 0, written as a constraint on a
+-- vector-valued function unknown.
+--
+-- The problem is manufactured from an exact streamfunction
+--
+--     psi* = xi(x)^2 xi(y)^2 sin(2 pi x),    xi(t) = t (1 - t),
+--
+-- whose two lobes drive two counter-rotating vortices. u* = (psi*_y, -psi*_x)
+-- is divergence-free and clamps on the boundary, and the body force
+-- f = -lap u* is computed IN the program by differentiating psi* -- nothing
+-- is derived by hand, and run.py checks the solved field against the same
+-- closed form in numpy.
+
+xi(t) = t (1 - t)
+psi(x, y) = xi(x)^2 xi(y)^2 sin(2 pi x)
+us1 = dy(psi)
+us2(x, y) = 0 - dx(psi)(x, y)
+f1(x, y) = 0 - lap(us1)(x, y)
+f2(x, y) = 0 - lap(us2)(x, y)
+
+stokes = @[v: (R, R) -> R[2]]
+  int[x: 0..1, y: 0..1]
+    (0.5 (('[x] u1(x, y))^2 + ('[y] u1(x, y))^2 + ('[x] u2(x, y))^2 + ('[y] u2(x, y))^2)
+     - f1(x, y) u1(x, y) - f2(x, y) u2(x, y))
+  st div(u)(x, y) = 0
+  where
+    u1(x, y) = xi(x) xi(y) v(x, y)[0]
+    u2(x, y) = xi(x) xi(y) v(x, y)[1]
+    u(x, y) = [u1(x, y), u2(x, y)]
+stokes via newton disc v: cheb(14, 12)
+```
+
+</details>
+
 ### trefoil
 
 | sellab default | handcrafted ([trefoil](https://github.com/tjamescouch/sel/tree/main/examples/trefoil)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'cx' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/trefoil/trefoil.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- The electrostatic potential of a charged trefoil knot.
+--
+-- The charge density is a Gaussian tube along a trefoil curve (M sample
+-- points cx, cy, cz with width s, from run.py), and the potential solves
+-- -lap u = rho with u = 0 on the walls of the unit box -- stated, as
+-- everywhere in SEL, as the energy minimisation
+--
+--     u = argmin int ( 0.5 |grad u|^2 - rho u ).
+--
+-- The unknown is a function of three variables; 12^3 = 1,728 Chebyshev
+-- coefficients, so Newton runs matrix-free (CG on Hessian-vector products).
+
+rho(x, y, z) = +[k] exp(-((x - cx[k])^2 + (y - cy[k])^2 + (z - cz[k])^2) / (2 s^2)) / M
+
+field = @[w: (R, R, R) -> R]
+  int[x: 0..1, y: 0..1, z: 0..1]
+    (0.5 (('[x] u(x, y, z))^2 + ('[y] u(x, y, z))^2 + ('[z] u(x, y, z))^2)
+     - rho(x, y, z) u(x, y, z))
+  where u(x, y, z) = x (1 - x) y (1 - y) z (1 - z) w(x, y, z)
+field via newton disc w: cheb(12, 12, 12) quad 32
+```
+
+</details>
 
 ### pendulum
 
@@ -98,6 +534,29 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `swing` -- 'th' is the only drawable value in the witness*  
 *argmin swing: objective 6.67187e+24 via newton, NOT CONVERGED, violation 2.0e+06, equation RMS 5.8e+11 (NOT satisfied)*
 
+$$\min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- A damped nonlinear pendulum: choose the motion th: R -> R minimising the
+-- squared ODE residual
+--     th'' + c th' + sin(th) = 0,    th(0) = th0,  th'(0) = 0.
+-- Solving an ODE as an argmin over a function is not a numerically gentle
+-- method, yet the Chebyshev solution matches an RK45 integration to ~1e-5
+-- even when launched near the inverted saddle (run.py checks, and draws the
+-- phase portrait: trajectories spiralling through the vector field).
+-- The initial angle th0 comes from data, so run.py solves a family of them.
+
+c = 0.25
+
+swing = @[th: R -> R] int[t: 0..20] (th''(t) + c th'(t) + sin(th(t)))^2
+          st  th(0) = th0,  th'(0) = 0
+swing via lsq disc th: cheb(48)
+```
+
+</details>
+
 ## Imaging
 
 ### ct
@@ -105,6 +564,44 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 | sellab default | handcrafted ([ct](https://github.com/tjamescouch/sel/tree/main/examples/ct)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'm' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/ct/ct.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Computed tomography: recover the attenuation map mu from photon counts.
+--
+-- Data: counts I [V, T] (view v, detector bin t), counts per ray I0, angles
+-- th [V], detector offsets s [T], pixel centres c [m], penalties l2 and ltv.
+
+-- Beer-Lambert: the log turns counts into line integrals
+p       = -log(I / I0)
+
+-- The Radon transform on a pixel grid. Pixel (i, j) lands on the detector at
+-- c[j] cos(th) + c[i] sin(th) and is shared linearly between its two bins.
+A[v, t, i, j] = max(0, 1 - abs(c[j] cos(th[v]) + c[i] sin(th[v]) - s[t]))
+proj(x)[v, t] = A[v, t, i, j] x[i, j]               -- forward projection
+back(q)[i, j] = (pi / V) A[v, t, i, j] q[v, t]      -- backprojection (the adjoint)
+
+-- Filtered backprojection: no selection, just the closed form.
+-- H is the ramp |w| as a convolution: 1/4 at lag 0, -1/(pi n)^2 at odd lags n.
+H[t, r] = h(abs(s[t] - s[r]))
+h(n)    = (n = 0) * 0.25 - (sin(pi n / 2) / (pi max(n, 1)))^2
+blur    = back(p)                                   -- without the ramp
+fbp     = back(p H)                                 -- with it
+
+-- The same inversion as a selection; each line is one edit from the last
+fid(x)  = 0.5 sum(I / I0 * (proj(x) - p)^2)         -- a ray's weight is its count
+tv(x)   = +[i: 0..m-2, j: 0..m-2]
+          sqrt((x[i+1, j] - x[i, j])^2 + (x[i, j+1] - x[i, j])^2 + eps)
+
+ridge   = @[x: [m, m]]      fid(x) + 0.5 l2 sum(x^2)
+tvct    = @[x: [m, m] >= 0] fid(x) + ltv tv(x)
+
+ridge via newton
+tvct  via lbfgs
+```
+
+</details>
 
 ### dicom
 
@@ -118,6 +615,48 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'y' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/denoise/denoise.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Five variational image denoisers, one line apart.
+--
+-- Data: noisy image y [N, N], 1D forward difference D [N, N] (with DT = D'),
+-- 1D Neumann Laplacian L [N, N], and regularisation parameters.
+
+fid2(u)  = 0.5 sum((u - y)^2)
+fid1(u)  = sum(sqrt((u - y)^2 + eps))
+
+ux(u)    = D u
+uy(u)    = u DT
+g2(u)    = ux(u)^2 + uy(u)^2
+lapu(u)  = L u + u L
+
+-- 1. Tikhonov (H1): smooths noise, blurs sharp edges
+tikhonov  = @[u: [N, N]] fid2(u) + lam_h1 * sum(g2(u))
+
+-- 2. Biharmonic (H2): preserves linear ramps, rings at step edges
+laplacian = @[u: [N, N]] fid2(u) + lam_h2 * sum(lapu(u)^2)
+
+-- 3. Isotropic Total Variation (ROF): sharp edges, staircases on ramps
+tv        = @[u: [N, N]] fid2(u) + lam_tv * sum(sqrt(g2(u) + eps))
+
+-- 4. Huber-TV: sharp edges without staircasing on smooth ramps
+huber_tv  = @[u: [N, N]] fid2(u) + lam_tv * sum(h)
+  where r = sqrt(g2(u) + eps)
+        h = (r <= delta) * (r^2 / (2 delta)) + (r > delta) * (r - 0.5 delta)
+
+-- 5. Robust L1-TV: TV with L1 data fidelity, immune to impulse outliers
+l1_tv     = @[u: [N, N]] fid1(u) + lam_l1 * sum(sqrt(g2(u) + eps))
+
+tikhonov  via lbfgs start u: y
+laplacian via lbfgs start u: y
+tv        via lbfgs start u: y
+huber_tv  via lbfgs start u: y
+l1_tv     via lbfgs start u: y
+```
+
+</details>
+
 ### color
 
 | sellab default | handcrafted ([color](https://github.com/tjamescouch/sel/tree/main/examples/color)) |
@@ -126,6 +665,41 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 *default chose `upsample` -- 'R' is the only drawable value in the witness*  
 *argmin upsample: objective 1.91588 via newton, NOT CONVERGED, violation 6.8e-01, equation RMS 1.4e+00 (NOT satisfied)*
+
+$$\min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Spectral upsampling. A renderer is handed a target color as three
+-- tristimulus integrals, and must choose a full reflectance spectrum
+-- R(t) that produces it -- underdetermined, since infinitely many
+-- metameric spectra match the same three numbers. The physically
+-- sensible pick is the smoothest curve that stays a real reflectance,
+-- between 0 (black) and 1 (perfect white), so the surface behaves
+-- under lights the artist never tested.
+--
+-- t spans the visible band, 400nm (t = 0) to 700nm (t = 1). The
+-- color-matching lobes are analytic stand-ins for the CIE curves.
+--
+-- Data: Xt, Yt, Zt, the target tristimulus integrals.
+
+cmf_x(t) = 1.05 * exp(-((t - 0.68) / 0.13)^2) + 0.35 * exp(-((t - 0.16) / 0.08)^2)
+cmf_y(t) = 1.00 * exp(-((t - 0.50) / 0.14)^2)
+cmf_z(t) = 1.70 * exp(-((t - 0.18) / 0.10)^2)
+
+upsample = @[R: R -> R]
+  int[t: 0..1] R'(t)^2
+  st int[t: 0..1] cmf_x(t) * R(t) = Xt,
+     int[t: 0..1] cmf_y(t) * R(t) = Yt,
+     int[t: 0..1] cmf_z(t) * R(t) = Zt,
+     R(t) >= 0,
+     R(t) <= 1
+
+upsample via newton disc R: cheb(24) quad 40
+```
+
+</details>
 
 ## Geometry and motion
 
@@ -138,6 +712,57 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `schwarz` -- 'a' is the only drawable value in the witness*  
 *argmin schwarz: objective 3.5216 via lbfgs(200), converged*
 
+$$\min_{a\in\mathbb{R}^5}\ \operatorname{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Marching tetrahedra with no lookup table, inside an argmin.
+-- Each grid cube splits into 6 tetrahedra, one per ordering of the axes; a
+-- tetrahedron's corners are 000, then one step along each axis in turn. The
+-- field is linear inside, so the area of its zero surface is a quadratic
+-- B-spline of the sorted corner values -- a direct formula, differentiable,
+-- no 256-entry table. The shape itself is the unknown: minimise the area of
+-- the extracted surface over a field with cubic symmetry and triply periodic
+-- minimal surfaces come out.
+--
+-- Contributed from a live run (2026-12-17).
+
+n  = 32
+a0 = [0.5, -0.3, 0.2, 0.1, -0.1]     -- this start finds Neovius; small values find Schwarz P
+
+x[i: 0..n-1] = 2 * pi * (i + 0.37) / n
+at(F, a, b, c)[i: 0..n-1, j: 0..n-1, k: 0..n-1] = F[mod(i + a, n), mod(j + b, n), mod(k + c, n)]
+
+cut(p, q, r, s) = 3 * select(p * s >= 0, 0, mid)            -- sorted p <= q <= r <= s
+  where d(a, b) = select(b > a, b - a, 1)
+        mid = select(q > 0, p^2 / (d(p, q) * d(p, r) * d(p, s)),
+              select(r < 0, s^2 / (d(p, s) * d(q, s) * d(r, s)),
+              (-p * r / (d(p, r) * d(q, r)) - s * q / (d(q, s) * d(q, r))) / d(p, s)))
+
+tets(a, b, c, e) = sum(cut(lo1, m1, m2, hi1) * sqrt((b - a)^2 + (c - b)^2 + (e - c)^2))
+  where l1 = min(a, b), h1 = max(a, b), l2 = min(c, e), h2 = max(c, e)
+        lo1 = min(l1, l2), hi1 = max(h1, h2)
+        s1 = max(l1, l2), s2 = min(h1, h2)
+        m1 = min(s1, s2), m2 = max(s1, s2)
+
+-- area of {F = 0} in the unit cell
+area(F) = (tets(F, X, XY, Z3) + tets(F, X, XZ, Z3) + tets(F, Y, XY, Z3)
+         + tets(F, Y, YZ, Z3) + tets(F, Z, XZ, Z3) + tets(F, Z, YZ, Z3)) / (6 * n^2)
+  where X = at(F, 1, 0, 0), Y = at(F, 0, 1, 0), Z = at(F, 0, 0, 1)
+        XY = at(F, 1, 1, 0), XZ = at(F, 1, 0, 1), YZ = at(F, 0, 1, 1), Z3 = at(F, 1, 1, 1)
+
+-- a field with cubic symmetry; its coefficients are the unknown
+c(m, t) = cos(m * t)
+sym(h, k, l)[i: 0..n-1, j: 0..n-1, q: 0..n-1] = (c(h,x[i]) c(k,x[j]) c(l,x[q]) + c(k,x[i]) c(l,x[j]) c(h,x[q]) + c(l,x[i]) c(h,x[j]) c(k,x[q])
+   + c(h,x[i]) c(l,x[j]) c(k,x[q]) + c(k,x[i]) c(h,x[j]) c(l,x[q]) + c(l,x[i]) c(k,x[j]) c(h,x[q])) / 2
+FP(a) = sym(1,0,0) + a[0] * sym(1,1,1) + a[1] * sym(2,1,0) + a[2] * sym(3,0,0) + a[3] * sym(2,2,1) + a[4] * sym(3,1,1)
+schwarz = @[a: [5]] area(FP(a))
+schwarz via lbfgs(200) start a: a0
+```
+
+</details>
+
 ### dualcontour
 
 | sellab default | handcrafted ([dualcontour](https://github.com/tjamescouch/sel/tree/main/examples/dualcontour)) |
@@ -147,11 +772,82 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `surface` -- nothing drawable in the witness*  
 *argmin surface: objective 14.0737 via lbfgs(300), converged*
 
+$$\min_{v}\ \sum_{\text{cells}}\sum_{e\,\in\,\text{hit edges}}\big(\nabla f(p_e)\cdot(v_c - p_e)\big)^2 + 10^{-3}\lVert v\rVert^2$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- An isosurface as an argmin (dual contouring). Every grid cell chooses one
+-- vertex: the point that best lies on all the tangent planes where the
+-- surface crosses the cell's edges. Cells with no crossing stay at their
+-- centre. No 256-entry lookup table anywhere.
+--
+-- Contributed from a live run (2026-12-17).
+
+f(x, y, z) = max(max(max(abs(x), abs(y)), abs(z)) - 0.8, 0.95 - sqrt(x^2 + y^2 + z^2 + 1e-12))     -- cube minus ball
+n = 22
+L = 1.13
+ax[i: 0..n] = L * (2 * i / n - 1)
+F[i: 0..n, j: 0..n, k: 0..n] = f(ax[i], ax[j], ax[k])
+h = 2 * L / n
+lo[i: 0..n-1] = L * (2 * i / n - 1)
+fx(x, y, z) = '[x] f(x, y, z)
+fy(x, y, z) = '[y] f(x, y, z)
+fz(x, y, z) = '[z] f(x, y, z)
+g(p) = [fx(p[0], p[1], p[2]), fy(p[0], p[1], p[2]), fz(p[0], p[1], p[2])]
+-- the 12 edges of a cell: start corner S[e], direction E[e]
+S = [[0,0,0],[0,1,0],[0,0,1],[0,1,1],[0,0,0],[1,0,0],[0,0,1],[1,0,1],[0,0,0],[1,0,0],[0,1,0],[1,1,0]]
+E3 = [[1,0,0],[1,0,0],[1,0,0],[1,0,0],[0,1,0],[0,1,0],[0,1,0],[0,1,0],[0,0,1],[0,0,1],[0,0,1],[0,0,1]]
+a[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = F[i + S[e,0], j + S[e,1], k + S[e,2]]
+b[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = F[i + S[e,0] + E3[e,0], j + S[e,1] + E3[e,1], k + S[e,2] + E3[e,2]]
+hit = (a * b < 0) * 1.0
+t = hit * a / select(hit > 0, a - b, 1)
+-- crossing points in cell units, relative to the cell centre
+P[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11, d: 0..2] = S[e,d] + t[i,j,k,e] * E3[e,d] - 0.5
+W[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = g([lo[i] + h * (P[i,j,k,e,0] + 0.5), lo[j] + h * (P[i,j,k,e,1] + 0.5), lo[k] + h * (P[i,j,k,e,2] + 0.5)])
+q[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = +[d: 0..2] W[i,j,k,e,d] * P[i,j,k,e,d]
+surface = @[v: [n, n, n, 3]] sum(hit * (r - q)^2) + 0.001 * sum(v^2)
+  where r[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = +[d: 0..2] W[i,j,k,e,d] * v[i,j,k,d]
+surface via lbfgs(300)
+```
+
+</details>
+
 ### transport
 
 | sellab default | handcrafted ([transport](https://github.com/tjamescouch/sel/tree/main/examples/transport)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'n' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transport/transport.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Entropic optimal transport, stated as the concave problem it is.
+--
+-- Two clouds of points with weights a and b (here: the glyphs "@" and
+-- "lambda", the language's own argmin and lambda, n and m points from
+-- run.py). The entropic plan is found through its dual: choose potentials
+-- f and g to maximise
+--
+--     f . a + g . b - eps sum_ij a_i b_j exp((f_i + g_j - c_ij) / eps),
+--
+-- an unconstrained smooth concave problem over n + m numbers -- so L-BFGS
+-- applies directly, where the primal (a distribution over n x m) would
+-- need its simplex constraints. The plan P recovers from the solved duals,
+-- and its row and column sums ARE the dual's gradient, so "gradient norm
+-- 1e-9" in the witness literally means "the marginals match a and b".
+
+cost[i, j] = ||X[i] - Y[j]||^2
+
+plan = @+[f: [n], g: [m]] f . a + g . b
+         - eps (+[i] +[j] a[i] b[j] exp((f[i] + g[j] - cost[i, j]) / eps))
+plan via lbfgs
+
+P[i, j] = a[i] b[j] exp((f[i] + g[j] - cost[i, j]) / eps)
+ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
+```
+
+</details>
 
 ### geodesic
 
@@ -159,11 +855,97 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'K' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/geodesic/geodesic.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Geodesics through a metric tensor.
+--
+-- A fan of K paths, each pinned at both ends, all minimising the energy
+--
+--     E = sum_t  g_ab(midpoint) v^a v^b
+--
+-- in ONE selection. The metric is the one the surface z = h(x, y) induces
+-- on the plane, g_ab = delta_ab + h_a h_b: walking uphill costs extra
+-- length, so straight lines bend around the bump -- gravitational lensing
+-- as an index expression. run.py checks every curve of the fan against
+-- scipy's solve_bvp on the geodesic ODE, with the closed-form Christoffel
+-- symbols of a graph metric.
+
+h(x, y) = amp exp(-(x^2 + y^2) / (2 s^2))
+hx = dx(h)
+hy = dy(h)
+
+geo = @[p: [K, T1, 2]] +[k] +[t] +[a] +[b] g(mid[k, t])[a, b] v[k, t, a] v[k, t, b]
+  st p[k, 0, a] = Pa[k, a], p[k, T, a] = Pb[k, a]
+  where mid[k, t] = (p[k, t] + p[k, t+1]) / 2
+        v[k, t] = p[k, t+1] - p[k, t]
+        g(u) = [[1 + hx(u[0], u[1])^2, hx(u[0], u[1]) hy(u[0], u[1])],
+                [hx(u[0], u[1]) hy(u[0], u[1]), 1 + hy(u[0], u[1])^2]]
+geo via lbfgs
+```
+
+</details>
+
 ### paths
 
 | sellab default | handcrafted ([paths](https://github.com/tjamescouch/sel/tree/main/examples/paths)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'n' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/paths/paths.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Shortest paths as selections: the distance-to-goal field is one argmax,
+-- and Dijkstra, A* and value iteration are fast ways of reaching it.
+--
+-- The problem: walk the 4-neighbour grid paying c[i, j] for every cell you
+-- stand on except the goal. V[i, j] is the cheapest total from (i, j), so
+-- V[goal] = 0 and V = c + min over neighbours of V.
+--
+-- Data: costs c [n, n], the goal (gi, gj), V0 (0 at the goal, big
+-- elsewhere), iteration budget K.
+
+-- Route 1: Bellman value iteration, a pure recurrence -- no selection.
+-- Clamped indices make the border cell its own neighbour, which is harmless
+-- under min; the scan reaches the exact fixed point and stays there.
+near(W)[i: 0..n-1, j: 0..n-1] =
+  min(min(W[max(i - 1, 0), j], W[min(i + 1, n - 1), j]),
+      min(W[i, max(j - 1, 0)], W[i, min(j + 1, n - 1)]))
+V[k: 0..K] = min(V[k-1], c + near(V[k-1]))
+V[0] = V0
+bell = V[K]
+
+-- Route 2: the same field as one argmax. Raise every value as far as the
+-- slack allows: u <= c + u[neighbour] in each direction. This is the
+-- linear-programming dual of shortest path, and like a transport potential
+-- the field is defined up to a constant -- the objective measures it
+-- relative to the goal, and the optimum equals the Bellman fixed point.
+up(W)[i: 0..n-1, j: 0..n-1] = W[max(i - 1, 0), j]
+dn(W)[i: 0..n-1, j: 0..n-1] = W[min(i + 1, n - 1), j]
+lf(W)[i: 0..n-1, j: 0..n-1] = W[i, max(j - 1, 0)]
+rt(W)[i: 0..n-1, j: 0..n-1] = W[i, min(j + 1, n - 1)]
+-- The potential is defined only up to a constant: the objective and every
+-- slack row are invariant under u + const, and that exact null direction
+-- lets the iterates drift to any magnitude with zero gradient. The mask M
+-- (1 everywhere, 0 at the goal) removes the gauge freedom by construction:
+-- the field the problem sees is v = u * M, whose goal entry IS zero, so
+-- there is no equality for the multipliers to chase -- an augmented-
+-- Lagrangian equality here settles at ~2e-6 on some platforms, just
+-- outside tolerance. With the goal zeroed the feasible set is compact:
+-- the slack rows chain every cell to it, so no cell can exceed the cost
+-- of its path there.
+field = @+[u: [n, n]] mean(v)
+  st v - up(v) <= c, v - dn(v) <= c, v - lf(v) <= c, v - rt(v) <= c
+  where v = u * M
+
+-- The dual is piecewise linear: away from the optimum the objective has no
+-- curvature for newton's quadratic model to see, and its first step from
+-- the slack interior is unbounded. lbfgs is built for exactly this flat
+-- geometry.
+field via lbfgs
+```
+
+</details>
 
 ### tsp
 
@@ -171,11 +953,59 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'y0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tsp/tsp.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- The travelling salesman by elastic net (Durbin & Willshaw 1987): a
+-- continuous relaxation of a combinatorial problem, annealed.
+--
+-- A closed ring of M points y is pulled two ways: each city attracts the
+-- ring through a soft minimum over ring points (the logsumexp is the log
+-- partition of the softmin distribution %[j] over ring points), and the
+-- ring's own segments want to be short. At large k a city feels the whole
+-- ring; as k anneals toward zero the soft minimum hardens into "the
+-- nearest ring point", and the ring snaps onto a tour.
+--
+-- The relaxation is NOT exact, and no gradient witness can certify a
+-- discrete tour; run.py measures it against brute force where brute force
+-- is affordable, and against 2-opt where it is not.
+--
+-- Data: cities C [n, 2], ring start y0 [M, 2], temperature k, weights a, b.
+
+net = @[y: [M, 2]] b * mean(seg) - a * mean(att)
+  where D[i: 0..n-1, j: 0..M-1] = (C[i, 0] - y[j, 0])^2 + (C[i, 1] - y[j, 1])^2
+        att[i: 0..n-1] = logsumexp(-D[i, :] / (2 k^2))
+        seg[j: 0..M-1] = (y[mod(j + 1, M), 0] - y[j, 0])^2 + (y[mod(j + 1, M), 1] - y[j, 1])^2
+net via lbfgs start y: y0
+```
+
+</details>
+
 ### curves
 
 | sellab default | handcrafted ([curves](https://github.com/tjamescouch/sel/tree/main/examples/curves)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'depth' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/curves/curves.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- The curve of fastest descent. A bead is released at a lip and must
+-- arrive one unit across, a chosen depth lower. The unknown is the
+-- shape; the integral is the time. x (1 - x) pins both endpoints.
+--
+-- Data: depth, how far below the lip the destination lies.
+
+g  = 9.81
+y0 = 0.02
+
+time = @[v: R -> R] int[x: 0..1] sqrt((1 + yp(x)^2) / (2 * g * y(x)))
+  where y(x)  = y0 * (1 - x) + depth * x + x * (1 - x) * v(x)
+        yp(x) = (depth - y0) + (1 - 2 * x) * v(x) + x * (1 - x) * v'(x)
+time via newton disc v: cheb(12) quad 64
+```
+
+</details>
 
 ### nosecone
 
@@ -183,11 +1013,68 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: '*' needs tensors on both sides | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nosecone/nosecone.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Newton's minimal-resistance nose cone (1685). Contributed from a live
+-- run (2026-12-17); the reformulation is ours. The contribution solved
+-- for the whole profile y(r) as one function and fought the solution's
+-- own shape: the optimum has a flat disk that meets the flank in a
+-- sharp 45-degree shoulder, and a single global polynomial across that
+-- kink needed regularizers and a monotonicity penalty, and still would
+-- not certify. Here the shoulder radius r0 is a scalar unknown and the
+-- flank y(s) lives on s in [0, 1] mapped to r in [r0, 1]: the kink is a
+-- domain edge, not a feature the polynomial must bend around. The flat
+-- disk's drag is r0^2 exactly; the flank integral is the rest.
+--
+--   D[y] = r0^2 + int 2 r / (1 + (dy/dr)^2) dr,   y(r0) = H, y(1) = 0
+--
+-- Nothing imposes Newton's famous conditions. The solve finds the flat
+-- nose radius and the 45-degree shoulder slope on its own.
+
+cone = @[q: R -> R, c: R]
+  r0^2 + int[s: 0.0..1.0]
+    2.0 * (r0 + (1.0 - r0) * s) * (1.0 - r0) / (1.0 + (yp(s) / (1.0 - r0))^2)
+  where r0    = 0.5 * (1.0 + tanh(c))
+        y(s)  = H * (1.0 - s) + s * (1.0 - s) * q(s)
+        yp(s) = '[s] y(s)
+
+cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
+```
+
+</details>
+
 ### swarm
 
 | sellab default | handcrafted ([swarm](https://github.com/tjamescouch/sel/tree/main/examples/swarm)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'T1' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/swarm/swarm.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- A swarm crossing itself: the shortest smooth trajectories for N agents
+-- flying from a ring to the almost-opposite point of the ring, no two ever
+-- closer than dmin.
+--
+-- The unknown is the whole flight plan p: every agent's position at every
+-- time step. The objective is kinetic energy plus a little smoothness
+-- (squared accelerations), per agent. The constraints say the story:
+-- start here, end there, and keep apart -- the separation constraint has
+-- three free indices (t, i, j), so it holds at every time for every pair:
+-- (T+1) N^2 inequality constraints through the augmented Lagrangian.
+--
+-- Straight lines would all meet in the middle (the start run.py gives the
+-- solver); the constraint turns the crossing into a vortex.
+
+traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
+         + lam (+[t] +[i] +[d] (p[t+1, i, d] - 2 p[t, i, d] + p[t-1, i, d])^2)) / N
+  st p[0, i, d] = P0[i, d],
+     p[T, i, d] = P1[i, d],
+     +[d] (p[t, i, d] - p[t, j, d])^2 >= dmin2[i, j]
+```
+
+</details>
 
 ## Finance and stochastics
 
@@ -200,17 +1087,111 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `hjb` -- 'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03*
 
+$$\min_{h,p,q}\ \int_0^1\!\!\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- The same problem by dynamic programming: the Hamilton-Jacobi-Bellman
+-- equation as a least-squares system.
+--
+-- Scale-free variables: x = log W, and the value is V(t, W) = -h(t, x) e^(-x)
+-- (fully general -- h is just -W V). The unknowns are the value surface h and
+-- both controls, pc (allocation) and qc (log consumption rate); the residual
+-- is the PDE under the controls, the two first-order optimality conditions,
+-- and the terminal condition h(1, x) = e^(-rho) -- four facts, one argmin.
+-- g = h - h_x plays V_W's role, d2 = -2h + 3h_x - h_xx plays V_WW's.
+
+mu  = 0.08
+r   = 0.02
+sig = 0.3
+rho = 0.05
+
+hjb = @[h: (R, R) -> R, pc: (R, R) -> R, qc: (R, R) -> R]
+    (int[t: 0..1, x: -0.7..0.7]
+        ( (-ht(t, x) + (r + pc(t, x) (mu - r) - exp(qc(t, x))) g(t, x)
+           + 0.5 sig^2 pc(t, x)^2 d2(t, x) - exp(-rho t - qc(t, x)))^2
+        + ((mu - r) g(t, x) + pc(t, x) sig^2 d2(t, x))^2
+        + (g(t, x) - exp(-rho t - 2 qc(t, x)))^2 ))
+    + 10 int[x: -0.7..0.7] (h(1, x) - exp(-rho))^2
+  where ht(t, x)  = '[t] h(t, x),
+        hx(t, x)  = '[x] h(t, x),
+        hxx(t, x) = '[x] hx(t, x),
+        g(t, x)   = h(t, x) - hx(t, x),
+        d2(t, x)  = -2 h(t, x) + 3 hx(t, x) - hxx(t, x)
+hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(6, 6) quad 20
+```
+
+</details>
+
 ### wiener
 
 | sellab default | handcrafted ([wiener](https://github.com/tjamescouch/sel/tree/main/examples/wiener)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'zs' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/wiener/wiener.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Hedging a call option, with no formula in sight. The unknown is a whole
+-- trading strategy h(t, moneyness) plus a premium c; the objective is the
+-- variance of the hedged book over the Wiener process: sell the option,
+-- collect c, trade h, square what is left at expiry. The minimiser of
+-- that variance is the Black-Scholes delta, and the premium is the
+-- Black-Scholes price -- found here from sampled paths alone.
+--
+-- Data: T (rebalancing steps) and zs (a zero vector of length T).
+
+dt  = 1 / T
+sig = 0.2
+K   = 1
+
+hedge = @[h: (R, R) -> R, c: R] E[z ~ N(zs, 1)]
+          (max(S[T] - K, 0) - c - +[t: 0..T-1] h(t * dt, m(S[t])) * (S[t+1] - S[t]))^2
+  where S[t: 0..T] = S[t-1] * (1 + sig * sqrt(dt) * z[t-1]),
+        S[0] = 1,
+        m(s) = (log(s) + 1) / 2
+hedge via lbfgs disc h: cheb(8, 8) samples 2048
+```
+
+</details>
+
 ### frontier
 
 | sellab default | handcrafted ([frontier](https://github.com/tjamescouch/sel/tree/main/examples/frontier)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: int() argument must be a string, a bytes-like object or a real number, not 'NormalFamily' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/frontier/frontier.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Markowitz portfolio selection: the efficient frontier as a family of
+-- constrained argmins. The unknown is the weight vector w; the objective
+-- is portfolio variance w' S w; the constraints say the mandate: fully
+-- invested (+[i] w[i] = 1) and an expected return of rt (w . mu = rt).
+--
+-- rt is data, so run.py traces the whole frontier with one sweep. The
+-- closed forms this program is checked against: the KKT linear system for
+-- each portfolio, the two-fund theorem (variance is an exact quadratic in
+-- rt along the frontier), and S^-1 (mu - rf) for the tangency portfolio.
+
+port = @[w: [N]] w . (S w)
+  st +[i] w[i] = 1, w . mu = rt
+port via lbfgs
+
+-- the same mandate, long-only: w >= 0 is a bound, not a penalty, and the
+-- reference check for this one is an independent scipy SLSQP solve
+long = @[w: [N] >= 0] w . (S w)
+  st +[i] w[i] = 1, w . mu = rt
+long via lbfgs
+
+-- the tangency portfolio: the fully-invested w with the best Sharpe ratio
+sharpe = @+[w: [N]] (w . mu - rf) / sqrt(w . (S w))
+  st +[i] w[i] = 1
+sharpe via lbfgs
+```
+
+</details>
 
 ## Learning
 
@@ -223,17 +1204,122 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `kan` -- nothing drawable in the witness*  
 *argmin kan: objective 1.71974e-06 via lbfgs(8000), converged*
 
+$$\min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-9}\big(\lVert A\rVert^2+\lVert B\rVert^2\big),\qquad \mathrm{net} = \ell_B\circ\ell_A,\ \ \ell_C(x)_o = \textstyle\sum_{i,m} C_{oim}\,T_m(\tanh x_i)$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- A Kolmogorov-Arnold network: every edge is its own learnable function
+-- (a Chebyshev series), and nodes only add. Trained on 600 samples of
+-- exp(sin(pi x) + y^2) it recovers all three parts as readable curves.
+--
+-- Contributed from a live run (2026-12-17).
+
+cheb(m, s) = cos(m * acos1(s))
+acos1(s) = atan2(sqrt(max(1 - s^2, 1e-12)), s)
+layer(C, x)[b, o] = C[o, i, m] * T[b, i, m]
+  where T[b: 0..len(x)-1, i: 0..len(C[0])-1, m: 0..len(C[0,0])-1] = cheb(m, tanh(x[b, i]))
+
+-- learn exp(sin(pi x) + y^2) from 600 samples, without being told the parts
+K = 9
+X[r: 0..599, i: 0..1] = 2 * frac(sin(12.9898 * r + 78.233 * i + 1) * 43758.5453) - 1
+frac(s) = s - floor(s)
+y[r: 0..599] = exp(sin(pi * X[r, 0]) + X[r, 1]^2)
+net(A, B, x) = layer(B, layer(A, x))[:, 0]
+A0[o: 0..0, i: 0..1, m: 0..K-1] = 0.3 * cos(2 * m + 3 * i + 1) / (1 + m)
+B0[o: 0..0, i: 0..0, m: 0..K-1] = 0.3 * cos(3 * m + 1) / (1 + m)
+kan = @[A: [1, 2, K], B: [1, 1, K]] mean((net(A, B, X) - y)^2) + 1e-9 * (sum(A^2) + sum(B^2))
+kan via lbfgs(8000) start A: A0, B: B0
+```
+
+</details>
+
 ### diffusion
 
 | sellab default | handcrafted ([diffusion](https://github.com/tjamescouch/sel/tree/main/examples/diffusion)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'Xin' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/diffusion/diffusion.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Class-conditional denoising diffusion (DDPM) denoiser in pure SEL.
+-- Input x = [noisy_signal (64), time_features (4), class_onehot (4)] (72 dims)
+-- Target y = true Gaussian noise epsilon (64 dims)
+--
+-- Used for both:
+--   1. 8x8 pixel-space sprite diffusion (+, x, box, ring)
+--   2. 32x32 spectral-space (top 8x8 2D DCT coefficients) diffusion
+--
+-- Contributed from a live run (2026-12-17).
+
+Xin : [N, Din]
+Yeps : [N, Dout]
+Dtr = data(Xin, Yeps)
+
+lin(n, m) ? W[m, n], b[m] = \x. W x + b
+res(d) ? W1[d, d], b1[d], W2[d, d], b2[d] = \x. x + W2 relu(W1 x + b1) + b2
+
+net = lin(Din, 128) >> res(128) >> res(128) >> lin(128, Dout)
+
+fit = @ E[(x, y) ~ Dtr] sum((net(x) - y)^2) / Dout
+fit via adam(0.003, 2000) batch 128
+```
+
+</details>
+
 ### stories
 
 | sellab default | handcrafted ([stories](https://github.com/tjamescouch/sel/tree/main/examples/stories)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'Str' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stories/stories.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- A causal transformer language model at TinyStories scale.
+--
+-- Attention is a soft selection: %[j; t] score weights position j by
+-- exp(-score / t), so the causal mask is nothing but a large score on the
+-- future, and one line of binder algebra is a full attention head. The
+-- model -- embeddings, learned positions, three pre-norm attention +
+-- feed-forward blocks, a normed softmax head, about 1.4M parameters -- is
+-- the composition `net`; training is one line, the argmin of the expected
+-- next-character cross-entropy over every window of the stream.
+--
+-- Str (training tokens), Xte / Yte (held-out windows cut from the tail of
+-- the stream, so nothing leaks) and the vocabulary size V come from run.py,
+-- which normalises the corpus to plain ASCII.
+
+L   = 128
+Dtr = windows(Str, L)
+Dte = data(Xte, Yte)
+
+pos = linspace(0, L - 1, L)
+M[i, j] = 1e9 ((pos[j] - pos[i]) > 0)          -- the causal mask is a score
+
+embed(v, d)  ? Em[v, d] = \x. Em[x]
+posenc(n, d) ? P[n, d]  = \xs. xs + P
+
+attn(dm, dk, nh) ? Wq[nh, dk, dm], Wk[nh, dk, dm], Wv[nh, dk, dm], Wo[nh, dm, dk] = \xs. y
+  where q[h, i] = Wq[h] norm(xs[i]),
+        k[h, j] = Wk[h] norm(xs[j]),
+        v[h, j] = Wv[h] norm(xs[j]),
+        y[i] = xs[i] + +[h: 0..nh-1] Wo[h] E[j ~ %[j; sqrt(dk)] (M[i, j] - q[h, i] . k[h, j])] v[h, j]
+
+ffn(dm, dh) ? W1[dh, dm], b1[dh], W2[dm, dh], b2[dm] = map(\x. x + W2 relu(W1 norm(x) + b1) + b2)
+out(dm, v)  ? Wo[v, dm] = map(\x. Wo norm(x))
+
+block(dm) = attn(dm, 48, 4) >> ffn(dm, 4 dm)
+net = embed(V, 192) >> posenc(L, 192) >> block(192) >> block(192) >> block(192) >> out(192, V)
+
+fit = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
+fit via adam(0.001, 350) batch 64 measure 1024
+
+loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+```
+
+</details>
 
 ### modern
 
@@ -244,11 +1330,80 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `fit` -- 'modern0.Em' is the selection's first unknown*  
 *argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
+$$\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+C   = text("markov2.txt")
+V   = vocab(C)
+L   = 12
+DK  = 8
+D   = windows(C, L)
+Dtr = train(D, 0.9)
+Dte = test(D, 0.9)
+
+pos = linspace(0, L - 1, L)
+M[i, j] = 1e9 ((pos[j] - pos[i]) > 0)
+
+freq = exp(-log(10000) linspace(0, (DK - 2) / DK, DK / 2))
+theta[i, m] = pos[i] freq[m]
+rc[i, m] = cos(theta[i, m])
+rs[i, m] = sin(theta[i, m])
+
+rms(x)  = x / sqrt(mean(x^2) + 1e-6)
+silu(x) = x / (1 + exp(-x))
+
+modern(v, dm, dk, ng, nr, dh) ? Em[v, dm], Wqa[ng, nr, dk/2, dm], Wqb[ng, nr, dk/2, dm], Wka[ng, dk/2, dm], Wkb[ng, dk/2, dm], Wv[ng, dk, dm], Wo[ng, nr, dm, dk], W1[dh, dm], W3[dh, dm], W2[dm, dh] = \x. o
+  where e[i] = Em[x[i]],
+        qa[g, r, i] = rc[i] * (Wqa[g, r] rms(e[i])) - rs[i] * (Wqb[g, r] rms(e[i])),
+        qb[g, r, i] = rs[i] * (Wqa[g, r] rms(e[i])) + rc[i] * (Wqb[g, r] rms(e[i])),
+        ka[g, j] = rc[j] * (Wka[g] rms(e[j])) - rs[j] * (Wkb[g] rms(e[j])),
+        kb[g, j] = rs[j] * (Wka[g] rms(e[j])) + rc[j] * (Wkb[g] rms(e[j])),
+        w[g, j] = Wv[g] rms(e[j]),
+        a[i] = e[i] + +[g, r] Wo[g, r] E[j ~ %[j; sqrt(dk)] (M[i, j] - (qa[g, r, i] . ka[g, j] + qb[g, r, i] . kb[g, j]))] w[g, j],
+        f[i] = a[i] + W2 (silu(W1 rms(a[i])) * (W3 rms(a[i]))),
+        o[i] = Em rms(f[i])
+
+net = modern(V, 16, DK, 2, 2, 32)
+
+fit = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
+fit via adam(0.01, 500) batch 32
+
+loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+```
+
+</details>
+
 ### video
 
 | sellab default | handcrafted ([video](https://github.com/tjamescouch/sel/tree/main/examples/video)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'n' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/video/video.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Optical flow as a selection: Horn and Schunck's 1981 energy, verbatim.
+-- The data term wants the flow to explain the next frame's change
+-- (Ix u + Iy v = It is the linearized brightness-constancy equation);
+-- the smoothness term wants the field to vary slowly. Both are means,
+-- so the objective is per-pixel and lam has units.
+
+Ix : [n, n]
+Iy : [n, n]
+It : [n, n]
+
+flow = @[u: [n, n], v: [n, n]]
+         mean((Ix * u + Iy * v - It)^2)
+         + lam * (mean(dr(u)^2) + mean(dc(u)^2) + mean(dr(v)^2) + mean(dc(v)^2))
+  where dr(W)[i: 0..n-1, j: 0..n-1] = W[min(i + 1, n - 1), j] - W[i, j]
+        dc(W)[i: 0..n-1, j: 0..n-1] = W[i, min(j + 1, n - 1)] - W[i, j]
+
+flow via lbfgs
+```
+
+</details>
 
 ### circuit
 
@@ -256,11 +1411,61 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'nf' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/circuit/circuit.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- DC operating point of a diode bridge. SPICE Newton-iterates Kirchhoff's
+-- equations and famously needs rescue heuristics; for voltage-controlled
+-- monotone elements the same point is the argmin of the circuit's
+-- co-content (Millar 1951): each resistor contributes half g (dv)^2, each
+-- diode the integral of Shockley's law -- and that sum is convex, so the
+-- solve carries a certificate where SPICE has folklore.
+
+Br : [mr, nf]
+sr : [mr]
+gr : [mr]
+Bd : [md, nf]
+sd : [md]
+
+bridge = @[v: [nf]] 0.5 * sum(gr * (Br v + sr)^2)
+       + sum(isat * vt * (exp((Bd v + sd) / vt) - 1) - isat * (Bd v + sd))
+
+bridge via lbfgs >> newton
+```
+
+</details>
+
 ### tline
 
 | sellab default | handcrafted ([tline](https://github.com/tjamescouch/sel/tree/main/examples/tline)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: cannot read the integration range in int[r: a..b] pi * r * ('[r] f(r))^2 to give the function unknown its domain: write  | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tline/tline.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- The coax cable's two per-unit-length constants, each its own argmin.
+--
+-- Capacitance is Dirichlet's principle: among all potentials with phi = 1
+-- on the inner conductor (r = a) and 0 on the outer (r = b), the field
+-- minimizes the stored electrostatic energy W = C V^2 / 2, so C = 2 W at
+-- unit voltage (eps = 1, per unit length, the 2 pi r from the area
+-- element):
+cw = @[f: R -> R] int[r: a..b] pi * r * (('[r] f(r))^2)
+  st f(a) = 1, f(b) = 0
+cw via lbfgs >> newton disc f: cheb(16) quad 48
+
+-- Inductance is the magnetostatic dual: the flux function A with unit
+-- flux between the conductors minimizes W = Phi^2 / (2 L), so L = 1 / (2 W)
+-- at unit flux (mu = 1). For a TEM cross-section this is the conjugate
+-- Laplace problem -- for the symmetric coax, literally the same one --
+-- and that coincidence is exactly why L C = mu eps for every TEM line.
+lw = @[f: R -> R] int[r: a..b] pi * r * (('[r] f(r))^2)
+  st f(a) = 1, f(b) = 0
+lw via lbfgs >> newton disc f: cheb(16) quad 48
+```
+
+</details>
 
 ### overdrive
 
@@ -268,11 +1473,103 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'Vin' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/overdrive/overdrive.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- A Tube Screamer-style op-amp overdrive stage, solved whole.
+-- Contributed from a live run (2026-12-17); the periodicity constraint
+-- u(0) = u(1) is ours -- without it the KCL residual is zero along a
+-- whole family of transient trajectories (one per starting voltage),
+-- and the solver returns whichever the start led to, not the steady
+-- state the circuit actually plays.
+--
+-- Topology: inverting op-amp with finite open-loop gain A and soft
+-- supply rails (+/- Vrail), input resistor Rin, and a parallel feedback
+-- network of resistor Rf, capacitor Cf, and antiparallel Shockley
+-- silicon diodes:
+--
+--   i_D(vd) = 2 * Is * sinh(vd / nVt)
+--
+-- Op-amp law (inverting, v+ = 0):  vout = -Vrail * tanh(A * vm / Vrail)
+-- KCL at the inverting node vm, time normalised to one cycle:
+--   (vin - vm)/Rin + (vout - vm)/Rf + i_D(vout - vm)
+--     + Cf * d/dt (vout - vm) = 0
+--
+-- The unknown u(t) = A * vm(t) keeps the problem O(1); the tanh inside
+-- i_diode is a smooth limiter so sinh cannot overflow under Newton.
+
+vin(t) = Vin * sin(2.0 * pi * t)
+i_diode(vd) = 2.0 * Is * sinh(0.95 * tanh(vd / 0.95) / nVt)
+
+overdrive = @[u: R -> R]
+  int[t: 0.0..1.0] (
+    (vin(t) - u(t) / A) / Rin
+    + (vout(t) - u(t) / A) / Rf
+    + i_diode(vout(t) - u(t) / A)
+    + Cf * dvdf(t)
+  )^2
+  st u(0) = u(1)
+  where vout(t) = -Vrail * tanh(u(t) / Vrail)
+        vd(t)   = vout(t) - u(t) / A
+        dvdf(t) = '[t] vd(t)
+
+-- cheb(128): the heavy-clip knee at Vin = 0.5 V needs the extra
+-- resolution to match the ODE steady state to ~2e-5 (same cost)
+overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
+```
+
+</details>
+
 ### schmitt
 
 | sellab default | handcrafted ([schmitt](https://github.com/tjamescouch/sel/tree/main/examples/schmitt)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'beta_s' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schmitt/schmitt.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- A plain inverting gate vs an inverting Schmitt trigger, on one slow
+-- noisy ramp. Contributed from a live run (2026-12-17); the staged
+-- solve (seed the bistable trigger with the plain gate's solution) is
+-- ours -- from a cold start the trigger's least-squares landscape has
+-- local minima with the wrong switch times, which is what the
+-- contributed NOT-CONVERGED run had found.
+--
+-- Plain NOT gate (beta = 0): one threshold at Vref, so input noise
+-- near the threshold makes the output bounce.
+--   tau v' + v = Vdd/2 (1 + tanh(G (Vref - vin)))
+--
+-- Schmitt trigger (beta > 0): positive feedback moves the reference
+-- with the output, splitting the threshold into VT+ and VT-:
+--   v+ = (1 - beta) Vref + beta v
+--   tau v' + v = Vdd/2 (1 + tanh(G (v+ - vin)))
+--
+-- v(t) = Vdd + t h(t) builds in the initial state v(0) = Vdd.
+
+ramp(t)  = 0.25 + 2.8 * (1.0 - sqrt((2.0 * t - 1.0)^2 + 0.004))
+noise(t) = 0.14 * sin(2.0 * pi * 15.0 * t) + 0.09 * sin(2.0 * pi * 23.0 * t + 0.7)
+vin(t)   = ramp(t) + noise(t)
+
+gate_res(h, beta) =
+  int[t: 0.0..1.0] (tau * vp(t) + v(t) - target(t))^2
+  where v(t)      = Vdd + t * h(t)
+        vp(t)     = '[t] v(t)
+        vplus(t)  = (1.0 - beta) * Vref + beta * v(t)
+        target(t) = Vdd * 0.5 * (1.0 + tanh(G * (vplus(t) - vin(t))))
+
+plain   = @[h: R -> R] gate_res(h, 0.0)
+schmitt = @[h: R -> R] gate_res(h, beta_s)
+
+-- cheb(256): the gate's tau = 0.014 edges sit mid-domain, where the
+-- Chebyshev points are sparsest; 128 converges too (review F53) but its
+-- waveform is 0.064 V from scipy, outside the 0.05 V check, with ~70x
+-- the residual -- accuracy, not convergence, is the reason for 256
+plain   via lbfgs(1500) >> newton disc h: cheb(256) quad 640
+schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
+```
+
+</details>
 
 ### pll
 
@@ -280,11 +1577,67 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'k0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pll/pll.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- A phase-locked loop: the oscillator phase ph chases a drifting input
+-- phase through a noisy observation, om learning the frequency. The
+-- detector sin(e) is the negative gradient of 1 - cos(e), so the
+-- proportional path is online gradient descent on phase mismatch with
+-- kp as the learning rate; tuning (kp, ki) differentiates through the
+-- whole loop, lock-in included. nz (noise) and k0 (starts) are data.
+T = 400
+th[t: 0..T] = 0.8 + 0.05 * t
+
+e(kp, ki) = err
+  where ph[t: 0..T] = ph[t-1] + om[t-1] + kp * sin(th[t-1] + nz[t-1] - ph[t-1])
+        om[t: 0..T] = om[t-1] + ki * sin(th[t-1] + nz[t-1] - ph[t-1])
+        ph[0] = 0
+        om[0] = 0
+        err[t] = th[t] - ph[t]
+
+tune = @[k: [2] >= 0] (+[t] e(k[0], k[1])[t]^2) / T
+tune via lbfgs start k: k0
+```
+
+</details>
+
 ### lqr
 
 | sellab default | handcrafted ([lqr](https://github.com/tjamescouch/sel/tree/main/examples/lqr)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: int() argument must be a string, a bytes-like object or a real number, not 'Builtin' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/lqr/lqr.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Finite-horizon LQR on a double integrator: position p, velocity v,
+-- controllable acceleration u. Move to the origin, paying for state error
+-- and control effort:
+--
+--   min over u[0..H-1] of  sum_t (x[t+1]' Q x[t+1] + u[t]' R u[t])
+--                          + x[H]' Qf x[H]
+--   with x[t+1] = A x[t] + B u[t], x[0] = x0.
+--
+-- The only decision variable is the control sequence: the trajectory is
+-- the recurrence, so every candidate u is dynamically feasible by
+-- construction (single shooting). The classic solution is the backward
+-- Riccati recursion -- dynamic programming -- and reference.py runs it
+-- independently; the argmin must land on the same controls.
+--
+-- The stage cost reads the successor state x[t+1] (the states the
+-- controls can influence), which is also what lets the offsets infer
+-- every index range from the data.
+lqr = @[u: [H, 1]]
+  (+[t] (x[t+1] . (Q x[t+1]) + u[t] . (R u[t]))) + x[H] . (Qf x[H])
+  where x[t: 0..H] = A x[t-1] + B u[t-1], x[0] = x0
+
+-- The objective is a strictly convex quadratic in u, so newton's first
+-- step solves it: two iterations, the second to see the gradient vanish.
+lqr via newton
+```
+
+</details>
 
 ### bec
 
@@ -292,11 +1645,78 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'g' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bec/bec.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- A rotating Bose-Einstein condensate: the Abrikosov vortex lattice.
+--
+-- Minimise the Gross-Pitaevskii energy in the rotating frame over a complex
+-- order parameter psi = u + i v -- kinetic energy, harmonic trap, repulsive
+-- self-interaction, and the rotation term -omega psi* Lz psi -- subject to
+-- unit L2 norm. Nothing in the objective names a vortex, but the count is
+-- the seed's: the start used by run.py imprints eight quantised windings,
+-- and the minimiser relaxes them into the lattice (F46).
+--
+-- The box must hold the whole cloud: at omega = 0.88 the Thomas-Fermi
+-- radius is ~4.6, so the domain is [-6, 6]^2 and run.py checks the
+-- density at the walls is ~0 -- a smaller box squeezes the lattice into
+-- a square artifact (this example once shipped that way).
+
+bec = @[u: (R, R) -> R, v: (R, R) -> R]
+  int[x: -6..6, y: -6..6] (
+    0.5 * (dx(u)(x, y)^2 + dy(u)(x, y)^2 + dx(v)(x, y)^2 + dy(v)(x, y)^2)
+    + 0.5 * (x^2 + y^2) * (u(x, y)^2 + v(x, y)^2)
+    + 0.5 * g * (u(x, y)^2 + v(x, y)^2)^2
+    - omega * (u(x, y) * (x * dy(v)(x, y) - y * dx(v)(x, y))
+               - v(x, y) * (x * dy(u)(x, y) - y * dx(u)(x, y)))
+  )
+  st int[x: -6..6, y: -6..6] (u(x, y)^2 + v(x, y)^2) = 1
+
+bec via lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 50
+```
+
+</details>
+
 ### codec
 
 | sellab default | handcrafted ([codec](https://github.com/tjamescouch/sel/tree/main/examples/codec)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'X' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/codec/codec.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- A tiny image codec: a VAE trained on the 32x32 patches of one image, so
+-- the whole model is part of the compressed file, tuned to that image.
+--
+-- The ELBO is four lines. Each training row pairs a centred patch x with a
+-- fixed noise vector e (the sample-average approximation the runtime uses
+-- everywhere), so the reparameterised z = mu + sd * e is deterministic and
+-- any solver applies; KL(N, N) is the closed form.
+--
+-- Data: patches X [R, D] (mean removed), noise Ns [R, K], observation
+-- variance s2 (the rate-distortion knob: recon error is weighed 1/(2 s2)
+-- against the KL).
+
+X : [R, D]
+Ns : [R, K]
+Dtr = data(X, Ns)
+
+enc(d, h, k2) ? W1[h, d], b1[h], W2[k2, h], b2[k2] = \x. W2 tanh(W1 x + b1) + b2
+dec(k, h, d) ? V1[h, k], c1[h], V2[d, h], c2[d] = \z. V2 tanh(V1 z + c1) + c2
+f = enc(D, Hh, 2 K)
+g = dec(K, Hh, D)
+
+elbo = @ E[(x, e) ~ Dtr] (sum((g(z) - x)^2) / (2 s2)
+                          + +[i: 0..K-1] KL(N(mu[i], sd[i]), N(0, 1)))
+  where u = f(x)
+        mu = u[0..K-1]
+        sd = exp(u[K..2 K - 1] / 2)
+        z = mu + sd * e
+elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
+```
+
+</details>
 
 ### transformer
 
@@ -307,17 +1727,169 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
 *argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
+$$\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- A small causal transformer language model.
+--
+-- The corpus (make_data.py) is an order-2 Markov chain over "abcd": the next
+-- character is decided (90%) by the character TWO positions back. One token
+-- of context is then worthless -- the best any bigram model can do is ln 4 --
+-- so the held-out loss is a proof about the architecture: beating the bigram
+-- optimum means attention reaches back, and NOT beating the order-2 oracle
+-- means the causal mask leaks nothing, because the targets sit inside the
+-- input window.
+--
+-- The causal mask needs no special feature. A soft selection weights outcome
+-- j by exp(-score/t), so adding 1e9 to every future position's score removes
+-- it exactly.
+
+C   = text("markov2.txt")
+V   = vocab(C)
+L   = 12
+D   = windows(C, L)
+Dtr = train(D, 0.9)
+Dte = test(D, 0.9)
+
+pos = linspace(0, L - 1, L)
+M[i, j] = 1e9 ((pos[j] - pos[i]) > 0)     -- the causal mask
+
+embed(v, d)  ? Em[v, d] = \x. Em[x]
+posenc(n, d) ? P[n, d]  = \xs. xs + P
+
+attn(dm, dk) ? Wq[dk, dm], Wk[dk, dm], Wv[dm, dm] = \xs. y
+  where y[i] = xs[i] + E[j ~ %[j; sqrt(dk)] (M[i, j] - (Wq xs[i]) . (Wk xs[j]))] (Wv xs[j])
+
+ffn(dm, dh) ? W1[dh, dm], b1[dh], W2[dm, dh], b2[dm] = map(\x. x + W2 relu(W1 x + b1) + b2)
+
+out(dm, v) ? Wo[v, dm] = map(\x. Wo norm(x))
+
+net = embed(V, 16) >> posenc(L, 16) >> attn(16, 8) >> ffn(16, 32) >> out(16, V)
+
+fit = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
+fit via adam(0.01, 500) batch 32
+
+loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+```
+
+</details>
+
 ### grpo
 
 | sellab default | handcrafted ([grpo](https://github.com/tjamescouch/sel/tree/main/examples/grpo)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'W0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/grpo/grpo.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- GRPO on a sparse-reward contextual bandit: each prompt c has one correct answer.
+-- r[c, a] is 1 for the correct answer and 0 otherwise.
+
+pi(W, c)      = %[a] -W[c, a]                       -- the policy: a softmax over answers
+logp(W, c, a) = log pi(W, c) a
+
+-- the clipped surrogate for one group of G answers to prompt c, sampled from the old policy Wo
+surrogate(W, Wo, c) = +[g] min(rho[g] A[g], clip(rho[g], 1 - e, 1 + e) A[g]) / G
+  where s      = draw(pi(Wo, c), G)
+        R[g]   = r[c, s[g]]
+        A[g]   = (R[g] - mean(R)) / (std(R) + 1e-6)
+        rho[g] = exp(logp(W, c, s[g]) - logp(Wo, c, s[g]))
+
+kl(W, c)  = E[a ~ pi(W, c)] (logp(W, c, a) - logp(W0, c, a))
+
+-- the GRPO iteration: each policy maximises the surrogate built from the previous one
+prompts   = data(cs)
+th[k]     = @+[W: [C, K]] E[c ~ prompts] surrogate(W, th[k-1], c) - b kl(W, c)
+th[0]     = W0
+th via adam(0.05, 4) iterations 40
+
+-- how well each iterate does: expected reward over prompts, computed exactly
+score(W)  = E[c ~ prompts] E[a ~ pi(W, c)] r[c, a]
+curve[k]  = score(th[k])
+```
+
+</details>
+
 ### zoo
 
 | sellab default | handcrafted ([zoo](https://github.com/tjamescouch/sel/tree/main/examples/zoo)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'zoo_C' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/zoo/zoo.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- The policy-gradient family on the same testbed. Each method is an
+-- iterated selection: step k maximises a surrogate built from G answers
+-- sampled from the previous iterate, minus a KL penalty to the reference --
+-- and the methods differ ONLY in the advantage line. `oracle` maximises
+-- the exact expected reward (no sampling): the ceiling.
+
+pi(W, c)      = %[a] -W[c, a]
+logp(W, c, a) = log pi(W, c) a
+
+prompts = data(zoo_cs)
+score(W) = E[c ~ prompts] E[a ~ pi(W, c)] zoo_r[c, a]
+kl(W, c) = E[a ~ pi(W, c)] (logp(W, c, a) - logp(zoo_W0, c, a))
+
+G   = 16
+e   = 0.2
+bkl = 0.03
+
+-- REINFORCE: raw score-function surrogate, no baseline
+surRF(W, Wo, c) = +[g] logp(W, c, s[g]) R[g] / G
+  where s    = draw(pi(Wo, c), G)
+        R[g] = zoo_r[c, s[g]]
+
+thRF[k] = @+[W: [zoo_C, zoo_K]] E[c ~ prompts] surRF(W, thRF[k-1], c) - bkl kl(W, c)
+thRF[0] = zoo_W0
+thRF via adam(0.1, 4) iterations 15
+curveRF[k] = score(thRF[k])
+
+-- RLOO: leave-one-out baseline
+surLO(W, Wo, c) = +[g] logp(W, c, s[g]) (R[g] - (tot - R[g]) / (G - 1)) / G
+  where s    = draw(pi(Wo, c), G)
+        R[g] = zoo_r[c, s[g]]
+        tot  = +[h] R[h]
+
+thLO[k] = @+[W: [zoo_C, zoo_K]] E[c ~ prompts] surLO(W, thLO[k-1], c) - bkl kl(W, c)
+thLO[0] = zoo_W0
+thLO via adam(0.1, 4) iterations 15
+curveLO[k] = score(thLO[k])
+
+-- GRPO: clipped ratio, group-normalised advantage
+surGR(W, Wo, c) = +[g] min(rho[g] A[g], clip(rho[g], 1 - e, 1 + e) A[g]) / G
+  where s      = draw(pi(Wo, c), G)
+        R[g]   = zoo_r[c, s[g]]
+        A[g]   = (R[g] - mean(R)) / (std(R) + 1e-6)
+        rho[g] = exp(logp(W, c, s[g]) - logp(Wo, c, s[g]))
+
+thGR[k] = @+[W: [zoo_C, zoo_K]] E[c ~ prompts] surGR(W, thGR[k-1], c) - bkl kl(W, c)
+thGR[0] = zoo_W0
+thGR via adam(0.1, 4) iterations 15
+curveGR[k] = score(thGR[k])
+
+-- Dr. GRPO: mean-centred advantage, no std division (the one-line edit)
+surDR(W, Wo, c) = +[g] min(rho[g] A[g], clip(rho[g], 1 - e, 1 + e) A[g]) / G
+  where s      = draw(pi(Wo, c), G)
+        R[g]   = zoo_r[c, s[g]]
+        A[g]   = R[g] - mean(R)
+        rho[g] = exp(logp(W, c, s[g]) - logp(Wo, c, s[g]))
+
+thDR[k] = @+[W: [zoo_C, zoo_K]] E[c ~ prompts] surDR(W, thDR[k-1], c) - bkl kl(W, c)
+thDR[0] = zoo_W0
+thDR via adam(0.1, 4) iterations 15
+curveDR[k] = score(thDR[k])
+
+-- the exact-expectation ceiling: no sampling at all
+oracle = @+[W: [zoo_C, zoo_K]] E[c ~ prompts] (E[a ~ pi(W, c)] zoo_r[c, a]) - bkl kl(W, c)
+oracle via adam(0.1, 120)
+```
+
+</details>
 
 ### hello
 
@@ -328,6 +1900,31 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *default chose `fit` -- 'bigram0.Wt' is the only drawable value in the witness*  
 *argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
 
+$$\min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)$$
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Hello, world: a next-character model of Shakespeare.
+-- The corpus downloads once (to ~/.cache/sel) and is cached.
+
+C     = corpus("tinyshakespeare")         -- 1.1M characters, 65 distinct
+V     = vocab(C)
+D     = windows(C, 1)                      -- (x, y): each character and the one after it
+Dtr   = train(D, 0.9)
+Dte   = test(D, 0.9)
+
+bigram(v) ? Wt[v, v] = \c. Wt[c]          -- logits for the next character, given this one
+model = bigram(V)
+
+fit   = @ E[(x, y) ~ Dtr] xent(model x, y)
+fit   via adam(0.05, 3000) batch 1024
+
+loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per character
+```
+
+</details>
+
 ## Solvers and machinery
 
 ### optimizers
@@ -336,9 +1933,70 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'p0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/optimizers/optimizers.png" width="420"> |
 
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- Three optimizers written in SEL, raced down the Rosenbrock valley.
+--
+-- A step rule is an ordinary function (x, g, state...) -> (x', state'...);
+-- `via rule(mom) steps 500` hands it the optimizer's seat, and the runtime
+-- keeps the gradient, the scan and the witness. The same updates written as
+-- explicit-range recurrences give the full trajectories for the picture --
+-- and a check: the rule machinery and the hand-written recurrence must land
+-- on the same point exactly.
+
+lo(p) = (1 - p[0])^2 + 100 (p[1] - p[0]^2)^2
+g(p)  = '[p] lo(p)
+
+gd(x, gr)     = x - 0.0015 gr
+mom(x, gr, m) = (x - 0.0015 (0.95 m + gr), 0.95 m + gr)
+sgn(x, gr, m) = (x - 0.01 sign(0.9 m + gr), 0.9 m + gr)
+
+fit = @[p: [2]] lo(p)
+fit via rule(mom) steps 500 start p: p0
+
+-- the same updates as recurrences: the trajectories
+xg[k: 0..500] = xg[k-1] - 0.0015 g(xg[k-1])
+xg[0] = p0
+
+xm[k: 0..500] = xm[k-1] - 0.0015 (0.95 mm[k-1] + g(xm[k-1]))
+mm[k: 0..500] = 0.95 mm[k-1] + g(xm[k-1])
+xm[0] = p0
+mm[0] = [0.0, 0.0]
+
+xs[k: 0..500] = xs[k-1] - 0.01 sign(0.9 ms[k-1] + g(xs[k-1]))
+ms[k: 0..500] = 0.9 ms[k-1] + g(xs[k-1])
+xs[0] = p0
+ms[0] = [0.0, 0.0]
+```
+
+</details>
+
 ### bilevel
 
 | sellab default | handcrafted ([bilevel](https://github.com/tjamescouch/sel/tree/main/examples/bilevel)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'yva' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bilevel/bilevel.png" width="420"> |
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- A hyperparameter tuned through an inner solve.
+--
+-- The inner selection is ridge regression at penalty l; the outer selection
+-- picks l to minimise validation error, differentiating through the inner
+-- solution. The inner problem has a closed form,
+--
+--     w*(l) = (Xtr' Xtr + l I)^-1 Xtr' ytr,
+--
+-- so the whole pipeline can be cross-checked against plain linear algebra.
+
+R(l) = @[w: [d]] ||ytr - Xtr w||^2 + l ||w||^2
+R via newton
+
+tune = @[l >= 0] ||yva - Xva R(l)||^2
+tune via lbfgs
+```
+
+</details>
 
