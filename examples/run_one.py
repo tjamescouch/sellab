@@ -107,6 +107,10 @@ def main():
                 w2, t2, fig2, e2 = None, None, None, str(e).splitlines()[0][:120]
             if w2 is not None and (w is None or (w2.converged and not w.converged)):
                 w, target, fig, err, row["use"] = w2, t2, fig2, e2, True
+            elif w is None and fig is None and fig2 is not None:
+                # no witness either way, but the :use session's fence
+                # directives drew (grpo's evaluated ladder)
+                fig, row["use"] = fig2, True
             elif w is None and e2:
                 err = f"even with :use {name}: {e2}"
     if w is None and fig is not None and plot_lines:

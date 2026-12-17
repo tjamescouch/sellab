@@ -335,12 +335,13 @@
   },
   {
    "name": "diffusion",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: even with :use diffusion: unknown name 'lin'",
-   "file": "ddpm.sel"
+   "status": "ok",
+   "target": "fit",
+   "kind": "heatmap",
+   "evidence": "argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)",
+   "why": "'lin0.W' is the selection's first unknown",
+   "file": "ddpm.sel",
+   "use": true
   },
   {
    "name": "stories",
@@ -353,11 +354,11 @@
   },
   {
    "name": "modern",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'modern'",
+   "status": "ok",
+   "target": "fit",
+   "kind": "heatmap",
+   "evidence": "argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)",
+   "why": "'modern0.Em' is the selection's first unknown",
    "file": "modern.sel"
   },
   {
@@ -411,21 +412,29 @@
    "name": "pll",
    "status": "ok",
    "target": "tune",
-   "kind": "line",
+   "kind": "plot",
    "evidence": "argmin tune: objective 0.0399526 via lbfgs, converged",
-   "why": "'k' is the only drawable value in the witness",
+   "why": "the :plot line in the fence drew it",
    "file": "pll.sel",
-   "use": true
+   "use": true,
+   "plots": [
+    ":plot e(k[0], k[1])"
+   ]
   },
   {
    "name": "lqr",
    "status": "ok",
    "target": "lqr",
-   "kind": "line",
+   "kind": "plot",
    "evidence": "argmin lqr: objective 69.2179 via newton, converged",
-   "why": "'u' is the only drawable value in the witness",
+   "why": "the :plot line in the fence drew it",
    "file": "lqr.sel",
-   "use": true
+   "use": true,
+   "plots": [
+    "traj[t: 0..H] = A traj[t-1] + B u[t-1]",
+    "traj[0] = x0",
+    ":plot traj"
+   ]
   },
   {
    "name": "bec",
@@ -448,47 +457,53 @@
   },
   {
    "name": "codec",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: even with :use codec: unknown name 'dec'",
-   "file": "codec.sel"
+   "status": "ok",
+   "target": "elbo",
+   "kind": "heatmap",
+   "evidence": "argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)",
+   "why": "'enc0.W2' is the selection's first unknown",
+   "file": "codec.sel",
+   "use": true
   },
   {
    "name": "transformer",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'embed'",
+   "status": "ok",
+   "target": "fit",
+   "kind": "heatmap",
+   "evidence": "argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)",
+   "why": "'embed0.Em' is the selection's first unknown",
    "file": "transformer.sel"
   },
   {
    "name": "grpo",
-   "status": "needs-driver",
+   "status": "ok",
    "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: even with :use grpo: list index out of range",
-   "file": "grpo.sel"
+   "kind": "plot",
+   "evidence": "evaluated; a fixed-budget ladder gives no convergence verdict",
+   "why": "the :plot line in the fence evaluated it",
+   "file": "grpo.sel",
+   "use": true,
+   "plots": [
+    ":plot curve"
+   ]
   },
   {
    "name": "zoo",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: even with :use zoo: list index out of range",
-   "file": "policy_gradient.sel"
+   "status": "ok",
+   "target": "oracle",
+   "kind": "heatmap",
+   "evidence": "argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)",
+   "why": "'W' is the only drawable value in the witness",
+   "file": "policy_gradient.sel",
+   "use": true
   },
   {
    "name": "hello",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'bigram'",
+   "status": "ok",
+   "target": "fit",
+   "kind": "heatmap",
+   "evidence": "argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)",
+   "why": "'bigram0.Wt' is the only drawable value in the witness",
    "file": "shakespeare.sel"
   },
   {
@@ -503,12 +518,13 @@
   },
   {
    "name": "bilevel",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: even with :use bilevel: list index out of range",
-   "file": "hypertune.sel"
+   "status": "ok",
+   "target": "tune",
+   "kind": "text",
+   "evidence": "argmin tune: objective 149.748 via lbfgs, converged",
+   "why": "'l' is the only drawable value in the witness",
+   "file": "hypertune.sel",
+   "use": true
   }
  ]
 }

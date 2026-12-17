@@ -6,7 +6,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are paste-ready, no prompts to strip; a leading `:use` line binds the example's data through sellab's dataloader registry. Where the row draws, that paste is all it took.
 
-42 of 52 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+50 of 52 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -1611,11 +1611,15 @@ kan via lbfgs(8000) start A: A0, B: B0
 
 | sellab default | handcrafted ([diffusion](https://github.com/tjamescouch/sel/tree/main/examples/diffusion)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: even with :use diffusion: unknown name 'lin' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/diffusion/diffusion.png" width="420"> |
+| <img src="images/diffusion.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/diffusion/diffusion.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `fit` -- 'lin0.W' is the selection's first unknown*  
+*argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use diffusion
 -- Class-conditional denoising diffusion (DDPM) denoiser in pure SEL.
 -- Input x = [noisy_signal (64), time_features (4), class_onehot (4)] (72 dims)
 -- Target y = true Gaussian noise epsilon (64 dims)
@@ -1698,11 +1702,14 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 | sellab default | handcrafted ([modern](https://github.com/tjamescouch/sel/tree/main/examples/modern)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'modern' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/modern/modern.png" width="420"> |
+| <img src="images/modern.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/modern/modern.png" width="420"> |
+
+*default chose `fit` -- 'modern0.Em' is the selection's first unknown*  
+*argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
 $$\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)$$
 
-<details><summary>the program (needs its driver's data today)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 C   = text("markov2.txt")
@@ -1985,7 +1992,7 @@ schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 |---|---|
 | <img src="images/pll.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pll/pll.png" width="420"> |
 
-*default chose `tune` -- 'k' is the only drawable value in the witness*  
+*solved `tune`, then the `:plot` line at the fence's end drew this*  
 *argmin tune: objective 0.0399526 via lbfgs, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -2010,6 +2017,7 @@ e(kp, ki) = err
 
 tune = @[k: [2] >= 0] (+[t] e(k[0], k[1])[t]^2) / T
 tune via lbfgs start k: k0
+:plot e(k[0], k[1])
 ```
 
 </details>
@@ -2020,7 +2028,7 @@ tune via lbfgs start k: k0
 |---|---|
 | <img src="images/lqr.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/lqr/lqr.png" width="420"> |
 
-*default chose `lqr` -- 'u' is the only drawable value in the witness*  
+*solved `lqr`, then the `:plot` line at the fence's end drew this*  
 *argmin lqr: objective 69.2179 via newton, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -2051,6 +2059,9 @@ lqr = @[u: [H, 1]]
 -- The objective is a strictly convex quadratic in u, so newton's first
 -- step solves it: two iterations, the second to see the gradient vanish.
 lqr via newton
+traj[t: 0..H] = A traj[t-1] + B u[t-1]
+traj[0] = x0
+:plot traj
 ```
 
 </details>
@@ -2108,11 +2119,15 @@ bec
 
 | sellab default | handcrafted ([codec](https://github.com/tjamescouch/sel/tree/main/examples/codec)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: even with :use codec: unknown name 'dec' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/codec/codec.png" width="420"> |
+| <img src="images/codec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/codec/codec.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `elbo` -- 'enc0.W2' is the selection's first unknown*  
+*argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use codec
 -- A tiny image codec: a VAE trained on the 32x32 patches of one image, so
 -- the whole model is part of the compressed file, tuned to that image.
 --
@@ -2149,11 +2164,14 @@ elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
 
 | sellab default | handcrafted ([transformer](https://github.com/tjamescouch/sel/tree/main/examples/transformer)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'embed' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transformer/transformer.png" width="420"> |
+| <img src="images/transformer.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transformer/transformer.png" width="420"> |
+
+*default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
+*argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
 $$\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)$$
 
-<details><summary>the program (needs its driver's data today)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 -- A small causal transformer language model.
@@ -2204,11 +2222,15 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 | sellab default | handcrafted ([grpo](https://github.com/tjamescouch/sel/tree/main/examples/grpo)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: even with :use grpo: list index out of range | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/grpo/grpo.png" width="420"> |
+| <img src="images/grpo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/grpo/grpo.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*no selection to solve: the `:plot` line at the fence's end evaluated the program*  
+*evaluated; a fixed-budget ladder gives no convergence verdict*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use grpo
 -- GRPO on a sparse-reward contextual bandit: each prompt c has one correct answer.
 -- r[c, a] is 1 for the correct answer and 0 otherwise.
 
@@ -2233,6 +2255,7 @@ th via adam(0.05, 4) iterations 40
 -- how well each iterate does: expected reward over prompts, computed exactly
 score(W)  = E[c ~ prompts] E[a ~ pi(W, c)] r[c, a]
 curve[k]  = score(th[k])
+:plot curve
 ```
 
 </details>
@@ -2241,11 +2264,15 @@ curve[k]  = score(th[k])
 
 | sellab default | handcrafted ([zoo](https://github.com/tjamescouch/sel/tree/main/examples/zoo)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: even with :use zoo: list index out of range | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/zoo/zoo.png" width="420"> |
+| <img src="images/zoo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/zoo/zoo.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `oracle` -- 'W' is the only drawable value in the witness*  
+*argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use zoo
 -- The policy-gradient family on the same testbed. Each method is an
 -- iterated selection: step k maximises a surrogate built from G answers
 -- sampled from the previous iterate, minus a KL penalty to the reference --
@@ -2319,11 +2346,14 @@ oracle via adam(0.1, 120)
 
 | sellab default | handcrafted ([hello](https://github.com/tjamescouch/sel/tree/main/examples/hello)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'bigram' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hello/hello.png" width="420"> |
+| <img src="images/hello.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hello/hello.png" width="420"> |
+
+*default chose `fit` -- 'bigram0.Wt' is the only drawable value in the witness*  
+*argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
 
 $$\min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)$$
 
-<details><summary>the program (needs its driver's data today)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 -- Hello, world: a next-character model of Shakespeare.
@@ -2401,11 +2431,15 @@ ms[0] = [0.0, 0.0]
 
 | sellab default | handcrafted ([bilevel](https://github.com/tjamescouch/sel/tree/main/examples/bilevel)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: even with :use bilevel: list index out of range | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bilevel/bilevel.png" width="420"> |
+| <img src="images/bilevel.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bilevel/bilevel.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `tune` -- 'l' is the only drawable value in the witness*  
+*argmin tune: objective 149.748 via lbfgs, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use bilevel
 -- A hyperparameter tuned through an inner solve.
 --
 -- The inner selection is ridge regression at penalty l; the outer selection
