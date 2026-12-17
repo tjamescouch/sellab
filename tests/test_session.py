@@ -170,3 +170,30 @@ def test_the_compilation_cache_is_on_by_default():
         capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert "xla" in out.stdout
+
+
+def test_define_splits_a_pasted_def_and_via_pair():
+    # field report (17 Dec 2026): one define() call holding both the
+    # selection and its via line left set_start unable to find the via
+    # line, so a function start was evaluated as a scalar and refused
+    # by shape. define() now splits top-level statements.
+    s = Session()
+    s.define("""ac = @[u: R -> R] int[x: 0..1] (u(x)^2 - u(x))
+ac via lbfgs disc u: cheb(8) quad 16""")
+    s.set_start("u", "0.5")
+    w = s.run("ac")
+    assert w.converged
+    assert abs(float(w.objective) - (-0.25)) < 1e-8
+
+
+def test_define_does_not_split_inside_brackets_or_where():
+    s = Session()
+    s.define("""A = [[1.0, 2.0],
+[3.0, 4.0]]""")
+    assert float(s.eval("A[1, 0]")) == 3.0
+    s2 = Session()
+    s2.define("""route = @[h: R -> R]
+  int[x: 0.0..1.0] (h(x)^2 + (h(x) - 1.0)^2)
+  where y(x) = x * h(x)""")
+    s2.define("route via lbfgs disc h: cheb(6) quad 12")
+    assert s2.run("route").converged

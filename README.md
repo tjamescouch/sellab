@@ -71,6 +71,11 @@ Evidence stays visible: every title carries the objective value and the
 convergence status, and NOT converged is unmissable. The verdict is
 stated in the witness's own units.
 
+Sampling a solved field yourself? Pass `grid=True`: `w.fn("u",
+grid=True)(GX, GY)` evaluates a whole meshgrid in one call,
+where-helpers included. A Python loop over `w.fn("u")(x, y)` re-enters
+the runtime per point and is about 100x slower.
+
 ## sellab (the REPL)
 
 - **Redefining a name replaces it.** The session keeps one definition

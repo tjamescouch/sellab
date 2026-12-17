@@ -28,6 +28,31 @@ _NAME = re.compile(r"^\s*([A-Za-z_][A-Za-z_0-9]*)")
 _INDEXED = re.compile(r"^\s*([A-Za-z_]\w*)\s*\[([^\]]*)\]")
 
 
+def _split_statements(block: str) -> list[str]:
+    """Split a block into top-level sel statements. A statement starts
+    at a column-0 nonblank line outside any bracket; indented lines
+    (where clauses, continuations) and bracket-open continuations stay
+    with the statement above. A single statement comes back whole."""
+    chunks, cur, depth = [], [], 0
+    for line in block.split("\n"):
+        starts = (line and not line[0].isspace() and depth == 0
+                  and not re.match(r"where\b", line))
+        if starts and cur:
+            chunks.append("\n".join(cur))
+            cur = []
+        cur.append(line)
+        code = line.split("--", 1)[0]       # brackets in comments don't count
+        for ch in code:
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth = max(0, depth - 1)
+    if cur:
+        chunks.append("\n".join(cur))
+    # drop leading/trailing all-blank chunks
+    return [c for c in chunks if c.strip()]
+
+
 def stmt_key(block: str) -> tuple[str, str]:
     """(kind, name) for a top-level sel statement block: h0 = ... is
     ('def', 'h0'); h0 via newton ... is ('via', 'h0'); f(x) = ... is
@@ -215,9 +240,18 @@ class Session:
         """Add or replace one top-level statement. Replacement keeps the
         original position, so later definitions still see it. A block
         that starts with `where` attaches to the definition above it,
-        as in a sel file."""
+        as in a sel file. A block holding several top-level statements
+        (a def and its via line pasted together) is split and each is
+        defined in turn, so set_start can still find the via line;
+        the last statement's key is returned."""
         if re.match(r"\s*where\b", block):
             return self._attach_where(block)
+        chunks = _split_statements(block)
+        if len(chunks) > 1:
+            key = None
+            for c in chunks:
+                key = self.define(c)
+            return key
         key = stmt_key(block)
         if key[0] == "def":
             # a scalar V replaces the whole indexed family V[...], and an

@@ -11,6 +11,13 @@ on verified API, not on hope. Each line was exercised in a live session.
   solved unknown, where-helpers included: for soapfilm-shaped programs
   `w.fn("u")` is the surface the gallery draws. This is the subject
   lookup for describe. Signature `(name, grid=False)`.
+- **Always pass `grid=True` to sample a field** — `w.fn("u",
+  grid=True)(GX, GY)` takes meshgrid arrays and evaluates the whole
+  grid in one traced call, where-helpers included. A Python loop over
+  `w.fn("u")(x, y)` re-enters the runtime per point and is ~100x
+  slower (a field report measured 115 s for a 36x36 loop vs 7.7 s for
+  three full 80x80 solves through `grid=True`). Pointwise is for a
+  point, grid is for a picture.
 - `w["v"]` — a BoundFn wrapping the solved function; `.fn` is the
   inner ChebFn with `.a`, `.b` (1D domain) and `.slot`; coefficients at
   `.coefficients`. 2D unknowns wrap ChebNFn with `.domains`.
