@@ -15,6 +15,27 @@ Two packages, one repo:
 sel's syntax stays untouched: sellab is a tool over the language, not an
 extension of it.
 
+Seven lines at the prompt and a rotating Bose-Einstein condensate
+nucleates its vortex lattice:
+
+```
+sel> :data omega=0.88
+sel> :data g=80.0
+sel> :load path/to/sel/examples/bec/bec.sel
+sel> :start u = 0.4 * exp(-(x^2 + y^2) / 3.5) * (1 + 0.15 * x - 0.10 * y^2)
+sel> :start v = 0.4 * exp(-(x^2 + y^2) / 3.5) * (0.20 * y + 0.10 * (x^2 - y^2))
+sel> bec                       -- ~10 s
+sel> :plot u(x, y)^2 + v(x, y)^2 ; x=-3.5..3.5, y=-3.5..3.5
+```
+
+<img src="docs/bec.png" width="560" alt="Rotating BEC density with eight quantized vortex cores; the title carries the energy, the convergence verdict, and the re-measured unit norm">
+
+The title is the evidence: the energy, the solver's verdict, and the
+norm re-measured by trapezoid against the unit-norm constraint. Every
+claim in this picture is pinned by `tests/test_hero.py`, which drives
+these exact lines through the REPL and asserts the norm and the vortex
+cores.
+
 ## selplot
 
 ```python
@@ -89,20 +110,26 @@ sel> area                      -- re-solves, the new film appears
 sel> :save film.png
 ```
 
-Or a rotating Bose-Einstein condensate, inline -- the vortex lattice
-nucleates on its own, and the `:start` expressions are projected onto
-the unknown's own Chebyshev basis (degrees from the via line, domain
-from the integral), because zero is a saddle of this energy:
+The BEC on the front page runs the same way; `:start` expressions are
+projected onto the unknown's own Chebyshev basis (degrees from the via
+line, domain from the integral), because zero is a saddle of that
+energy.
 
-```
-sel> :data omega=0.88
-sel> :data g=80.0
-sel> :load path/to/sel/examples/bec/bec.sel
-sel> :start u = 0.4 * exp(-(x^2 + y^2) / 3.5) * (1 + 0.15 * x - 0.10 * y^2)
-sel> :start v = 0.4 * exp(-(x^2 + y^2) / 3.5) * (0.20 * y + 0.10 * (x^2 - y^2))
-sel> bec                       -- ~10 s
-sel> :plot u(x, y)^2 + v(x, y)^2 ; x=-3.5..3.5, y=-3.5..3.5
-```
+## What is checked
+
+Every behavior this page claims has a test with its name on it:
+
+- the front-page transcript, norm and vortex cores: `tests/test_hero.py`;
+- pasting a whole `.sel` file builds the same session as `:load`,
+  comments included: `tests/test_repl.py`;
+- redefine a dependency and every downstream solve follows -- no stale
+  answers, no lost publications: `tests/test_review.py`;
+- equivalent sessions agree with one-shot `sel.Program` runs, and a
+  typo never costs you your witnesses: `tests/test_session.py`;
+- fixed-budget solvers say "no convergence verdict", never "converged":
+  `tests/test_review.py`.
+
+CI runs all of it against sel's main on every push.
 
 ## Development
 
