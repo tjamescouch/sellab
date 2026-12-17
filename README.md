@@ -73,7 +73,7 @@ stated in the witness's own units.
 - **Re-solves start cold**; `:warm` opts into warm starting (faster,
   but it can change which local minimum you reach — the choice is
   yours, stated).
-- Commands: `:plot`, `:load`, `:data`, `:start`, `:save`, `:warm` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- Commands: `:plot`, `:load`, `:data`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 
 ## Build order
 
