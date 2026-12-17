@@ -124,9 +124,10 @@ projected onto the unknown's own Chebyshev basis (degrees from the via
 line, domain from the integral), because zero is a saddle of that
 energy.
 
-## The gallery of defaults
+## The examples, drawn by the defaults
 
-[GALLERY.md](GALLERY.md) replays sel's whole example gallery with no
+[examples/](examples/README.md) mirrors sel's examples page exactly --
+same sections, same order -- and replays every entry with no
 driver and no plot command: each bare `.sel` is solved and handed to
 selplot's default chooser, and the picture it picks sits next to the
 figure the example's author crafted by hand. **The gap between the two

@@ -1,6 +1,6 @@
 """The gallery of defaults is a measurement, so it is pinned: CI
 replays the quick rows against a sel checkout and holds each row's
-status, chosen target and picture kind to gallery/manifest.json. A
+status, chosen target and picture kind to examples/manifest.json. A
 drift here means the defaults changed what they draw -- which may be
 an improvement, but never a silent one."""
 import os
@@ -21,7 +21,7 @@ QUICK = "hello,pendulum,color"
 
 def test_the_quick_rows_match_the_manifest():
     r = subprocess.run(
-        [sys.executable, str(ROOT / "gallery" / "make_gallery.py"),
+        [sys.executable, str(ROOT / "examples" / "make_gallery.py"),
          "--check", QUICK],
         capture_output=True, text=True, timeout=900, cwd=ROOT)
     assert r.returncode == 0, r.stdout + r.stderr

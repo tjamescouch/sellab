@@ -1,8 +1,8 @@
-"""The sellab gallery: sel's example gallery, drawn by the DEFAULTS.
+"""The sellab examples page: sel's example gallery, drawn by the DEFAULTS.
 
-    SEL_REPO=/path/to/sel python gallery/make_gallery.py            # build all
-    SEL_REPO=... python gallery/make_gallery.py --only lqr,pll     # a subset
-    SEL_REPO=... python gallery/make_gallery.py --check lqr,pll    # CI replay
+    SEL_REPO=/path/to/sel python examples/make_gallery.py           # build all
+    SEL_REPO=... python examples/make_gallery.py --only lqr,pll    # a subset
+    SEL_REPO=... python examples/make_gallery.py --check lqr,pll   # CI replay
 
 For every example on sel's front page, in the same order, run the bare
 .sel program and keep whatever picture sellab's defaults choose -- next
@@ -12,7 +12,8 @@ person crafted, the better the defaults are doing. Examples that cannot
 run without their run.py driver say so in their row; that distance is
 measured too, not hidden.
 
-Writes gallery/<name>.png, gallery/manifest.json and GALLERY.md.
+Writes examples/<name>.png, examples/manifest.json and examples/README.md,
+mirroring sel's examples/README.md sections and order exactly.
 --check re-runs the named examples into a scratch dir and asserts their
 status, chosen target and picture kind match the committed manifest.
 """
@@ -44,8 +45,19 @@ def sel_repo() -> pathlib.Path:
 
 
 def gallery_order(repo: pathlib.Path) -> list[str]:
+    return [n for _, n in sectioned_order(repo)]
+
+
+def sectioned_order(repo: pathlib.Path) -> list[tuple[str, str]]:
+    """(section, name) pairs in sel's own front-page order."""
     txt = (repo / "examples" / "README.md").read_text()
-    return re.findall(r'<b><a href="([a-z0-9]+)/">', txt)
+    out, section = [], ""
+    for m in re.finditer(r'^## (.+)$|<b><a href="([a-z0-9]+)/">', txt, re.M):
+        if m.group(1):
+            section = m.group(1).strip()
+        elif m.group(2):
+            out.append((section, m.group(2)))
+    return out
 
 
 def crafted_png(repo: pathlib.Path, name: str) -> str | None:
@@ -77,6 +89,7 @@ def run_one(repo: pathlib.Path, name: str, out_dir: pathlib.Path) -> dict:
 
 def build_md(rows: list[dict], repo: pathlib.Path) -> str:
     ok = sum(1 for r in rows if r["status"] == "ok")
+    by = {r["name"]: r for r in rows}
     out = [
         "# What the defaults draw",
         "",
@@ -84,7 +97,8 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "and no plot command**: each bare `.sel` program is solved and "
         "handed to selplot's default chooser -- the picture a sellab "
         "session gives you for free. Next to it, the figure the example's "
-        "author crafted by hand.",
+        "author crafted by hand. The sections and order mirror sel's own "
+        "examples page exactly.",
         "",
         "**The gap between the columns is the score.** The closer the "
         "default comes to the handcrafted picture, the better sellab's "
@@ -94,31 +108,34 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "",
         f"{ok} of {len(rows)} examples draw a default picture today. "
         "Generated against the sel checkout named in "
-        "`gallery/manifest.json`; CI replays the quick subset and holds "
+        "`examples/manifest.json`; CI replays the quick subset and holds "
         "each row's status, target and picture kind to this file.",
         "",
     ]
-    for r in rows:
-        name = r["name"]
+    section = None
+    for sec, name in sectioned_order(repo):
+        r = by.get(name)
+        if r is None:
+            continue
+        if sec != section:
+            section = sec
+            out.append(f"## {sec}")
+            out.append("")
         crafted = crafted_png(repo, name)
         right = (f'<img src="{RAW}/{name}/{crafted}" width="420">'
                  if crafted else "*(no handcrafted figure)*")
-        out.append(f"## {name}")
+        out.append(f"### {name}")
         out.append("")
+        out.append("| sellab default | handcrafted ([" + name + "](" +
+                   REPO + "/" + name + ")) |")
+        out.append("|---|---|")
         if r["status"] == "ok":
             ev = (r.get("evidence") or "").replace("|", "\\|")
-            left = f'<img src="{name}.png" width="420">'
-            out.append("| sellab default | handcrafted ([" + name + "](" +
-                       REPO + "/" + name + ")) |")
-            out.append("|---|---|")
-            out.append(f"| {left} | {right} |")
+            out.append(f'| <img src="{name}.png" width="420"> | {right} |')
             out.append("")
             out.append(f"*default chose `{r.get('target')}` -- {r.get('why')}*  ")
             out.append(f"*{ev}*")
         else:
-            out.append("| sellab default | handcrafted ([" + name + "](" +
-                       REPO + "/" + name + ")) |")
-            out.append("|---|---|")
             out.append(f"| **{r['status']}** -- {r.get('why') or ''} | {right} |")
         out.append("")
     return "\n".join(out) + "\n"
@@ -177,9 +194,9 @@ def main():
                           capture_output=True, text=True).stdout.strip()
     (HERE / "manifest.json").write_text(json.dumps(
         {"sel_commit": head, "rows": rows}, indent=1))
-    (ROOT / "GALLERY.md").write_text(build_md(rows, repo))
+    (HERE / "README.md").write_text(build_md(rows, repo))
     ok = sum(1 for r in rows if r["status"] == "ok")
-    print(f"\n{ok}/{len(rows)} defaults drew; wrote GALLERY.md, manifest.json")
+    print(f"\n{ok}/{len(rows)} defaults drew; wrote examples/README.md, manifest.json")
 
 
 if __name__ == "__main__":
