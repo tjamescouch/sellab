@@ -258,3 +258,18 @@ V0[i: 0..n-1, j: 0..n-1] = 0.25 ((abs(i - 8) < 3) (abs(j - 8) < 3))
     out = capsys.readouterr().out
     assert "error" not in out.lower()
     assert "objective" in out
+
+
+def test_unconverged_figure_carries_the_warning_on_its_face():
+    # live-fire 4: a diverging solve's plot looked like a result. The
+    # figure itself must say NOT CONVERGED, so a :save travels with it
+    r = Repl()
+    feed_block(r, """
+bad = @[x: R] x
+bad via lbfgs(5)
+""")
+    r.feed("bad")
+    r.flush()
+    assert r.last_witness.converged is False
+    texts = [t.get_text() for t in r.last_fig.texts]
+    assert any("NOT CONVERGED" in s for s in texts)

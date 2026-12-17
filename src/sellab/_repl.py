@@ -47,6 +47,15 @@ class Repl:
     def say(self, *a):
         print(*a)
 
+    @staticmethod
+    def _stamp_unconverged(fig):
+        """A diverged solve's picture must say so on its face: saved or
+        pasted later, the warning travels with it (live-fire 4: 'wonky
+        graph results' were a stalled iterate drawn like an answer)."""
+        fig.text(0.5, 0.012, "NOT CONVERGED -- a stalled iterate, not a solution",
+                 ha="center", va="bottom", fontsize=9, color="#d43d3d",
+                 fontweight="bold")
+
     def show(self, w, subject=None):
         import selplot
         self.last_fig = selplot.plot(w, subject)
@@ -54,6 +63,8 @@ class Repl:
         if w.converged is False:
             note = str(getattr(w, "note", "") or getattr(w, "reason", "") or "").strip()
             self.say("!! NOT CONVERGED --", note)
+            if self.last_fig is not None:
+                self._stamp_unconverged(self.last_fig)
 
     # ------------------------------------------------------------- commands
     def command(self, line: str):
@@ -131,6 +142,8 @@ class Repl:
                 ax = self.last_fig.axes[0]
                 ax.set_title(f"{ax.get_title()}\n{self.last_name} -- {e.line()}",
                              fontsize=10)
+                if self.last_witness.converged is False:
+                    self._stamp_unconverged(self.last_fig)
             return
         if self.last_witness is not None and arg in [
                 c.name for c in selplot.describe(self.last_witness).candidates]:
