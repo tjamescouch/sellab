@@ -6,7 +6,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are plain sel, no prompts to strip. Where the row draws, that paste is all it took.
 
-12 of 48 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+15 of 48 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -532,7 +532,7 @@ field via newton disc w: cheb(12, 12, 12) quad 32
 | <img src="pendulum.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pendulum/pendulum.png" width="420"> |
 
 *default chose `swing` -- 'th' is the only drawable value in the witness*  
-*argmin swing: objective 6.67187e+24 via newton, NOT CONVERGED, violation 2.0e+06, equation RMS 5.8e+11 (NOT satisfied)*
+*argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05*
 
 $$\min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0$$
 
@@ -546,9 +546,11 @@ $$\min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big
 -- method, yet the Chebyshev solution matches an RK45 integration to ~1e-5
 -- even when launched near the inverted saddle (run.py checks, and draws the
 -- phase portrait: trajectories spiralling through the vector field).
--- The initial angle th0 comes from data, so run.py solves a family of them.
+-- th0 below is a working default, so the program runs as pasted;
+-- run.py replaces it (p.edit) to solve the whole family of starts.
 
-c = 0.25
+c   = 0.25
+th0 = 2.4
 
 swing = @[th: R -> R] int[t: 0..20] (th''(t) + c th'(t) + sin(th(t)))^2
           st  th(0) = th0,  th'(0) = 0
@@ -613,15 +615,54 @@ tvct  via lbfgs
 
 | sellab default | handcrafted ([denoise](https://github.com/tjamescouch/sel/tree/main/examples/denoise)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'y' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/denoise/denoise.png" width="420"> |
+| <img src="denoise.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/denoise/denoise.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `tikhonov` -- 'u' is the only drawable value in the witness*  
+*argmin tikhonov: objective 57.4271 via lbfgs, converged*
+
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 -- Five variational image denoisers, one line apart.
 --
--- Data: noisy image y [N, N], 1D forward difference D [N, N] (with DT = D'),
--- 1D Neumann Laplacian L [N, N], and regularisation parameters.
+-- Everything below is prepared IN the program -- paste it and solve: a
+-- phantom (ramp, plateau, disk), Gaussian noise by Box-Muller on hash
+-- noise, salt-and-pepper outliers, the forward difference D (DT = D'),
+-- the Neumann Laplacian L, and the regularisation parameters.
+
+N      = 48
+eps    = 1e-4
+delta  = 0.06
+lam_h1 = 1.5
+lam_h2 = 2.0
+lam_tv = 0.22
+lam_l1 = 0.70
+
+-- the phantom: a linear ramp on the left half, a sharp plateau and a
+-- sharp disk on the right (the three things denoisers disagree about)
+xs[i: 0..N-1] = i / (N - 1)
+onrmp(i, j) = 1.0 * (xs[j] < 0.5)
+onplt(i, j) = 1.0 * ((i >= 6) * (i <= 19) * (j >= 27) * (j <= 41))
+ondsk(i, j) = 1.0 * ((xs[j] - 0.72)^2 + (xs[i] - 0.72)^2 < 0.14^2)
+clean[i: 0..N-1, j: 0..N-1] =
+  select(ondsk(i, j) > 0, 0.95,
+  select(onplt(i, j) > 0, 0.85, onrmp(i, j) * 0.70 * xs[i]))
+
+-- deterministic noise: hash uniforms, Box-Muller gaussian, 2.5% impulses
+frac(s)   = s - floor(s)
+hsh(i, j, c) = frac(sin(12.9898 * i + 78.233 * j + c) * 43758.5453)
+gz(i, j)  = sqrt(0 - 2.0 * log(hsh(i, j, 1.0) * 0.999998 + 1e-6))
+            * cos(2.0 * pi * hsh(i, j, 2.0))
+imp[i: 0..N-1, j: 0..N-1] = 1.0 * (hsh(i, j, 3.0) < 0.025)
+spv(i, j) = select(hsh(i, j, 4.0) < 0.5, 0.0 - 0.25, 1.25)
+y[i: 0..N-1, j: 0..N-1] =
+  select(imp[i, j] > 0, spv(i, j), clean[i, j] + 0.055 * gz(i, j))
+
+-- the operators
+eq(a, b) = 1.0 * (abs(a - b) < 0.5)
+D[i: 0..N-1, j: 0..N-1] = (i < N - 1) * (eq(j, i + 1) - eq(j, i))
+DT[i: 0..N-1, j: 0..N-1] = D[j, i]
+L = 0 - DT D
 
 fid2(u)  = 0.5 sum((u - y)^2)
 fid1(u)  = sum(sqrt((u - y)^2 + eps))
@@ -1471,9 +1512,12 @@ lw via lbfgs >> newton disc f: cheb(16) quad 48
 
 | sellab default | handcrafted ([overdrive](https://github.com/tjamescouch/sel/tree/main/examples/overdrive)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'Vin' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/overdrive/overdrive.png" width="420"> |
+| <img src="overdrive.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/overdrive/overdrive.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `overdrive` -- 'vout' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08*
+
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 -- A Tube Screamer-style op-amp overdrive stage, solved whole.
@@ -1497,6 +1541,17 @@ lw via lbfgs >> newton disc f: cheb(16) quad 48
 --
 -- The unknown u(t) = A * vm(t) keeps the problem O(1); the tanh inside
 -- i_diode is a smooth limiter so sinh cannot overflow under Newton.
+
+-- the circuit's constants live in the program; run.py sweeps the input
+-- level with p.edit(Vin=...) -- pasted bare, this solves the 0.25 V drive
+Vin   = 0.25
+Rin   = 1.0
+Rf    = 10.0
+Cf    = 0.04
+A     = 500.0
+Vrail = 4.5
+Is    = 1e-6
+nVt   = 0.048
 
 vin(t) = Vin * sin(2.0 * pi * t)
 i_diode(vd) = 2.0 * Is * sinh(0.95 * tanh(vd / 0.95) / nVt)
@@ -1524,9 +1579,12 @@ overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 
 | sellab default | handcrafted ([schmitt](https://github.com/tjamescouch/sel/tree/main/examples/schmitt)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'beta_s' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schmitt/schmitt.png" width="420"> |
+| <img src="schmitt.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schmitt/schmitt.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `plain` -- 'h' is the only drawable value in the witness*  
+*argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged*
+
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 -- A plain inverting gate vs an inverting Schmitt trigger, on one slow
@@ -1546,6 +1604,12 @@ overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 --   tau v' + v = Vdd/2 (1 + tanh(G (v+ - vin)))
 --
 -- v(t) = Vdd + t h(t) builds in the initial state v(0) = Vdd.
+
+Vdd    = 3.3
+Vref   = 1.65
+G      = 9.0
+tau    = 0.014
+beta_s = 0.22
 
 ramp(t)  = 0.25 + 2.8 * (1.0 - sqrt((2.0 * t - 1.0)^2 + 0.004))
 noise(t) = 0.14 * sin(2.0 * pi * 15.0 * t) + 0.09 * sin(2.0 * pi * 23.0 * t + 0.7)

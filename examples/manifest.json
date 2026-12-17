@@ -1,5 +1,5 @@
 {
- "sel_commit": "1e9ea75",
+ "sel_commit": "c3554ff",
  "rows": [
   {
    "name": "vortex",
@@ -110,7 +110,7 @@
    "status": "ok",
    "target": "swing",
    "kind": "line",
-   "evidence": "argmin swing: objective 6.67187e+24 via newton, NOT CONVERGED, violation 2.0e+06, equation RMS 5.8e+11 (NOT satisfied)",
+   "evidence": "argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05",
    "why": "'th' is the only drawable value in the witness",
    "file": "pendulum.sel"
   },
@@ -133,11 +133,11 @@
   },
   {
    "name": "denoise",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'y'",
+   "status": "ok",
+   "target": "tikhonov",
+   "kind": "heatmap",
+   "evidence": "argmin tikhonov: objective 57.4271 via lbfgs, converged",
+   "why": "'u' is the only drawable value in the witness",
    "file": "denoise.sel"
   },
   {
@@ -322,20 +322,20 @@
   },
   {
    "name": "overdrive",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'Vin'",
+   "status": "ok",
+   "target": "overdrive",
+   "kind": "line",
+   "evidence": "argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08",
+   "why": "'vout' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "overdrive.sel"
   },
   {
    "name": "schmitt",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'beta_s'",
+   "status": "ok",
+   "target": "plain",
+   "kind": "line",
+   "evidence": "argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged",
+   "why": "'h' is the only drawable value in the witness",
    "file": "schmitt.sel"
   },
   {
