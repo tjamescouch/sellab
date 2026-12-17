@@ -65,13 +65,14 @@ def test_pasting_a_whole_sel_file_equals_loading_it():
     # statements -- pasting a real .sel file, comments and all, must
     # build the same session that :load builds
     import pathlib
-    src = pathlib.Path(
-        "../selection-calculus/sel/examples/soapfilm/soapfilm.sel"
-    ).read_text()
+    root = pathlib.Path(sel.__file__).resolve().parent.parent.parent / "examples"
+    path = root / "soapfilm" / "soapfilm.sel"
+    if not path.exists():
+        pytest.skip("sel examples not alongside the install")
     pasted = Repl()
-    feed_block(pasted, src)
+    feed_block(pasted, path.read_text())
     loaded = Repl()
-    loaded.s.load("../selection-calculus/sel/examples/soapfilm/soapfilm.sel")
+    loaded.s.load(path)
     assert pasted.s.blocks == loaded.s.blocks
 
 
