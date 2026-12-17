@@ -13,40 +13,42 @@
   },
   {
    "name": "turing",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'th0'",
-   "file": "turing.sel"
+   "status": "ok",
+   "target": "fit",
+   "kind": "line",
+   "evidence": "argmin fit: objective 1.12695e-20 via lbfgs, converged",
+   "why": "'th' is the only drawable value in the witness",
+   "file": "turing.sel",
+   "use": true
   },
   {
    "name": "orbitals",
    "status": "ok",
    "target": "s1",
-   "kind": "none",
+   "kind": "slice",
    "evidence": "argmin s1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00",
-   "why": "nothing drawable in the witness",
+   "why": "'us' is the only drawable value in the witness",
    "file": "orbitals.sel"
   },
   {
    "name": "maxwell",
    "status": "ok",
    "target": "em",
-   "kind": "none",
+   "kind": "slice",
    "evidence": "argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)",
-   "why": "nothing drawable in the witness",
+   "why": "'f1' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "maxwell.sel",
    "use": true
   },
   {
    "name": "choreo",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'K'",
-   "file": "choreo.sel"
+   "status": "ok",
+   "target": "orbit",
+   "kind": "line",
+   "evidence": "argmin orbit: objective 3.87898 via lbfgs, converged",
+   "why": "'A' is the selection's first unknown",
+   "file": "choreo.sel",
+   "use": true
   },
   {
    "name": "soapfilm",
@@ -108,9 +110,9 @@
    "name": "trefoil",
    "status": "ok",
    "target": "field",
-   "kind": "none",
+   "kind": "slice",
    "evidence": "argmin field: objective -2.49118e-06 via newton, converged",
-   "why": "nothing drawable in the witness",
+   "why": "'u' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "trefoil.sel",
    "use": true
   },
@@ -227,9 +229,9 @@
    "name": "geodesic",
    "status": "ok",
    "target": "geo",
-   "kind": "none",
+   "kind": "paths",
    "evidence": "argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09",
-   "why": "nothing drawable in the witness",
+   "why": "'p' is the only drawable value in the witness",
    "file": "bump.sel"
   },
   {
@@ -246,7 +248,7 @@
    "name": "tsp",
    "status": "ok",
    "target": "net",
-   "kind": "heatmap",
+   "kind": "paths",
    "evidence": "argmin net: objective -1.35332 via lbfgs, converged",
    "why": "'y' is the only drawable value in the witness",
    "file": "tsp.sel"
@@ -274,9 +276,9 @@
    "name": "swarm",
    "status": "ok",
    "target": "traj",
-   "kind": "none",
+   "kind": "paths",
    "evidence": "argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08",
-   "why": "nothing drawable in the witness",
+   "why": "'p' is the only drawable value in the witness",
    "file": "swarm.sel",
    "use": true
   },
@@ -358,12 +360,13 @@
   },
   {
    "name": "circuit",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'nf'",
-   "file": "bridge.sel"
+   "status": "ok",
+   "target": "bridge",
+   "kind": "line",
+   "evidence": "argmin bridge: objective 0.0083802 via lbfgs >> newton, converged",
+   "why": "'v' is the only drawable value in the witness",
+   "file": "bridge.sel",
+   "use": true
   },
   {
    "name": "tline",
@@ -406,7 +409,7 @@
    "name": "lqr",
    "status": "ok",
    "target": "lqr",
-   "kind": "heatmap",
+   "kind": "line",
    "evidence": "argmin lqr: objective 69.2179 via newton, converged",
    "why": "'u' is the only drawable value in the witness",
    "file": "lqr.sel",
@@ -414,12 +417,13 @@
   },
   {
    "name": "bec",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'g'",
-   "file": "bec.sel"
+   "status": "ok",
+   "target": "bec",
+   "kind": "surface",
+   "evidence": "argmin bec: objective 2.58654 via lbfgs, NOT CONVERGED, violation 8.4e-09",
+   "why": "'u' is the selection's first unknown",
+   "file": "bec.sel",
+   "use": true
   },
   {
    "name": "codec",

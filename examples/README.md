@@ -6,7 +6,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are paste-ready, no prompts to strip; a leading `:use` line binds the example's data through sellab's dataloader registry. Where the row draws, that paste is all it took.
 
-45 of 52 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+49 of 52 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -55,11 +55,15 @@ stretched via newton disc v: cheb(16) quad 32
 
 | sellab default | handcrafted ([turing](https://github.com/tjamescouch/sel/tree/main/examples/turing)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'th0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/turing/turing.png" width="420"> |
+| <img src="turing.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/turing/turing.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `fit` -- 'th' is the only drawable value in the witness*  
+*argmin fit: objective 1.12695e-20 via lbfgs, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use turing
 -- Gray-Scott reaction-diffusion: Turing patterns from two coupled
 -- recurrences, and the inverse problem solved through them.
 --
@@ -98,7 +102,7 @@ fit via lbfgs start th: th0
 |---|---|
 | <img src="orbitals.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/orbitals/orbitals.png" width="420"> |
 
-*default chose `s1` -- nothing drawable in the witness*  
+*default chose `s1` -- 'us' is the only drawable value in the witness*  
 *argmin s1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00*
 
 <details><summary>the program (paste it into sellab)</summary>
@@ -149,7 +153,7 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20
 |---|---|
 | <img src="maxwell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/maxwell/maxwell.png" width="420"> |
 
-*default chose `em` -- nothing drawable in the witness*  
+*default chose `em` -- 'f1' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -216,11 +220,15 @@ em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12,
 
 | sellab default | handcrafted ([choreo](https://github.com/tjamescouch/sel/tree/main/examples/choreo)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'K' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/choreo/choreo.png" width="420"> |
+| <img src="choreo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/choreo/choreo.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `orbit` -- 'A' is the selection's first unknown*  
+*argmin orbit: objective 3.87898 via lbfgs, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use choreo
 -- Choreographies: n equal bodies under gravity, every one chasing the
 -- next around a single closed curve, one n-th of a period apart. The
 -- whole problem is one selection over the curve's Fourier coefficients:
@@ -566,7 +574,7 @@ stokes via newton disc v: cheb(14, 12)
 |---|---|
 | <img src="trefoil.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/trefoil/trefoil.png" width="420"> |
 
-*default chose `field` -- nothing drawable in the witness*  
+*default chose `field` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin field: objective -2.49118e-06 via newton, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -1158,7 +1166,7 @@ weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 |---|---|
 | <img src="geodesic.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/geodesic/geodesic.png" width="420"> |
 
-*default chose `geo` -- nothing drawable in the witness*  
+*default chose `geo` -- 'p' is the only drawable value in the witness*  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
 
 <details><summary>the program (paste it into sellab)</summary>
@@ -1398,7 +1406,7 @@ cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 |---|---|
 | <img src="swarm.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/swarm/swarm.png" width="420"> |
 
-*default chose `traj` -- nothing drawable in the witness*  
+*default chose `traj` -- 'p' is the only drawable value in the witness*  
 *argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -1777,11 +1785,15 @@ flow via lbfgs
 
 | sellab default | handcrafted ([circuit](https://github.com/tjamescouch/sel/tree/main/examples/circuit)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'nf' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/circuit/circuit.png" width="420"> |
+| <img src="circuit.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/circuit/circuit.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `bridge` -- 'v' is the only drawable value in the witness*  
+*argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use circuit
 -- DC operating point of a diode bridge. SPICE Newton-iterates Kirchhoff's
 -- equations and famously needs rescue heuristics; for voltage-controlled
 -- monotone elements the same point is the argmin of the circuit's
@@ -2049,11 +2061,15 @@ lqr via newton
 
 | sellab default | handcrafted ([bec](https://github.com/tjamescouch/sel/tree/main/examples/bec)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'g' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bec/bec.png" width="420"> |
+| <img src="bec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bec/bec.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `bec` -- 'u' is the selection's first unknown*  
+*argmin bec: objective 2.58654 via lbfgs, NOT CONVERGED, violation 8.4e-09*
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
+:use bec
 -- A rotating Bose-Einstein condensate: the Abrikosov vortex lattice.
 --
 -- Minimise the Gross-Pitaevskii energy in the rotating frame over a complex

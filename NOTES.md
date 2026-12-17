@@ -55,3 +55,14 @@ restates the driver's recipe or imports the example's own `reference.py`
 checkout via `$SEL_REPO`. A loader key spelled `"start p"` becomes a
 starting iterate, which is how swarm's straight-line seed travels with
 its data. Register your own with `sellab.register_loader(name, fn)`.
+
+## Default pictures for plane paths and 3-variable functions
+
+The kind-chooser gained two rules. An array shaped [M, 2] (M >= 3) is
+points in the plane and draws as the path through them with equal
+aspect -- a tsp tour, an lqr phase trajectory -- not as a 2-column
+heatmap. [K, T, 2] or [T, N, 2] draws as a fan of paths, the longer
+leading axis taken as time (geodesic's fan, swarm's trajectories). A
+function of three variables draws the heatmap of its mid-slice: the
+first two domains sampled, the third held at its midpoint (trefoil,
+orbitals, maxwell). Both are pinned in test_describe.py on live solves.

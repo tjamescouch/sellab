@@ -32,8 +32,10 @@ class Subject:
         return {
             "fun1": "line",
             "fun2": "surface",
+            "fun3": "slice",
             "array": "line",
             "matrix": "heatmap",
+            "paths": "paths",
             "scalar": "text",
         }.get(self.kind, "none")
 
@@ -131,7 +133,7 @@ def inspect(w) -> Description:
     for name, val in w.values.items():
         if callable(val) and hasattr(val, "fn"):      # a solved function (BoundFn)
             doms = _domains(val)
-            kind = {1: "fun1", 2: "fun2"}.get(len(doms), "funN")
+            kind = {1: "fun1", 2: "fun2", 3: "fun3"}.get(len(doms), "funN")
             fast = None
             try:
                 fast = w.fn(name, grid=True)   # vmapped: arrays in one call
@@ -145,12 +147,23 @@ def inspect(w) -> Description:
             v = np.asarray(val)
             if v.ndim == 0:
                 candidates.append(Subject(name, "scalar", "unknown", value=float(v)))
+            elif v.ndim == 2 and v.shape[1] == 2 and v.shape[0] >= 3:
+                # [M, 2]: points in the plane, drawn as the path through
+                # them (a tour, a trajectory), not as a 2-column heatmap
+                candidates.append(Subject(name, "paths", "unknown", shape=v.shape, value=v))
+            elif v.ndim == 3 and v.shape[-1] == 2 and min(v.shape[:2]) >= 2:
+                # [K, T, 2] or [T, N, 2]: a fan of plane paths; the spec
+                # treats the longer leading axis as time
+                candidates.append(Subject(name, "paths", "unknown", shape=v.shape, value=v))
             elif v.ndim > 2:
-                # swarm/geodesic-shaped values: no 2D picture; the spec
-                # falls back to the evidence text panel
+                # deeper values: no 2D picture; the spec falls back to
+                # the evidence text panel
                 candidates.append(Subject(name, "deep", "unknown", shape=v.shape, value=v))
-            elif v.ndim == 1:
-                candidates.append(Subject(name, "array", "unknown", shape=v.shape, value=v))
+            elif v.ndim == 1 or (v.ndim == 2 and 1 in v.shape):
+                # a one-column (or one-row) matrix is a sequence, not an
+                # image: lqr's [H, 1] control draws as a line over time
+                candidates.append(Subject(name, "array", "unknown",
+                                          shape=v.shape, value=v.ravel()))
             else:
                 candidates.append(Subject(name, "matrix", "unknown", shape=v.shape, value=v))
 

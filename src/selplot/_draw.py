@@ -26,6 +26,13 @@ def draw(sp: PlotSpec, fig=None):
             ax.set_xticks(sp.x)
             ax.axhline(0.0, color="black", lw=0.8)
             ax.grid(True, axis="y", alpha=0.3)
+        elif sp.kind == "paths":
+            lines = sp.extras["lines"]
+            style = "o-" if len(lines) == 1 else "-"
+            for ln in lines:
+                ax.plot(ln[:, 0], ln[:, 1], style, lw=1.2, ms=3, alpha=0.85)
+            ax.set_aspect("equal")
+            ax.grid(True, alpha=0.3)
         elif sp.kind == "heatmap":
             ext = sp.extras.get("extent")
             im = ax.imshow(sp.z, aspect="auto" if ext is None else "equal",

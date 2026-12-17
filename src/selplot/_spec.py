@@ -75,6 +75,28 @@ def spec(w, subject: str | None = None) -> PlotSpec:
         xs, ys, z = _sample2(s.fn, s.domains)
         return PlotSpec("surface", title, e.line(), x=xs, y=ys, z=z,
                         xlabel="x", ylabel="y", warn=warn)
+    if s.kind == "fun3":
+        (a0, b0), (a1, b1), (a2, b2) = s.domains
+        mid = 0.5 * (a2 + b2)
+        fn3 = s.fn
+
+        def fn(X, Y):
+            return fn3(X, Y, mid + 0.0 * X)
+
+        xs, ys, z = _sample2(fn, s.domains[:2])
+        return PlotSpec("heatmap", f"{s.name} (mid-slice, 3rd var = {mid:g}) -- {e.line()}",
+                        e.line(), x=xs, y=ys, z=z, xlabel="x", ylabel="y",
+                        warn=warn, extras={"extent": (a0, b0, a1, b1)})
+    if s.kind == "paths":
+        v = np.asarray(s.value, dtype=float)
+        if v.ndim == 2:
+            lines = [v]
+        elif v.shape[0] >= v.shape[1]:
+            lines = [v[:, i, :] for i in range(v.shape[1])]  # [T, N, 2]
+        else:
+            lines = [v[k] for k in range(v.shape[0])]        # [K, T, 2]
+        return PlotSpec("paths", title, e.line(), xlabel="x", ylabel="y",
+                        warn=warn, extras={"lines": lines})
     if s.kind == "array":
         v = np.asarray(s.value, dtype=float)
         if v.size <= 32:

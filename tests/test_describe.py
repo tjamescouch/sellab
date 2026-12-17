@@ -93,3 +93,74 @@ def test_gallery_soapfilm_subject_is_the_surface():
     xs = np.linspace(0.0, 1.0, 5)
     X, Y = np.meshgrid(xs, xs)
     assert np.asarray(d.subject.fn(X, Y)).shape == (5, 5)
+
+
+def test_plane_points_draw_as_a_path_not_a_heatmap():
+    """[M, 2] is points in the plane (a tour, a trajectory): the default
+    picture is the path through them, with equal aspect."""
+    import selplot
+    from selplot._spec import spec
+    p = sel.Program("""
+ring = @[p: [12, 2]] (+[i] ((p[i, 0] - cos(2 pi i / 12))^2
+                          + (p[i, 1] - sin(2 pi i / 12))^2))
+ring via newton
+""")
+    w = p.run("ring")
+    d = describe(w)
+    assert d.subject.kind == "paths"
+    sp = spec(w)
+    assert sp.kind == "paths"
+    lines = sp.extras["lines"]
+    assert len(lines) == 1 and lines[0].shape == (12, 2)
+    fig = selplot.plot(w, show=False)
+    assert fig.axes[0].get_aspect() == 1.0      # equal aspect: it is a map
+
+
+def test_a_fan_of_plane_paths_splits_on_the_shorter_axis():
+    """[K, T, 2] with T the longer axis is K paths of T points each."""
+    from selplot._spec import spec
+    p = sel.Program("""
+fan = @[q: [3, 9, 2]] +[k, t] ((q[k, t, 0] - t / 8)^2
+                              + (q[k, t, 1] - k)^2)
+fan via newton
+""")
+    w = p.run("fan")
+    d = describe(w)
+    assert d.subject.kind == "paths"
+    lines = spec(w).extras["lines"]
+    assert len(lines) == 3 and lines[0].shape == (9, 2)
+
+
+def test_a_three_variable_function_draws_its_mid_slice():
+    """A 3-domain function has no surface; the default is a heatmap of
+    the slice at the middle of the third domain."""
+    from selplot._spec import spec
+    p = sel.Program("""
+vol = @[u: (R, R, R) -> R] int[x: 0..1, y: 0..1, z: 0..1]
+        (u(x, y, z) - x y z)^2
+vol via newton disc u: cheb(4, 4, 4) quad 6
+""")
+    w = p.run("vol")
+    d = describe(w)
+    assert d.subject.kind == "fun3"
+    assert d.subject.plot_kind == "slice"
+    sp = spec(w)
+    assert sp.kind == "heatmap"
+    assert "mid-slice" in sp.title
+    # at z = 0.5 the fitted function is ~ 0.5 x y: check one point
+    import numpy as np
+    iy, ix = 40, 50                    # _sample2 grid is 61x61 over [0,1]
+    x, y = sp.x[ix], sp.y[iy]
+    assert abs(sp.z[iy, ix] - 0.5 * x * y) < 1e-3
+
+
+def test_a_one_column_matrix_is_a_sequence_not_an_image():
+    """[H, 1] (lqr's control) squeezes to a line over its index."""
+    p = sel.Program("""
+seq = @[u: [40, 1]] +[t] (u[t, 0] - t / 39)^2
+seq via newton
+""")
+    d = describe(p.run("seq"))
+    assert d.subject.kind == "array"
+    assert d.subject.plot_kind == "line"
+    assert d.subject.value.shape == (40,)
