@@ -1,16 +1,15 @@
-"""Draw ONE sel example's default picture, exactly as sellab would.
+"""Draw ONE sel example's row, exactly as a person pasting it would.
 
-    python gallery/run_one.py <example_dir> <out.png>
+    python examples/run_one.py <example_dir> <out.png>
 
-Loads the example's .sel program verbatim (no driver, no data files
-beyond what the program itself reads), solves the first strategy line
-that solves, and hands the witness to selplot's DEFAULT chooser -- the
-same path a `:plot`-less sellab session takes. Prints one JSON row on
-stdout; the gallery builder collects them.
-
-Failing honestly is part of the measurement: an example whose .sel
-cannot run without its run.py driver scores "needs-driver", and that
-row tells us how far "just paste the program" gets.
+The whole row is a replayed REPL session: the example's .sel is fed to
+sellab's Repl line by line (the paste path, buffering and all), each
+target is referenced until one certifies, and the row's image is what
+that session leaves on screen -- the default picture, or the :plot
+lines examples/plots.json appends to the fence. A program that cannot
+run bare is replayed again behind `:use <name>`. Failing honestly is
+part of the measurement: a row that fails HERE fails for a student
+pasting it too, which is exactly what the row must say.
 """
 import json
 import pathlib
@@ -22,10 +21,56 @@ import matplotlib
 matplotlib.use("Agg")
 
 
+def targets_of(src: str) -> list[str]:
+    ts = re.findall(r"^\s*([A-Za-z_]\w*)\s+via\s", src, re.M)
+    ts += [t for t in re.findall(r"^\s*([A-Za-z_]\w*)\s*=\s*@", src, re.M)
+           if t not in ts]
+    return ts
+
+
+def replay(name: str, src: str, use: bool, plot_lines: list[str]):
+    """One REPL session: (witness, target, fig, err) of the first
+    certifying target (or the first that ran at all)."""
+    import sellab
+    r = sellab.Repl()
+    r.say = lambda *a, **k: print(*a, file=sys.stderr)
+    if use:
+        r.feed(f":use {name}")
+    for ln in src.splitlines():
+        r.feed(ln)
+    r.flush()
+    w = target = err = None
+    for t in targets_of(src):
+        r.last_witness = None
+        r.feed(t)
+        r.flush()
+        cand = r.last_witness
+        if cand is None:
+            err = (r.last_error or "").splitlines()[0][:120] or err
+            continue
+        if w is None:
+            w, target = cand, t
+        if cand.converged:
+            w, target = cand, t
+            break
+    if w is not None:
+        # re-reference the kept target (its default picture may have been
+        # painted over by a later target's try), then the fence's extras
+        if target is not None:
+            r.feed(target)
+            r.flush()
+        for pl in plot_lines:
+            r.feed(pl)
+        r.flush()
+        w = r.last_witness or w
+    return w, target, r.last_fig, err
+
+
 def main():
     ex = pathlib.Path(sys.argv[1]).resolve()
     out = pathlib.Path(sys.argv[2]).resolve()
     name = ex.name
+    here = pathlib.Path(__file__).resolve().parent
     row = {"name": name, "status": "error", "target": None,
            "kind": None, "evidence": None, "why": None}
 
@@ -41,56 +86,28 @@ def main():
     import os
 
     os.chdir(ex)                 # programs read their data relative to home
-    import sel
-    import selplot
-    from selplot._inspect import inspect
-
     src = sel_files[0].read_text()
     row["file"] = sel_files[0].name
+    plots_file = here / "plots.json"
+    plot_lines = (json.loads(plots_file.read_text()).get(name, [])
+                  if plots_file.exists() else [])
 
-    def attempt(data, starts):
-        """Build the program and solve the first converging target."""
-        p = sel.Program(src, data=data) if data else sel.Program(src)
-        targets = re.findall(r"^\s*([A-Za-z_]\w*)\s+via\s", src, re.M)
-        targets += [t for t in re.findall(r"^\s*([A-Za-z_]\w*)\s*=\s*@", src, re.M)
-                    if t not in targets]
-        w, first, ft, err = None, None, None, None
-        for t in targets:
-            try:
-                try:
-                    cand = p.run(t, start=starts) if starts else p.run(t)
-                except Exception:
-                    if not starts:
-                        raise
-                    cand = p.run(t)   # starts may name another target's unknown
-            except Exception as e:
-                err = str(e).splitlines()[0][:120]
-                continue
-            if first is None:
-                first, ft = cand, t
-            if cand.converged:
-                return cand, t, err
-        return (first, ft, err) if first is not None else (None, None, err)
-
-    # first as a bare paste; if nothing solves, the way `:use` would
+    # first as a bare paste; if nothing certifies, again behind :use
     try:
-        w, target, err = attempt(None, {})
+        w, target, fig, err = replay(name, src, False, plot_lines)
     except Exception as e:
-        w, target, err = None, None, str(e).splitlines()[0][:120]
+        w, target, fig, err = None, None, None, str(e).splitlines()[0][:120]
     if w is None or not w.converged:
-        try:
-            import sellab
-            raw = sellab.load_data(name)
-            starts = {k.split(None, 1)[1]: raw[k]
-                      for k in raw if k.startswith("start ")}
-            data = {k: v for k, v in raw.items() if not k.startswith("start ")}
-            w2, t2, e2 = attempt(data, starts)
+        import sellab
+        if name in sellab.loader_names():
+            try:
+                w2, t2, fig2, e2 = replay(name, src, True, plot_lines)
+            except Exception as e:
+                w2, t2, fig2, e2 = None, None, None, str(e).splitlines()[0][:120]
             if w2 is not None and (w is None or (w2.converged and not w.converged)):
-                w, target, err, row["use"] = w2, t2, e2, True
+                w, target, fig, err, row["use"] = w2, t2, fig2, e2, True
             elif w is None and e2:
                 err = f"even with :use {name}: {e2}"
-        except Exception:
-            pass
     if w is None:
         row["status"] = "needs-driver"
         row["why"] = f"no selection solves alone: {err}"
@@ -98,14 +115,22 @@ def main():
         return
     row["target"] = target
 
+    from selplot._inspect import inspect
+
     try:
         d = inspect(w)
-        fig = selplot.plot(w, show=False)
+        if fig is None:
+            raise ValueError("the session drew nothing")
         fig.savefig(out, dpi=110)
         row["status"] = "ok"
-        row["kind"] = d.subject.plot_kind
         row["evidence"] = d.evidence.line()
-        row["why"] = d.why
+        if plot_lines:
+            row["kind"] = "plot"
+            row["why"] = "the :plot line in the fence drew it"
+            row["plots"] = plot_lines
+        else:
+            row["kind"] = d.subject.plot_kind
+            row["why"] = d.why
     except Exception as e:
         row["status"] = "no-picture"
         row["why"] = str(e).splitlines()[0][:120]

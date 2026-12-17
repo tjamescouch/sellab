@@ -14,9 +14,9 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 | sellab default | handcrafted ([vortex](https://github.com/tjamescouch/sel/tree/main/examples/vortex)) |
 |---|---|
-| <img src="vortex.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/vortex/vortex.png" width="420"> |
+| <img src="images/vortex.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/vortex/vortex.png" width="420"> |
 
-*default chose `viscous` -- 'v' is the only drawable value in the witness*  
+*solved `viscous`, then the `:plot` line at the fence's end drew this*  
 *argmin viscous: objective 3.90993e-23 via newton, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -47,6 +47,7 @@ stretched = @[v: R -> R] res(v, nu_high)
 viscous   via newton disc v: cheb(16) quad 32
 balanced  via newton disc v: cheb(16) quad 32
 stretched via newton disc v: cheb(16) quad 32
+:plot r + (1 - r) v(r) ; r=0.02..1
 ```
 
 </details>
@@ -55,9 +56,9 @@ stretched via newton disc v: cheb(16) quad 32
 
 | sellab default | handcrafted ([turing](https://github.com/tjamescouch/sel/tree/main/examples/turing)) |
 |---|---|
-| <img src="turing.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/turing/turing.png" width="420"> |
+| <img src="images/turing.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/turing/turing.png" width="420"> |
 
-*default chose `fit` -- 'th' is the only drawable value in the witness*  
+*solved `fit`, then the `:plot` line at the fence's end drew this*  
 *argmin fit: objective 1.12695e-20 via lbfgs, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -92,6 +93,7 @@ fit = @[th: [2] >= 0] +[i] +[j] ((Uf[W, i, j] - U[T0 + W, i, j])^2
         Uf[0] = U[T0]
         Vf[0] = V[T0]
 fit via lbfgs start th: th0
+:plot V[3500]
 ```
 
 </details>
@@ -100,7 +102,7 @@ fit via lbfgs start th: th0
 
 | sellab default | handcrafted ([orbitals](https://github.com/tjamescouch/sel/tree/main/examples/orbitals)) |
 |---|---|
-| <img src="orbitals.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/orbitals/orbitals.png" width="420"> |
+| <img src="images/orbitals.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/orbitals/orbitals.png" width="420"> |
 
 *default chose `s1` -- 'us' is the only drawable value in the witness*  
 *argmin s1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00*
@@ -151,9 +153,9 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20
 
 | sellab default | handcrafted ([maxwell](https://github.com/tjamescouch/sel/tree/main/examples/maxwell)) |
 |---|---|
-| <img src="maxwell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/maxwell/maxwell.png" width="420"> |
+| <img src="images/maxwell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/maxwell/maxwell.png" width="420"> |
 
-*default chose `em` -- 'f1' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*solved `em`, then the `:plot` line at the fence's end drew this*  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -212,6 +214,7 @@ em = @[p: (R, R, R) -> R, q: (R, R, R) -> R, r: (R, R, R) -> R]
     Fup(t, x, y)[m, n] = eta[m, mu] eta[n, nu] F(t, x, y)[mu, nu]
     Ftil(t, x, y)[m] = 0.5 eps[m, mu, nu] F(t, x, y)[mu, nu]
 em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12, 16, 16) quad 22
+:plot 0 - 0.5 r(0.5, x, y) ; x=0..1, y=0..1
 ```
 
 </details>
@@ -220,9 +223,9 @@ em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12,
 
 | sellab default | handcrafted ([choreo](https://github.com/tjamescouch/sel/tree/main/examples/choreo)) |
 |---|---|
-| <img src="choreo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/choreo/choreo.png" width="420"> |
+| <img src="images/choreo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/choreo/choreo.png" width="420"> |
 
-*default chose `orbit` -- 'A' is the selection's first unknown*  
+*solved `orbit`, then the `:plot` line at the fence's end drew this*  
 *argmin orbit: objective 3.87898 via lbfgs, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -262,6 +265,8 @@ action(A, B) = (n / 2) * mean(dX^2 + dY^2)
 orbit = @[A: [K], B: [K]] action(A, B)
 
 orbit via lbfgs
+eight[m: 0..M-1, c: 0..1] = select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M), +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))
+:plot eight
 ```
 
 </details>
@@ -270,7 +275,7 @@ orbit via lbfgs
 
 | sellab default | handcrafted ([soapfilm](https://github.com/tjamescouch/sel/tree/main/examples/soapfilm)) |
 |---|---|
-| <img src="soapfilm.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/soapfilm/soapfilm.png" width="420"> |
+| <img src="images/soapfilm.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/soapfilm/soapfilm.png" width="420"> |
 
 *default chose `area` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin area: objective 1.16242 via lbfgs, converged*
@@ -303,7 +308,7 @@ area via lbfgs disc v: cheb(14, 12)
 
 | sellab default | handcrafted ([schrodinger](https://github.com/tjamescouch/sel/tree/main/examples/schrodinger)) |
 |---|---|
-| <img src="schrodinger.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schrodinger/schrodinger.png" width="420"> |
+| <img src="images/schrodinger.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schrodinger/schrodinger.png" width="420"> |
 
 *default chose `h0` -- 'u0' is the only drawable value in the witness*  
 *argmin h0: objective 0 via newton, NOT CONVERGED, violation 1.0e+00*
@@ -369,7 +374,7 @@ w1 via newton disc v1: cheb(48)
 
 | sellab default | handcrafted ([bell](https://github.com/tjamescouch/sel/tree/main/examples/bell)) |
 |---|---|
-| <img src="bell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bell/bell.png" width="420"> |
+| <img src="images/bell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bell/bell.png" width="420"> |
 
 *default chose `m1` -- 'v1' is the only drawable value in the witness*  
 *argmin m1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00*
@@ -418,7 +423,7 @@ m3 via newton disc v3: cheb(28) quad 40
 
 | sellab default | handcrafted ([blowup](https://github.com/tjamescouch/sel/tree/main/examples/blowup)) |
 |---|---|
-| <img src="blowup.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/blowup/blowup.png" width="420"> |
+| <img src="images/blowup.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/blowup/blowup.png" width="420"> |
 
 *default chose `mode0` -- 'v' is the selection's first unknown*  
 *argmin mode0: objective 5.27714e-07 via newton, converged*
@@ -467,7 +472,7 @@ mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
 
 | sellab default | handcrafted ([nls3d](https://github.com/tjamescouch/sel/tree/main/examples/nls3d)) |
 |---|---|
-| <img src="nls3d.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nls3d/nls3d.png" width="420"> |
+| <img src="images/nls3d.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nls3d/nls3d.png" width="420"> |
 
 *default chose `nls3d` -- 'f' is the selection's first unknown*  
 *argmin nls3d: objective 4.69278e-06 via newton, converged*
@@ -523,7 +528,7 @@ nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A:
 
 | sellab default | handcrafted ([stokes](https://github.com/tjamescouch/sel/tree/main/examples/stokes)) |
 |---|---|
-| <img src="stokes.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stokes/stokes.png" width="420"> |
+| <img src="images/stokes.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stokes/stokes.png" width="420"> |
 
 *default chose `stokes` -- 'u1' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14*
@@ -572,7 +577,7 @@ stokes via newton disc v: cheb(14, 12)
 
 | sellab default | handcrafted ([trefoil](https://github.com/tjamescouch/sel/tree/main/examples/trefoil)) |
 |---|---|
-| <img src="trefoil.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/trefoil/trefoil.png" width="420"> |
+| <img src="images/trefoil.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/trefoil/trefoil.png" width="420"> |
 
 *default chose `field` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin field: objective -2.49118e-06 via newton, converged*
@@ -609,7 +614,7 @@ field via newton disc w: cheb(12, 12, 12) quad 32
 
 | sellab default | handcrafted ([pendulum](https://github.com/tjamescouch/sel/tree/main/examples/pendulum)) |
 |---|---|
-| <img src="pendulum.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pendulum/pendulum.png" width="420"> |
+| <img src="images/pendulum.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pendulum/pendulum.png" width="420"> |
 
 *default chose `swing` -- 'th' is the only drawable value in the witness*  
 *argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05*
@@ -645,7 +650,7 @@ swing via lsq disc th: cheb(48)
 
 | sellab default | handcrafted ([ct](https://github.com/tjamescouch/sel/tree/main/examples/ct)) |
 |---|---|
-| <img src="ct.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/ct/ct.png" width="420"> |
+| <img src="images/ct.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/ct/ct.png" width="420"> |
 
 *default chose `ridge` -- 'x' is the only drawable value in the witness*  
 *argmin ridge: objective 6.60092 via newton, converged*
@@ -699,7 +704,7 @@ tvct  via lbfgs
 
 | sellab default | handcrafted ([denoise](https://github.com/tjamescouch/sel/tree/main/examples/denoise)) |
 |---|---|
-| <img src="denoise.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/denoise/denoise.png" width="420"> |
+| <img src="images/denoise.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/denoise/denoise.png" width="420"> |
 
 *default chose `tikhonov` -- 'u' is the only drawable value in the witness*  
 *argmin tikhonov: objective 57.4271 via lbfgs, converged*
@@ -786,7 +791,7 @@ l1_tv     via lbfgs start u: y
 
 | sellab default | handcrafted ([color](https://github.com/tjamescouch/sel/tree/main/examples/color)) |
 |---|---|
-| <img src="color.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/color/color.png" width="420"> |
+| <img src="images/color.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/color/color.png" width="420"> |
 
 *default chose `upsample` -- 'R' is the only drawable value in the witness*  
 *argmin upsample: objective 1.91588 via newton, NOT CONVERGED, violation 6.8e-01, equation RMS 1.4e+00 (NOT satisfied)*
@@ -832,7 +837,7 @@ upsample via newton disc R: cheb(24) quad 40
 
 | sellab default | handcrafted ([schwarz](https://github.com/tjamescouch/sel/tree/main/examples/schwarz)) |
 |---|---|
-| <img src="schwarz.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schwarz/schwarz.png" width="420"> |
+| <img src="images/schwarz.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schwarz/schwarz.png" width="420"> |
 
 *default chose `schwarz` -- 'a' is the only drawable value in the witness*  
 *argmin schwarz: objective 3.5216 via lbfgs(200), converged*
@@ -892,7 +897,7 @@ schwarz via lbfgs(200) start a: a0
 
 | sellab default | handcrafted ([dualcontour](https://github.com/tjamescouch/sel/tree/main/examples/dualcontour)) |
 |---|---|
-| <img src="dualcontour.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/dualcontour/dualcontour.png" width="420"> |
+| <img src="images/dualcontour.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/dualcontour/dualcontour.png" width="420"> |
 
 *default chose `surface` -- nothing drawable in the witness*  
 *argmin surface: objective 14.0737 via lbfgs(300), converged*
@@ -942,7 +947,7 @@ surface via lbfgs(300)
 
 | sellab default | handcrafted ([transport](https://github.com/tjamescouch/sel/tree/main/examples/transport)) |
 |---|---|
-| <img src="transport.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transport/transport.png" width="420"> |
+| <img src="images/transport.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transport/transport.png" width="420"> |
 
 *default chose `plan` -- 'f' is the selection's first unknown*  
 *argmax plan: objective 0.128304 via lbfgs, converged*
@@ -982,7 +987,7 @@ ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
 
 | sellab default | handcrafted ([elastica](https://github.com/tjamescouch/sel/tree/main/examples/elastica)) |
 |---|---|
-| <img src="elastica.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/elastica/elastica.png" width="420"> |
+| <img src="images/elastica.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/elastica/elastica.png" width="420"> |
 
 *default chose `elastica` -- 'thp' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17*
@@ -1019,7 +1024,7 @@ elastica via newton disc th: cheb(20) quad 48
 
 | sellab default | handcrafted ([catenoid](https://github.com/tjamescouch/sel/tree/main/examples/catenoid)) |
 |---|---|
-| <img src="catenoid.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/catenoid/catenoid.png" width="420"> |
+| <img src="images/catenoid.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/catenoid/catenoid.png" width="420"> |
 
 *default chose `catenoid` -- 'r' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin catenoid: objective 5.9918 via lbfgs(600) >> newton, converged*
@@ -1058,7 +1063,7 @@ catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
 
 | sellab default | handcrafted ([allencahn](https://github.com/tjamescouch/sel/tree/main/examples/allencahn)) |
 |---|---|
-| <img src="allencahn.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/allencahn/allencahn.png" width="420"> |
+| <img src="images/allencahn.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/allencahn/allencahn.png" width="420"> |
 
 *default chose `ac` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*
@@ -1108,7 +1113,7 @@ well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
 
 | sellab default | handcrafted ([routes](https://github.com/tjamescouch/sel/tree/main/examples/routes)) |
 |---|---|
-| <img src="routes.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/routes/routes.png" width="420"> |
+| <img src="images/routes.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/routes/routes.png" width="420"> |
 
 *default chose `north` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin north: objective 0.572109 via lbfgs(400) >> newton, converged*
@@ -1164,7 +1169,7 @@ weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 
 | sellab default | handcrafted ([geodesic](https://github.com/tjamescouch/sel/tree/main/examples/geodesic)) |
 |---|---|
-| <img src="geodesic.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/geodesic/geodesic.png" width="420"> |
+| <img src="images/geodesic.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/geodesic/geodesic.png" width="420"> |
 
 *default chose `geo` -- 'p' is the only drawable value in the witness*  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
@@ -1216,7 +1221,7 @@ geo via lbfgs start p: p0
 
 | sellab default | handcrafted ([paths](https://github.com/tjamescouch/sel/tree/main/examples/paths)) |
 |---|---|
-| <img src="paths.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/paths/paths.png" width="420"> |
+| <img src="images/paths.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/paths/paths.png" width="420"> |
 
 *default chose `field` -- 'u' is the only drawable value in the witness*  
 *argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07*
@@ -1281,7 +1286,7 @@ field via lbfgs
 
 | sellab default | handcrafted ([tsp](https://github.com/tjamescouch/sel/tree/main/examples/tsp)) |
 |---|---|
-| <img src="tsp.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tsp/tsp.png" width="420"> |
+| <img src="images/tsp.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tsp/tsp.png" width="420"> |
 
 *default chose `net` -- 'y' is the only drawable value in the witness*  
 *argmin net: objective -1.35332 via lbfgs, converged*
@@ -1333,7 +1338,7 @@ net via lbfgs start y: y0
 
 | sellab default | handcrafted ([curves](https://github.com/tjamescouch/sel/tree/main/examples/curves)) |
 |---|---|
-| <img src="curves.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/curves/curves.png" width="420"> |
+| <img src="images/curves.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/curves/curves.png" width="420"> |
 
 *default chose `time` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin time: objective 0.530884 via newton, converged*
@@ -1363,7 +1368,7 @@ time via newton disc v: cheb(12) quad 64
 
 | sellab default | handcrafted ([nosecone](https://github.com/tjamescouch/sel/tree/main/examples/nosecone)) |
 |---|---|
-| <img src="nosecone.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nosecone/nosecone.png" width="420"> |
+| <img src="images/nosecone.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nosecone/nosecone.png" width="420"> |
 
 *default chose `cone` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged*
@@ -1404,7 +1409,7 @@ cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 
 | sellab default | handcrafted ([swarm](https://github.com/tjamescouch/sel/tree/main/examples/swarm)) |
 |---|---|
-| <img src="swarm.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/swarm/swarm.png" width="420"> |
+| <img src="images/swarm.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/swarm/swarm.png" width="420"> |
 
 *default chose `traj` -- 'p' is the only drawable value in the witness*  
 *argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08*
@@ -1442,7 +1447,7 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
 
 | sellab default | handcrafted ([merton](https://github.com/tjamescouch/sel/tree/main/examples/merton)) |
 |---|---|
-| <img src="merton.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/merton/merton.png" width="420"> |
+| <img src="images/merton.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/merton/merton.png" width="420"> |
 
 *default chose `hjb` -- 'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03*
@@ -1488,7 +1493,7 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 
 | sellab default | handcrafted ([wiener](https://github.com/tjamescouch/sel/tree/main/examples/wiener)) |
 |---|---|
-| <img src="wiener.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/wiener/wiener.png" width="420"> |
+| <img src="images/wiener.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/wiener/wiener.png" width="420"> |
 
 *default chose `hedge` -- 'h' is the selection's first unknown*  
 *argmin hedge: objective 0.000213654 via lbfgs, NOT CONVERGED*
@@ -1524,7 +1529,7 @@ hedge via lbfgs disc h: cheb(8, 8) samples 2048
 
 | sellab default | handcrafted ([frontier](https://github.com/tjamescouch/sel/tree/main/examples/frontier)) |
 |---|---|
-| <img src="frontier.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/frontier/frontier.png" width="420"> |
+| <img src="images/frontier.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/frontier/frontier.png" width="420"> |
 
 *default chose `port` -- 'w' is the only drawable value in the witness*  
 *argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
@@ -1567,7 +1572,7 @@ sharpe via lbfgs
 
 | sellab default | handcrafted ([kan](https://github.com/tjamescouch/sel/tree/main/examples/kan)) |
 |---|---|
-| <img src="kan.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/kan/kan.png" width="420"> |
+| <img src="images/kan.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/kan/kan.png" width="420"> |
 
 *default chose `kan` -- nothing drawable in the witness*  
 *argmin kan: objective 1.71974e-06 via lbfgs(8000), converged*
@@ -1606,7 +1611,7 @@ kan via lbfgs(8000) start A: A0, B: B0
 
 | sellab default | handcrafted ([diffusion](https://github.com/tjamescouch/sel/tree/main/examples/diffusion)) |
 |---|---|
-| <img src="diffusion.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/diffusion/diffusion.png" width="420"> |
+| <img src="images/diffusion.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/diffusion/diffusion.png" width="420"> |
 
 *default chose `fit` -- 'lin0.W' is the selection's first unknown*  
 *argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)*
@@ -1697,7 +1702,7 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 | sellab default | handcrafted ([modern](https://github.com/tjamescouch/sel/tree/main/examples/modern)) |
 |---|---|
-| <img src="modern.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/modern/modern.png" width="420"> |
+| <img src="images/modern.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/modern/modern.png" width="420"> |
 
 *default chose `fit` -- 'modern0.Em' is the selection's first unknown*  
 *argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)*
@@ -1751,7 +1756,7 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 | sellab default | handcrafted ([video](https://github.com/tjamescouch/sel/tree/main/examples/video)) |
 |---|---|
-| <img src="video.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/video/video.png" width="420"> |
+| <img src="images/video.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/video/video.png" width="420"> |
 
 *default chose `flow` -- 'u' is the selection's first unknown*  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
@@ -1785,7 +1790,7 @@ flow via lbfgs
 
 | sellab default | handcrafted ([circuit](https://github.com/tjamescouch/sel/tree/main/examples/circuit)) |
 |---|---|
-| <img src="circuit.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/circuit/circuit.png" width="420"> |
+| <img src="images/circuit.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/circuit/circuit.png" width="420"> |
 
 *default chose `bridge` -- 'v' is the only drawable value in the witness*  
 *argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
@@ -1819,7 +1824,7 @@ bridge via lbfgs >> newton
 
 | sellab default | handcrafted ([tline](https://github.com/tjamescouch/sel/tree/main/examples/tline)) |
 |---|---|
-| <img src="tline.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tline/tline.png" width="420"> |
+| <img src="images/tline.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tline/tline.png" width="420"> |
 
 *default chose `cw` -- 'f' is the only drawable value in the witness*  
 *argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10*
@@ -1858,7 +1863,7 @@ lw via lbfgs >> newton disc f: cheb(16) quad 48
 
 | sellab default | handcrafted ([overdrive](https://github.com/tjamescouch/sel/tree/main/examples/overdrive)) |
 |---|---|
-| <img src="overdrive.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/overdrive/overdrive.png" width="420"> |
+| <img src="images/overdrive.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/overdrive/overdrive.png" width="420"> |
 
 *default chose `overdrive` -- 'vout' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08*
@@ -1925,7 +1930,7 @@ overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 
 | sellab default | handcrafted ([schmitt](https://github.com/tjamescouch/sel/tree/main/examples/schmitt)) |
 |---|---|
-| <img src="schmitt.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schmitt/schmitt.png" width="420"> |
+| <img src="images/schmitt.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schmitt/schmitt.png" width="420"> |
 
 *default chose `plain` -- 'h' is the only drawable value in the witness*  
 *argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged*
@@ -1985,7 +1990,7 @@ schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 
 | sellab default | handcrafted ([pll](https://github.com/tjamescouch/sel/tree/main/examples/pll)) |
 |---|---|
-| <img src="pll.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pll/pll.png" width="420"> |
+| <img src="images/pll.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pll/pll.png" width="420"> |
 
 *default chose `tune` -- 'k' is the only drawable value in the witness*  
 *argmin tune: objective 0.0399526 via lbfgs, converged*
@@ -2020,7 +2025,7 @@ tune via lbfgs start k: k0
 
 | sellab default | handcrafted ([lqr](https://github.com/tjamescouch/sel/tree/main/examples/lqr)) |
 |---|---|
-| <img src="lqr.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/lqr/lqr.png" width="420"> |
+| <img src="images/lqr.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/lqr/lqr.png" width="420"> |
 
 *default chose `lqr` -- 'u' is the only drawable value in the witness*  
 *argmin lqr: objective 69.2179 via newton, converged*
@@ -2061,10 +2066,10 @@ lqr via newton
 
 | sellab default | handcrafted ([bec](https://github.com/tjamescouch/sel/tree/main/examples/bec)) |
 |---|---|
-| <img src="bec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bec/bec.png" width="420"> |
+| <img src="images/bec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bec/bec.png" width="420"> |
 
-*default chose `bec` -- 'u' is the selection's first unknown*  
-*argmin bec: objective 2.58654 via lbfgs, NOT CONVERGED, violation 8.4e-09*
+*solved `bec`, then the `:plot` line at the fence's end drew this*  
+*argmin bec: objective 2.58654 via lbfgs, converged, violation 3.4e-08*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -2095,6 +2100,13 @@ bec = @[u: (R, R) -> R, v: (R, R) -> R]
   st int[x: -6..6, y: -6..6] (u(x, y)^2 + v(x, y)^2) = 1
 
 bec via lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 50
+:warm on
+bec
+bec
+bec
+bec
+bec
+:plot u(x, y)^2 + v(x, y)^2 ; x=-6..6, y=-6..6
 ```
 
 </details>
@@ -2103,7 +2115,7 @@ bec via lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 50
 
 | sellab default | handcrafted ([codec](https://github.com/tjamescouch/sel/tree/main/examples/codec)) |
 |---|---|
-| <img src="codec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/codec/codec.png" width="420"> |
+| <img src="images/codec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/codec/codec.png" width="420"> |
 
 *default chose `elbo` -- 'enc0.W2' is the selection's first unknown*  
 *argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
@@ -2148,7 +2160,7 @@ elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
 
 | sellab default | handcrafted ([transformer](https://github.com/tjamescouch/sel/tree/main/examples/transformer)) |
 |---|---|
-| <img src="transformer.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transformer/transformer.png" width="420"> |
+| <img src="images/transformer.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transformer/transformer.png" width="420"> |
 
 *default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
 *argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)*
@@ -2243,7 +2255,7 @@ curve[k]  = score(th[k])
 
 | sellab default | handcrafted ([zoo](https://github.com/tjamescouch/sel/tree/main/examples/zoo)) |
 |---|---|
-| <img src="zoo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/zoo/zoo.png" width="420"> |
+| <img src="images/zoo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/zoo/zoo.png" width="420"> |
 
 *default chose `oracle` -- 'W' is the only drawable value in the witness*  
 *argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)*
@@ -2325,7 +2337,7 @@ oracle via adam(0.1, 120)
 
 | sellab default | handcrafted ([hello](https://github.com/tjamescouch/sel/tree/main/examples/hello)) |
 |---|---|
-| <img src="hello.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hello/hello.png" width="420"> |
+| <img src="images/hello.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hello/hello.png" width="420"> |
 
 *default chose `fit` -- 'bigram0.Wt' is the only drawable value in the witness*  
 *argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
@@ -2361,7 +2373,7 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 
 | sellab default | handcrafted ([optimizers](https://github.com/tjamescouch/sel/tree/main/examples/optimizers)) |
 |---|---|
-| <img src="optimizers.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/optimizers/optimizers.png" width="420"> |
+| <img src="images/optimizers.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/optimizers/optimizers.png" width="420"> |
 
 *default chose `fit` -- 'p' is the only drawable value in the witness*  
 *argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
@@ -2410,7 +2422,7 @@ ms[0] = [0.0, 0.0]
 
 | sellab default | handcrafted ([bilevel](https://github.com/tjamescouch/sel/tree/main/examples/bilevel)) |
 |---|---|
-| <img src="bilevel.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bilevel/bilevel.png" width="420"> |
+| <img src="images/bilevel.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bilevel/bilevel.png" width="420"> |
 
 *default chose `tune` -- 'l' is the only drawable value in the witness*  
 *argmin tune: objective 149.748 via lbfgs, converged*

@@ -12,7 +12,7 @@ person crafted, the better the defaults are doing. Examples that cannot
 run without their run.py driver say so in their row; that distance is
 measured too, not hidden.
 
-Writes examples/<name>.png, examples/manifest.json and examples/README.md,
+Writes examples/images/<name>.png, examples/manifest.json and examples/README.md,
 mirroring sel's examples/README.md sections and order exactly.
 --check re-runs the named examples into a scratch dir and asserts their
 status, chosen target and picture kind match the committed manifest.
@@ -70,6 +70,7 @@ def crafted_png(repo: pathlib.Path, name: str) -> str | None:
 
 
 def run_one(repo: pathlib.Path, name: str, out_dir: pathlib.Path) -> dict:
+    out_dir.mkdir(exist_ok=True)
     out = out_dir / f"{name}.png"
     try:
         r = subprocess.run(
@@ -158,9 +159,13 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         out.append("|---|---|")
         if r["status"] == "ok":
             ev = (r.get("evidence") or "").replace("|", "\\|")
-            out.append(f'| <img src="{name}.png" width="420"> | {right} |')
+            out.append(f'| <img src="images/{name}.png" width="420"> | {right} |')
             out.append("")
-            out.append(f"*default chose `{r.get('target')}` -- {r.get('why')}*  ")
+            if r.get("plots"):
+                out.append(f"*solved `{r.get('target')}`, then the `:plot` "
+                           "line at the fence's end drew this*  ")
+            else:
+                out.append(f"*default chose `{r.get('target')}` -- {r.get('why')}*  ")
             out.append(f"*{ev}*")
         else:
             out.append(f"| **{r['status']}** -- {r.get('why') or ''} | {right} |")
@@ -182,6 +187,8 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
             if used:
                 out.append(f":use {name}")
             out.append(src_txt)
+            for pl in r.get("plots") or []:
+                out.append(pl)
             out.append("```")
             out.append("")
             out.append("</details>")
@@ -229,7 +236,7 @@ def main():
     names = [n for n in args.only.split(",") if n] or order
     rows_by = {}
     with cf.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futs = {pool.submit(run_one, repo, n, HERE): n for n in names}
+        futs = {pool.submit(run_one, repo, n, HERE / "images"): n for n in names}
         for f in cf.as_completed(futs):
             r = f.result()
             rows_by[r["name"]] = r

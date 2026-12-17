@@ -282,3 +282,34 @@ def test_new_clears_the_session():
     r.flush()
     assert ("def", "a") not in r.s.blocks
     assert ("def", "b") in r.s.blocks
+
+
+def test_plot_evaluates_an_indexed_expression_to_an_array():
+    """:plot V[8] draws the recurrence's state -- any sel expression
+    that evaluates to an array plots directly, no domain clause."""
+    r = Repl()
+    feed_block(r, """
+V[t: 0..8] = V[t-1] + 1.0
+V[0] = [0.0, 0.0, 0.0]
+""")
+    r.feed(":plot V[8]")
+    assert r.last_fig is not None
+    line = r.last_fig.axes[0].lines[0]
+    assert np.allclose(line.get_ydata(), [8.0, 8.0, 8.0])
+    r.feed(":plot V[notaname]")
+    out = r.last_fig                      # error said, figure unchanged
+    assert out is r.last_fig
+
+
+def test_a_function_with_an_indexed_result_defines_instead_of_evaluating():
+    """ct's proj(x)[v, t] = ... head: args AND indices. The classifier
+    must see a definition, not a comparison query against an undefined
+    name (the bug James hit pasting the ct fence)."""
+    r = Repl()
+    feed_block(r, """
+w0 = [1.0, 2.0]
+proj(x)[k: 0..1] = x w0[k]
+y = proj(3.0)
+""")
+    assert ("def", "proj") in r.s.blocks
+    assert np.allclose(np.asarray(r.s.eval("y")), [3.0, 6.0])

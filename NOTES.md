@@ -66,3 +66,15 @@ leading axis taken as time (geodesic's fan, swarm's trajectories). A
 function of three variables draws the heatmap of its mid-slice: the
 first two domains sampled, the third held at its midpoint (trefoil,
 orbitals, maxwell). Both are pinned in test_describe.py on live solves.
+
+## Per-example :plot directives (examples/plots.json)
+
+James's ruling for rows whose default picture falls short of the
+handcrafted one: the fence may end with extra paste lines -- a helper
+definition, then a :plot -- listed per example in examples/plots.json.
+run_one replays the WHOLE fence through the Repl (:use, program, solve,
+plot lines) and the row's image is what that session leaves on screen,
+so the page never shows a picture the paste cannot reproduce. :plot
+grew an expression branch for this: any sel expression that evaluates
+to an array draws directly (V[3500] a heatmap, an [M, 2] value the
+path through its points).

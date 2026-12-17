@@ -201,8 +201,10 @@ class Repl:
                 # sin(x) does not borrow a verdict
                 e = selplot.describe(self.last_witness).evidence
                 ax = self.last_fig.axes[0]
-                ax.set_title(f"{ax.get_title()}\n{self.last_name} -- {e.line()}",
-                             fontsize=10)
+                import textwrap
+                borrowed = "\n".join(textwrap.wrap(
+                    f"{self.last_name} -- {e.line()}", 76))
+                ax.set_title(f"{ax.get_title()}\n{borrowed}", fontsize=9)
                 if self.last_witness.converged is False:
                     self._stamp_unconverged(self.last_fig)
             self._pop(self.last_fig)
@@ -211,12 +213,24 @@ class Repl:
                 c.name for c in selplot.describe(self.last_witness).candidates]:
             self.show(self.last_witness, arg)      # a subject of the last witness
             return
-        if arg in self.s.names() and arg not in self.s.selections():
-            # a plain name: a solved grid or a 1-D array plots directly
+        if arg not in self.s.selections() and (
+                arg in self.s.names() or not arg.isidentifier()):
+            # a plain name or any sel expression (V[3500], th * 2): a
+            # value that evaluates to an array plots directly
             import numpy as np
             from selplot._draw import draw
             from selplot._spec import PlotSpec
-            val = np.asarray(self.s.eval(arg))
+            try:
+                val = np.asarray(self.s.eval(arg))
+            except Exception as ex:
+                self.say(f"error: {str(ex).splitlines()[0]}")
+                return
+            if val.ndim == 2 and val.shape[1] == 2 and val.shape[0] >= 3:
+                sp = PlotSpec(kind="paths", title=arg, evidence="",
+                              xlabel="x", ylabel="y",
+                              extras={"lines": [val]})
+                self.last_fig = self._pop(draw(sp))
+                return
             if val.ndim == 2:
                 # rows are the first index: i runs down the y axis, j
                 # across the x axis, as the matrix is written
@@ -278,7 +292,9 @@ class Repl:
         name[idx], then a single '='. A comparison (a >= 1, a != 3) is a
         question to evaluate, never a redefinition that would silently
         delete a."""
-        m = re.match(r"\s*[A-Za-z_][\w']*\s*(\([^()]*\)|\[[^\][]*\])?\s*", text)
+        # name, name(args), name[idx] -- and name(args)[idx], a function
+        # with an indexed result (ct's proj(x)[v, t] = ...)
+        m = re.match(r"\s*[A-Za-z_][\w']*\s*(\([^()]*\))?\s*(\[[^\][]*\])?\s*", text)
         if not m:
             return False
         rest = text[m.end():]

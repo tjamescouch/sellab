@@ -5,21 +5,27 @@
    "name": "vortex",
    "status": "ok",
    "target": "viscous",
-   "kind": "line",
+   "kind": "plot",
    "evidence": "argmin viscous: objective 3.90993e-23 via newton, converged",
-   "why": "'v' is the only drawable value in the witness",
+   "why": "the :plot line in the fence drew it",
    "file": "vortex.sel",
-   "use": true
+   "use": true,
+   "plots": [
+    ":plot r + (1 - r) v(r) ; r=0.02..1"
+   ]
   },
   {
    "name": "turing",
    "status": "ok",
    "target": "fit",
-   "kind": "line",
+   "kind": "plot",
    "evidence": "argmin fit: objective 1.12695e-20 via lbfgs, converged",
-   "why": "'th' is the only drawable value in the witness",
+   "why": "the :plot line in the fence drew it",
    "file": "turing.sel",
-   "use": true
+   "use": true,
+   "plots": [
+    ":plot V[3500]"
+   ]
   },
   {
    "name": "orbitals",
@@ -34,21 +40,28 @@
    "name": "maxwell",
    "status": "ok",
    "target": "em",
-   "kind": "slice",
+   "kind": "plot",
    "evidence": "argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)",
-   "why": "'f1' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "why": "the :plot line in the fence drew it",
    "file": "maxwell.sel",
-   "use": true
+   "use": true,
+   "plots": [
+    ":plot 0 - 0.5 r(0.5, x, y) ; x=0..1, y=0..1"
+   ]
   },
   {
    "name": "choreo",
    "status": "ok",
    "target": "orbit",
-   "kind": "line",
+   "kind": "plot",
    "evidence": "argmin orbit: objective 3.87898 via lbfgs, converged",
-   "why": "'A' is the selection's first unknown",
+   "why": "the :plot line in the fence drew it",
    "file": "choreo.sel",
-   "use": true
+   "use": true,
+   "plots": [
+    "eight[m: 0..M-1, c: 0..1] = select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M), +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))",
+    ":plot eight"
+   ]
   },
   {
    "name": "soapfilm",
@@ -419,11 +432,20 @@
    "name": "bec",
    "status": "ok",
    "target": "bec",
-   "kind": "surface",
-   "evidence": "argmin bec: objective 2.58654 via lbfgs, NOT CONVERGED, violation 8.4e-09",
-   "why": "'u' is the selection's first unknown",
+   "kind": "plot",
+   "evidence": "argmin bec: objective 2.58654 via lbfgs, converged, violation 3.4e-08",
+   "why": "the :plot line in the fence drew it",
    "file": "bec.sel",
-   "use": true
+   "use": true,
+   "plots": [
+    ":warm on",
+    "bec",
+    "bec",
+    "bec",
+    "bec",
+    "bec",
+    ":plot u(x, y)^2 + v(x, y)^2 ; x=-6..6, y=-6..6"
+   ]
   },
   {
    "name": "codec",
