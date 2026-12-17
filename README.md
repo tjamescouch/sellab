@@ -26,8 +26,8 @@ press lands in that basin on any machine:
 sel> :data omega=0.88
 sel> :data g=80.0
 sel> :load path/to/sel/examples/bec/bec.sel
-sel> :start u = 0.02 * exp(-(x^2 + y^2) / 3.5) * (x^8 - 28*x^6*y^2 + 70*x^4*y^4 - 28*x^2*y^6 + y^8 - 128.0 * x)
-sel> :start v = 0.02 * exp(-(x^2 + y^2) / 3.5) * (8*x^7*y - 56*x^5*y^3 + 56*x^3*y^5 - 8*x*y^7 - 128.0 * y)
+sel> :start u = 0.02 * exp(-(x^2 + y^2) / 3.5) * (x^8 - 28*x^6*y^2 + 70*x^4*y^4 - 28*x^2*y^6 + y^8 - 340.0 * x)
+sel> :start v = 0.02 * exp(-(x^2 + y^2) / 3.5) * (8*x^7*y - 56*x^5*y^3 + 56*x^3*y^5 - 8*x*y^7 - 340.0 * y)
 sel> :warm                     -- re-asking keeps the landed iterate
 sel> bec                       -- ~2 min: lands at 2.58654, not yet certified
 sel> bec via lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 64

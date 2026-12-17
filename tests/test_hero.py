@@ -1,9 +1,11 @@
 """The README's BEC transcript, driven through the real REPL. The hero
 image's caption claims live here: the seed is the polynomial z^8 - r^7 z
-(one vortex at the centre, seven on the ring) under the Gaussian, so the
+(one vortex at the centre, seven on a ring of radius r = 340^(1/7) = 2.3,
+the radius the relaxed ring actually sits at) under the Gaussian, so the
 first press lands in that basin on any machine -- the old blob seed left
-the basin to runner-dependent float noise, and CI landed in a nine-vortex
-state that never certified. A quadrature refinement press then certifies.
+the basin to runner-dependent float noise, and the earlier r = 2.0 seed
+still let one CI runner relax into a nine-vortex state. Warm presses
+then certify from the stalled iterate.
 If this test passes, the front page is honest."""
 import pathlib
 
@@ -32,8 +34,8 @@ def test_readme_bec_transcript():
 :data omega=0.88
 :data g=80.0
 :load {_bec_path()}
-:start u = 0.02 * exp(-(x^2 + y^2) / 3.5) * (x^8 - 28*x^6*y^2 + 70*x^4*y^4 - 28*x^2*y^6 + y^8 - 128.0 * x)
-:start v = 0.02 * exp(-(x^2 + y^2) / 3.5) * (8*x^7*y - 56*x^5*y^3 + 56*x^3*y^5 - 8*x*y^7 - 128.0 * y)
+:start u = 0.02 * exp(-(x^2 + y^2) / 3.5) * (x^8 - 28*x^6*y^2 + 70*x^4*y^4 - 28*x^2*y^6 + y^8 - 340.0 * x)
+:start v = 0.02 * exp(-(x^2 + y^2) / 3.5) * (8*x^7*y - 56*x^5*y^3 + 56*x^3*y^5 - 8*x*y^7 - 340.0 * y)
 :warm
 bec
 bec via lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 64
