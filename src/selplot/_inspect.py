@@ -119,7 +119,12 @@ def inspect(w) -> Description:
         if callable(val) and hasattr(val, "fn"):      # a solved function (BoundFn)
             doms = _domains(val)
             kind = {1: "fun1", 2: "fun2"}.get(len(doms), "funN")
-            s = Subject(name, kind, "unknown", domains=doms, fn=val)
+            fast = None
+            try:
+                fast = w.fn(name, grid=True)   # vmapped: arrays in one call
+            except Exception:
+                pass
+            s = Subject(name, kind, "unknown", domains=doms, fn=fast or val)
             fun_unknowns[name] = s
             candidates.append(s)
             prog = getattr(getattr(val, "ev", None), "prog", prog)
@@ -144,7 +149,7 @@ def inspect(w) -> Description:
             if base is None or len(params) != len(base.domains):
                 continue
             try:
-                fn = w.fn(d.name)
+                fn = w.fn(d.name, grid=True)   # vmapped: arrays in one call
             except Exception:
                 continue
             helpers.append(Subject(d.name, base.kind, "where", domains=base.domains, fn=fn))

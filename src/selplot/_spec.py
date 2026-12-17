@@ -43,6 +43,13 @@ def _sample2(fn, dom, n: int = 61) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     (a0, b0), (a1, b1) = dom
     xs = np.linspace(a0, b0, n)
     ys = np.linspace(a1, b1, n)
+    try:                                   # grid-vectorized functions: one call
+        X, Y = np.meshgrid(xs, ys)
+        z = np.asarray(fn(X, Y), dtype=float)
+        if z.shape == X.shape:
+            return xs, ys, z
+    except Exception:
+        pass
     z = np.array([[float(fn(x, y)) for x in xs] for y in ys])
     return xs, ys, z
 

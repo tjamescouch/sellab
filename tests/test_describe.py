@@ -88,3 +88,8 @@ def test_gallery_soapfilm_subject_is_the_surface():
     assert d.subject.domains == ((0.0, 1.0), (0.0, 1.0))
     # the wire itself: u on the boundary is g, whatever v does
     assert abs(float(d.subject.fn(0.25, 0.0)) - 0.4 * np.sin(2 * np.pi * 0.25)) < 1e-9
+    # the subject samples whole grids in one call -- scalar loops over a
+    # surface took minutes after a seconds-long solve
+    xs = np.linspace(0.0, 1.0, 5)
+    X, Y = np.meshgrid(xs, xs)
+    assert np.asarray(d.subject.fn(X, Y)).shape == (5, 5)
