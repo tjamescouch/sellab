@@ -122,6 +122,24 @@ class Repl:
         else:
             self.say(f"unknown command :{cmd} (:help lists them)")
 
+    @staticmethod
+    def _pop(fig):
+        """Actually show a drawn figure. draw() only builds it; without a
+        show the macOS backend starts AppKit (the Dock icon) but never
+        materializes a window, and the first window needs a longer event
+        -loop pause than later ones."""
+        import matplotlib
+        if fig is None or "agg" in matplotlib.get_backend().lower():
+            return fig
+        import matplotlib.pyplot as plt
+        plt.show(block=False)
+        try:
+            fig.canvas.manager.show()
+        except Exception:
+            pass
+        plt.pause(0.25)
+        return fig
+
     def _num(self, text: str) -> float:
         """A plot-range bound: a number, or any sel expression (2*pi)."""
         try:
@@ -164,6 +182,7 @@ class Repl:
                              fontsize=10)
                 if self.last_witness.converged is False:
                     self._stamp_unconverged(self.last_fig)
+            self._pop(self.last_fig)
             return
         if self.last_witness is not None and arg in [
                 c.name for c in selplot.describe(self.last_witness).candidates]:
@@ -182,18 +201,18 @@ class Repl:
                               x=np.arange(val.shape[1]),
                               y=np.arange(val.shape[0]), z=val,
                               xlabel="j", ylabel="i")
-                self.last_fig = draw(sp)
+                self.last_fig = self._pop(draw(sp))
                 return
             if val.ndim == 1:
                 sp = PlotSpec(kind="line", title=arg, evidence="",
                               x=np.arange(val.shape[0]), y=val, xlabel="i")
-                self.last_fig = draw(sp)
+                self.last_fig = self._pop(draw(sp))
                 return
             self.say(f"{arg} = {val}")
             return
         fn = self._published_fn(arg)
         if fn is not None:
-            self.last_fig = fn
+            self.last_fig = self._pop(fn)
             self.last_error = None
             return
         self.show(self.s.run(arg))                 # a selection's name
@@ -381,6 +400,12 @@ class Repl:
         self.say("sellab (sel REPL) -- :help for commands")
         while True:
             prompt = "  ... " if self._buf else "sel> "
+            try:
+                import matplotlib.pyplot as plt
+                if plt.get_fignums():   # let open windows repaint; never
+                    plt.pause(0.02)     # called bare (it would open one)
+            except Exception:
+                pass
             try:
                 if tty:
                     line = input(prompt)
