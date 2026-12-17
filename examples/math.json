@@ -1,18 +1,18 @@
 {
- "soapfilm": "\\min_{v}\\ \\int_0^1\\!\\!\\int_0^1 \\sqrt{1 + u_x^2 + u_y^2}\\;dx\\,dy,\\qquad u = g + x(1-x)\\,y(1-y)\\,v(x,y)",
+ "soapfilm": "\\min_{v}\\ \\int_0^1\\int_0^1 \\sqrt{1 + u_x^2 + u_y^2}\\;dx\\,dy,\\qquad u = g + x(1-x)\\,y(1-y)\\,v(x,y)",
  "schrodinger": "\\min_{u_0}\\ \\int_{-6}^{6}\\Big(\\tfrac12\\,u_0'(x)^2 + \\tfrac12 x^2\\,u_0(x)^2\\Big)\\,dx\\quad\\text{s.t.}\\quad \\int_{-6}^{6} u_0^2 = 1",
- "stokes": "\\min_{u}\\ \\int_0^1\\!\\!\\int_0^1\\Big(\\tfrac12\\,\\lVert\\nabla u\\rVert^2 - f\\cdot u\\Big)\\,dx\\,dy\\quad\\text{s.t.}\\quad \\nabla\\!\\cdot u = 0",
+ "stokes": "\\min_{u}\\ \\int_0^1\\int_0^1\\Big(\\tfrac12\\,\\lVert\\nabla u\\rVert^2 - f\\cdot u\\Big)\\,dx\\,dy\\quad\\text{s.t.}\\quad \\nabla\\cdot u = 0",
  "pendulum": "\\min_{\\theta}\\ \\int_0^{20}\\big(\\theta''(t) + c\\,\\theta'(t) + \\sin\\theta(t)\\big)^2\\,dt,\\qquad \\theta(0)=\\theta_0,\\ \\ \\theta'(0)=0",
  "color": "\\min_{R}\\ \\int_0^1 R'(t)^2\\,dt\\quad\\text{s.t.}\\quad \\int \\bar x R = X,\\ \\int \\bar y R = Y,\\ \\int \\bar z R = Z,\\quad 0 \\le R \\le 1",
  "schwarz": "\\min_{a\\in\\mathbb{R}^5}\\ \\operatorname{area}\\{\\,F_P(a) = 0\\,\\}\\qquad\\text{(marching-tetrahedra area of the level set)}",
  "dualcontour": "\\min_{v}\\ \\sum_{\\text{cells}}\\sum_{e\\,\\in\\,\\text{hit edges}}\\big(\\nabla f(p_e)\\cdot(v_c - p_e)\\big)^2 + 10^{-3}\\lVert v\\rVert^2",
  "kan": "\\min_{A,B}\\ \\frac{1}{600}\\sum_r\\big(\\mathrm{net}(A,B,X_r) - y_r\\big)^2 + 10^{-9}\\big(\\lVert A\\rVert^2+\\lVert B\\rVert^2\\big),\\qquad \\mathrm{net} = \\ell_B\\circ\\ell_A,\\ \\ \\ell_C(x)_o = \\textstyle\\sum_{i,m} C_{oim}\\,T_m(\\tanh x_i)",
- "merton": "\\min_{h,p,q}\\ \\int_0^1\\!\\!\\int_{-0.7}^{0.7}\\Big(R_{\\mathrm{HJB}}^2 + R_{\\mathrm{FOC}}^2 + R_{\\mathrm{env}}^2\\Big)\\,dx\\,dt \\;+\\; 10\\int_{-0.7}^{0.7}\\big(h(1,x) - e^{-\\rho}\\big)^2\\,dx",
+ "merton": "\\min_{h,p,q}\\ \\int_0^1\\int_{-0.7}^{0.7}\\Big(R_{\\mathrm{HJB}}^2 + R_{\\mathrm{FOC}}^2 + R_{\\mathrm{env}}^2\\Big)\\,dx\\,dt \\;+\\; 10\\int_{-0.7}^{0.7}\\big(h(1,x) - e^{-\\rho}\\big)^2\\,dx",
  "modern": "\\min_{\\Theta}\\ \\mathbb{E}_{(x,y)\\sim D_{\\mathrm{tr}}}\\ \\mathrm{xent}\\big(\\mathrm{model}_\\Theta(x),\\,y\\big)",
  "transformer": "\\min_{\\Theta}\\ \\mathbb{E}_{(x,y)\\sim D_{\\mathrm{tr}}}\\ \\mathrm{xent}\\big(\\mathrm{model}_\\Theta(x),\\,y\\big)",
  "hello": "\\min_{W}\\ \\mathbb{E}_{(c,\\,c')\\sim D_{\\mathrm{tr}}}\\ \\mathrm{xent}\\big(W_{c},\\,c'\\big)",
  "elastica": "\\min_{\\theta}\\ \\int_0^1\\Big(\\tfrac12\\,\\theta'(s)^2 + \\lambda\\cos\\theta(s)\\Big)\\,ds\\qquad \\text{s.t.}\\ \\int_0^1 \\sin\\theta(s)\\,ds = 0",
  "catenoid": "\\min_{v}\\ \\int_{-1}^{1} 2\\pi\\,r\\,\\sqrt{(H/2)^2 + r'^2}\\,dt,\\qquad r = e^{-\\mathrm{softplus}(v)\\,(1-t^2)}",
- "allencahn": "\\min_{v}\\ \\int_{-1}^{1}\\!\\!\\int_{-1}^{1}\\Big(\\tfrac{\\varepsilon^2}{2}|\\nabla u|^2 + \\tfrac14\\,(u^2-1)^2\\Big)\\,dx\\,dy,\\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\\,v",
+ "allencahn": "\\min_{v}\\ \\int_{-1}^{1}\\int_{-1}^{1}\\Big(\\tfrac{\\varepsilon^2}{2}|\\nabla u|^2 + \\tfrac14\\,(u^2-1)^2\\Big)\\,dx\\,dy,\\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\\,v",
  "routes": "\\min_{h}\\ \\int_0^1\\big(w_\\ell + V(x, y(x))\\big)\\sqrt{1 + y'(x)^2}\\,dx,\\qquad y = (\\text{seed}(x) + h(x))\\,x(1-x)"
 }

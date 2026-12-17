@@ -275,7 +275,7 @@ orbit via lbfgs
 *default chose `area` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin area: objective 1.16242 via lbfgs, converged*
 
-$$\min_{v}\ \int_0^1\!\!\int_0^1 \sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)$$
+$$\min_{v}\ \int_0^1\int_0^1 \sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)$$
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -528,7 +528,7 @@ nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A:
 *default chose `stokes` -- 'u1' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14*
 
-$$\min_{u}\ \int_0^1\!\!\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\!\cdot u = 0$$
+$$\min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0$$
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1063,7 +1063,7 @@ catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
 *default chose `ac` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*
 
-$$\min_{v}\ \int_{-1}^{1}\!\!\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v$$
+$$\min_{v}\ \int_{-1}^{1}\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v$$
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1447,7 +1447,7 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
 *default chose `hjb` -- 'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03*
 
-$$\min_{h,p,q}\ \int_0^1\!\!\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx$$
+$$\min_{h,p,q}\ \int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx$$
 
 <details><summary>the program (paste it into sellab)</summary>
 
