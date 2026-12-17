@@ -165,3 +165,22 @@ def test_deep_arrays_fall_back_to_text_not_a_heatmap():
     assert sp.kind == "text"
     fig = selplot.plot(w, show=False)
     assert fig is not None
+
+
+def test_solving_downstream_reruns_invalidated_prerequisites():
+    """Live-fire report: p1 constrains against p0's published u0; after a
+    data-level redefinition invalidates both, typing p1 must re-solve p0
+    first instead of 'u0 is not a function'."""
+    s = Session()
+    s.define("k = 1.0")
+    s.define("p0 = @[a: R] (a - k)^2")
+    s.define("p0 via newton")
+    s.define("p1 = @[b: R] (b - a)^2 + (b - 2)^2")
+    s.define("p1 via newton")
+    s.run("p0")
+    s.run("p1")
+    s.define("k = 3.0")                 # invalidates p0 (publishes a) and p1
+    w = s.run("p1")                     # must re-solve p0 under k=3 first
+    b = float(s.eval("b"))
+    assert w.converged
+    assert abs(b - 2.5) < 1e-6          # midpoint of a=3 and 2

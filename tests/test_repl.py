@@ -131,3 +131,48 @@ def test_relative_paths_follow_the_first_loaded_file(tmp_path):
     r.feed(f":load {tmp_path / 'models' / 'm.sel'}")
     r.flush()
     assert int(r.s.eval("W")) == 5
+
+
+def test_save_after_an_error_warns_about_the_stale_figure(tmp_path, capsys):
+    import matplotlib
+    matplotlib.use("Agg")
+    r = Repl()
+    r.feed("f = @[x: R] (x - 1)^2")
+    r.feed("f via newton")
+    r.feed("f")
+    r.feed("nonsense_name")             # errors; figure stays the old one
+    r.feed(f":save {tmp_path / 'f.png'}")
+    r.flush()
+    out = capsys.readouterr().out
+    assert "warning" in out and "PREVIOUS figure" in out
+    assert (tmp_path / "f.png").exists()
+
+
+def test_dark_theme_sets_the_figure_background(tmp_path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    r = Repl()
+    try:
+        r.feed(":dark")
+        r.feed("f = @[x: R] (x - 1)^2")
+        r.feed("f via newton")
+        r.feed("f")
+        r.flush()
+        fc = r.last_fig.get_facecolor()
+        assert fc[:3] == (0.0, 0.0, 0.0)
+    finally:
+        plt.style.use("default")
+
+
+def test_expression_plot_title_carries_evidence():
+    import matplotlib
+    matplotlib.use("Agg")
+    r = Repl()
+    r.feed("f = @[u: R -> R] int[x: 0..1] (u(x) - x)^2")
+    r.feed("f via lbfgs")
+    r.feed("f")
+    r.feed(":plot u(x)^2 ; x=0..1")
+    r.flush()
+    title = r.last_fig.axes[0].get_title()
+    assert "objective" in title

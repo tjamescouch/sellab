@@ -327,6 +327,17 @@ class Session:
     def run(self, name: str):
         if name in self._witnesses:
             return self._witnesses[name]
+        # a selection whose source mentions names published by OTHER
+        # selections (orthogonality constraints, warm chains) needs those
+        # solves first; re-solve invalidated prerequisites in definition
+        # order rather than leaking "u0 is not a function"
+        block = self.blocks.get(("def", name), "")
+        mentioned = set(re.findall(r"[A-Za-z_]\w*", block))
+        for label in self.selections():
+            if label == name or label in self._witnesses:
+                continue
+            if mentioned & self._published_names(label):
+                self.run(label)
         unknowns = {b.name for b in self.program[name].node.binds}
         start = {k: v for k, v in self._user_starts.items() if k in unknowns}
         if self.warm:

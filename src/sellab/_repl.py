@@ -25,6 +25,7 @@ sellab -- type sel, see the picture
   :warm [on|off]         warm-start re-solves from the last witness
   :defs                  list definitions
   :save [file.png]       save the last figure
+  :dark / :light         figure background from here on
   :help                  this text
   :quit                  leave
 """
@@ -40,6 +41,7 @@ class Repl:
         self.last_witness = None
         self.last_name = None
         self.last_fig = None
+        self.last_error = None
         self._buf: list[str] = []
 
     def say(self, *a):
@@ -48,6 +50,7 @@ class Repl:
     def show(self, w, subject=None):
         import selplot
         self.last_fig = selplot.plot(w, subject)
+        self.last_error = None
         if w.converged is False:
             note = str(getattr(w, "note", "") or getattr(w, "reason", "") or "").strip()
             self.say("!! NOT CONVERGED --", note)
@@ -90,8 +93,16 @@ class Repl:
                 self.say("nothing drawn yet")
                 return
             path = arg or f"{self.last_name or 'sellab'}.png"
-            self.last_fig.savefig(path, dpi=160)
+            if self.last_error is not None:
+                self.say(f"warning: the last solve errored ({self.last_error}); "
+                         "this is the PREVIOUS figure")
+            self.last_fig.savefig(path, dpi=160,
+                                  facecolor=self.last_fig.get_facecolor())
             self.say(f"wrote {path}")
+        elif cmd in ("dark", "light"):
+            import matplotlib.pyplot as plt
+            plt.style.use("dark_background" if cmd == "dark" else "default")
+            self.say(f"{cmd} figures from here on")
         elif cmd == "plot":
             self.plot_command(arg)
         else:
@@ -113,6 +124,13 @@ class Repl:
                 a, _, b = rng.partition("..")
                 kw[var.strip()] = (float(a), float(b))
             self.last_fig = selplot.plot(self.s.program, expr.strip(), **kw)
+            self.last_error = None
+            if self.last_witness is not None and self.last_fig is not None:
+                import selplot as _sp
+                e = _sp.describe(self.last_witness).evidence
+                ax = self.last_fig.axes[0]
+                ax.set_title(f"{ax.get_title()}\n{self.last_name} -- {e.line()}",
+                             fontsize=10)
             return
         if self.last_witness is not None and arg in [
                 c.name for c in selplot.describe(self.last_witness).candidates]:
@@ -181,6 +199,7 @@ class Repl:
             v = self.s.eval(text)
             self.say(repr(self.s.program.ev.value(v)))
         except Exception as e:
+            self.last_error = str(e)
             self.say(f"error: {e}")
 
     def feed(self, line: str):
@@ -212,6 +231,7 @@ class Repl:
             except (SystemExit, KeyboardInterrupt):
                 raise
             except Exception as e:
+                self.last_error = str(e)
                 self.say(f"error: {e}")
             return
         try:
@@ -229,6 +249,7 @@ class Repl:
         except Exception as e:
             # a solve error, a bad file, a missing name: printed, never
             # fatal -- the session and its witnesses survive
+            self.last_error = str(e)
             self.say(f"error: {e}")
 
     def flush(self):
@@ -242,13 +263,21 @@ class Repl:
         except (SystemExit, KeyboardInterrupt):
             raise
         except Exception as e:
+            self.last_error = str(e)
             self.say(f"error: {e}")
 
     def loop(self):  # pragma: no cover -- interactive
+        import sys
+        tty = sys.stdin.isatty()
         self.say("sellab (sel REPL) -- :help for commands")
         while True:
+            prompt = "  ... " if self._buf else "sel> "
             try:
-                line = input("  ... " if self._buf else "sel> ")
+                if tty:
+                    line = input(prompt)
+                else:
+                    line = input()
+                    self.say(prompt + line)
             except (EOFError, KeyboardInterrupt):  # ^D or ^C at the prompt: leave
                 self.say("")
                 self.flush()
