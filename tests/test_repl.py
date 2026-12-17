@@ -58,3 +58,34 @@ def test_pasted_transcript_prompts_are_stripped():
 sel> b = a + 1
 """)
     assert float(np.asarray(r.s.eval("b"))) == 3.0
+
+
+def test_pasting_a_whole_sel_file_equals_loading_it():
+    # comments must not close an open block or be evaluated as
+    # statements -- pasting a real .sel file, comments and all, must
+    # build the same session that :load builds
+    import pathlib
+    src = pathlib.Path(
+        "../selection-calculus/sel/examples/soapfilm/soapfilm.sel"
+    ).read_text()
+    pasted = Repl()
+    feed_block(pasted, src)
+    loaded = Repl()
+    loaded.s.load("../selection-calculus/sel/examples/soapfilm/soapfilm.sel")
+    assert pasted.s.blocks == loaded.s.blocks
+
+
+def test_comment_lines_do_not_break_a_block_or_evaluate(capsys):
+    r = Repl()
+    feed_block(r, """
+-- a file header comment
+f = @[v: R -> R]
+  -- an indented note
+  int[x: 0..1] (v(x) - 1)^2
+-- a comment between the def and its via line
+f via newton disc v: cheb(6)
+""")
+    assert "error" not in capsys.readouterr().out.lower()
+    assert r.s.names() == ["f"]
+    r.feed("f")
+    assert r.last_witness.converged

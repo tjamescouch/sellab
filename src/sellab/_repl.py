@@ -175,6 +175,11 @@ class Repl:
         if not line.strip():
             self.flush()
             return
+        if line.split("--")[0].strip() == "":
+            return                             # a comment line: as in a sel
+            # file, it neither closes the open block nor evaluates
+        line = line.split("--")[0].rstrip()    # trailing comments too, so a
+        # pasted file stores the same blocks Session.load stores
         if line[0].isspace():                  # continuation, by layout
             if self._buf:
                 self._buf.append(line)
