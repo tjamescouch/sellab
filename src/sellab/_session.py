@@ -326,7 +326,16 @@ class Session:
 
     def run(self, name: str):
         if name in self._witnesses:
-            return self._witnesses[name]
+            w = self._witnesses[name]
+            # with warm starts on, asking again for a solve that did NOT
+            # converge retries it from its own stalled iterate -- the
+            # lbfgs-restart idiom (clear the curvature memory, go again)
+            # as one more press of the same key. A converged witness
+            # stays cached.
+            if not (self.warm and w.converged is False):
+                return w
+        else:
+            w = None
         # a selection whose source mentions names published by OTHER
         # selections (orthogonality constraints, warm chains) needs those
         # solves first; re-solve invalidated prerequisites in definition

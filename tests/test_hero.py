@@ -31,6 +31,12 @@ def test_readme_bec_transcript():
 :load {_bec_path()}
 :start u = 0.4 * exp(-(x^2 + y^2) / 3.5) * (1 + 0.15 * x - 0.10 * y^2)
 :start v = 0.4 * exp(-(x^2 + y^2) / 3.5) * (0.20 * y + 0.10 * (x^2 - y^2))
+:warm
+bec
+bec
+bec
+bec
+bec
 bec
 """.strip().splitlines():
         r.feed(line)
@@ -38,10 +44,13 @@ bec
     w = r.last_witness
     assert w is not None and w.converged
     dens = selplot.sel_lambda(r.s.program, "u(x, y)^2 + v(x, y)^2", "x", "y")
-    xs = np.linspace(-3.5, 3.5, 241)
+    xs = np.linspace(-6.0, 6.0, 241)
     X, Y = np.meshgrid(xs, xs, indexing="ij")
     D = np.asarray(dens(X, Y))
     norm = np.trapezoid(np.trapezoid(D, xs, axis=1), xs)
     assert abs(norm - 1.0) < 1e-3            # the unit-norm constraint, re-measured
-    inner = D[60:180, 60:180]
+    inner = D[70:170, 70:170]
     assert inner.min() < 1e-4 * inner.max()  # quantized vortex cores: density -> 0
+    # the box holds the cloud: no density on the walls (the truncation check)
+    edge = max(D[0].max(), D[-1].max(), D[:, 0].max(), D[:, -1].max())
+    assert edge < 1e-3 * D.max()

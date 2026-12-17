@@ -15,8 +15,9 @@ Two packages, one repo:
 sel's syntax stays untouched: sellab is a tool over the language, not an
 extension of it.
 
-Seven lines at the prompt and a rotating Bose-Einstein condensate
-nucleates its vortex lattice:
+A few lines at the prompt and a rotating Bose-Einstein condensate
+nucleates its vortex lattice -- one core at the centre, seven in a
+ring, the true state at this rotation:
 
 ```
 sel> :data omega=0.88
@@ -24,11 +25,17 @@ sel> :data g=80.0
 sel> :load path/to/sel/examples/bec/bec.sel
 sel> :start u = 0.4 * exp(-(x^2 + y^2) / 3.5) * (1 + 0.15 * x - 0.10 * y^2)
 sel> :start v = 0.4 * exp(-(x^2 + y^2) / 3.5) * (0.20 * y + 0.10 * (x^2 - y^2))
-sel> bec                       -- ~10 s
-sel> :plot u(x, y)^2 + v(x, y)^2 ; x=-3.5..3.5, y=-3.5..3.5
+sel> :warm                     -- re-asking an unconverged solve retries it
+sel> bec                       -- ~1 min; stalls at a line-search limit
+sel> bec                       -- press again: restart from the iterate
+sel> bec                       -- (a few presses; the stall is lbfgs's
+sel> bec                       --  curvature memory, cleared each retry)
+sel> bec
+sel> bec                       -- converged
+sel> :plot u(x, y)^2 + v(x, y)^2 ; x=-6..6, y=-6..6
 ```
 
-<img src="docs/bec.png" width="560" alt="Rotating BEC density with eight quantized vortex cores; the title carries the energy, the convergence verdict, and the re-measured unit norm">
+<img src="docs/bec.png" width="560" alt="Rotating BEC density, one central vortex core and seven in a ring; the title carries the energy, the convergence verdict, and the re-measured unit norm">
 
 The title is the evidence: the energy, the solver's verdict, and the
 norm re-measured by trapezoid against the unit-norm constraint. Every
