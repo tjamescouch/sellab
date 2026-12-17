@@ -30,7 +30,7 @@ sellab -- type sel, see the picture
   :save [file.png]       save the last figure
   :dark / :light         figure background from here on
   :help                  this text
-  :quit                  leave
+  :quit / :exit / :q     leave (so does ^C or ^D at the prompt)
 """
 
 
@@ -416,6 +416,10 @@ class Repl:
                 import matplotlib.pyplot as plt
                 if plt.get_fignums():   # let open windows repaint; never
                     plt.pause(0.02)     # called bare (it would open one)
+            except KeyboardInterrupt:   # ^C in the tick = ^C at the prompt
+                self.say("")
+                self.flush()
+                break
             except Exception:
                 pass
             try:
