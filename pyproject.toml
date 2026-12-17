@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "pandas"]  # pandas: sel's csv() table loader
 
 [project.scripts]
 sellab = "sellab.__main__:main"

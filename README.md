@@ -32,6 +32,8 @@ sel> :warm                     -- re-asking keeps the landed iterate
 sel> bec                       -- ~2 min: lands at 2.58654, not yet certified
 sel> bec via lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 64
 sel> bec                       -- 20 s at the finer quadrature: converged
+                               -- (stopped a hair short? press again: a
+                               --  restart clears lbfgs's stale memory)
 sel> :plot u(x, y)^2 + v(x, y)^2 ; x=-6..6, y=-6..6
 ```
 
