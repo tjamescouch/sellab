@@ -16,22 +16,22 @@ sel's syntax stays untouched: sellab is a tool over the language, not an
 extension of it.
 
 A few lines at the prompt and a rotating Bose-Einstein condensate
-nucleates its vortex lattice -- one core at the centre, seven in a
-ring, the true state at this rotation:
+relaxes into its vortex lattice -- one core at the centre, seven in a
+ring. A vortex is a zero of psi with winding, and one at the centre
+plus seven on a ring of radius 2 is a single polynomial, z^8 - 2^7 z;
+seed its real and imaginary parts under the Gaussian and the first
+press lands in that basin on any machine:
 
 ```
 sel> :data omega=0.88
 sel> :data g=80.0
 sel> :load path/to/sel/examples/bec/bec.sel
-sel> :start u = 0.4 * exp(-(x^2 + y^2) / 3.5) * (1 + 0.15 * x - 0.10 * y^2)
-sel> :start v = 0.4 * exp(-(x^2 + y^2) / 3.5) * (0.20 * y + 0.10 * (x^2 - y^2))
-sel> :warm                     -- re-asking an unconverged solve retries it
-sel> bec                       -- ~1 min; stalls at a line-search limit
-sel> bec                       -- press again: restart from the iterate
-sel> bec                       -- (a few presses; the stall is lbfgs's
-sel> bec                       --  curvature memory, cleared each retry)
-sel> bec
-sel> bec                       -- converged
+sel> :start u = 0.02 * exp(-(x^2 + y^2) / 3.5) * (x^8 - 28*x^6*y^2 + 70*x^4*y^4 - 28*x^2*y^6 + y^8 - 128.0 * x)
+sel> :start v = 0.02 * exp(-(x^2 + y^2) / 3.5) * (8*x^7*y - 56*x^5*y^3 + 56*x^3*y^5 - 8*x*y^7 - 128.0 * y)
+sel> :warm                     -- re-asking keeps the landed iterate
+sel> bec                       -- ~2 min: lands at 2.58654, not yet certified
+sel> bec via lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 64
+sel> bec                       -- 20 s at the finer quadrature: converged
 sel> :plot u(x, y)^2 + v(x, y)^2 ; x=-6..6, y=-6..6
 ```
 
