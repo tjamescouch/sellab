@@ -176,3 +176,85 @@ def test_expression_plot_title_carries_evidence():
     r.flush()
     title = r.last_fig.axes[0].get_title()
     assert "objective" in title
+
+
+def test_declarations_paste_as_definitions(capsys):
+    # six sel examples open with data declarations (Xin : [N, Din]);
+    # a pasted declaration must define, not evaluate (live-fire 4)
+    r = Repl()
+    feed_block(r, """
+Xin : [N, Din]
+Yeps : [N, Dout]
+k = 2
+""")
+    r.feed("k")
+    r.flush()
+    out = capsys.readouterr().out
+    assert "error" not in out.lower()
+    assert "2" in out
+
+
+def test_bracketed_paste_arrives_as_one_read(capsys):
+    # GNU readline's bracketed paste hands feed() one string with
+    # embedded newlines; it must behave like line-by-line input
+    r = Repl()
+    r.feed("f = @[x: R] (x - a)^2\nf via newton\na = 3\n")
+    r.flush()
+    r.feed("f")
+    r.flush()
+    out = capsys.readouterr().out
+    assert "error" not in out.lower()
+    assert "x = 3" in out or "objective" in out
+
+
+def test_unknown_data_name_error_says_where_data_lives(capsys):
+    r = Repl()
+    feed_block(r, """
+fit = @[x: R] (x - th0)^2
+fit via newton
+""")
+    r.feed("fit")
+    r.flush()
+    out = capsys.readouterr().out
+    assert "unknown name 'th0'" in out
+    assert "run.py or sidecar" in out
+
+
+def test_pasted_example_solves_once_data_is_typed(capsys):
+    # the whole live-fire story: paste a shrunk Gray-Scott program
+    # (the turing example's shape), type its data, solve
+    r = Repl()
+    feed_block(r, """
+A[i: 0..n-1, j: 0..n-1] = (j = mod(i + 1, n)) * 1.0 + (j = mod(i - 1, n)) - 2 (i = j)
+
+U[t: 0..T] = U[t-1] + dt (Du (A U[t-1] + U[t-1] A) - U[t-1] * V[t-1]^2 + f (1 - U[t-1]))
+V[t: 0..T] = V[t-1] + dt (Dv (A V[t-1] + V[t-1] A) + U[t-1] * V[t-1]^2 - (f + k) V[t-1])
+U[0] = U0
+V[0] = V0
+
+fit = @[th: [2] >= 0] +[i] +[j] ((Uf[W, i, j] - U[T0 + W, i, j])^2
+                                 + (Vf[W, i, j] - V[T0 + W, i, j])^2)
+  where Uf[t: 0..W] = Uf[t-1] + dt (Du (A Uf[t-1] + Uf[t-1] A) - Uf[t-1] * Vf[t-1]^2 + th[0] (1 - Uf[t-1]))
+        Vf[t: 0..W] = Vf[t-1] + dt (Dv (A Vf[t-1] + Vf[t-1] A) + Uf[t-1] * Vf[t-1]^2 - (th[0] + th[1]) Vf[t-1])
+        Uf[0] = U[T0]
+        Vf[0] = V[T0]
+fit via lbfgs start th: th0
+
+n = 16
+T = 60
+T0 = 40
+W = 10
+dt = 1.0
+Du = 0.16
+Dv = 0.08
+f = 0.046
+k = 0.062
+th0 = [0.05, 0.05]
+U0[i: 0..n-1, j: 0..n-1] = 1 - 0.5 ((abs(i - 8) < 3) (abs(j - 8) < 3))
+V0[i: 0..n-1, j: 0..n-1] = 0.25 ((abs(i - 8) < 3) (abs(j - 8) < 3))
+""")
+    r.feed("fit")
+    r.flush()
+    out = capsys.readouterr().out
+    assert "error" not in out.lower()
+    assert "objective" in out

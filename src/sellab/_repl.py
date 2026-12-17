@@ -159,6 +159,23 @@ class Repl:
         self.show(self.s.run(arg))                 # a selection's name
 
     # ---------------------------------------------------------------- input
+    @staticmethod
+    def _err_text(e: Exception) -> str:
+        """The error, plus one hint when it is a missing-data name: a
+        pasted example's data usually lives in its run.py or sidecar."""
+        msg = str(e)
+        if "unknown name" in msg:
+            msg += ("  (a pasted example's data lives in its run.py or "
+                    "sidecar; define the missing name here, name = value, "
+                    "and rerun)")
+        return msg
+
+    @staticmethod
+    def _is_decl(text: str) -> bool:
+        """A data declaration: a bare name, then ':' (Xin : [N, Din])."""
+        import re
+        return re.match(r"\s*[A-Za-z_][\w']*\s*:", text) is not None
+
     def handle(self, text: str):
         """One complete input. Raises Incomplete when a definition does
         not parse yet and deserves a continuation prompt."""
@@ -183,7 +200,7 @@ class Repl:
             return
         try:
             key = stmt_key(text)
-            looks_def = "=" in text or key[0] == "via"
+            looks_def = "=" in text or key[0] == "via" or self._is_decl(text)
         except ValueError:
             looks_def = False
         if looks_def or text.lstrip().startswith("where"):
@@ -200,13 +217,18 @@ class Repl:
             self.say(repr(self.s.program.ev.value(v)))
         except Exception as e:
             self.last_error = str(e)
-            self.say(f"error: {e}")
+            self.say(f"error: {self._err_text(e)}")
 
     def feed(self, line: str):
         """One line of input (typed or pasted). Definitions buffer until
         the layout closes them -- a column-0 line or a blank line, as in
         sel files -- so a pasted multi-line block never lands early.
-        Pasted transcript prompts (sel> , ...) are stripped."""
+        Pasted transcript prompts (sel> , ...) are stripped; a bracketed
+        paste (one read holding many lines) is fed line by line."""
+        if "\n" in line or "\r" in line:
+            for part in line.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+                self.feed(part)
+            return
         for p in ("sel> ", "  ... ", "... "):
             if line.startswith(p):
                 line = line[len(p):]
@@ -236,7 +258,7 @@ class Repl:
             return
         try:
             key = stmt_key(line)
-            looks_def = "=" in line or key[0] == "via"
+            looks_def = "=" in line or key[0] == "via" or self._is_decl(line)
         except ValueError:
             looks_def = line.lstrip().startswith("where")
         if looks_def or line.lstrip().startswith("where"):
@@ -250,7 +272,7 @@ class Repl:
             # a solve error, a bad file, a missing name: printed, never
             # fatal -- the session and its witnesses survive
             self.last_error = str(e)
-            self.say(f"error: {e}")
+            self.say(f"error: {self._err_text(e)}")
 
     def flush(self):
         """Close and execute the buffered block, if any."""
@@ -264,11 +286,20 @@ class Repl:
             raise
         except Exception as e:
             self.last_error = str(e)
-            self.say(f"error: {e}")
+            self.say(f"error: {self._err_text(e)}")
 
     def loop(self):  # pragma: no cover -- interactive
         import sys
         tty = sys.stdin.isatty()
+        if tty:
+            try:
+                # with GNU readline a multi-line paste then arrives as one
+                # input() result instead of racing the prompt; libedit
+                # (macOS default) ignores the binding harmlessly
+                import readline
+                readline.parse_and_bind("set enable-bracketed-paste on")
+            except Exception:
+                pass
         self.say("sellab (sel REPL) -- :help for commands")
         while True:
             prompt = "  ... " if self._buf else "sel> "
