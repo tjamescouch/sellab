@@ -229,3 +229,25 @@ def test_dollar_in_a_title_is_not_mathtext():
     r = drive(":plot $int[t: 0..1] x t + $int[t: 0..1] t ; x=0..1")
     assert r.last_fig.axes[0].title.get_parse_math() is False \
         or "\\$" in r.last_fig.axes[0].get_title()
+
+
+def test_a_uniformly_indented_paste_is_statements_not_one_block():
+    # terminal copies often carry a uniform indent; every line after the
+    # first was swallowed as a layout continuation, silently merging
+    # definitions into the first block
+    r = drive("""  v = [3.0, 4.0]
+  dot(a, b) = +[i] a[i] b[i]
+
+  dot(v, v)""")
+    assert r.last_error is None
+    assert ("def", "dot") in r.s.blocks
+    assert abs(val(r, "dot(v, v)") - 25.0) < 1e-12
+
+
+def test_an_indented_head_still_groups_its_deeper_where():
+    r = drive("""  f(x) = g(x) + 1
+    where g(x) = x^2
+
+  f(2.0)""")
+    assert r.last_error is None
+    assert abs(val(r, "f(2.0)") - 5.0) < 1e-12

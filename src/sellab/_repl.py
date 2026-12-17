@@ -45,6 +45,7 @@ class Repl:
         self.last_fig = None
         self.last_error = None
         self._buf: list[str] = []
+        self._base = 0                  # indent of the open block's head
 
     def say(self, *a):
         print(*a)
@@ -308,12 +309,20 @@ class Repl:
         line = strip_comment(line).rstrip()    # trailing comments too, so a
         # pasted file stores the same blocks Session.load stores; the
         # marker inside a string (csv("my--file.csv")) is not a comment
-        if line[0].isspace():                  # continuation, by layout
-            if self._buf:
-                self._buf.append(line)
+        if line[0].isspace():
+            indent = len(line) - len(line.lstrip())
+            if self._buf and indent > self._base:
+                # deeper than the block's head: a layout continuation,
+                # stored dedented to the head's column
+                self._buf.append(line[self._base:])
                 return
-            line = line.strip()                # stray indent: treat as typed
-        self.flush()                           # column 0 closes any block
+            # as deep as the head -- a uniformly indented paste -- or
+            # shallower: a sibling statement, never a continuation
+            base = indent
+            line = line.lstrip()
+        else:
+            base = 0
+        self.flush()                           # a sibling closes any block
         if line.lstrip().startswith(":"):
             try:
                 self.command(line.strip())
@@ -330,6 +339,7 @@ class Repl:
         except ValueError:
             looks_def = re.match(r"\s*where\b", line) is not None
         if looks_def or re.match(r"\s*where\b", line):
+            self._base = base
             self._buf = [line]                 # may grow; lands at close
             return
         try:
