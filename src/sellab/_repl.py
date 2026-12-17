@@ -20,7 +20,8 @@ sellab -- type sel, see the picture
   :plot [name]           plot the last witness, or that subject/name
   :plot expr ; v=a..b    plot any expression over a range
   :load file.sel         load a file as definitions
-  :data name=file.npy    bind a data symbol
+  :data name=0.88        bind a data symbol (number or .npy path)
+  :start u = expr        starting iterate, as a sel expression
   :warm [on|off]         warm-start re-solves from the last witness
   :defs                  list definitions
   :save [file.png]       save the last figure
@@ -71,9 +72,18 @@ class Repl:
             self.say(f"loaded {len(keys)} definitions from {arg}")
         elif cmd == "data":
             import numpy as np
-            name, _, path = arg.partition("=")
-            self.s.set_data(name.strip(), np.load(path.strip()))
+            name, _, val = arg.partition("=")
+            val = val.strip()
+            try:
+                value = float(val)                 # :data omega=0.88
+            except ValueError:
+                value = np.load(val)               # :data y=path.npy
+            self.s.set_data(name.strip(), value)
             self.say(f"data {name.strip()} bound")
+        elif cmd == "start":
+            name, _, expr = arg.partition("=")
+            c = self.s.set_start(name.strip(), expr.strip())
+            self.say(f"start for {name.strip()}: cheb{getattr(c, 'shape', ())} projected")
         elif cmd == "save":
             if self.last_fig is None:
                 self.say("nothing drawn yet")
@@ -94,12 +104,14 @@ class Repl:
                 return
             self.show(self.last_witness)
             return
-        if ";" in arg:                             # :plot g(r)/r ; r=0.02..1
-            expr, _, dom = arg.partition(";")
-            var, _, rng = dom.partition("=")
-            a, _, b = rng.partition("..")
-            self.last_fig = selplot.plot(self.s.program, expr.strip(),
-                                         **{var.strip(): (float(a), float(b))})
+        if ";" in arg:          # :plot g(r)/r ; r=0.02..1  (or two domains)
+            expr, _, doms = arg.partition(";")
+            kw = {}
+            for part in doms.split(","):
+                var, _, rng = part.partition("=")
+                a, _, b = rng.partition("..")
+                kw[var.strip()] = (float(a), float(b))
+            self.last_fig = selplot.plot(self.s.program, expr.strip(), **kw)
             return
         if self.last_witness is not None and arg in [
                 c.name for c in selplot.describe(self.last_witness).candidates]:

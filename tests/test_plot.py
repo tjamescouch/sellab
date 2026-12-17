@@ -41,3 +41,13 @@ def test_draw_smoke(w):
     assert fig.axes and fig.axes[0].get_title().startswith("v")
     import matplotlib.pyplot as plt
     plt.close(fig)
+
+
+def test_two_domain_expression_is_a_heatmap():
+    p = sel.Program("f(x, y) = x * y")
+    sp = selplot.expr_spec(p, "f(x, y)", n=21, x=(0, 1), y=(0, 2))
+    assert sp.kind == "heatmap" and sp.z.shape == (21, 21)
+    assert sp.extras["extent"] == (0.0, 1.0, 0.0, 2.0)
+    # z[j, i] = x_i * y_j under meshgrid convention
+    np.testing.assert_allclose(sp.z[-1, -1], 2.0, atol=1e-9)
+    np.testing.assert_allclose(sp.z[0, :], 0.0, atol=1e-12)

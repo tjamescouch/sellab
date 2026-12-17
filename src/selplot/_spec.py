@@ -86,24 +86,53 @@ def spec(w, subject: str | None = None) -> PlotSpec:
     raise ValueError(f"subject {s.name} ({s.kind}) is not drawable")
 
 
-def expr_spec(target, expr: str, n: int = 257, **domains) -> PlotSpec:
-    """Sample any sel expression over one named domain:
-    expr_spec(w, "g(r) / r", r=(0.02, 1)). A witness evaluates in the
-    solved selection's own scope, so where-helpers like g are visible;
-    a program evaluates in program scope, published solutions included."""
+def sel_lambda(target, expr: str, *params: str):
+    """Compile a sel expression once into a grid-vectorized Python
+    callable over the named parameters. A witness target evaluates in
+    the solved selection's own scope (where-helpers visible); a program
+    target sees published solutions."""
+    import jax
+    import jax.numpy as jnp
     from sel.parser import parse_expr
 
-    if len(domains) != 1:
-        raise ValueError("give exactly one domain, e.g. r=(0.02, 1)")
-    (var, (a, b)), = domains.items()
     if hasattr(target, "values") and hasattr(target, "converged"):   # witness
         if target.scope is None:
             raise ValueError("this witness keeps no scope to evaluate in")
         ev, env = target.scope
     else:                                                            # program
         ev, env = target.ev, target.scope
-    f = ev.eval(parse_expr(f"\\{var}. ({expr})"), env)   # compiled once
-    xs = np.linspace(float(a), float(b), n)
-    ys = np.array([float(ev.value(f.call(ev, (float(x),)))) for x in xs])
-    return PlotSpec("line", expr, f"{expr} over {var} in [{a:g}, {b:g}]",
-                    x=xs, y=ys, xlabel=var, ylabel=expr)
+    f = ev.eval(parse_expr(f"\\{' '.join(params)}. ({expr})"), env)
+    one = lambda *a: jnp.asarray(ev.value(f.call(ev, a)))  # noqa: E731
+
+    def call(*arrays):
+        ts = [jnp.asarray(a, dtype=jnp.float64) for a in arrays]
+        if not any(t.ndim for t in ts):
+            return np.asarray(one(*ts))
+        shape = np.broadcast_shapes(*(t.shape for t in ts))
+        flat = [jnp.broadcast_to(t, shape).ravel() for t in ts]
+        out = jax.vmap(one)(*flat)
+        return np.asarray(out).reshape(shape)
+
+    return call
+
+
+def expr_spec(target, expr: str, n: int = 0, **domains) -> PlotSpec:
+    """Sample any sel expression over one named domain (a line) or two
+    (a heatmap): expr_spec(w, "g(r) / r", r=(0.02, 1))."""
+    if len(domains) not in (1, 2):
+        raise ValueError("give one domain (line) or two (heatmap), e.g. r=(0.02, 1)")
+    names = list(domains)
+    f = sel_lambda(target, expr, *names)
+    if len(domains) == 1:
+        (var, (a, b)), = domains.items()
+        xs = np.linspace(float(a), float(b), n or 257)
+        return PlotSpec("line", expr, f"{expr} over {var} in [{a:g}, {b:g}]",
+                        x=xs, y=f(xs), xlabel=var, ylabel=expr)
+    (v1, (a1, b1)), (v2, (a2, b2)) = domains.items()
+    m = n or 121
+    xs = np.linspace(float(a1), float(b1), m)
+    ys = np.linspace(float(a2), float(b2), m)
+    X, Y = np.meshgrid(xs, ys)
+    return PlotSpec("heatmap", expr, f"{expr} over {v1}, {v2}",
+                    z=f(X, Y), xlabel=v1, ylabel=v2,
+                    extras={"extent": (float(a1), float(b1), float(a2), float(b2))})

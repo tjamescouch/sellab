@@ -89,6 +89,21 @@ sel> area                      -- re-solves, the new film appears
 sel> :save film.png
 ```
 
+Or a rotating Bose-Einstein condensate, inline -- the vortex lattice
+nucleates on its own, and the `:start` expressions are projected onto
+the unknown's own Chebyshev basis (degrees from the via line, domain
+from the integral), because zero is a saddle of this energy:
+
+```
+sel> :data omega=0.88
+sel> :data g=80.0
+sel> :load path/to/sel/examples/bec/bec.sel
+sel> :start u = 0.4 * exp(-(x^2 + y^2) / 3.5) * (1 + 0.15 * x - 0.10 * y^2)
+sel> :start v = 0.4 * exp(-(x^2 + y^2) / 3.5) * (0.20 * y + 0.10 * (x^2 - y^2))
+sel> bec                       -- ~10 s
+sel> :plot u(x, y)^2 + v(x, y)^2 ; x=-3.5..3.5, y=-3.5..3.5
+```
+
 ## Development
 
 ```sh

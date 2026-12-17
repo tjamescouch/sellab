@@ -39,6 +39,7 @@ class Session:
         self._program = None
         self._witnesses: dict[str, object] = {}
         self._starts: dict[str, dict] = {}             # for :warm re-solves
+        self._user_starts: dict[str, object] = {}      # :start expressions
 
     # ------------------------------------------------------------- program
     @property
@@ -174,6 +175,65 @@ class Session:
         self.data[name] = value
         self._invalidate()
 
+    def set_start(self, name: str, expr: str):
+        """A starting iterate for a function unknown, written as a sel
+        expression over the integral's variables and projected onto the
+        unknown's own Chebyshev discretization (degrees from the via
+        line, domain from the integral) -- how a saddle at zero is
+        escaped without leaving the REPL (schrodinger, bec)."""
+        import numpy as np
+        from numpy.polynomial import chebyshev as Ch
+
+        import selplot
+
+        label, ncoef = self._disc_of(name)
+        degs = [n - 1 for n in ncoef]            # cheb(n) = n coefficients
+        names, doms = self._int_axes(label)
+        f = selplot.sel_lambda(self.program, expr, *names)
+        pts = [np.cos(np.pi * np.arange(d + 1) / d) for d in degs]
+        grids = np.meshgrid(*[0.5 * (b - a) * p + 0.5 * (b + a)
+                              for p, (a, b) in zip(pts, doms)], indexing="ij")
+        vals = np.asarray(f(*grids), dtype=float)
+        if len(degs) == 1:
+            coeffs = Ch.chebfit(pts[0], vals, degs[0])
+        elif len(degs) == 2:
+            c1 = np.apply_along_axis(lambda col: Ch.chebfit(pts[1], col, degs[1]), 1, vals)
+            coeffs = np.apply_along_axis(lambda row: Ch.chebfit(pts[0], row, degs[0]), 0, c1)
+        else:
+            raise ValueError("starts cover 1D and 2D unknowns so far")
+        self._user_starts[name] = coeffs
+        # the start seeds the NEXT solve of that selection
+        self._witnesses.pop(label, None)
+        return coeffs
+
+    def _disc_of(self, uname: str) -> tuple[str, tuple[int, ...]]:
+        """(selection label, cheb degrees) for a function unknown, read
+        from its via line's disc clause."""
+        for (k, n), src in self.blocks.items():
+            if k != "via":
+                continue
+            m = re.search(rf"\b{re.escape(uname)}\s*:\s*cheb\(([0-9,\s]+)\)", src)
+            if m:
+                return n, tuple(int(d) for d in m.group(1).split(","))
+        raise ValueError(f"no via line discretizes '{uname}' (disc {uname}: cheb(...))")
+
+    def _int_axes(self, label: str) -> tuple[list[str], list[tuple[float, float]]]:
+        """The selection's integral variables and their domains."""
+        import sel.nodes as N
+        from sel.evaluator import walk
+
+        p = self.program
+        node = p[label].node
+        for nn in walk(node.body):
+            if isinstance(nn, N.Binder) and nn.kind == "int":
+                names, doms = [], []
+                for b in nn.binds:
+                    dom = p.ev.eval(b.domain, p.scope)
+                    names.append(b.name)
+                    doms.append((float(p.ev.value(dom.lo)), float(p.ev.value(dom.hi))))
+                return names, doms
+        raise ValueError(f"'{label}' has no integral to read a domain from")
+
     # ------------------------------------------------------------ solving
     def names(self) -> list[str]:
         return [n for (k, n) in self.order if k == "def"]
@@ -184,8 +244,11 @@ class Session:
     def run(self, name: str):
         if name in self._witnesses:
             return self._witnesses[name]
-        start = self._starts.get(name) if self.warm else None
-        w = self.program.run(name, start=start) if start else self.program.run(name)
+        unknowns = {b.name for b in self.program[name].node.binds}
+        start = {k: v for k, v in self._user_starts.items() if k in unknowns}
+        if self.warm:
+            start = {**start, **(self._starts.get(name) or {})}
+        w = self.program.run(name, start=start or None)
         self._witnesses[name] = w
         self._starts[name] = self._warm_start(w)
         return w

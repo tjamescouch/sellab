@@ -104,3 +104,25 @@ def test_new_selection_chains_on_a_published_solve():
     assert s.run("h0") is w0               # untouched by the additions
     w1 = s.run("h1")
     assert w1.converged and float(w1.violation) < 1e-6
+
+
+def test_expression_start_escapes_a_saddle():
+    # psi = 0 is a stationary point: cold solve stalls there, an
+    # expression :start (projected onto the unknown's own cheb basis,
+    # domain and degrees read from the program) escapes it
+    s = Session()
+    s.define("e0 = @[p: R -> R]"
+             " int[x: -4..4] (0.5 * ('[x] p(x))^2 + 0.5 * x^2 * p(x)^2)"
+             " st int[x: -4..4] p(x)^2 = 1")
+    s.define("e0 via newton disc p: cheb(24)")
+    s.set_start("p", "exp(-x^2 / 2)")
+    w = s.run("e0")
+    assert w.converged
+    assert abs(float(w.objective) - 0.5) < 1e-6      # ground state energy
+
+
+def test_scalar_data():
+    s = Session()
+    s.set_data("k", 2.5)
+    s.define("y = k * 2")
+    assert abs(float(np.asarray(s.eval("y"))) - 5.0) < 1e-12

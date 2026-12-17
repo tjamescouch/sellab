@@ -6,9 +6,9 @@ inspect (what is in the witness and which part is the subject), spec
 
 from ._draw import draw
 from ._inspect import Description, Evidence, Subject, describe, inspect
-from ._spec import PlotSpec, expr_spec, spec
+from ._spec import PlotSpec, expr_spec, sel_lambda, spec
 
-__all__ = ["describe", "inspect", "plot", "spec", "expr_spec", "draw",
+__all__ = ["describe", "inspect", "plot", "spec", "expr_spec", "sel_lambda", "draw",
            "Description", "Evidence", "Subject", "PlotSpec"]
 
 

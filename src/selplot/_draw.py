@@ -22,7 +22,9 @@ def draw(sp: PlotSpec, fig=None):
                 ax.plot(sp.x, sp.y)
             ax.grid(True, alpha=0.3)
         elif sp.kind == "heatmap":
-            im = ax.imshow(sp.z, aspect="auto", cmap="viridis")
+            ext = sp.extras.get("extent")
+            im = ax.imshow(sp.z, aspect="auto" if ext is None else "equal",
+                           cmap="viridis", origin="lower", extent=ext)
             fig.colorbar(im, ax=ax)
         elif sp.kind == "text":
             ax.axis("off")
