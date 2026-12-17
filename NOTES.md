@@ -67,6 +67,30 @@ function of three variables draws the heatmap of its mid-slice: the
 first two domains sampled, the third held at its midpoint (trefoil,
 orbitals, maxwell). Both are pinned in test_describe.py on live solves.
 
+## The picture convention (inline sel)
+
+James's final ruling: no plots.json -- presentation lives in the
+program. A definition named `picture` (plain sel, not a selection,
+usually built on published solutions) names what to draw. The REPL's
+show() prefers it after any solve, with the witness's evidence wrapped
+into the title and the NOT CONVERGED stamp still applied; run_one
+detects it and the row says "the program defines its own picture". A
+program whose only targets are iterate families (grpo) still draws:
+the picture is evaluated and the row says no verdict was available.
+The :plot eval branch (any array-valued sel expression draws) is what
+makes the convention one line of machinery.
+
+## Default pictures for plane paths and 3-variable functions
+
+The kind-chooser gained two rules. An array shaped [M, 2] (M >= 3) is
+points in the plane and draws as the path through them with equal
+aspect -- a tsp tour, an lqr phase trajectory -- not as a 2-column
+heatmap. [K, T, 2] or [T, N, 2] draws as a fan of paths, the longer
+leading axis taken as time (geodesic's fan, swarm's trajectories). A
+function of three variables draws the heatmap of its mid-slice: the
+first two domains sampled, the third held at its midpoint (trefoil,
+orbitals, maxwell). Both are pinned in test_describe.py on live solves.
+
 ## Per-example :plot directives (examples/plots.json)
 
 James's ruling for rows whose default picture falls short of the

@@ -63,6 +63,17 @@ class Repl:
 
     def show(self, w, subject=None):
         import selplot
+        if (subject is None and "picture" in self.s.names()
+                and "picture" not in self.s.selections()):
+            # the program names its own picture: draw that, not a guess
+            try:
+                self.plot_command("picture")
+                if w.converged is False:
+                    note = str(getattr(w, "note", "") or "").strip()
+                    self.say("!! NOT CONVERGED --", note)
+                return
+            except Exception:
+                pass                       # fall back to the default
         self.last_fig = selplot.plot(w, subject)
         self.last_error = None
         if w.converged is False:
@@ -229,23 +240,33 @@ class Repl:
                 sp = PlotSpec(kind="paths", title=arg, evidence="",
                               xlabel="x", ylabel="y",
                               extras={"lines": [val]})
-                self.last_fig = self._pop(draw(sp))
-                return
-            if val.ndim == 2:
+            elif val.ndim == 2:
                 # rows are the first index: i runs down the y axis, j
                 # across the x axis, as the matrix is written
                 sp = PlotSpec(kind="heatmap", title=arg, evidence="",
                               x=np.arange(val.shape[1]),
                               y=np.arange(val.shape[0]), z=val,
                               xlabel="j", ylabel="i")
-                self.last_fig = self._pop(draw(sp))
-                return
-            if val.ndim == 1:
+            elif val.ndim == 1:
                 sp = PlotSpec(kind="line", title=arg, evidence="",
                               x=np.arange(val.shape[0]), y=val, xlabel="i")
-                self.last_fig = self._pop(draw(sp))
+            else:
+                self.say(f"{arg} = {val}")
                 return
-            self.say(f"{arg} = {val}")
+            self.last_fig = self._pop(draw(sp))
+            if self.last_witness is not None:
+                # the value reads the program the witness solved: its
+                # picture carries that witness's evidence
+                import textwrap
+
+                import selplot
+                e = selplot.describe(self.last_witness).evidence
+                ax = self.last_fig.axes[0]
+                borrowed = "\n".join(textwrap.wrap(
+                    f"{self.last_name} -- {e.line()}", 76))
+                ax.set_title(f"{ax.get_title()}\n{borrowed}", fontsize=9)
+                if self.last_witness.converged is False:
+                    self._stamp_unconverged(self.last_fig)
             return
         fn = self._published_fn(arg)
         if fn is not None:

@@ -324,3 +324,22 @@ def test_learnable_defs_classify_as_definitions():
         assert Repl._defines(head), head
     assert not Repl._defines("a >= 1")
     assert not Repl._defines("a == b")
+
+
+def test_a_program_that_defines_picture_gets_it_drawn_by_default():
+    """The inline-sel convention: a def named `picture` (not a selection)
+    is what the session draws after a solve, with the witness's evidence
+    in the title -- no :plot needed, no sidecar."""
+    r = Repl()
+    feed_block(r, """
+fit = @[c: [2]] int[x: 0..1] (c[0] + c[1] x - (2 + 3 x))^2
+fit via newton
+picture[i: 0..10] = c[0] + c[1] i / 10
+""")
+    r.feed("fit")
+    assert r.last_witness.converged
+    assert r.last_fig is not None
+    ax = r.last_fig.axes[0]
+    assert "picture" in ax.get_title() and "argmin fit" in ax.get_title()
+    ys = ax.lines[0].get_ydata()
+    assert abs(ys[0] - 2.0) < 1e-6 and abs(ys[-1] - 5.0) < 1e-6

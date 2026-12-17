@@ -1,31 +1,25 @@
 {
- "sel_commit": "21a5a82",
+ "sel_commit": "608a9a5",
  "rows": [
   {
    "name": "vortex",
    "status": "ok",
    "target": "viscous",
-   "kind": "plot",
+   "kind": "picture",
    "evidence": "argmin viscous: objective 3.90993e-23 via newton, converged",
-   "why": "the :plot line in the fence drew it",
+   "why": "the program defines its own picture",
    "file": "vortex.sel",
-   "use": true,
-   "plots": [
-    ":plot r + (1 - r) v(r) ; r=0.02..1"
-   ]
+   "use": true
   },
   {
    "name": "turing",
    "status": "ok",
    "target": "fit",
-   "kind": "plot",
+   "kind": "picture",
    "evidence": "argmin fit: objective 1.12695e-20 via lbfgs, converged",
-   "why": "the :plot line in the fence drew it",
+   "why": "the program defines its own picture",
    "file": "turing.sel",
-   "use": true,
-   "plots": [
-    ":plot V[3500]"
-   ]
+   "use": true
   },
   {
    "name": "orbitals",
@@ -40,28 +34,21 @@
    "name": "maxwell",
    "status": "ok",
    "target": "em",
-   "kind": "plot",
+   "kind": "picture",
    "evidence": "argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)",
-   "why": "the :plot line in the fence drew it",
+   "why": "the program defines its own picture",
    "file": "maxwell.sel",
-   "use": true,
-   "plots": [
-    ":plot 0 - 0.5 r(0.5, x, y) ; x=0..1, y=0..1"
-   ]
+   "use": true
   },
   {
    "name": "choreo",
    "status": "ok",
    "target": "orbit",
-   "kind": "plot",
+   "kind": "picture",
    "evidence": "argmin orbit: objective 3.87898 via lbfgs, converged",
-   "why": "the :plot line in the fence drew it",
+   "why": "the program defines its own picture",
    "file": "choreo.sel",
-   "use": true,
-   "plots": [
-    "eight[m: 0..M-1, c: 0..1] = select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M), +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))",
-    ":plot eight"
-   ]
+   "use": true
   },
   {
    "name": "soapfilm",
@@ -412,48 +399,31 @@
    "name": "pll",
    "status": "ok",
    "target": "tune",
-   "kind": "plot",
+   "kind": "picture",
    "evidence": "argmin tune: objective 0.0399526 via lbfgs, converged",
-   "why": "the :plot line in the fence drew it",
+   "why": "the program defines its own picture",
    "file": "pll.sel",
-   "use": true,
-   "plots": [
-    ":plot e(k[0], k[1])"
-   ]
+   "use": true
   },
   {
    "name": "lqr",
    "status": "ok",
    "target": "lqr",
-   "kind": "plot",
+   "kind": "picture",
    "evidence": "argmin lqr: objective 69.2179 via newton, converged",
-   "why": "the :plot line in the fence drew it",
+   "why": "the program defines its own picture",
    "file": "lqr.sel",
-   "use": true,
-   "plots": [
-    "traj[t: 0..H] = A traj[t-1] + B u[t-1]",
-    "traj[0] = x0",
-    ":plot traj"
-   ]
+   "use": true
   },
   {
    "name": "bec",
    "status": "ok",
    "target": "bec",
-   "kind": "plot",
-   "evidence": "argmin bec: objective 2.58654 via lbfgs, converged, violation 3.4e-08",
-   "why": "the :plot line in the fence drew it",
+   "kind": "picture",
+   "evidence": "argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 3.4e-08",
+   "why": "the program defines its own picture",
    "file": "bec.sel",
-   "use": true,
-   "plots": [
-    ":warm on",
-    "bec",
-    "bec",
-    "bec",
-    "bec",
-    "bec",
-    ":plot u(x, y)^2 + v(x, y)^2 ; x=-6..6, y=-6..6"
-   ]
+   "use": true
   },
   {
    "name": "codec",
@@ -478,14 +448,11 @@
    "name": "grpo",
    "status": "ok",
    "target": null,
-   "kind": "plot",
+   "kind": "picture",
    "evidence": "evaluated; a fixed-budget ladder gives no convergence verdict",
-   "why": "the :plot line in the fence evaluated it",
+   "why": "the program defines its own picture",
    "file": "grpo.sel",
-   "use": true,
-   "plots": [
-    ":plot curve"
-   ]
+   "use": true
   },
   {
    "name": "zoo",

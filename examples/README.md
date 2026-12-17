@@ -16,7 +16,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 |---|---|
 | <img src="images/vortex.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/vortex/vortex.png" width="420"> |
 
-*solved `viscous`, then the `:plot` line at the fence's end drew this*  
+*solved `viscous`; the program's own `picture` definition drew it*  
 *argmin viscous: objective 3.90993e-23 via newton, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -47,7 +47,10 @@ stretched = @[v: R -> R] res(v, nu_high)
 viscous   via newton disc v: cheb(16) quad 32
 balanced  via newton disc v: cheb(16) quad 32
 stretched via newton disc v: cheb(16) quad 32
-:plot r + (1 - r) v(r) ; r=0.02..1
+
+-- the picture: the recovered swirl profile u_theta(r) = g(r) / r
+picture[i: 0..200] = ri + (1 - ri) v(ri)
+  where ri = 0.02 + 0.98 i / 200
 ```
 
 </details>
@@ -58,7 +61,7 @@ stretched via newton disc v: cheb(16) quad 32
 |---|---|
 | <img src="images/turing.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/turing/turing.png" width="420"> |
 
-*solved `fit`, then the `:plot` line at the fence's end drew this*  
+*solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 1.12695e-20 via lbfgs, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -93,7 +96,9 @@ fit = @[th: [2] >= 0] +[i] +[j] ((Uf[W, i, j] - U[T0 + W, i, j])^2
         Uf[0] = U[T0]
         Vf[0] = V[T0]
 fit via lbfgs start th: th0
-:plot V[3500]
+
+-- the picture: the pattern the scan ends on
+picture = V[T]
 ```
 
 </details>
@@ -155,7 +160,7 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20
 |---|---|
 | <img src="images/maxwell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/maxwell/maxwell.png" width="420"> |
 
-*solved `em`, then the `:plot` line at the fence's end drew this*  
+*solved `em`; the program's own `picture` definition drew it*  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -214,7 +219,9 @@ em = @[p: (R, R, R) -> R, q: (R, R, R) -> R, r: (R, R, R) -> R]
     Fup(t, x, y)[m, n] = eta[m, mu] eta[n, nu] F(t, x, y)[mu, nu]
     Ftil(t, x, y)[m] = 0.5 eps[m, mu, nu] F(t, x, y)[mu, nu]
 em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12, 16, 16) quad 22
-:plot 0 - 0.5 r(0.5, x, y) ; x=0..1, y=0..1
+
+-- the picture: the magnetic field B = -F_12 at the final time
+picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 ```
 
 </details>
@@ -225,7 +232,7 @@ em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12,
 |---|---|
 | <img src="images/choreo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/choreo/choreo.png" width="420"> |
 
-*solved `orbit`, then the `:plot` line at the fence's end drew this*  
+*solved `orbit`; the program's own `picture` definition drew it*  
 *argmin orbit: objective 3.87898 via lbfgs, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -265,8 +272,11 @@ action(A, B) = (n / 2) * mean(dX^2 + dY^2)
 orbit = @[A: [K], B: [K]] action(A, B)
 
 orbit via lbfgs
-eight[m: 0..M-1, c: 0..1] = select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M), +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))
-:plot eight
+
+-- the picture: the orbit itself, the Fourier series sampled around once
+picture[m: 0..M-1, c: 0..1] =
+  select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M),
+            +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))
 ```
 
 </details>
@@ -1992,7 +2002,7 @@ schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 |---|---|
 | <img src="images/pll.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pll/pll.png" width="420"> |
 
-*solved `tune`, then the `:plot` line at the fence's end drew this*  
+*solved `tune`; the program's own `picture` definition drew it*  
 *argmin tune: objective 0.0399526 via lbfgs, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -2017,7 +2027,9 @@ e(kp, ki) = err
 
 tune = @[k: [2] >= 0] (+[t] e(k[0], k[1])[t]^2) / T
 tune via lbfgs start k: k0
-:plot e(k[0], k[1])
+
+-- the picture: the phase error through lock-in, at the tuned gains
+picture = e(k[0], k[1])
 ```
 
 </details>
@@ -2028,7 +2040,7 @@ tune via lbfgs start k: k0
 |---|---|
 | <img src="images/lqr.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/lqr/lqr.png" width="420"> |
 
-*solved `lqr`, then the `:plot` line at the fence's end drew this*  
+*solved `lqr`; the program's own `picture` definition drew it*  
 *argmin lqr: objective 69.2179 via newton, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -2059,9 +2071,10 @@ lqr = @[u: [H, 1]]
 -- The objective is a strictly convex quadratic in u, so newton's first
 -- step solves it: two iterations, the second to see the gradient vanish.
 lqr via newton
-traj[t: 0..H] = A traj[t-1] + B u[t-1]
-traj[0] = x0
-:plot traj
+
+-- the picture: the closed-loop trajectory the solved controls produce
+picture[t: 0..H] = A picture[t-1] + B u[t-1]
+picture[0] = x0
 ```
 
 </details>
@@ -2072,8 +2085,8 @@ traj[0] = x0
 |---|---|
 | <img src="images/bec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bec/bec.png" width="420"> |
 
-*solved `bec`, then the `:plot` line at the fence's end drew this*  
-*argmin bec: objective 2.58654 via lbfgs, converged, violation 3.4e-08*
+*solved `bec`; the program's own `picture` definition drew it*  
+*argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 3.4e-08*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -2103,14 +2116,11 @@ bec = @[u: (R, R) -> R, v: (R, R) -> R]
   )
   st int[x: -6..6, y: -6..6] (u(x, y)^2 + v(x, y)^2) = 1
 
-bec via lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 50
-:warm on
-bec
-bec
-bec
-bec
-bec
-:plot u(x, y)^2 + v(x, y)^2 ; x=-6..6, y=-6..6
+bec via lbfgs >> lbfgs >> lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 50
+
+-- the picture: the condensate density, vortex cores and all
+picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
+  where xi = -6 + 12 i / 120, yj = -6 + 12 j / 120
 ```
 
 </details>
@@ -2224,7 +2234,7 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 |---|---|
 | <img src="images/grpo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/grpo/grpo.png" width="420"> |
 
-*no selection to solve: the `:plot` line at the fence's end evaluated the program*  
+*no selection to certify: the program's own `picture` definition, evaluated*  
 *evaluated; a fixed-budget ladder gives no convergence verdict*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -2255,7 +2265,9 @@ th via adam(0.05, 4) iterations 40
 -- how well each iterate does: expected reward over prompts, computed exactly
 score(W)  = E[c ~ prompts] E[a ~ pi(W, c)] r[c, a]
 curve[k]  = score(th[k])
-:plot curve
+
+-- the picture: expected reward along the ladder (0..iterations)
+picture[k: 0..40] = curve[k]
 ```
 
 </details>

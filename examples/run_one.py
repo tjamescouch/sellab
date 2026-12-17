@@ -28,9 +28,9 @@ def targets_of(src: str) -> list[str]:
     return ts
 
 
-def replay(name: str, src: str, use: bool, plot_lines: list[str]):
-    """One REPL session: (witness, target, fig, err) of the first
-    certifying target (or the first that ran at all)."""
+def replay(name: str, src: str, use: bool):
+    """One REPL session: (witness, target, fig, err, pictured) of the
+    first certifying target (or the first that ran at all)."""
     import sellab
     r = sellab.Repl()
     r.say = lambda *a, **k: print(*a, file=sys.stderr)
@@ -39,6 +39,8 @@ def replay(name: str, src: str, use: bool, plot_lines: list[str]):
     for ln in src.splitlines():
         r.feed(ln)
     r.flush()
+    pictured = ("picture" in r.s.names()
+                and "picture" not in r.s.selections())
     w = target = err = None
     for t in targets_of(src):
         r.last_witness = None
@@ -53,18 +55,17 @@ def replay(name: str, src: str, use: bool, plot_lines: list[str]):
         if cand.converged:
             w, target = cand, t
             break
-    # re-reference the kept target (its default picture may have been
-    # painted over by a later target's try), then the fence's extras --
-    # which may carry the whole picture when no target is a selection
-    # (grpo's iterate ladder: :plot curve evaluates it)
     if target is not None:
+        # re-reference the kept target: its picture may have been
+        # painted over by a later target's try
         r.feed(target)
         r.flush()
-    for pl in plot_lines:
-        r.feed(pl)
-    r.flush()
-    w = r.last_witness or w
-    return w, target, r.last_fig, err
+        w = r.last_witness or w
+    elif pictured:
+        # no target is a selection (grpo's iterate ladder): the
+        # program's own picture definition still evaluates and draws
+        r.feed(":plot picture")
+    return w, target, r.last_fig, err, pictured
 
 
 def main():
@@ -89,38 +90,34 @@ def main():
     os.chdir(ex)                 # programs read their data relative to home
     src = sel_files[0].read_text()
     row["file"] = sel_files[0].name
-    plots_file = here / "plots.json"
-    plot_lines = (json.loads(plots_file.read_text()).get(name, [])
-                  if plots_file.exists() else [])
-
     # first as a bare paste; if nothing certifies, again behind :use
     try:
-        w, target, fig, err = replay(name, src, False, plot_lines)
+        w, target, fig, err, pictured = replay(name, src, False)
     except Exception as e:
-        w, target, fig, err = None, None, None, str(e).splitlines()[0][:120]
+        w, target, fig, err, pictured = None, None, None, str(e).splitlines()[0][:120], False
     if w is None or not w.converged:
         import sellab
         if name in sellab.loader_names():
             try:
-                w2, t2, fig2, e2 = replay(name, src, True, plot_lines)
+                w2, t2, fig2, e2, p2 = replay(name, src, True)
             except Exception as e:
-                w2, t2, fig2, e2 = None, None, None, str(e).splitlines()[0][:120]
+                w2, t2, fig2, e2, p2 = None, None, None, str(e).splitlines()[0][:120], False
             if w2 is not None and (w is None or (w2.converged and not w.converged)):
-                w, target, fig, err, row["use"] = w2, t2, fig2, e2, True
+                w, target, fig, err, pictured, row["use"] = w2, t2, fig2, e2, p2, True
             elif w is None and fig is None and fig2 is not None:
-                # no witness either way, but the :use session's fence
-                # directives drew (grpo's evaluated ladder)
-                fig, row["use"] = fig2, True
+                # no witness either way, but the :use session's program
+                # still drew its own picture (grpo's evaluated ladder)
+                fig, pictured, row["use"] = fig2, p2, True
             elif w is None and e2:
                 err = f"even with :use {name}: {e2}"
-    if w is None and fig is not None and plot_lines:
-        # no selection certified, but the fence's :plot evaluated the
-        # program (a fixed-budget iterate ladder has no verdict to give)
+    if w is None and fig is not None and pictured:
+        # no selection certified, but the program's picture evaluated
+        # (a fixed-budget iterate ladder has no verdict to give)
         fig.savefig(out, dpi=110)
-        row.update(status="ok", kind="plot", plots=plot_lines,
+        row.update(status="ok", kind="picture",
                    evidence="evaluated; a fixed-budget ladder gives no "
                             "convergence verdict",
-                   why="the :plot line in the fence evaluated it")
+                   why="the program defines its own picture")
         print(json.dumps(row))
         return
     if w is None:
@@ -139,10 +136,9 @@ def main():
         fig.savefig(out, dpi=110)
         row["status"] = "ok"
         row["evidence"] = d.evidence.line()
-        if plot_lines:
-            row["kind"] = "plot"
-            row["why"] = "the :plot line in the fence drew it"
-            row["plots"] = plot_lines
+        if pictured:
+            row["kind"] = "picture"
+            row["why"] = "the program defines its own picture"
         else:
             row["kind"] = d.subject.plot_kind
             row["why"] = d.why

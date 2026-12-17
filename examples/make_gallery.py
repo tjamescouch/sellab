@@ -161,12 +161,12 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
             ev = (r.get("evidence") or "").replace("|", "\\|")
             out.append(f'| <img src="images/{name}.png" width="420"> | {right} |')
             out.append("")
-            if r.get("plots") and not r.get("target"):
-                out.append("*no selection to solve: the `:plot` line at "
-                           "the fence's end evaluated the program*  ")
-            elif r.get("plots"):
-                out.append(f"*solved `{r.get('target')}`, then the `:plot` "
-                           "line at the fence's end drew this*  ")
+            if r.get("kind") == "picture" and not r.get("target"):
+                out.append("*no selection to certify: the program's own "
+                           "`picture` definition, evaluated*  ")
+            elif r.get("kind") == "picture":
+                out.append(f"*solved `{r.get('target')}`; the program's own "
+                           "`picture` definition drew it*  ")
             else:
                 out.append(f"*default chose `{r.get('target')}` -- {r.get('why')}*  ")
             out.append(f"*{ev}*")
@@ -190,8 +190,6 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
             if used:
                 out.append(f":use {name}")
             out.append(src_txt)
-            for pl in r.get("plots") or []:
-                out.append(pl)
             out.append("```")
             out.append("")
             out.append("</details>")
