@@ -10,7 +10,7 @@ import sellab
 def test_api_surface_exists():
     assert callable(selplot.describe)
     assert callable(selplot.plot)
-    with pytest.raises(NotImplementedError):
-        selplot.describe(None)
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(NotImplementedError):      # build order step 3
+        selplot.plot(None)
+    with pytest.raises(NotImplementedError):      # build order step 4
         sellab.Session()
