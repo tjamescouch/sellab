@@ -51,3 +51,23 @@ def test_two_domain_expression_is_a_heatmap():
     # z[j, i] = x_i * y_j under meshgrid convention
     np.testing.assert_allclose(sp.z[-1, -1], 2.0, atol=1e-9)
     np.testing.assert_allclose(sp.z[0, :], 0.0, atol=1e-12)
+
+
+def test_a_small_vector_draws_as_bars():
+    # findings report, 17 Dec 2026: an unordered vector was drawn as
+    # points joined by a line, an order that is not there. Small
+    # vectors are bars; long index-shaped values keep the line.
+    import sel
+    from selplot._spec import spec
+
+    w = sel.Program("""
+fit = @[w: [5] >= 0] (+[i] ((w[i] - c[i])^2)) st (+[i] w[i]) = 1
+fit via lbfgs
+""", data={"c": [0.4, 0.1, 0.3, 0.05, 0.15]}).run("fit")
+    assert spec(w).kind == "bar"
+
+    long = sel.Program("""
+fit = @[w: [200]] +[i] ((w[i] - 1)^2)
+fit via lbfgs
+""").run("fit")
+    assert spec(long).kind == "line"

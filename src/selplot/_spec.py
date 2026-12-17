@@ -77,6 +77,12 @@ def spec(w, subject: str | None = None) -> PlotSpec:
                         xlabel="x", ylabel="y", warn=warn)
     if s.kind == "array":
         v = np.asarray(s.value, dtype=float)
+        if v.size <= 32:
+            # a small vector is a set of named quantities (weights, a
+            # portfolio, gains), not a sampled curve: a line between its
+            # entries draws an order that is not there
+            return PlotSpec("bar", title, e.line(), x=np.arange(v.size), y=v,
+                            xlabel="index", ylabel=s.name, warn=warn)
         return PlotSpec("line", title, e.line(), x=np.arange(v.size), y=v,
                         xlabel="index", ylabel=s.name, warn=warn,
                         extras={"steps": True})

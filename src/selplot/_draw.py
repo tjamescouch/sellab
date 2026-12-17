@@ -21,6 +21,11 @@ def draw(sp: PlotSpec, fig=None):
             else:
                 ax.plot(sp.x, sp.y)
             ax.grid(True, alpha=0.3)
+        elif sp.kind == "bar":
+            ax.bar(sp.x, sp.y, color="#4878a8")
+            ax.set_xticks(sp.x)
+            ax.axhline(0.0, color="black", lw=0.8)
+            ax.grid(True, axis="y", alpha=0.3)
         elif sp.kind == "heatmap":
             ext = sp.extras.get("extent")
             im = ax.imshow(sp.z, aspect="auto" if ext is None else "equal",
