@@ -1,5 +1,5 @@
 {
- "sel_commit": "b44fcc5",
+ "sel_commit": "9215dc9",
  "rows": [
   {
    "name": "vortex",
@@ -196,11 +196,11 @@
   },
   {
    "name": "tsp",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'y0'",
+   "status": "ok",
+   "target": "net",
+   "kind": "heatmap",
+   "evidence": "argmin net: objective -1.35332 via lbfgs, converged",
+   "why": "'y' is the only drawable value in the witness",
    "file": "tsp.sel"
   },
   {

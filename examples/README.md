@@ -6,7 +6,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are plain sel, no prompts to strip. Where the row draws, that paste is all it took.
 
-19 of 48 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+20 of 48 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -1014,9 +1014,12 @@ field via lbfgs
 
 | sellab default | handcrafted ([tsp](https://github.com/tjamescouch/sel/tree/main/examples/tsp)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'y0' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tsp/tsp.png" width="420"> |
+| <img src="tsp.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tsp/tsp.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `net` -- 'y' is the only drawable value in the witness*  
+*argmin net: objective -1.35332 via lbfgs, converged*
+
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 -- The travelling salesman by elastic net (Durbin & Willshaw 1987): a
@@ -1034,6 +1037,21 @@ field via lbfgs
 -- is affordable, and against 2-opt where it is not.
 --
 -- Data: cities C [n, 2], ring start y0 [M, 2], temperature k, weights a, b.
+
+-- a full 40-city instance lives in the program (hash-noise cities, a
+-- small ring to start, one mid-anneal temperature), so the paste solves
+-- one honest stage; run.py replaces k, C, n, M per stage and instance
+n = 40
+M = 100
+k = 0.05
+a = 1.0
+b = 2.0
+frac(s) = s - floor(s)
+C[i: 0..n-1, j: 0..1] = frac(sin(12.9898 * i + 78.233 * j + 1.0) * 43758.5453)
+cx = mean(C[:, 0])
+cy = mean(C[:, 1])
+y0[j: 0..M-1, d: 0..1] = select(d < 0.5, cx + 0.1 * cos(2 * pi * j / M),
+                                cy + 0.1 * sin(2 * pi * j / M))
 
 net = @[y: [M, 2]] b * mean(seg) - a * mean(att)
   where D[i: 0..n-1, j: 0..M-1] = (C[i, 0] - y[j, 0])^2 + (C[i, 1] - y[j, 1])^2
