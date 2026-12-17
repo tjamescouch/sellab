@@ -6,7 +6,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are plain sel, no prompts to strip. Where the row draws, that paste is all it took.
 
-15 of 48 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+19 of 48 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -353,9 +353,12 @@ m3 via newton disc v3: cheb(28) quad 40
 
 | sellab default | handcrafted ([blowup](https://github.com/tjamescouch/sel/tree/main/examples/blowup)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: cannot read the integration range in int[y: 0.0..L] (Fpp(y) - 0.5 * y * Fp(y) - lam * F(y) + F(y)^3)^2 to give the funct | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/blowup/blowup.png" width="420"> |
+| <img src="blowup.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/blowup/blowup.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `mode0` -- 'v' is the selection's first unknown*  
+*argmin mode0: objective 5.27714e-07 via newton, converged*
+
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 -- Self-similar blow-up profiles F(y) and eigenvalues lam of a nonlinear
@@ -366,6 +369,10 @@ m3 via newton disc v3: cheb(28) quad 40
 -- with F'(0) = 0, F(0) = A, F(L) = 0. Fixing the peak amplitude A leaves a
 -- discrete ladder of self-similar modes (sign-changing, monotone bell, and
 -- hollow-core peak), each at its own quantized eigenvalue lam_k.
+
+-- the similarity scales live here; reference.py pins the same values
+L = 3.0
+A = 1.2
 
 res(v, lam) = int[y: 0.0..L] (Fpp(y) - 0.5 * y * Fp(y) - lam * F(y) + F(y)^3)^2
   where F(y)  = (1.0 - (y / L)^2) * (A + y^2 * v(y))
@@ -894,9 +901,12 @@ ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
 
 | sellab default | handcrafted ([geodesic](https://github.com/tjamescouch/sel/tree/main/examples/geodesic)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'K' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/geodesic/geodesic.png" width="420"> |
+| <img src="geodesic.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/geodesic/geodesic.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `geo` -- nothing drawable in the witness*  
+*argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
+
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 -- Geodesics through a metric tensor.
@@ -912,6 +922,18 @@ ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
 -- scipy's solve_bvp on the geodesic ODE, with the closed-form Christoffel
 -- symbols of a graph metric.
 
+-- the fan's geometry lives in the program: a 24-geodesic fan across a
+-- Gaussian bump, endpoints on two vertical lines; run.py pins the same
+K   = 24
+T   = 128
+T1  = T + 1
+amp = 0.55
+s   = 0.45
+ys[k: 0..K-1] = -1.05 + 2.1 * k / (K - 1)
+Pa[k: 0..K-1, a: 0..1] = select(a < 0.5, 0 - 1.6, ys[k])
+Pb[k: 0..K-1, a: 0..1] = select(a < 0.5, 1.6, ys[k])
+p0[k: 0..K-1, t: 0..T, a: 0..1] = Pa[k, a] + (Pb[k, a] - Pa[k, a]) * t / T
+
 h(x, y) = amp exp(-(x^2 + y^2) / (2 s^2))
 hx = dx(h)
 hy = dy(h)
@@ -922,7 +944,7 @@ geo = @[p: [K, T1, 2]] +[k] +[t] +[a] +[b] g(mid[k, t])[a, b] v[k, t, a] v[k, t,
         v[k, t] = p[k, t+1] - p[k, t]
         g(u) = [[1 + hx(u[0], u[1])^2, hx(u[0], u[1]) hy(u[0], u[1])],
                 [hx(u[0], u[1]) hy(u[0], u[1]), 1 + hy(u[0], u[1])^2]]
-geo via lbfgs
+geo via lbfgs start p: p0
 ```
 
 </details>
@@ -1026,9 +1048,12 @@ net via lbfgs start y: y0
 
 | sellab default | handcrafted ([curves](https://github.com/tjamescouch/sel/tree/main/examples/curves)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'depth' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/curves/curves.png" width="420"> |
+| <img src="curves.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/curves/curves.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `time` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*argmin time: objective 0.530884 via newton, converged*
+
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 -- The curve of fastest descent. A bead is released at a lip and must
@@ -1037,8 +1062,9 @@ net via lbfgs start y: y0
 --
 -- Data: depth, how far below the lip the destination lies.
 
-g  = 9.81
-y0 = 0.02
+g     = 9.81
+y0    = 0.02
+depth = 0.3   -- run.py pins the same value
 
 time = @[v: R -> R] int[x: 0..1] sqrt((1 + yp(x)^2) / (2 * g * y(x)))
   where y(x)  = y0 * (1 - x) + depth * x + x * (1 - x) * v(x)
@@ -1480,9 +1506,12 @@ bridge via lbfgs >> newton
 
 | sellab default | handcrafted ([tline](https://github.com/tjamescouch/sel/tree/main/examples/tline)) |
 |---|---|
-| **needs-driver** -- no selection solves alone: cannot read the integration range in int[r: a..b] pi * r * ('[r] f(r))^2 to give the function unknown its domain: write  | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tline/tline.png" width="420"> |
+| <img src="tline.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tline/tline.png" width="420"> |
 
-<details><summary>the program (needs its driver's data today)</summary>
+*default chose `cw` -- 'f' is the only drawable value in the witness*  
+*argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10*
+
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 -- The coax cable's two per-unit-length constants, each its own argmin.
@@ -1492,6 +1521,10 @@ bridge via lbfgs >> newton
 -- minimizes the stored electrostatic energy W = C V^2 / 2, so C = 2 W at
 -- unit voltage (eps = 1, per unit length, the 2 pi r from the area
 -- element):
+-- inner and outer conductor radii; reference.py pins the same values
+a = 1.0
+b = 3.0
+
 cw = @[f: R -> R] int[r: a..b] pi * r * (('[r] f(r))^2)
   st f(a) = 1, f(b) = 0
 cw via lbfgs >> newton disc f: cheb(16) quad 48

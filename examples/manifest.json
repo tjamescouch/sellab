@@ -1,5 +1,5 @@
 {
- "sel_commit": "c3554ff",
+ "sel_commit": "b44fcc5",
  "rows": [
   {
    "name": "vortex",
@@ -71,11 +71,11 @@
   },
   {
    "name": "blowup",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: cannot read the integration range in int[y: 0.0..L] (Fpp(y) - 0.5 * y * Fp(y) - lam * F(y) + F(y)^3)^2 to give the funct",
+   "status": "ok",
+   "target": "mode0",
+   "kind": "line",
+   "evidence": "argmin mode0: objective 5.27714e-07 via newton, converged",
+   "why": "'v' is the selection's first unknown",
    "file": "blowup.sel"
   },
   {
@@ -178,11 +178,11 @@
   },
   {
    "name": "geodesic",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'K'",
+   "status": "ok",
+   "target": "geo",
+   "kind": "none",
+   "evidence": "argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09",
+   "why": "nothing drawable in the witness",
    "file": "bump.sel"
   },
   {
@@ -205,11 +205,11 @@
   },
   {
    "name": "curves",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'depth'",
+   "status": "ok",
+   "target": "time",
+   "kind": "line",
+   "evidence": "argmin time: objective 0.530884 via newton, converged",
+   "why": "'y' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "brachistochrone.sel"
   },
   {
@@ -313,11 +313,11 @@
   },
   {
    "name": "tline",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: cannot read the integration range in int[r: a..b] pi * r * ('[r] f(r))^2 to give the function unknown its domain: write ",
+   "status": "ok",
+   "target": "cw",
+   "kind": "line",
+   "evidence": "argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10",
+   "why": "'f' is the only drawable value in the witness",
    "file": "coax.sel"
   },
   {
