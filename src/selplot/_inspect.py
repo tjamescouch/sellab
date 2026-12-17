@@ -1,0 +1,180 @@
+"""Stage 1 of selplot: inspect a witness and choose the picture's subject.
+
+Everything here is plain data in, plain data out: no matplotlib. The
+rules (verified against sel at HEAD, see NOTES.md):
+
+- subjects come from the witness: where-helpers reachable through
+  w.fn(name), then the unknowns in w.values;
+- a where-helper is preferred when it is built on a function unknown
+  and its body contains no derivative (a Deriv node), because that is
+  the quantity the program's author named -- soapfilm's surface u, not
+  the bubble-factor coefficient v;
+- domains are read from the program (ChebFn a/b, ChebNFn domains),
+  never guessed from array shapes.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Subject:
+    name: str
+    kind: str                 # fun1 | fun2 | funN | array | matrix | scalar
+    source: str               # where | unknown
+    domains: tuple = ()       # ((a, b), ...) for functions
+    shape: tuple = ()         # for arrays
+    fn: object = None         # callable for functions
+    value: object = None      # the array / scalar itself
+
+    @property
+    def plot_kind(self) -> str:
+        return {
+            "fun1": "line",
+            "fun2": "surface",
+            "array": "line",
+            "matrix": "heatmap",
+            "scalar": "text",
+        }.get(self.kind, "none")
+
+
+@dataclass
+class Evidence:
+    label: str
+    kind: str                 # argmin | argmax
+    objective: float
+    converged: bool
+    violation: float
+    method: str
+
+    def line(self) -> str:
+        status = "converged" if self.converged else "NOT CONVERGED"
+        v = f", violation {self.violation:.1e}" if self.violation else ""
+        return f"{self.kind} {self.label}: objective {self.objective:.6g} via {self.method}, {status}{v}"
+
+
+@dataclass
+class Description:
+    subject: Subject
+    evidence: Evidence
+    candidates: list = field(default_factory=list)
+    why: str = ""
+
+    def __str__(self) -> str:
+        s = self.subject
+        dom = " on " + " x ".join(f"[{a:g}, {b:g}]" for a, b in s.domains) if s.domains else ""
+        shape = f" shape {s.shape}" if s.shape else ""
+        return (f"subject {s.name} ({s.source}{dom}{shape}) -> {s.plot_kind}\n"
+                f"  why: {self.why}\n"
+                f"  {self.evidence.line()}")
+
+
+def _domains(bound_fn) -> tuple:
+    """(a, b) per axis, from the solved function the witness holds."""
+    inner = getattr(bound_fn, "fn", bound_fn)
+    if hasattr(inner, "domains"):
+        return tuple(tuple(d) for d in inner.domains)
+    if hasattr(inner, "a") and hasattr(inner, "b"):
+        return ((float(inner.a), float(inner.b)),)
+    return ()
+
+
+def _mentions(node, name: str) -> bool:
+    from sel.evaluator import walk
+    import sel.nodes as N
+    return any(isinstance(n, N.Name) and n.id == name for n in walk(node))
+
+
+def _has_deriv(node) -> bool:
+    from sel.evaluator import walk
+    import sel.nodes as N
+    return any(isinstance(n, N.Deriv) for n in walk(node))
+
+
+def _where_defs(prog, label):
+    """The selection's where-definitions, in source order."""
+    node = prog[label].node
+    body = node.body
+    defs = []
+    while hasattr(body, "defs"):           # Let chains
+        defs.extend(body.defs)
+        body = body.body
+    return defs
+
+
+def inspect(w) -> Description:
+    """Choose the picture's subject, keeping every candidate and the why."""
+    import numpy as np
+
+    evidence = Evidence(
+        label=w.label, kind=w.kind, objective=float(w.objective),
+        converged=bool(w.converged), violation=float(w.violation or 0.0),
+        method=str(w.method),
+    )
+
+    candidates: list[Subject] = []
+    fun_unknowns: dict[str, Subject] = {}
+    prog = None
+    for name, val in w.values.items():
+        if callable(val) and hasattr(val, "fn"):      # a solved function (BoundFn)
+            doms = _domains(val)
+            kind = {1: "fun1", 2: "fun2"}.get(len(doms), "funN")
+            s = Subject(name, kind, "unknown", domains=doms, fn=val)
+            fun_unknowns[name] = s
+            candidates.append(s)
+            prog = getattr(getattr(val, "ev", None), "prog", prog)
+        else:
+            v = np.asarray(val)
+            if v.ndim == 0:
+                candidates.append(Subject(name, "scalar", "unknown", value=float(v)))
+            elif v.ndim == 1:
+                candidates.append(Subject(name, "array", "unknown", shape=v.shape, value=v))
+            else:
+                candidates.append(Subject(name, "matrix", "unknown", shape=v.shape, value=v))
+
+    # where-helpers built on a function unknown, without derivatives,
+    # drawn over that unknown's own domain
+    helpers: list[Subject] = []
+    if prog is not None and fun_unknowns:
+        for d in _where_defs(prog, w.label):
+            params = tuple(getattr(d, "params", ()) or ())
+            if not params or _has_deriv(d.body):
+                continue
+            base = next((s for u, s in fun_unknowns.items() if _mentions(d.body, u)), None)
+            if base is None or len(params) != len(base.domains):
+                continue
+            try:
+                fn = w.fn(d.name)
+            except Exception:
+                continue
+            helpers.append(Subject(d.name, base.kind, "where", domains=base.domains, fn=fn))
+    candidates = helpers + candidates
+
+    drawable = [s for s in candidates if s.plot_kind != "none"]
+    if not drawable:
+        chosen = candidates[0] if candidates else Subject("(nothing)", "scalar", "unknown")
+        why = "nothing drawable in the witness"
+    else:
+        chosen = drawable[0]
+        if chosen.source == "where":
+            why = (f"'{chosen.name}' is a where-helper built on the unknown "
+                   f"without derivatives -- the quantity the program names")
+        elif len(drawable) == 1:
+            why = f"'{chosen.name}' is the only drawable value in the witness"
+        else:
+            why = f"'{chosen.name}' is the selection's first unknown"
+    return Description(subject=chosen, evidence=evidence, candidates=candidates, why=why)
+
+
+def describe(w, subject=None) -> Description:
+    """What plot(w) would draw, and why. With a subject name, describe
+    that candidate instead of the chosen one."""
+    d = inspect(w)
+    if subject is None:
+        return d
+    for s in d.candidates:
+        if s.name == subject:
+            return Description(subject=s, evidence=d.evidence,
+                               candidates=d.candidates, why=f"'{subject}' was asked for")
+    names = ", ".join(s.name for s in d.candidates) or "none"
+    raise KeyError(f"no subject '{subject}' in this witness; candidates: {names}")

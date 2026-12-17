@@ -4,13 +4,9 @@ inspect (what is in the witness and which part is the subject), spec
 (a plain data object naming the plot, no matplotlib), draw (matplotlib).
 """
 
-__all__ = ["describe", "plot"]
+from ._inspect import Description, Evidence, Subject, describe, inspect
 
-
-def describe(w, subject=None):
-    """What plot(w) would draw, and why: the chosen subject, its domain,
-    the plot kind, and the evidence line (objective, convergence)."""
-    raise NotImplementedError("build order step 2")
+__all__ = ["describe", "inspect", "plot", "Description", "Evidence", "Subject"]
 
 
 def plot(w, subject=None, **domains):
