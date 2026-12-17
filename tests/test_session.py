@@ -140,3 +140,19 @@ def test_two_selections_binding_the_same_unknown_name_do_not_chase_each_other():
     wb = s.run("b")
     assert wa.converged and abs(float(wa.values["x"]) - 1.0) < 1e-6
     assert wb.converged and abs(float(wb.values["x"]) - 2.0) < 1e-6
+
+
+def test_warm_represses_continue_a_budgeted_solve():
+    # an adam-style witness reports converged None (budget spent, no
+    # verdict); with warm on, asking again must continue from the last
+    # iterate rather than serve the cache (the stories training ladder)
+    s = Session()
+    s.define("f = @[x: R] (x - 3.0)^2")
+    s.define("f via adam(0.5, 3)")
+    s.warm = True
+    w1 = s.run("f")
+    assert w1.converged is not True
+    x1 = float(w1.values["x"])
+    w2 = s.run("f")
+    assert w2 is not w1
+    assert abs(float(w2.values["x"]) - 3.0) < abs(x1 - 3.0)

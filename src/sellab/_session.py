@@ -328,12 +328,14 @@ class Session:
     def run(self, name: str):
         if name in self._witnesses:
             w = self._witnesses[name]
-            # with warm starts on, asking again for a solve that did NOT
-            # converge retries it from its own stalled iterate -- the
+            # with warm starts on, asking again for a solve that did not
+            # certify retries it from its own last iterate -- the
             # lbfgs-restart idiom (clear the curvature memory, go again)
-            # as one more press of the same key. A converged witness
-            # stays cached.
-            if not (self.warm and w.converged is False):
+            # as one more press of the same key. That covers converged
+            # False (a stall) and converged None (an iteration budget
+            # spent, adam ladders): re-pressing continues the training.
+            # A converged witness stays cached.
+            if not (self.warm and w.converged is not True):
                 return w
         else:
             w = None
