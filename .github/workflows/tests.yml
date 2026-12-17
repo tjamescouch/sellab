@@ -1,0 +1,21 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      # sel is not on PyPI; the gallery integration tests also want its
+      # examples/ directory, so clone it rather than wheel-install it
+      - run: git clone --depth 1 https://github.com/tjamescouch/sel ../sel
+      - run: pip install -e ".[dev]" && pip install -e ../sel
+      - run: python -m pytest -q
