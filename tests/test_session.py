@@ -156,3 +156,17 @@ def test_warm_represses_continue_a_budgeted_solve():
     w2 = s.run("f")
     assert w2 is not w1
     assert abs(float(w2.values["x"]) - 3.0) < abs(x1 - 3.0)
+
+
+def test_the_compilation_cache_is_on_by_default():
+    # profiling showed 7-8 s of every re-solve was XLA recompiling
+    # already-compiled programs; the persistent cache is sellab policy
+    import subprocess
+    import sys
+    out = subprocess.run(
+        [sys.executable, "-c",
+         "import os; os.environ.pop('JAX_COMPILATION_CACHE_DIR', None); "
+         "import sellab; print(os.environ['JAX_COMPILATION_CACHE_DIR'])"],
+        capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert "xla" in out.stdout
