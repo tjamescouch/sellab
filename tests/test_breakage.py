@@ -226,7 +226,7 @@ u(0.5)
 
 
 def test_dollar_in_a_title_is_not_mathtext():
-    r = drive(":plot $int[t: 0..1] x t + $int[t: 0..1] t ; x=0..1")
+    r = drive(":plot ($int[t: 0..1] x t) + ($int[t: 0..1] t) ; x=0..1")
     assert r.last_fig.axes[0].title.get_parse_math() is False \
         or "\\$" in r.last_fig.axes[0].get_title()
 

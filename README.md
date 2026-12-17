@@ -124,6 +124,19 @@ projected onto the unknown's own Chebyshev basis (degrees from the via
 line, domain from the integral), because zero is a saddle of that
 energy.
 
+## The gallery of defaults
+
+[GALLERY.md](GALLERY.md) replays sel's whole example gallery with no
+driver and no plot command: each bare `.sel` is solved and handed to
+selplot's default chooser, and the picture it picks sits next to the
+figure the example's author crafted by hand. **The gap between the two
+columns is the score** -- the closer the defaults come to the
+handcrafted picture, the better sellab's judgment is doing. Examples
+that cannot run without their driver say so in their rows; that
+distance is measured too, not hidden. CI replays the quick subset and
+holds every row's status, chosen target and picture kind to the
+committed manifest.
+
 ## What is checked
 
 Every behavior this page claims has a test with its name on it:

@@ -71,3 +71,26 @@ fit = @[w: [200]] +[i] ((w[i] - 1)^2)
 fit via lbfgs
 """).run("fit")
     assert spec(long).kind == "line"
+
+
+def test_equation_evidence_reaches_the_title():
+    # follow-up findings report, 17 Dec 2026: sel measures the equation
+    # residual; sellab puts it in the title, so a best-fit-only solve
+    # cannot pass as a solved equation in a picture
+    import sel
+    from selplot._inspect import inspect
+
+    w = sel.Program("""
+bad = @[u: R -> R] int[t: 0..3.14159265358979] (u''(t) + u(t))^2
+      st u(0) = 0, u(3.14159265358979) = 1
+bad via newton disc u: cheb(20)
+""").run("bad")
+    line = inspect(w).evidence.line()
+    assert "equation RMS" in line and "NOT satisfied" in line
+
+    good = sel.Program("""
+swing = @[u: R -> R] int[t: 0..10] (u''(t) + sin(u(t)))^2 st u(0) = 2, u'(0) = 0
+swing via newton disc u: cheb(40)
+""").run("swing")
+    gline = inspect(good).evidence.line()
+    assert "equation RMS" in gline and "NOT satisfied" not in gline

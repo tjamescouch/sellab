@@ -1,0 +1,186 @@
+"""The sellab gallery: sel's example gallery, drawn by the DEFAULTS.
+
+    SEL_REPO=/path/to/sel python gallery/make_gallery.py            # build all
+    SEL_REPO=... python gallery/make_gallery.py --only lqr,pll     # a subset
+    SEL_REPO=... python gallery/make_gallery.py --check lqr,pll    # CI replay
+
+For every example on sel's front page, in the same order, run the bare
+.sel program and keep whatever picture sellab's defaults choose -- next
+to a link to the example's handcrafted figure. The gap between the two
+columns is the score: the closer the defaults come to the picture a
+person crafted, the better the defaults are doing. Examples that cannot
+run without their run.py driver say so in their row; that distance is
+measured too, not hidden.
+
+Writes gallery/<name>.png, gallery/manifest.json and GALLERY.md.
+--check re-runs the named examples into a scratch dir and asserts their
+status, chosen target and picture kind match the committed manifest.
+"""
+import argparse
+import concurrent.futures as cf
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parent
+TIMEOUT = 420                       # per example; slow solves fail honestly
+RAW = "https://raw.githubusercontent.com/tjamescouch/sel/main/examples"
+REPO = "https://github.com/tjamescouch/sel/tree/main/examples"
+
+
+def sel_repo() -> pathlib.Path:
+    p = os.environ.get("SEL_REPO")
+    if not p:
+        sys.exit("set SEL_REPO to a sel checkout (its examples/ is the mirror)")
+    p = pathlib.Path(p).resolve()
+    if not (p / "examples" / "README.md").exists():
+        sys.exit(f"{p} has no examples/README.md")
+    return p
+
+
+def gallery_order(repo: pathlib.Path) -> list[str]:
+    txt = (repo / "examples" / "README.md").read_text()
+    return re.findall(r'<b><a href="([a-z0-9]+)/">', txt)
+
+
+def crafted_png(repo: pathlib.Path, name: str) -> str | None:
+    d = repo / "examples" / name
+    best = d / f"{name}.png"
+    if best.exists():
+        return best.name
+    pngs = sorted(d.glob("*.png"))
+    return pngs[0].name if pngs else None
+
+
+def run_one(repo: pathlib.Path, name: str, out_dir: pathlib.Path) -> dict:
+    out = out_dir / f"{name}.png"
+    try:
+        r = subprocess.run(
+            [sys.executable, str(HERE / "run_one.py"),
+             str(repo / "examples" / name), str(out)],
+            capture_output=True, text=True, timeout=TIMEOUT)
+        line = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
+        row = json.loads(line) if line.startswith("{") else {
+            "name": name, "status": "error",
+            "why": (r.stderr.strip().splitlines() or ["no output"])[-1][:120]}
+    except subprocess.TimeoutExpired:
+        row = {"name": name, "status": "timeout",
+               "why": f"no answer in {TIMEOUT}s -- a staged or long solve"}
+    row["name"] = name
+    return row
+
+
+def build_md(rows: list[dict], repo: pathlib.Path) -> str:
+    ok = sum(1 for r in rows if r["status"] == "ok")
+    out = [
+        "# What the defaults draw",
+        "",
+        "sel's [example gallery](" + REPO + "), replayed with **no driver "
+        "and no plot command**: each bare `.sel` program is solved and "
+        "handed to selplot's default chooser -- the picture a sellab "
+        "session gives you for free. Next to it, the figure the example's "
+        "author crafted by hand.",
+        "",
+        "**The gap between the columns is the score.** The closer the "
+        "default comes to the handcrafted picture, the better sellab's "
+        "judgment is doing; an example that cannot run without its driver "
+        "says so in its row, and that distance is measured too, not "
+        "hidden.",
+        "",
+        f"{ok} of {len(rows)} examples draw a default picture today. "
+        "Generated against the sel checkout named in "
+        "`gallery/manifest.json`; CI replays the quick subset and holds "
+        "each row's status, target and picture kind to this file.",
+        "",
+    ]
+    for r in rows:
+        name = r["name"]
+        crafted = crafted_png(repo, name)
+        right = (f'<img src="{RAW}/{name}/{crafted}" width="420">'
+                 if crafted else "*(no handcrafted figure)*")
+        out.append(f"## {name}")
+        out.append("")
+        if r["status"] == "ok":
+            ev = (r.get("evidence") or "").replace("|", "\\|")
+            left = f'<img src="{name}.png" width="420">'
+            out.append("| sellab default | handcrafted ([" + name + "](" +
+                       REPO + "/" + name + ")) |")
+            out.append("|---|---|")
+            out.append(f"| {left} | {right} |")
+            out.append("")
+            out.append(f"*default chose `{r.get('target')}` -- {r.get('why')}*  ")
+            out.append(f"*{ev}*")
+        else:
+            out.append("| sellab default | handcrafted ([" + name + "](" +
+                       REPO + "/" + name + ")) |")
+            out.append("|---|---|")
+            out.append(f"| **{r['status']}** -- {r.get('why') or ''} | {right} |")
+        out.append("")
+    return "\n".join(out) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="")
+    ap.add_argument("--check", default="")
+    ap.add_argument("--jobs", type=int, default=3)
+    args = ap.parse_args()
+    repo = sel_repo()
+    order = gallery_order(repo)
+
+    if args.check:
+        names = [n for n in args.check.split(",") if n]
+        manifest = json.loads((HERE / "manifest.json").read_text())
+        want = {r["name"]: r for r in manifest["rows"]}
+        with tempfile.TemporaryDirectory() as td:
+            bad = 0
+            for n in names:
+                got = run_one(repo, n, pathlib.Path(td))
+                w = want.get(n)
+                keys = ("status", "target", "kind")
+                if w is None or any(got.get(k) != w.get(k) for k in keys):
+                    bad += 1
+                    print(f"DRIFT {n}: got "
+                          f"{ {k: got.get(k) for k in keys} }, manifest "
+                          f"{ {k: (w or {}).get(k) for k in keys} }")
+                else:
+                    print(f"ok {n}: {got['status']} {got.get('target')} "
+                          f"{got.get('kind')}")
+            sys.exit(1 if bad else 0)
+
+    names = [n for n in args.only.split(",") if n] or order
+    rows_by = {}
+    with cf.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        futs = {pool.submit(run_one, repo, n, HERE): n for n in names}
+        for f in cf.as_completed(futs):
+            r = f.result()
+            rows_by[r["name"]] = r
+            print(f"{r['name']}: {r['status']}"
+                  + (f" ({r.get('why')})" if r["status"] != "ok" else
+                     f" -- {r.get('target')} as {r.get('kind')}"))
+
+    if args.only:                    # partial build: update, keep the rest
+        manifest = json.loads((HERE / "manifest.json").read_text()) \
+            if (HERE / "manifest.json").exists() else {"rows": []}
+        kept = {r["name"]: r for r in manifest["rows"]}
+        kept.update(rows_by)
+        rows = [kept[n] for n in order if n in kept]
+    else:
+        rows = [rows_by[n] for n in order if n in rows_by]
+
+    head = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+    (HERE / "manifest.json").write_text(json.dumps(
+        {"sel_commit": head, "rows": rows}, indent=1))
+    (ROOT / "GALLERY.md").write_text(build_md(rows, repo))
+    ok = sum(1 for r in rows if r["status"] == "ok")
+    print(f"\n{ok}/{len(rows)} defaults drew; wrote GALLERY.md, manifest.json")
+
+
+if __name__ == "__main__":
+    main()

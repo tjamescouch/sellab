@@ -19,3 +19,5 @@ jobs:
       - run: git clone --depth 1 https://github.com/tjamescouch/sel ../sel
       - run: pip install -e ".[dev]" && pip install -e ../sel
       - run: python -m pytest -q
+        env:
+          SEL_REPO: ../sel

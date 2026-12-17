@@ -1,0 +1,432 @@
+{
+ "sel_commit": "1e9ea75",
+ "rows": [
+  {
+   "name": "vortex",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'nu_high'",
+   "file": "vortex.sel"
+  },
+  {
+   "name": "turing",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'th0'",
+   "file": "turing.sel"
+  },
+  {
+   "name": "orbitals",
+   "status": "timeout",
+   "why": "no answer in 420s -- a staged or long solve"
+  },
+  {
+   "name": "maxwell",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: cannot read the integration ranges in int[t: 0..Tend, x: 0..1, y: 0..1] ((gauss(t, x, y) - rho(t, x, y))^2 + (ampx(t, x,",
+   "file": "maxwell.sel"
+  },
+  {
+   "name": "choreo",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'K'",
+   "file": "choreo.sel"
+  },
+  {
+   "name": "soapfilm",
+   "status": "ok",
+   "target": "area",
+   "kind": "surface",
+   "evidence": "argmin area: objective 1.16242 via lbfgs, converged",
+   "why": "'u' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "file": "soapfilm.sel"
+  },
+  {
+   "name": "schrodinger",
+   "status": "ok",
+   "target": "h0",
+   "kind": "line",
+   "evidence": "argmin h0: objective 0 via newton, NOT CONVERGED, violation 1.0e+00",
+   "why": "'u0' is the only drawable value in the witness",
+   "file": "schrodinger.sel"
+  },
+  {
+   "name": "bell",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'bead'",
+   "file": "bell.sel"
+  },
+  {
+   "name": "blowup",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: cannot read the integration range in int[y: 0.0..L] (Fpp(y) - 0.5 * y * Fp(y) - lam * F(y) + F(y)^3)^2 to give the funct",
+   "file": "blowup.sel"
+  },
+  {
+   "name": "nls3d",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'A0'",
+   "file": "nls3d.sel"
+  },
+  {
+   "name": "stokes",
+   "status": "ok",
+   "target": "stokes",
+   "kind": "surface",
+   "evidence": "argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14",
+   "why": "'u1' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "file": "stokes.sel"
+  },
+  {
+   "name": "trefoil",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'cx'",
+   "file": "trefoil.sel"
+  },
+  {
+   "name": "pendulum",
+   "status": "ok",
+   "target": "swing",
+   "kind": "line",
+   "evidence": "argmin swing: objective 6.67187e+24 via newton, NOT CONVERGED, violation 2.0e+06, equation RMS 5.8e+11 (NOT satisfied)",
+   "why": "'th' is the only drawable value in the witness",
+   "file": "pendulum.sel"
+  },
+  {
+   "name": "ct",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'm'",
+   "file": "ct.sel"
+  },
+  {
+   "name": "dicom",
+   "status": "no-sel-file",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": null
+  },
+  {
+   "name": "denoise",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'y'",
+   "file": "denoise.sel"
+  },
+  {
+   "name": "color",
+   "status": "ok",
+   "target": "upsample",
+   "kind": "line",
+   "evidence": "argmin upsample: objective 1.91588 via newton, NOT CONVERGED, violation 6.8e-01, equation RMS 1.4e+00 (NOT satisfied)",
+   "why": "'R' is the only drawable value in the witness",
+   "file": "upsample.sel"
+  },
+  {
+   "name": "schwarz",
+   "status": "ok",
+   "target": "schwarz",
+   "kind": "line",
+   "evidence": "argmin schwarz: objective 3.5216 via lbfgs(200), converged",
+   "why": "'a' is the only drawable value in the witness",
+   "file": "schwarz.sel"
+  },
+  {
+   "name": "dualcontour",
+   "status": "ok",
+   "target": "surface",
+   "kind": "none",
+   "evidence": "argmin surface: objective 14.0737 via lbfgs(300), converged",
+   "why": "nothing drawable in the witness",
+   "file": "dualcontour.sel"
+  },
+  {
+   "name": "transport",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'n'",
+   "file": "transport.sel"
+  },
+  {
+   "name": "geodesic",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'K'",
+   "file": "bump.sel"
+  },
+  {
+   "name": "paths",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'n'",
+   "file": "paths.sel"
+  },
+  {
+   "name": "tsp",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'y0'",
+   "file": "tsp.sel"
+  },
+  {
+   "name": "curves",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'depth'",
+   "file": "brachistochrone.sel"
+  },
+  {
+   "name": "nosecone",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: '*' needs tensors on both sides",
+   "file": "nosecone.sel"
+  },
+  {
+   "name": "swarm",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'T1'",
+   "file": "swarm.sel"
+  },
+  {
+   "name": "merton",
+   "status": "ok",
+   "target": "hjb",
+   "kind": "surface",
+   "evidence": "argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03",
+   "why": "'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "file": "hjb.sel"
+  },
+  {
+   "name": "wiener",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'zs'",
+   "file": "hedge.sel"
+  },
+  {
+   "name": "frontier",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: int() argument must be a string, a bytes-like object or a real number, not 'NormalFamily'",
+   "file": "frontier.sel"
+  },
+  {
+   "name": "kan",
+   "status": "ok",
+   "target": "kan",
+   "kind": "none",
+   "evidence": "argmin kan: objective 1.71974e-06 via lbfgs(8000), converged",
+   "why": "nothing drawable in the witness",
+   "file": "kan.sel"
+  },
+  {
+   "name": "diffusion",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'Xin'",
+   "file": "ddpm.sel"
+  },
+  {
+   "name": "stories",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'Str'",
+   "file": "stories.sel"
+  },
+  {
+   "name": "modern",
+   "status": "ok",
+   "target": "fit",
+   "kind": "heatmap",
+   "evidence": "argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)",
+   "why": "'modern0.Em' is the selection's first unknown",
+   "file": "modern.sel"
+  },
+  {
+   "name": "video",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'n'",
+   "file": "video.sel"
+  },
+  {
+   "name": "circuit",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'nf'",
+   "file": "bridge.sel"
+  },
+  {
+   "name": "tline",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: cannot read the integration range in int[r: a..b] pi * r * ('[r] f(r))^2 to give the function unknown its domain: write ",
+   "file": "coax.sel"
+  },
+  {
+   "name": "overdrive",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'Vin'",
+   "file": "overdrive.sel"
+  },
+  {
+   "name": "schmitt",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'beta_s'",
+   "file": "schmitt.sel"
+  },
+  {
+   "name": "pll",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'k0'",
+   "file": "pll.sel"
+  },
+  {
+   "name": "lqr",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: int() argument must be a string, a bytes-like object or a real number, not 'Builtin'",
+   "file": "lqr.sel"
+  },
+  {
+   "name": "bec",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'g'",
+   "file": "bec.sel"
+  },
+  {
+   "name": "codec",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'X'",
+   "file": "codec.sel"
+  },
+  {
+   "name": "transformer",
+   "status": "ok",
+   "target": "fit",
+   "kind": "heatmap",
+   "evidence": "argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)",
+   "why": "'embed0.Em' is the selection's first unknown",
+   "file": "transformer.sel"
+  },
+  {
+   "name": "grpo",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'W0'",
+   "file": "grpo.sel"
+  },
+  {
+   "name": "zoo",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'zoo_C'",
+   "file": "policy_gradient.sel"
+  },
+  {
+   "name": "hello",
+   "status": "ok",
+   "target": "fit",
+   "kind": "heatmap",
+   "evidence": "argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)",
+   "why": "'bigram0.Wt' is the only drawable value in the witness",
+   "file": "shakespeare.sel"
+  },
+  {
+   "name": "optimizers",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'p0'",
+   "file": "optimizers.sel"
+  },
+  {
+   "name": "bilevel",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'yva'",
+   "file": "hypertune.sel"
+  }
+ ]
+}

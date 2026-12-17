@@ -46,13 +46,22 @@ class Evidence:
     converged: bool | None    # None: fixed-budget run, no verdict either way
     violation: float
     method: str
+    residuals: list = field(default_factory=list)  # sel's equation evidence:
+                              # (rms, scale, satisfied|None, domain) per term
 
     def line(self) -> str:
         status = ("converged" if self.converged
                   else "no convergence verdict (fixed budget)"
                   if self.converged is None else "NOT CONVERGED")
         v = f", violation {self.violation:.1e}" if self.violation else ""
-        return f"{self.kind} {self.label}: objective {self.objective:.6g} via {self.method}, {status}{v}"
+        r = ""
+        if self.residuals:
+            # the worst equation term carries the headline: a solve can
+            # converge to the best COMPROMISE of an unsatisfiable equation
+            rms, scale, ok, _ = max(self.residuals, key=lambda e: e[0] / e[1])
+            r = (f", equation RMS {rms:.1e}"
+                 + ("" if ok is None else "" if ok else " (NOT satisfied)"))
+        return f"{self.kind} {self.label}: objective {self.objective:.6g} via {self.method}, {status}{v}{r}"
 
 
 @dataclass
@@ -113,6 +122,7 @@ def inspect(w) -> Description:
         converged=(None if w.converged is None else bool(w.converged)),
         violation=float(w.violation or 0.0),
         method=str(w.method),
+        residuals=list(getattr(w, "residuals", []) or []),
     )
 
     candidates: list[Subject] = []
