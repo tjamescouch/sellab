@@ -273,3 +273,12 @@ bad via lbfgs(5)
     assert r.last_witness.converged is False
     texts = [t.get_text() for t in r.last_fig.texts]
     assert any("NOT CONVERGED" in s for s in texts)
+
+
+def test_new_clears_the_session():
+    r = Repl()
+    for line in "a = 2.0\n\n:new\nb = 3.0\n\nb".splitlines():
+        r.feed(line)
+    r.flush()
+    assert ("def", "a") not in r.s.blocks
+    assert ("def", "b") in r.s.blocks

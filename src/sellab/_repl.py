@@ -26,6 +26,7 @@ sellab -- type sel, see the picture
   :start u = expr        starting iterate, as a sel expression
   :warm [on|off]         warm-start re-solves from the last witness
   :defs                  list definitions
+  :new                   fresh session (definitions, data, witnesses gone)
   :save [file.png]       save the last figure
   :dark / :light         figure background from here on
   :help                  this text
@@ -77,6 +78,13 @@ class Repl:
             raise SystemExit(0)
         elif cmd == "help":
             self.say(HELP)
+        elif cmd in ("new", "reset"):
+            self.s = Session()
+            self._buf = []
+            self._base = 0
+            self.last_witness = self.last_name = None
+            self.last_fig = self.last_error = None
+            self.say("fresh session")
         elif cmd == "defs":
             for key in self.s.order:
                 self.say(self.s.blocks[key].splitlines()[0])
