@@ -12,6 +12,18 @@ from __future__ import annotations
 
 import re
 
+def strip_comment(line: str) -> str:
+    """Drop a -- comment, but never inside a string: a csv path may hold
+    the marker (my--file.csv)."""
+    in_string = False
+    for i in range(len(line) - 1):
+        if line[i] == '"':
+            in_string = not in_string
+        elif not in_string and line[i] == "-" and line[i + 1] == "-":
+            return line[:i]
+    return line
+
+
 _NAME = re.compile(r"^\s*([A-Za-z_][A-Za-z_0-9]*)")
 _INDEXED = re.compile(r"^\s*([A-Za-z_]\w*)\s*\[([^\]]*)\]")
 
@@ -51,7 +63,8 @@ class Session:
         self._program = None
         self._witnesses: dict[str, object] = {}
         self._starts: dict[str, dict] = {}             # for :warm re-solves
-        self._user_starts: dict[str, object] = {}      # :start expressions
+        self._user_starts: dict[str, object] = {}      # :start projections
+        self._start_exprs: dict[str, str] = {}         # :start source exprs
         self._running: set[str] = set()                # prerequisite-chain guard
 
     # ------------------------------------------------------------- program
@@ -64,24 +77,51 @@ class Session:
         (or anything depending on it, textually and transitively) is one
         of theirs. define() of a brand-new name keeps every witness --
         sel is define-before-use, so nothing existing can mention it."""
-        self._program = None
         if name is None:
+            self._program = None
             self._witnesses.clear()
             return
+        # compute the dependents FIRST: _published_names may rebuild the
+        # program to read parsed binds, and that rebuild republishes the
+        # still-cached witnesses -- nulling the program before deleting
+        # them would leave a fresh program carrying the stale values
         affected = self._dependents(name)
         for n in list(self._witnesses):
             if n in affected:
                 del self._witnesses[n]
+        self._program = None
 
     def _published_names(self, label: str) -> set[str]:
-        """The unknowns a selection block binds (its @[...] binders): the
-        names its solve publishes, hence the names through which other
-        blocks depend on it. Over-approximate by regex; extra names only
-        widen invalidation, which is the safe direction."""
-        src = self.blocks.get(("def", label), "")
+        """The unknowns a selection binds: the names its solve publishes,
+        hence the names through which other blocks depend on it. Read
+        from the parsed program -- the regex it replaces missed inline
+        ?w unknowns and any binder after a shaped one, so downstream
+        witnesses kept stale values. The regex remains as the fallback
+        for a program that does not parse mid-edit; it over-approximates,
+        which only widens invalidation, the safe direction."""
         out: set[str] = set()
-        for m in re.finditer(r"@\+?\[([^\]]*)\]", src):
-            for part in m.group(1).split(","):
+        src = self.blocks.get(("def", label), "")
+        # inline unknowns (?w) are not in the parsed binds: scan for them
+        # in the source either way
+        for m in re.finditer(r"\?([A-Za-z_]\w*)", src):
+            out.add(m.group(1))
+        try:
+            p = self.program
+            if label in p.selections():
+                return out | {b.name for b in p[label].node.binds}
+        except Exception:
+            pass
+        for m in re.finditer(r"@\+?\[((?:[^\[\]]|\[[^\]]*\])*)\]", src):
+            depth, part, parts = 0, "", []
+            for ch in m.group(1) + ",":
+                if ch == "," and depth == 0:
+                    parts.append(part)
+                    part = ""
+                    continue
+                depth += ch == "["
+                depth -= ch == "]"
+                part += ch
+            for part in parts:
                 head = part.split(":")[0].strip()
                 if re.fullmatch(r"[A-Za-z_]\w*", head):
                     out.add(head)
@@ -139,8 +179,21 @@ class Session:
         """define(), but parsed immediately and rolled back on failure, so
         the REPL can offer a continuation prompt instead of keeping a
         broken block."""
-        if block.lstrip().startswith("where"):
-            return self.define(block)        # attaches; parse-checked below
+        if re.match(r"\s*where\b", block):
+            last = next((k for k in reversed(self.order) if k[0] == "def"), None)
+            if last is None:
+                raise ValueError("a where line needs a definition above it")
+            old_text = self.blocks[last]
+            self._attach_where(block)
+            try:
+                self.program                 # parse now
+            except Exception:
+                # roll the attachment back: one bad where line must not
+                # poison the definition above it for the whole session
+                self.blocks[last] = old_text
+                self._program = None
+                raise
+            return last
         key = stmt_key(block)
         existed, old = key in self.blocks, self.blocks.get(key)
         in_order = key in self.order
@@ -163,9 +216,21 @@ class Session:
         original position, so later definitions still see it. A block
         that starts with `where` attaches to the definition above it,
         as in a sel file."""
-        if block.lstrip().startswith("where"):
+        if re.match(r"\s*where\b", block):
             return self._attach_where(block)
         key = stmt_key(block)
+        if key[0] == "def":
+            # a scalar V replaces the whole indexed family V[...], and an
+            # indexed V[...] replaces a scalar V: sel would otherwise see
+            # two definitions of one name and reject every later line
+            indexed = "[" in key[1]
+            base = base_name(key[1])
+            for k2 in [k for k in self.order
+                       if k[0] == "def" and k != key
+                       and base_name(k[1]) == base and ("[" in k[1]) != indexed]:
+                self.order.remove(k2)
+                del self.blocks[k2]
+                self._invalidate(base)
         new = key not in self.blocks
         if not new and self.blocks[key] == block.rstrip():
             return key                      # a true no-op changes nothing
@@ -176,6 +241,13 @@ class Session:
             # a strategy change re-solves its target (and whatever chains
             # on it) even when the via line is brand new
             self._invalidate(key[1])
+        elif new and (base_name(key[1]) in self.data or any(
+                re.search(rf"\b{re.escape(base_name(key[1]))}\b", src)
+                for k2, src in self.blocks.items() if k2 != key)):
+            # not actually a brand-new name to the program: it shadows a
+            # :data symbol or a builtin some block already uses (sin),
+            # so whatever mentions it re-solves
+            self._invalidate(base_name(key[1]))
         elif new and self._program is not None:
             # bind into the live program: same evaluator, same store, so
             # published solutions stay visible -- the REPL's core move
@@ -231,6 +303,9 @@ class Session:
         (file.sel.yaml) is picked up the way sel's own loader picks it
         up."""
         import os
+        text = open(path).read()             # fails before any state moves
+        snapshot = (dict(self.blocks), list(self.order),
+                    self.base_dir, self.config)
         # relative csv()/text()/npz() paths resolve beside the FIRST loaded
         # file, matching sel.load's multi-file rule; later :loads join the
         # same program and keep its root
@@ -241,18 +316,26 @@ class Session:
         if os.path.exists(sidecar):
             self.config = sidecar
             self._invalidate()
-        keys = []
-        block: list[str] = []
-        for line in open(path).read().splitlines():
-            bare = line.split("--")[0].rstrip()
-            if not bare.strip():
-                continue
-            if not line[0].isspace() and block:
+        try:
+            keys = []
+            block: list[str] = []
+            for line in text.splitlines():
+                bare = strip_comment(line).rstrip()
+                if not bare.strip():
+                    continue
+                if not line[0].isspace() and block:
+                    keys.append(self.define("\n".join(block)))
+                    block = []
+                block.append(bare)
+            if block:
                 keys.append(self.define("\n".join(block)))
-                block = []
-            block.append(bare)
-        if block:
-            keys.append(self.define("\n".join(block)))
+            self.program                     # the whole file must parse
+        except Exception:
+            # one bad line must not poison the session: the load is all
+            # or nothing, and a failed load does not capture base_dir
+            self.blocks, self.order, self.base_dir, self.config = snapshot
+            self._program = None
+            raise
         return keys
 
     def set_data(self, name: str, value):
@@ -265,6 +348,16 @@ class Session:
         unknown's own Chebyshev discretization (degrees from the via
         line, domain from the integral) -- how a saddle at zero is
         escaped without leaving the REPL (schrodinger, bec)."""
+        coeffs = self._project_start(name, expr)
+        label, _ = self._disc_of(name)
+        self._user_starts[name] = coeffs
+        self._start_exprs[name] = expr
+        # the start seeds the NEXT solve of that selection; whatever
+        # chains on the selection's published values re-solves too
+        self._invalidate(label)
+        return coeffs
+
+    def _project_start(self, name: str, expr: str):
         import numpy as np
         from numpy.polynomial import chebyshev as Ch
 
@@ -285,9 +378,6 @@ class Session:
             coeffs = np.apply_along_axis(lambda row: Ch.chebfit(pts[0], row, degs[0]), 0, c1)
         else:
             raise ValueError("starts cover 1D and 2D unknowns so far")
-        self._user_starts[name] = coeffs
-        # the start seeds the NEXT solve of that selection
-        self._witnesses.pop(label, None)
         return coeffs
 
     def _disc_of(self, uname: str) -> tuple[str, tuple[int, ...]]:
@@ -359,14 +449,41 @@ class Session:
                 if mentioned & self._published_names(label):
                     self.run(label)
             unknowns = {b.name for b in self.program[name].node.binds}
+            for uname in list(self._start_exprs):
+                # a :start given as an expression follows the unknown's
+                # CURRENT discretization: a later via retype would
+                # otherwise feed stale-shaped coefficients
+                if uname in unknowns:
+                    try:
+                        self._user_starts[uname] = self._project_start(
+                            uname, self._start_exprs[uname])
+                    except Exception:
+                        pass
             start = {k: v for k, v in self._user_starts.items() if k in unknowns}
             if self.warm:
                 start = {**start, **(self._starts.get(name) or {})}
-            w = self.program.run(name, start=start or None)
+            replaced = w is not None
+            try:
+                w = self.program.run(name, start=start or None)
+            except Exception:
+                warm_part = self._starts.pop(name, None) if self.warm else None
+                if not warm_part:
+                    raise
+                # a warm start whose shape a redefinition outgrew: drop
+                # it and solve fresh rather than losing the session
+                start = {k: v for k, v in self._user_starts.items()
+                         if k in unknowns}
+                w = self.program.run(name, start=start or None)
         finally:
             self._running.discard(name)
         self._witnesses[name] = w
         self._starts[name] = self._warm_start(w)
+        if replaced:
+            # a re-solve (a warm retry, a changed start) moves the
+            # published values: whatever chained on them re-solves
+            for n in [n for n in list(self._witnesses)
+                      if n != name and n in self._dependents(name)]:
+                del self._witnesses[n]
         return w
 
     @staticmethod

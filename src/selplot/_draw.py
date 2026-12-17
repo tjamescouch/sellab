@@ -34,6 +34,8 @@ def draw(sp: PlotSpec, fig=None):
     ax.set_xlabel(sp.xlabel)
     ax.set_ylabel(sp.ylabel)
     ax.set_title(sp.title, fontsize=9)
+    # a sel expression in a title may hold '$' ($int...): never TeX
+    ax.title.set_parse_math(False)
     if sp.warn:
         fig.text(0.5, 0.01, sp.warn, ha="center", color="crimson",
                  fontsize=11, fontweight="bold")

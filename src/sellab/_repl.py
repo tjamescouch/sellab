@@ -7,7 +7,9 @@ not parse yet opens a continuation prompt; an empty line ends the block
 """
 from __future__ import annotations
 
-from ._session import Session, stmt_key
+import re
+
+from ._session import Session, stmt_key, strip_comment
 
 HELP = """\
 sellab -- type sel, see the picture
@@ -119,6 +121,14 @@ class Repl:
         else:
             self.say(f"unknown command :{cmd} (:help lists them)")
 
+    def _num(self, text: str) -> float:
+        """A plot-range bound: a number, or any sel expression (2*pi)."""
+        try:
+            return float(text)
+        except ValueError:
+            import numpy as np
+            return float(np.asarray(self.s.program.ev.value(self.s.eval(text))))
+
     def plot_command(self, arg: str):
         import selplot
         if not arg:
@@ -128,17 +138,26 @@ class Repl:
             self.show(self.last_witness)
             return
         if ";" in arg:          # :plot g(r)/r ; r=0.02..1  (or two domains)
-            expr, _, doms = arg.partition(";")
+            # the domain clause is the part after the LAST semicolon, so a
+            # semicolon inside the expression (%[a; 0.5]) stays with it
+            expr, _, doms = arg.rpartition(";")
             kw = {}
             for part in doms.split(","):
                 var, _, rng = part.partition("=")
                 a, _, b = rng.partition("..")
-                kw[var.strip()] = (float(a), float(b))
-            self.last_fig = selplot.plot(self.s.program, expr.strip(), **kw)
+                kw[var.strip()] = (self._num(a), self._num(b))
+            from selplot._draw import draw
+            from selplot._spec import expr_spec
+            self.last_fig = draw(expr_spec(self.s.program, expr.strip(), kw))
             self.last_error = None
-            if self.last_witness is not None and self.last_fig is not None:
-                import selplot as _sp
-                e = _sp.describe(self.last_witness).evidence
+            mentioned = set(re.findall(r"[A-Za-z_]\w*", expr))
+            published = set(getattr(self.last_witness, "values", {}) or {})
+            if self.last_witness is not None and self.last_fig is not None \
+                    and mentioned & (published | {self.last_name}):
+                # the expression reads the last witness's values, so its
+                # picture carries that witness's evidence -- an unrelated
+                # sin(x) does not borrow a verdict
+                e = selplot.describe(self.last_witness).evidence
                 ax = self.last_fig.axes[0]
                 ax.set_title(f"{ax.get_title()}\n{self.last_name} -- {e.line()}",
                              fontsize=10)
@@ -156,10 +175,12 @@ class Repl:
             from selplot._spec import PlotSpec
             val = np.asarray(self.s.eval(arg))
             if val.ndim == 2:
+                # rows are the first index: i runs down the y axis, j
+                # across the x axis, as the matrix is written
                 sp = PlotSpec(kind="heatmap", title=arg, evidence="",
-                              x=np.arange(val.shape[0]),
-                              y=np.arange(val.shape[1]), z=val,
-                              xlabel="i", ylabel="j")
+                              x=np.arange(val.shape[1]),
+                              y=np.arange(val.shape[0]), z=val,
+                              xlabel="j", ylabel="i")
                 self.last_fig = draw(sp)
                 return
             if val.ndim == 1:
@@ -169,7 +190,27 @@ class Repl:
                 return
             self.say(f"{arg} = {val}")
             return
+        fn = self._published_fn(arg)
+        if fn is not None:
+            self.last_fig = fn
+            self.last_error = None
+            return
         self.show(self.s.run(arg))                 # a selection's name
+
+    def _published_fn(self, name: str):
+        """A published solved function (u after solving e): draw it over
+        its own Chebyshev domain, or None when `name` is not one."""
+        import numpy as np
+        from selplot._draw import draw
+        from selplot._spec import expr_spec
+        try:
+            p = self.s.program
+            v = p.scope.vars.get(name)
+            inner = getattr(v, "inner", v)
+            a, b = float(inner.a), float(inner.b)
+        except Exception:
+            return None
+        return draw(expr_spec(p, f"{name}(x)", {"x": (a, b)}))
 
     # ---------------------------------------------------------------- input
     @staticmethod
@@ -186,8 +227,19 @@ class Repl:
     @staticmethod
     def _is_decl(text: str) -> bool:
         """A data declaration: a bare name, then ':' (Xin : [N, Din])."""
-        import re
         return re.match(r"\s*[A-Za-z_][\w']*\s*:", text) is not None
+
+    @staticmethod
+    def _defines(text: str) -> bool:
+        """True when the text's head is a definition: name, name(args) or
+        name[idx], then a single '='. A comparison (a >= 1, a != 3) is a
+        question to evaluate, never a redefinition that would silently
+        delete a."""
+        m = re.match(r"\s*[A-Za-z_][\w']*\s*(\([^()]*\)|\[[^\][]*\])?\s*", text)
+        if not m:
+            return False
+        rest = text[m.end():]
+        return rest.startswith("=") and not rest.startswith("==")
 
     def handle(self, text: str):
         """One complete input. Raises Incomplete when a definition does
@@ -213,10 +265,11 @@ class Repl:
             return
         try:
             key = stmt_key(text)
-            looks_def = "=" in text or key[0] == "via" or self._is_decl(text)
+            looks_def = (self._defines(text) or key[0] == "via"
+                         or self._is_decl(text))
         except ValueError:
             looks_def = False
-        if looks_def or text.lstrip().startswith("where"):
+        if looks_def or re.match(r"\s*where\b", text):
             try:
                 self.s.try_define(text)
             except Incomplete:
@@ -249,11 +302,12 @@ class Repl:
         if not line.strip():
             self.flush()
             return
-        if line.split("--")[0].strip() == "":
+        if strip_comment(line).strip() == "":
             return                             # a comment line: as in a sel
             # file, it neither closes the open block nor evaluates
-        line = line.split("--")[0].rstrip()    # trailing comments too, so a
-        # pasted file stores the same blocks Session.load stores
+        line = strip_comment(line).rstrip()    # trailing comments too, so a
+        # pasted file stores the same blocks Session.load stores; the
+        # marker inside a string (csv("my--file.csv")) is not a comment
         if line[0].isspace():                  # continuation, by layout
             if self._buf:
                 self._buf.append(line)
@@ -271,10 +325,11 @@ class Repl:
             return
         try:
             key = stmt_key(line)
-            looks_def = "=" in line or key[0] == "via" or self._is_decl(line)
+            looks_def = (self._defines(line) or key[0] == "via"
+                         or self._is_decl(line))
         except ValueError:
-            looks_def = line.lstrip().startswith("where")
-        if looks_def or line.lstrip().startswith("where"):
+            looks_def = re.match(r"\s*where\b", line) is not None
+        if looks_def or re.match(r"\s*where\b", line):
             self._buf = [line]                 # may grow; lands at close
             return
         try:

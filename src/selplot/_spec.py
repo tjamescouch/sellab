@@ -123,9 +123,13 @@ def sel_lambda(target, expr: str, *params: str):
     return call
 
 
-def expr_spec(target, expr: str, n: int = 0, **domains) -> PlotSpec:
+def expr_spec(target, expr: str, domains_arg=None, n: int = 0, **domains) -> PlotSpec:
     """Sample any sel expression over one named domain (a line) or two
-    (a heatmap): expr_spec(w, "g(r) / r", r=(0.02, 1))."""
+    (a heatmap): expr_spec(w, "g(r) / r", r=(0.02, 1)). Domains may come
+    as a dict in `domains_arg` instead, so a variable named n (or any
+    Python parameter name) still plots."""
+    if domains_arg:
+        domains = {**domains_arg, **domains}
     if len(domains) not in (1, 2):
         raise ValueError("give one domain (line) or two (heatmap), e.g. r=(0.02, 1)")
     names = list(domains)
