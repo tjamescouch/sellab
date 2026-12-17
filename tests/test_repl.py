@@ -313,3 +313,14 @@ y = proj(3.0)
 """)
     assert ("def", "proj") in r.s.blocks
     assert np.allclose(np.asarray(r.s.eval("y")), [3.0, 6.0])
+
+
+def test_learnable_defs_classify_as_definitions():
+    """The ?-binder forms from hello/modern/codec must buffer as
+    definitions, not evaluate as expressions."""
+    for head in ("bigram(v) ? Wt[v, v] = \\c. Wt[c]",
+                 "lin(n, m) ? W[m, n], b[m] = \\x. W x + b",
+                 "embed(v, d) ? Em[v, d] = \\x. Em[x]"):
+        assert Repl._defines(head), head
+    assert not Repl._defines("a >= 1")
+    assert not Repl._defines("a == b")

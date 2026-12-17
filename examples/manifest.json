@@ -170,7 +170,7 @@
    "status": "ok",
    "target": "upsample",
    "kind": "line",
-   "evidence": "argmin upsample: objective 1.91588 via newton, NOT CONVERGED, violation 6.8e-01, equation RMS 1.4e+00 (NOT satisfied)",
+   "evidence": "argmin upsample: objective 1.91588 via newton, NOT CONVERGED, violation 6.8e-01",
    "why": "'R' is the only drawable value in the witness",
    "file": "upsample.sel"
   },
@@ -335,13 +335,12 @@
   },
   {
    "name": "diffusion",
-   "status": "ok",
-   "target": "fit",
-   "kind": "heatmap",
-   "evidence": "argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)",
-   "why": "'lin0.W' is the selection's first unknown",
-   "file": "ddpm.sel",
-   "use": true
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: even with :use diffusion: unknown name 'lin'",
+   "file": "ddpm.sel"
   },
   {
    "name": "stories",
@@ -354,11 +353,11 @@
   },
   {
    "name": "modern",
-   "status": "ok",
-   "target": "fit",
-   "kind": "heatmap",
-   "evidence": "argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)",
-   "why": "'modern0.Em' is the selection's first unknown",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'modern'",
    "file": "modern.sel"
   },
   {
@@ -449,21 +448,20 @@
   },
   {
    "name": "codec",
-   "status": "ok",
-   "target": "elbo",
-   "kind": "heatmap",
-   "evidence": "argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)",
-   "why": "'enc0.W2' is the selection's first unknown",
-   "file": "codec.sel",
-   "use": true
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: even with :use codec: unknown name 'dec'",
+   "file": "codec.sel"
   },
   {
    "name": "transformer",
-   "status": "ok",
-   "target": "fit",
-   "kind": "heatmap",
-   "evidence": "argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)",
-   "why": "'embed0.Em' is the selection's first unknown",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'embed'",
    "file": "transformer.sel"
   },
   {
@@ -472,26 +470,25 @@
    "target": null,
    "kind": null,
    "evidence": null,
-   "why": "no selection solves alone: even with :use grpo: 'th' is not a selection",
+   "why": "no selection solves alone: even with :use grpo: list index out of range",
    "file": "grpo.sel"
   },
   {
    "name": "zoo",
-   "status": "ok",
-   "target": "oracle",
-   "kind": "heatmap",
-   "evidence": "argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)",
-   "why": "'W' is the only drawable value in the witness",
-   "file": "policy_gradient.sel",
-   "use": true
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: even with :use zoo: list index out of range",
+   "file": "policy_gradient.sel"
   },
   {
    "name": "hello",
-   "status": "ok",
-   "target": "fit",
-   "kind": "heatmap",
-   "evidence": "argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)",
-   "why": "'bigram0.Wt' is the only drawable value in the witness",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'bigram'",
    "file": "shakespeare.sel"
   },
   {
@@ -506,13 +503,12 @@
   },
   {
    "name": "bilevel",
-   "status": "ok",
-   "target": "tune",
-   "kind": "text",
-   "evidence": "argmin tune: objective 149.748 via lbfgs, converged",
-   "why": "'l' is the only drawable value in the witness",
-   "file": "hypertune.sel",
-   "use": true
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: even with :use bilevel: list index out of range",
+   "file": "hypertune.sel"
   }
  ]
 }

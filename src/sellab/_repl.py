@@ -298,6 +298,8 @@ class Repl:
         if not m:
             return False
         rest = text[m.end():]
+        if rest.startswith("?"):
+            return True       # a learnable def: bigram(v) ? Wt[v, v] = ...
         return rest.startswith("=") and not rest.startswith("==")
 
     def handle(self, text: str):

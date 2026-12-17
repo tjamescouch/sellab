@@ -161,7 +161,10 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
             ev = (r.get("evidence") or "").replace("|", "\\|")
             out.append(f'| <img src="images/{name}.png" width="420"> | {right} |')
             out.append("")
-            if r.get("plots"):
+            if r.get("plots") and not r.get("target"):
+                out.append("*no selection to solve: the `:plot` line at "
+                           "the fence's end evaluated the program*  ")
+            elif r.get("plots"):
                 out.append(f"*solved `{r.get('target')}`, then the `:plot` "
                            "line at the fence's end drew this*  ")
             else:

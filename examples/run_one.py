@@ -46,23 +46,24 @@ def replay(name: str, src: str, use: bool, plot_lines: list[str]):
         r.flush()
         cand = r.last_witness
         if cand is None:
-            err = (r.last_error or "").splitlines()[0][:120] or err
+            err = ((r.last_error or "").splitlines() or [""])[0][:120] or err
             continue
         if w is None:
             w, target = cand, t
         if cand.converged:
             w, target = cand, t
             break
-    if w is not None:
-        # re-reference the kept target (its default picture may have been
-        # painted over by a later target's try), then the fence's extras
-        if target is not None:
-            r.feed(target)
-            r.flush()
-        for pl in plot_lines:
-            r.feed(pl)
+    # re-reference the kept target (its default picture may have been
+    # painted over by a later target's try), then the fence's extras --
+    # which may carry the whole picture when no target is a selection
+    # (grpo's iterate ladder: :plot curve evaluates it)
+    if target is not None:
+        r.feed(target)
         r.flush()
-        w = r.last_witness or w
+    for pl in plot_lines:
+        r.feed(pl)
+    r.flush()
+    w = r.last_witness or w
     return w, target, r.last_fig, err
 
 
@@ -108,6 +109,16 @@ def main():
                 w, target, fig, err, row["use"] = w2, t2, fig2, e2, True
             elif w is None and e2:
                 err = f"even with :use {name}: {e2}"
+    if w is None and fig is not None and plot_lines:
+        # no selection certified, but the fence's :plot evaluated the
+        # program (a fixed-budget iterate ladder has no verdict to give)
+        fig.savefig(out, dpi=110)
+        row.update(status="ok", kind="plot", plots=plot_lines,
+                   evidence="evaluated; a fixed-budget ladder gives no "
+                            "convergence verdict",
+                   why="the :plot line in the fence evaluated it")
+        print(json.dumps(row))
+        return
     if w is None:
         row["status"] = "needs-driver"
         row["why"] = f"no selection solves alone: {err}"

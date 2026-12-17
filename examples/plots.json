@@ -20,5 +20,16 @@
   "choreo": [
     "eight[m: 0..M-1, c: 0..1] = select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M), +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))",
     ":plot eight"
+  ],
+  "pll": [
+    ":plot e(k[0], k[1])"
+  ],
+  "lqr": [
+    "traj[t: 0..H] = A traj[t-1] + B u[t-1]",
+    "traj[0] = x0",
+    ":plot traj"
+  ],
+  "grpo": [
+    ":plot curve"
   ]
 }
