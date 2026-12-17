@@ -118,6 +118,26 @@ class Repl:
                 c.name for c in selplot.describe(self.last_witness).candidates]:
             self.show(self.last_witness, arg)      # a subject of the last witness
             return
+        if arg in self.s.names() and arg not in self.s.selections():
+            # a plain name: a solved grid or a 1-D array plots directly
+            import numpy as np
+            from selplot._draw import draw
+            from selplot._spec import PlotSpec
+            val = np.asarray(self.s.eval(arg))
+            if val.ndim == 2:
+                sp = PlotSpec(kind="heatmap", title=arg, evidence="",
+                              x=np.arange(val.shape[0]),
+                              y=np.arange(val.shape[1]), z=val,
+                              xlabel="i", ylabel="j")
+                self.last_fig = draw(sp)
+                return
+            if val.ndim == 1:
+                sp = PlotSpec(kind="line", title=arg, evidence="",
+                              x=np.arange(val.shape[0]), y=val, xlabel="i")
+                self.last_fig = draw(sp)
+                return
+            self.say(f"{arg} = {val}")
+            return
         self.show(self.s.run(arg))                 # a selection's name
 
     # ---------------------------------------------------------------- input

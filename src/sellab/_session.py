@@ -42,6 +42,7 @@ def base_name(key_name: str) -> str:
 
 class Session:
     def __init__(self, data=None, config=None):
+        self.base_dir = None   # where relative csv()/text() paths resolve; set by load()
         self.blocks: dict[tuple[str, str], str] = {}   # (kind, name) -> source
         self.order: list[tuple[str, str]] = []
         self.data = dict(data or {})
@@ -111,7 +112,8 @@ class Session:
         if self._program is None:
             import sel
             self._program = sel.Program(self.source, data=self.data or None,
-                                        config=self.config)
+                                        config=self.config,
+                                        base_dir=self.base_dir)
             self._republish()
         return self._program
 
@@ -228,6 +230,9 @@ class Session:
         (file.sel.yaml) is picked up the way sel's own loader picks it
         up."""
         import os
+        # relative csv()/text()/npz() paths in the file resolve beside it
+        self.base_dir = os.path.dirname(os.path.abspath(str(path))) or None
+        self._invalidate()
         sidecar = f"{path}.yaml"
         if os.path.exists(sidecar):
             self.config = sidecar

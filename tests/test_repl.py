@@ -90,3 +90,29 @@ f via newton disc v: cheb(6)
     assert r.s.names() == ["f"]
     r.feed("f")
     assert r.last_witness.converged
+
+
+def test_relative_paths_resolve_beside_the_loaded_file(tmp_path):
+    """Grok/Opus: csv("t.csv") in a loaded file failed unless the cwd
+    happened to be the file's directory."""
+    (tmp_path / "c.txt").write_text("abcabc")
+    (tmp_path / "p.sel").write_text('C = text("c.txt")\nV = vocab(C)\n')
+    r = Repl()
+    r.feed(f":load {tmp_path / 'p.sel'}")
+    r.flush()
+    assert int(r.s.eval("V")) == 3
+
+
+def test_plot_of_a_plain_array_name_draws_without_domains():
+    """Opus: :plot density needed floor() gymnastics; a solved grid
+    should draw by name."""
+    import matplotlib
+    matplotlib.use("Agg")
+    r = Repl()
+    r.feed("t[m: 0..3] = m")
+    r.feed("M[i, j] = t[i] + 2 t[j]")
+    r.feed(":plot M")
+    r.flush()
+    assert r.last_fig is not None
+    ax = r.last_fig.axes[0]
+    assert len(ax.images) == 1          # a heatmap, not a text dump
