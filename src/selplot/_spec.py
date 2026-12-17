@@ -60,7 +60,10 @@ def spec(w, subject: str | None = None) -> PlotSpec:
         "selplot"
     ).describe(w, subject)
     s, e = d.subject, d.evidence
-    warn = "" if e.converged else "NOT CONVERGED -- this picture is not a solution"
+    # None is a fixed-budget verdict (adam and friends): stated in the
+    # evidence line, but not painted as a failure -- only False is
+    warn = ("NOT CONVERGED -- this picture is not a solution"
+            if e.converged is False else "")
     title = f"{s.name} -- {e.line()}"
 
     if s.kind == "fun1":
@@ -83,7 +86,11 @@ def spec(w, subject: str | None = None) -> PlotSpec:
     if s.kind == "scalar":
         return PlotSpec("text", title, e.line(),
                         text=f"{s.name} = {s.value:.8g}", warn=warn)
-    raise ValueError(f"subject {s.name} ({s.kind}) is not drawable")
+    # nothing selplot knows how to draw (3+ dimensional functions, deep
+    # arrays): show the evidence as text rather than crash the session
+    return PlotSpec("text", title, e.line(),
+                    text=f"{s.name} ({s.kind}) has no 1D/2D picture yet\n{d.why}",
+                    warn=warn)
 
 
 def sel_lambda(target, expr: str, *params: str):

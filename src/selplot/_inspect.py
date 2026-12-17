@@ -43,12 +43,14 @@ class Evidence:
     label: str
     kind: str                 # argmin | argmax
     objective: float
-    converged: bool
+    converged: bool | None    # None: fixed-budget run, no verdict either way
     violation: float
     method: str
 
     def line(self) -> str:
-        status = "converged" if self.converged else "NOT CONVERGED"
+        status = ("converged" if self.converged
+                  else "no convergence verdict (fixed budget)"
+                  if self.converged is None else "NOT CONVERGED")
         v = f", violation {self.violation:.1e}" if self.violation else ""
         return f"{self.kind} {self.label}: objective {self.objective:.6g} via {self.method}, {status}{v}"
 
@@ -108,7 +110,8 @@ def inspect(w) -> Description:
 
     evidence = Evidence(
         label=w.label, kind=w.kind, objective=float(w.objective),
-        converged=bool(w.converged), violation=float(w.violation or 0.0),
+        converged=(None if w.converged is None else bool(w.converged)),
+        violation=float(w.violation or 0.0),
         method=str(w.method),
     )
 
@@ -132,6 +135,10 @@ def inspect(w) -> Description:
             v = np.asarray(val)
             if v.ndim == 0:
                 candidates.append(Subject(name, "scalar", "unknown", value=float(v)))
+            elif v.ndim > 2:
+                # swarm/geodesic-shaped values: no 2D picture; the spec
+                # falls back to the evidence text panel
+                candidates.append(Subject(name, "deep", "unknown", shape=v.shape, value=v))
             elif v.ndim == 1:
                 candidates.append(Subject(name, "array", "unknown", shape=v.shape, value=v))
             else:

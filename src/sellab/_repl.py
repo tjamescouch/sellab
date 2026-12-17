@@ -48,7 +48,7 @@ class Repl:
     def show(self, w, subject=None):
         import selplot
         self.last_fig = selplot.plot(w, subject)
-        if not w.converged:
+        if w.converged is False:
             note = str(getattr(w, "note", "") or getattr(w, "reason", "") or "").strip()
             self.say("!! NOT CONVERGED --", note)
 
@@ -136,10 +136,11 @@ class Repl:
             t0 = time.time()
             w = self.s.run(bare)
             self.last_witness, self.last_name = w, bare
+            verdict = ("converged" if w.converged
+                       else "no convergence verdict (fixed budget)"
+                       if w.converged is None else "NOT CONVERGED")
             self.say(f"{w.kind} {bare}: objective {float(w.objective):.6g} via "
-                     f"{w.method}, "
-                     f"{'converged' if w.converged else 'NOT CONVERGED'} "
-                     f"({time.time() - t0:.1f} s)")
+                     f"{w.method}, {verdict} ({time.time() - t0:.1f} s)")
             self.show(w)
             return
         try:
@@ -147,7 +148,7 @@ class Repl:
             looks_def = "=" in text or key[0] == "via"
         except ValueError:
             looks_def = False
-        if looks_def:
+        if looks_def or text.lstrip().startswith("where"):
             try:
                 self.s.try_define(text)
             except Incomplete:
@@ -181,19 +182,28 @@ class Repl:
             line = line.strip()                # stray indent: treat as typed
         self.flush()                           # column 0 closes any block
         if line.lstrip().startswith(":"):
-            self.command(line.strip())
+            try:
+                self.command(line.strip())
+            except (SystemExit, KeyboardInterrupt):
+                raise
+            except Exception as e:
+                self.say(f"error: {e}")
             return
         try:
             key = stmt_key(line)
             looks_def = "=" in line or key[0] == "via"
         except ValueError:
-            looks_def = False
-        if looks_def:
+            looks_def = line.lstrip().startswith("where")
+        if looks_def or line.lstrip().startswith("where"):
             self._buf = [line]                 # may grow; lands at close
             return
         try:
             self.handle(line)
-        except Incomplete as e:
+        except (SystemExit, KeyboardInterrupt):
+            raise
+        except Exception as e:
+            # a solve error, a bad file, a missing name: printed, never
+            # fatal -- the session and its witnesses survive
             self.say(f"error: {e}")
 
     def flush(self):
@@ -204,7 +214,9 @@ class Repl:
         self._buf = []
         try:
             self.handle(text)
-        except Incomplete as e:
+        except (SystemExit, KeyboardInterrupt):
+            raise
+        except Exception as e:
             self.say(f"error: {e}")
 
     def loop(self):  # pragma: no cover -- interactive

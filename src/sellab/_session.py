@@ -13,12 +13,14 @@ from __future__ import annotations
 import re
 
 _NAME = re.compile(r"^\s*([A-Za-z_][A-Za-z_0-9]*)")
+_INDEXED = re.compile(r"^\s*([A-Za-z_]\w*)\s*\[([^\]]*)\]")
 
 
 def stmt_key(block: str) -> tuple[str, str]:
     """(kind, name) for a top-level sel statement block: h0 = ... is
     ('def', 'h0'); h0 via newton ... is ('via', 'h0'); f(x) = ... is
-    ('def', 'f')."""
+    ('def', 'f'). Indexed definitions keep their index in the key --
+    V[k: 1..K] and its base case V[0] are different statements."""
     m = _NAME.match(block)
     if not m:
         raise ValueError(f"not a definition: {block[:40]!r}")
@@ -26,7 +28,16 @@ def stmt_key(block: str) -> tuple[str, str]:
     rest = block[m.end():].lstrip()
     if rest.startswith("via") or rest.startswith("disc"):
         return ("via", name)
+    mi = _INDEXED.match(block)
+    if mi:
+        idx = re.sub(r"\s+", " ", mi.group(2).strip())
+        return ("def", f"{name}[{idx}]")
     return ("def", name)
+
+
+def base_name(key_name: str) -> str:
+    """The sel-level name behind a block key: V for V[k: 1..K]."""
+    return key_name.split("[", 1)[0]
 
 
 class Session:
@@ -60,19 +71,38 @@ class Session:
             if n in affected:
                 del self._witnesses[n]
 
+    def _published_names(self, label: str) -> set[str]:
+        """The unknowns a selection block binds (its @[...] binders): the
+        names its solve publishes, hence the names through which other
+        blocks depend on it. Over-approximate by regex; extra names only
+        widen invalidation, which is the safe direction."""
+        src = self.blocks.get(("def", label), "")
+        out: set[str] = set()
+        for m in re.finditer(r"@\+?\[([^\]]*)\]", src):
+            for part in m.group(1).split(","):
+                head = part.split(":")[0].strip()
+                if re.fullmatch(r"[A-Za-z_]\w*", head):
+                    out.add(head)
+        return out
+
     def _dependents(self, name: str) -> set[str]:
-        """Names whose blocks mention `name`, transitively. A textual
-        word-boundary search over-approximates real dependence, which is
-        the safe direction for invalidation."""
-        affected = {name}
+        """Names whose blocks depend on `name`, transitively -- including
+        through the unknowns a selection publishes (h1 that mentions u0
+        depends on the h0 that binds u0). Textual word-boundary search
+        over-approximates real dependence, the safe direction."""
+        affected = {name} | self._published_names(name)
         changed = True
         while changed:
             changed = False
-            for (_, n), src in self.blocks.items():
-                if n in affected:
+            words = [re.escape(a) for a in affected]
+            pat = re.compile(r"\b(" + "|".join(words) + r")\b")
+            for (kind, n), src in self.blocks.items():
+                base = base_name(n)
+                if base in affected:
                     continue
-                if any(re.search(rf"\b{re.escape(a)}\b", src) for a in affected):
-                    affected.add(n)
+                if pat.search(src):
+                    affected.add(base)
+                    affected |= self._published_names(base)
                     changed = True
         return affected
 
@@ -82,13 +112,32 @@ class Session:
             import sel
             self._program = sel.Program(self.source, data=self.data or None,
                                         config=self.config)
+            self._republish()
         return self._program
+
+    def _republish(self):
+        """Publications live in a Program's own scope and die with it; a
+        rebuild re-publishes every surviving witness's values as frozen
+        snapshots, so u0(0.5) keeps working after an unrelated edit."""
+        from ._frozen import freeze
+
+        p = self._program
+        for w in self._witnesses.values():
+            for name, val in getattr(w, "values", {}).items():
+                if name in p.globals.vars:
+                    continue                      # a real definition wins
+                frozen = freeze(val)
+                if frozen is not None:
+                    p.scope.vars[name] = frozen
+                    p._published.add(name)
 
     # ----------------------------------------------------------- mutation
     def try_define(self, block: str) -> tuple[str, str]:
         """define(), but parsed immediately and rolled back on failure, so
         the REPL can offer a continuation prompt instead of keeping a
         broken block."""
+        if block.lstrip().startswith("where"):
+            return self.define(block)        # attaches; parse-checked below
         key = stmt_key(block)
         existed, old = key in self.blocks, self.blocks.get(key)
         in_order = key in self.order
@@ -102,13 +151,17 @@ class Session:
                 del self.blocks[key]
                 if not in_order:
                     self.order.remove(key)
-            self._invalidate()
+            self._program = None             # rebuild; keep cached witnesses
             raise
         return key
 
     def define(self, block: str) -> tuple[str, str]:
         """Add or replace one top-level statement. Replacement keeps the
-        original position, so later definitions still see it."""
+        original position, so later definitions still see it. A block
+        that starts with `where` attaches to the definition above it,
+        as in a sel file."""
+        if block.lstrip().startswith("where"):
+            return self._attach_where(block)
         key = stmt_key(block)
         new = key not in self.blocks
         if not new and self.blocks[key] == block.rstrip():
@@ -116,7 +169,11 @@ class Session:
         if new:
             self.order.append(key)
         self.blocks[key] = block.rstrip()
-        if new and self._program is not None:
+        if key[0] == "via":
+            # a strategy change re-solves its target (and whatever chains
+            # on it) even when the via line is brand new
+            self._invalidate(key[1])
+        elif new and self._program is not None:
             # bind into the live program: same evaluator, same store, so
             # published solutions stay visible -- the REPL's core move
             # (solve h0, then define h1 chaining on it). On any failure,
@@ -128,8 +185,19 @@ class Session:
         elif new:
             pass                            # program builds lazily
         else:
-            self._invalidate(key[1])
+            self._invalidate(base_name(key[1]))
         return key
+
+    def _attach_where(self, block: str) -> tuple[str, str]:
+        """A bare `where ...` block belongs to the last definition, the
+        way an indented where line belongs to its statement in a file."""
+        last = next((k for k in reversed(self.order) if k[0] == "def"), None)
+        if last is None:
+            raise ValueError("a where line needs a definition above it")
+        text = "\n".join("  " + ln.strip() for ln in block.splitlines())
+        self.blocks[last] = self.blocks[last] + "\n" + text
+        self._invalidate(base_name(last[1]))
+        return last
 
     def _bind_live(self, block: str):
         import sel.nodes as N
@@ -156,7 +224,14 @@ class Session:
 
     def load(self, path) -> list[tuple[str, str]]:
         """Load a .sel file as individual blocks (top-level statements
-        start at column 0; continuation lines are indented)."""
+        start at column 0; continuation lines are indented). A sidecar
+        (file.sel.yaml) is picked up the way sel's own loader picks it
+        up."""
+        import os
+        sidecar = f"{path}.yaml"
+        if os.path.exists(sidecar):
+            self.config = sidecar
+            self._invalidate()
         keys = []
         block: list[str] = []
         for line in open(path).read().splitlines():
@@ -236,7 +311,7 @@ class Session:
 
     # ------------------------------------------------------------ solving
     def names(self) -> list[str]:
-        return [n for (k, n) in self.order if k == "def"]
+        return [base_name(n) for (k, n) in self.order if k == "def"]
 
     def selections(self) -> list[str]:
         return list(self.program.selections())
@@ -258,12 +333,27 @@ class Session:
         import numpy as np
         start = {}
         for name, val in w.values.items():
-            inner = getattr(val, "fn", None)
-            if inner is not None and hasattr(inner, "coefficients"):
-                start[name] = np.asarray(inner.coefficients)
+            if hasattr(val, "coefficients"):       # BoundFn wrapper
+                start[name] = np.asarray(val.coefficients)
             elif not callable(val):
                 start[name] = np.asarray(val)
         return start
 
     def eval(self, expr: str):
-        return self.program.eval(expr)
+        try:
+            return self.program.eval(expr)
+        except Exception:
+            # an invalidated chain: if a selection publishes a name this
+            # expression uses, solve it (fresh, in the current program)
+            # and retry once -- never serve a stale value
+            mentioned = set(re.findall(r"[A-Za-z_]\w*", expr))
+            ran = False
+            for label in self.selections():
+                if label in self._witnesses:
+                    continue
+                if mentioned & (self._published_names(label) | {label}):
+                    self.run(label)
+                    ran = True
+            if not ran:
+                raise
+            return self.program.eval(expr)
