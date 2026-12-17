@@ -52,6 +52,7 @@ class Session:
         self._witnesses: dict[str, object] = {}
         self._starts: dict[str, dict] = {}             # for :warm re-solves
         self._user_starts: dict[str, object] = {}      # :start expressions
+        self._running: set[str] = set()                # prerequisite-chain guard
 
     # ------------------------------------------------------------- program
     @property
@@ -339,19 +340,29 @@ class Session:
         # a selection whose source mentions names published by OTHER
         # selections (orthogonality constraints, warm chains) needs those
         # solves first; re-solve invalidated prerequisites in definition
-        # order rather than leaking "u0 is not a function"
+        # order rather than leaking "u0 is not a function". A name this
+        # selection binds itself is not a prerequisite -- two selections
+        # that bind the same unknown name (plain/schmitt both binding h)
+        # otherwise chase each other forever -- and a cycle among
+        # genuinely distinct names is broken by the in-progress set.
         block = self.blocks.get(("def", name), "")
-        mentioned = set(re.findall(r"[A-Za-z_]\w*", block))
-        for label in self.selections():
-            if label == name or label in self._witnesses:
-                continue
-            if mentioned & self._published_names(label):
-                self.run(label)
-        unknowns = {b.name for b in self.program[name].node.binds}
-        start = {k: v for k, v in self._user_starts.items() if k in unknowns}
-        if self.warm:
-            start = {**start, **(self._starts.get(name) or {})}
-        w = self.program.run(name, start=start or None)
+        mentioned = (set(re.findall(r"[A-Za-z_]\w*", block))
+                     - self._published_names(name))
+        self._running.add(name)
+        try:
+            for label in self.selections():
+                if (label == name or label in self._witnesses
+                        or label in self._running):
+                    continue
+                if mentioned & self._published_names(label):
+                    self.run(label)
+            unknowns = {b.name for b in self.program[name].node.binds}
+            start = {k: v for k, v in self._user_starts.items() if k in unknowns}
+            if self.warm:
+                start = {**start, **(self._starts.get(name) or {})}
+            w = self.program.run(name, start=start or None)
+        finally:
+            self._running.discard(name)
         self._witnesses[name] = w
         self._starts[name] = self._warm_start(w)
         return w

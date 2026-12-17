@@ -126,3 +126,17 @@ def test_scalar_data():
     s.set_data("k", 2.5)
     s.define("y = k * 2")
     assert abs(float(np.asarray(s.eval("y"))) - 5.0) < 1e-12
+
+
+def test_two_selections_binding_the_same_unknown_name_do_not_chase_each_other():
+    # plain/schmitt both bind h; the prerequisite chain used to recurse
+    # until the interpreter gave up (12 of the sel gallery's examples)
+    s = Session()
+    s.define("a = @[x: R] (x - 1.0)^2")
+    s.define("a via lbfgs")
+    s.define("b = @[x: R] (x - 2.0)^2")
+    s.define("b via lbfgs")
+    wa = s.run("a")
+    wb = s.run("b")
+    assert wa.converged and abs(float(wa.values["x"]) - 1.0) < 1e-6
+    assert wb.converged and abs(float(wb.values["x"]) - 2.0) < 1e-6
