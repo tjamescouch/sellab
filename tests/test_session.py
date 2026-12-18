@@ -249,3 +249,59 @@ def test_statement_splitting_survives_a_double_dash_in_a_string():
     chunks = _split_statements('a = 1.0\nf(x) = x + len("my--file.csv")\nb = 2.0')
     assert len(chunks) == 3
     assert 'csv")' in chunks[1]
+
+
+def test_run_takes_a_start_and_reaches_the_seeded_minimum():
+    import numpy as np
+    s = Session()
+    s.define("fit = @[x: R] (x^2 - 1)^2")
+    s.define("fit via lbfgs start x: -0.9")
+    w = s.run("fit")
+    assert float(np.asarray(w["x"])) < 0           # the via start wins
+    w2 = s.run("fit", start={"x": np.array(0.9)})
+    assert float(np.asarray(w2["x"])) > 0          # the caller's start wins
+    # and the explicit start went THROUGH the session: the new witness
+    # is the cached one now
+    assert s.run("fit") is w2
+
+
+def test_follow_warm_chains_and_collects_every_verdict():
+    import numpy as np
+    s = Session()
+    s.define("a = 0.0")
+    s.define("fit = @[x: R] (x - a)^2")
+    s.define("fit via newton start x: 3.0")
+    r = s.follow("fit", "a", [0.0, 0.5, 1.0, 1.5, 2.0])
+    assert len(r.witnesses) == 5
+    assert all(c is True for c in r.converged)
+    assert max(r.objectives) < 1e-12
+    # the session sits at the LAST value, solved
+    assert abs(float(np.asarray(s.eval("x"))) - 2.0) < 1e-6
+    xs = [float(np.asarray(w["x"])) for w in r.witnesses]
+    assert np.allclose(xs, [0.0, 0.5, 1.0, 1.5, 2.0], atol=1e-6)
+
+
+def test_follow_refuses_a_name_that_is_not_defined_or_data():
+    s = Session()
+    s.define("fit = @[x: R] x^2")
+    s.define("fit via newton")
+    try:
+        s.follow("fit", "nosuch", [1.0])
+    except ValueError as e:
+        assert "defined constant or data symbol" in str(e)
+    else:
+        raise AssertionError("follow accepted an unknown symbol")
+
+
+def test_a_failed_start_is_said_at_the_next_solve():
+    s = Session()
+    s.define("fit = @[x: R] (x - 2)^2")
+    s.define("fit via newton")
+    try:
+        s.set_start("x", "nonsense_name + 1")
+    except Exception:
+        pass
+    else:
+        raise AssertionError("the bogus start should have raised")
+    s.run("fit")
+    assert any("DEFAULT start" in n for n in s.notes), s.notes

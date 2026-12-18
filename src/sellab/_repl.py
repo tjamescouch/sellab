@@ -26,6 +26,10 @@ sellab -- type sel, see the picture
   :use name              bind a registered dataloader's data (:use lists them)
   :start u = expr        starting iterate, as a sel expression
   :warm [on|off]         warm-start re-solves from the last witness
+  :follow fit a=-6..4 (21) [plot expr]
+                         warm continuation: redefine a along the range,
+                         re-solve fit from the previous solution, plot
+                         the curve (objective, or expr) with verdicts
   :defs                  list definitions
   :new                   fresh session (definitions, data, witnesses gone)
   :save [file.png]       save the last figure
@@ -166,8 +170,84 @@ class Repl:
             self.say(f"{cmd} figures from here on")
         elif cmd == "plot":
             self.plot_command(arg)
+        elif cmd == "follow":
+            self.follow_command(arg)
         else:
             self.say(f"unknown command :{cmd} (:help lists them)")
+
+    def follow_command(self, arg: str):
+        """:follow fit a = -6 .. 4 (21) [plot expr] -- warm continuation
+        along a parameter, with its own plot: the curve over the swept
+        value, each point carrying its solve's verdict."""
+        import numpy as np
+        m = re.match(r"\s*(\w+)\s+(\w+)\s*=\s*(.+?)\s*$", arg or "")
+        if not m:
+            self.say("usage: :follow <selection> <name> = a .. b (n) [plot <expr>]")
+            return
+        target, name, rest = m.group(1), m.group(2), m.group(3)
+        expr = None
+        pm = re.search(r"\bplot\s+(.+)$", rest)
+        if pm:
+            expr, rest = pm.group(1).strip(), rest[:pm.start()].strip()
+        if rest.startswith("[") and rest.endswith("]"):
+            values = [self._num(s) for s in rest[1:-1].split(",") if s.strip()]
+        else:
+            rm = re.match(r"(.+?)\.\.(.+?)(?:\((\d+)\))?\s*$", rest)
+            if not rm:
+                self.say("usage: :follow <selection> <name> = a .. b (n) [plot <expr>]")
+                return
+            a, b = self._num(rm.group(1)), self._num(rm.group(2))
+            n = int(rm.group(3) or 11)
+            values = list(np.linspace(a, b, n))
+        import time
+        t0 = time.time()
+        try:
+            r = self.s.follow(target, name, values, expr=expr)
+        except Exception as ex:
+            self.say(f"error: {self._err_text(ex)}")
+            return
+        finally:
+            self._drain_notes()
+        ok = sum(1 for c in r.converged if c is True)
+        bad = sum(1 for c in r.converged if c is False)
+        self.say(f"followed {target} over {len(r.values)} values of {name}: "
+                 f"{ok} converged, {bad} not, rest fixed-budget "
+                 f"({time.time() - t0:.1f} s)")
+        self.last_witness, self.last_name = r.witnesses[-1], target
+        self.last_fig = self._follow_fig(r)
+        self.last_error = None
+        self._pop(self.last_fig)
+
+    def _follow_fig(self, r):
+        import matplotlib.pyplot as plt
+        import numpy as np
+        ys = ([float(np.asarray(e)) for e in r.evals]
+              if r.expr else r.objectives)
+        fig, ax = plt.subplots(figsize=(7.6, 4.6), dpi=120)
+        ax.plot(r.values, ys, "-", color="#1f77b4", lw=1.4, zorder=1)
+        for v, y, c in zip(r.values, ys, r.converged):
+            if c is True:
+                ax.plot([v], [y], "o", color="#1f77b4", ms=5, zorder=2)
+            elif c is False:
+                ax.plot([v], [y], "o", mfc="none", mec="#d43d3d", mew=1.6,
+                        ms=7, zorder=3)
+            else:
+                ax.plot([v], [y], "s", color="#8c8c8c", ms=4, zorder=2)
+        ax.set_xlabel(r.name)
+        ax.set_ylabel(r.expr or f"objective of {r.target}")
+        bad = sum(1 for c in r.converged if c is False)
+        title = f"follow {r.target}: {r.name} from {r.values[0]:g} to {r.values[-1]:g}"
+        if bad:
+            title += f"\n{bad} open red points are NOT-converged solves, not solutions"
+        ax.set_title(title, fontsize=10)
+        ax.grid(True, alpha=0.25)
+        fig.tight_layout()
+        return fig
+
+    def _drain_notes(self):
+        for note in self.s.notes:
+            self.say("!!", note)
+        self.s.notes.clear()
 
     @staticmethod
     def _pop(fig):
@@ -304,7 +384,9 @@ class Repl:
             self.last_fig = self._pop(fn)
             self.last_error = None
             return
-        self.show(self.s.run(arg))                 # a selection's name
+        w = self.s.run(arg)                        # a selection's name
+        self._drain_notes()
+        self.show(w)
 
     def _published_fn(self, name: str):
         """A published solved function (u after solving e): draw it over
@@ -368,6 +450,7 @@ class Repl:
             import time
             t0 = time.time()
             w = self.s.run(bare)
+            self._drain_notes()
             self.last_witness, self.last_name = w, bare
             verdict = ("converged" if w.converged
                        else "no convergence verdict (fixed budget)"

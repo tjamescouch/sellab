@@ -394,3 +394,37 @@ def test_an_unrelated_array_plot_does_not_borrow_the_last_verdict():
     r.feed(":plot x * 2")
     r.flush()
     assert "bad" in r.last_fig.axes[0].get_title()
+
+
+def test_follow_draws_its_own_curve_with_verdict_markers(capsys):
+    r = Repl()
+    feed_block(r, "a = 0.0\nfit = @[x: R] (x - a)^2\nfit via newton start x: 3.0")
+    r.feed(":follow fit a = 0 .. 2 (5)")
+    out = capsys.readouterr().out
+    assert "followed fit over 5 values of a: 5 converged" in out
+    assert r.last_fig is not None
+    ax = r.last_fig.axes[0]
+    assert "follow fit" in ax.get_title()
+    assert ax.get_xlabel() == "a"
+    # the last witness is the last step's, so :plot and :save follow on
+    assert abs(float(np.asarray(r.last_witness["x"])) - 2.0) < 1e-6
+
+
+def test_follow_records_an_expression_per_step(capsys):
+    r = Repl()
+    feed_block(r, "a = 0.0\nfit = @[x: R] (x - a)^2\nfit via newton start x: 3.0")
+    r.feed(":follow fit a = [0.0, 1.0, 2.0] plot x * 2")
+    out = capsys.readouterr().out
+    assert "followed fit over 3 values" in out
+    ax = r.last_fig.axes[0]
+    assert ax.get_ylabel() == "x * 2"
+
+
+def test_a_failed_start_is_loud_at_the_next_solve(capsys):
+    r = Repl()
+    feed_block(r, "fit = @[x: R] (x - 2)^2\nfit via newton")
+    r.feed(":start x = nonsense_name + 1")
+    capsys.readouterr()
+    r.feed("fit")
+    out = capsys.readouterr().out
+    assert "DEFAULT start" in out

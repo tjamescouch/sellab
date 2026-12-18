@@ -88,3 +88,40 @@ convention (inline sel)" above. The :plot expression branch it
 motivated stays: any sel expression that evaluates to an array draws
 directly, V[3500] a heatmap, an [M, 2] value the path through its
 points.)
+
+## follow: warm continuation along a parameter (sellab review, top of build order)
+
+The research sessions' verdict was that both useful results came from
+sweeping a parameter and comparing against a reference, and that
+sellab had no first-class way to do it: `p.sweep` starts cold (3.6 s
+a value on the blow-up landscape) and `Session.run` took no start, so
+warm continuation meant reaching past the session to `program.run`
+and losing the cache.
+
+Three pieces, each small because the session model already carried
+the weight:
+
+- `Session.run(name, start=...)` -- an explicit start forces a fresh
+  solve seeded by it, THROUGH the cache and invalidation, winning
+  over :start/:warm seeds for the names it covers.
+- `Session.follow(target, name, values, expr=None)` -- redefine the
+  constant (or data symbol) per value, re-solve warm from the
+  previous step's solution, keep every witness and verdict. The
+  session's own invalidation re-solves dependents; the session is
+  left at the last value. 1.13 s a value on the same landscape.
+- `:follow fit a = -6 .. 4 (21) [plot expr]` -- the REPL form, with
+  its own plot: the curve over the swept value, converged points
+  filled, NOT-converged ones open red and said in the title. `plot
+  expr` records any sel expression per step instead of the objective
+  (the reference-overlay hook).
+
+Also from that review: failures were too quiet. A failed or dropped
+:start is now SAID at the solve that runs from the default start
+(session.notes, drained by the REPL), not just at the line that set
+it.
+
+The review's bigger-picture point stands and is recorded here on
+purpose: the gallery score (default picture vs handcrafted) optimises
+for demos; follow is the first feature aimed squarely at sellab as a
+research instrument. More of that axis: overlays of several follows,
+and a reference curve drawn into the follow plot itself.

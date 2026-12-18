@@ -80,7 +80,14 @@ the runtime per point and is about 100x slower.
 - **Re-solves start cold**; `:warm` opts into warm starting (faster,
   but it can change which local minimum you reach — the choice is
   yours, stated).
-- Commands: `:plot`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- **`:follow fit a = -6 .. 4 (21)`** sweeps a defined constant with
+  warm continuation -- each step re-solves from the previous step's
+  solution -- and draws the curve over the swept value, converged
+  points filled, NOT-converged ones open red. `plot <expr>` at the
+  end records any sel expression per step instead of the objective.
+  (`Session.follow(target, name, values, expr=None)` from Python;
+  `Session.run(name, start=...)` seeds a single solve explicitly.)
+- Commands: `:plot`, `:follow`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - `:use <name>` binds a registered dataloader's dict -- the data an
   example's driver would have built. The built-in loaders cover sel's
   gallery (`:use` alone lists them; the file-backed ones want

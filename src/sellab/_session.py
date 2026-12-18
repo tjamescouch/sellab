@@ -84,6 +84,23 @@ def stmt_key(block: str) -> tuple[str, str]:
     return ("def", name)
 
 
+class FollowResult:
+    """What a warm continuation collected: one entry per value."""
+
+    def __init__(self, target: str, name: str, expr: str | None = None):
+        self.target, self.name, self.expr = target, name, expr
+        self.values: list[float] = []
+        self.witnesses: list = []
+        self.objectives: list[float] = []
+        self.converged: list = []
+        self.evals: list = []
+
+    def __repr__(self):
+        ok = sum(1 for c in self.converged if c is True)
+        return (f"<follow {self.target}: {self.name} over "
+                f"{len(self.values)} values, {ok} converged>")
+
+
 def base_name(key_name: str) -> str:
     """The sel-level name behind a block key: V for V[k: 1..K]."""
     return key_name.split("[", 1)[0]
@@ -103,6 +120,10 @@ class Session:
         self._user_starts: dict[str, object] = {}      # :start projections
         self._start_exprs: dict[str, str] = {}         # :start source exprs
         self._running: set[str] = set()                # prerequisite-chain guard
+        self._failed_starts: dict[str, str] = {}       # unknown -> why it failed
+        self.notes: list[str] = []                     # loud-failure lines; the
+        # REPL drains these after each solve so a dropped or failed start
+        # is said WHERE the default-start solve happens (sellab review)
 
     # ------------------------------------------------------------- program
     @property
@@ -423,6 +444,16 @@ class Session:
         start is any sel expression of the right shape, evaluated as it
         stands (:start x = [1.0, 0.0])."""
         try:
+            return self._set_start(name, expr)
+        except Exception as ex:
+            # remember the failure: the next solve of this unknown says
+            # loudly that it runs from the DEFAULT start
+            self._failed_starts[name] = str(ex).splitlines()[0][:120]
+            raise
+
+    def _set_start(self, name: str, expr: str):
+        self._failed_starts.pop(name, None)
+        try:
             label, _ = self._disc_of(name)
         except Exception:
             # no disc line: an array/scalar unknown. Evaluate the
@@ -535,7 +566,12 @@ class Session:
     def selections(self) -> list[str]:
         return list(self.program.selections())
 
-    def run(self, name: str):
+    def run(self, name: str, start: dict | None = None):
+        """Solve a selection (cached). An explicit `start` -- unknown
+        name to iterate -- forces a fresh solve seeded by it, through
+        the session's cache and invalidation, winning over :start and
+        :warm seeds for the names it covers (sellab review: warm
+        continuation needed program.run before this existed)."""
         if name in self._witnesses:
             w = self._witnesses[name]
             # with warm starts on, asking again for a solve that did not
@@ -545,7 +581,7 @@ class Session:
             # False (a stall) and converged None (an iteration budget
             # spent, adam ladders): re-pressing continues the training.
             # A converged witness stays cached.
-            if not (self.warm and w.converged is not True):
+            if start is None and not (self.warm and w.converged is not True):
                 return w
         else:
             w = None
@@ -579,26 +615,44 @@ class Session:
                     try:
                         self._user_starts[uname] = self._project_start(
                             uname, self._start_exprs[uname])
-                    except Exception:
+                    except Exception as ex:
                         # a start that no longer projects is dropped, not
-                        # silently left stale-shaped (sellab review)
+                        # silently left stale-shaped (sellab review) --
+                        # and the drop is said out loud, where the
+                        # default-start solve happens
                         self._user_starts.pop(uname, None)
                         self._start_exprs.pop(uname, None)
-            start = {k: v for k, v in self._user_starts.items() if k in unknowns}
+                        self.notes.append(
+                            f"the start for {uname} no longer projects and "
+                            f"was dropped ({str(ex).splitlines()[0][:80]}); "
+                            f"{name} solves from the DEFAULT start")
+            for uname in unknowns & set(self._failed_starts):
+                if uname not in self._user_starts and (start or {}).get(uname) is None:
+                    self.notes.append(
+                        f"{uname} solves from the DEFAULT start -- the :start "
+                        f"on it failed ({self._failed_starts[uname]})")
+            seed = {k: v for k, v in self._user_starts.items() if k in unknowns}
             if self.warm:
-                start = {**start, **(self._starts.get(name) or {})}
+                seed = {**seed, **(self._starts.get(name) or {})}
+            if start:
+                # the caller's start wins for the names it covers
+                seed = {**seed, **{k: v for k, v in start.items()
+                                   if k in unknowns}}
             replaced = w is not None
             try:
-                w = self.program.run(name, start=start or None)
+                w = self.program.run(name, start=seed or None)
             except Exception:
                 warm_part = self._starts.pop(name, None) if self.warm else None
                 if not warm_part:
                     raise
                 # a warm start whose shape a redefinition outgrew: drop
                 # it and solve fresh rather than losing the session
-                start = {k: v for k, v in self._user_starts.items()
-                         if k in unknowns}
-                w = self.program.run(name, start=start or None)
+                seed = {k: v for k, v in self._user_starts.items()
+                        if k in unknowns}
+                if start:
+                    seed = {**seed, **{k: v for k, v in start.items()
+                                       if k in unknowns}}
+                w = self.program.run(name, start=seed or None)
         finally:
             self._running.discard(name)
         self._witnesses[name] = w
@@ -621,6 +675,46 @@ class Session:
             elif not callable(val):
                 start[name] = np.asarray(val)
         return start
+
+    def follow(self, target: str, name: str, values, expr: str | None = None):
+        """Warm continuation along a parameter (sellab review, moved to
+        the top of the build order): redefine `name` to each value in
+        turn, re-solve `target` seeded from the previous step's
+        solution, and keep every witness. `name` must already be a
+        defined constant or a bound data symbol -- the session's own
+        invalidation does the bookkeeping, so dependents re-solve and
+        nothing is served stale. The session is left at the LAST value.
+
+        Returns a FollowResult; `expr`, if given, is evaluated after
+        each solve (the reference-overlay hook)."""
+        import numpy as np
+        if name not in self.data and ("def", name) not in self.blocks:
+            raise ValueError(
+                f"follow varies a defined constant or data symbol; "
+                f"'{name}' is neither (define it first: {name} = ...)")
+        if target not in self.selections():
+            raise ValueError(f"'{target}' is not a selection")
+        rows = FollowResult(target=target, name=name, expr=expr)
+        seed = None
+        prev = self._witnesses.get(target)
+        if prev is not None:
+            seed = self._warm_start(prev)
+        for v in values:
+            v = float(v)
+            if name in self.data:
+                self.set_data(name, v)
+            else:
+                self.define(f"{name} = {v!r}")
+            w = self.run(target, start=seed)
+            seed = self._warm_start(w)
+            rows.values.append(v)
+            rows.witnesses.append(w)
+            rows.objectives.append(float(w.objective))
+            rows.converged.append(w.converged)
+            if expr is not None:
+                rows.evals.append(
+                    np.asarray(self.program.ev.value(self.eval(expr))))
+        return rows
 
     def eval(self, expr: str):
         try:
