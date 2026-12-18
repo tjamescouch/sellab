@@ -127,8 +127,14 @@ def image(art: Artifact, cmap=None, wl=None):
         fig, ax = plt.subplots(figsize=(6.6, 5.2), dpi=120)
         extent = None
         if art.axes and len(art.axes) == 2 and art.rot % 2 == 0:
-            (_, a0, b0), (_, a1, b1) = art.axes
-            extent = (a1, b1, a0, b0)
+            # a solved v(x, y): the FIRST variable goes horizontal, like
+            # the surface plot, so the heatmap is transposed from array
+            # order and both axes are labelled
+            (n0, a0, b0), (n1, a1, b1) = art.axes
+            extent = (a0, b0, a1, b1)
+            v = v.T
+            ax.set_xlabel(n0)
+            ax.set_ylabel(n1)
         # index-drawn images keep square pixels (a round phantom draws
         # round); domain extents keep auto (the axes' units may differ)
         im = ax.imshow(v, origin="lower",

@@ -27,7 +27,7 @@ seed its real and imaginary parts under the Gaussian and the first
 press lands in that basin on any machine:
 
 ```
-sel> :load path/to/sel/examples/bec/bec.sel
+sel> :load path/to/sel/examples/files/bec/bec.sel
 sel> bec                       -- ~2 min: converged, 2.58654. The program
                                -- carries its own seed (the eight windings
                                -- are the zeros of z^8 - 2.3^7 z) and its
@@ -160,7 +160,7 @@ python -m venv .venv
 ```
 
 ```
-sel> :load path/to/sel/examples/soapfilm/soapfilm.sel
+sel> :load path/to/sel/examples/files/soapfilm/soapfilm.sel
 sel> area                      -- solves, figure appears
 sel> a = 0.6                   -- redefine the wire amplitude
 sel> area                      -- re-solves, the new film appears

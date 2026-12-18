@@ -48,7 +48,11 @@ def draw(sp: PlotSpec, fig=None, cmap=None):
             raise ValueError(f"unknown plot kind '{sp.kind}'")
     ax.set_xlabel(sp.xlabel)
     ax.set_ylabel(sp.ylabel)
-    ax.set_title(sp.title, fontsize=9)
+    import textwrap
+    title = "\n".join(
+        "\n".join(textwrap.wrap(ln, 84)) or ln for ln in sp.title.splitlines()
+    )
+    ax.set_title(title, fontsize=9)
     # a sel expression in a title may hold '$' ($int...): never TeX
     ax.title.set_parse_math(False)
     if sp.warn:

@@ -173,7 +173,10 @@ class Repl:
             self.say("fresh session")
         elif cmd == "defs":
             for key in self.s.order:
-                self.say(self.s.blocks[key].splitlines()[0])
+                head, *rest = self.s.blocks[key].splitlines()
+                self.say(head)
+                for ln in rest:
+                    self.say("  " + ln)
         elif cmd == "warm":
             self.s.warm = arg != "off" if arg else not self.s.warm
             self.say(f"warm starts {'on' if self.s.warm else 'off'}"
@@ -398,9 +401,11 @@ class Repl:
             self._drain_notes()
         ok = sum(1 for c in r.converged if c is True)
         bad = sum(1 for c in r.converged if c is False)
+        rest = len(r.converged) - ok - bad
         self.say(f"followed {target} over {len(r.values)} values of {name}: "
-                 f"{ok} converged, {bad} not, rest fixed-budget "
-                 f"({time.time() - t0:.1f} s)")
+                 f"{ok} converged, {bad} not"
+                 + (f", {rest} fixed-budget" if rest else "")
+                 + f" ({time.time() - t0:.1f} s)")
         self.last_witness, self.last_name = r.witnesses[-1], target
         if self.hold:
             ys = ([float(np.asarray(e)) for e in r.evals]
@@ -529,6 +534,7 @@ class Repl:
                 borrowed = "\n".join(textwrap.wrap(
                     f"{self.last_name} -- {e.line()}", 76))
                 ax.set_title(f"{ax.get_title()}\n{borrowed}", fontsize=9)
+                ax.figure.tight_layout()
                 if self.last_witness.converged is False:
                     self._stamp_unconverged(self.last_fig)
             self._pop(self.last_fig)
@@ -610,6 +616,7 @@ class Repl:
                 borrowed = "\n".join(textwrap.wrap(
                     f"{self.last_name} -- {e.line()}", 76))
                 ax.set_title(f"{ax.get_title()}\n{borrowed}", fontsize=9)
+                ax.figure.tight_layout()
                 if self.last_witness.converged is False:
                     self._stamp_unconverged(self.last_fig)
             return
@@ -709,8 +716,15 @@ class Repl:
                 raise Incomplete(str(e)) from e
             return
         try:
+            import numpy as np
             v = self.s.eval(text)
-            shown = repr(self.s.program.ev.value(v))
+            val = self.s.program.ev.value(v)
+            arr = np.asarray(val) if not callable(val) else None
+            if arr is not None and arr.ndim == 0:
+                item = arr.item()
+                shown = f"{item:g}" if isinstance(item, float) else repr(item)
+            else:
+                shown = repr(val)
             if shown.startswith("<builtin") and text.strip().isidentifier():
                 # a bare builtin's repr answers nothing: say what it is,
                 # and for `data` point at what people usually wanted
@@ -766,8 +780,20 @@ class Repl:
             line = line.lstrip()
         else:
             base = 0
-        self.flush()                           # a sibling closes any block
         if line.lstrip().startswith(":"):
+            # a completed block closes first (:start and friends act on
+            # it) -- but an INCOMPLETE one is kept open and untouched,
+            # so checking :defs mid-definition costs nothing and prints
+            # no parse error
+            if self._buf:
+                text = "\n".join(self._buf)
+                try:
+                    self.handle(text)
+                    self._buf = []
+                except (SystemExit, KeyboardInterrupt):
+                    raise
+                except Exception:
+                    pass               # still open: leave it as it was
             try:
                 self.command(line.strip())
             except (SystemExit, KeyboardInterrupt):
@@ -776,6 +802,7 @@ class Repl:
                 self.last_error = str(e)
                 self.say(f"error: {e}")
             return
+        self.flush()                           # a sibling closes any block
         try:
             key = stmt_key(line)
             looks_def = (self._defines(line) or key[0] == "via"
