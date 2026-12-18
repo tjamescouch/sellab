@@ -573,7 +573,9 @@ class Session:
                 # a :start given as an expression follows the unknown's
                 # CURRENT discretization: a later via retype would
                 # otherwise feed stale-shaped coefficients
-                if uname in unknowns:
+                if uname in unknowns and self._start_is_projection(uname):
+                    # only a PROJECTED start re-projects; an array
+                    # unknown's start was evaluated once and stands
                     try:
                         self._user_starts[uname] = self._project_start(
                             uname, self._start_exprs[uname])
