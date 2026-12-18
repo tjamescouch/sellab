@@ -1,5 +1,5 @@
 {
- "sel_commit": "608a9a5",
+ "sel_commit": "191d56e",
  "rows": [
   {
    "name": "vortex",
@@ -26,7 +26,7 @@
    "status": "ok",
    "target": "s1",
    "kind": "slice",
-   "evidence": "argmin s1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00",
+   "evidence": "argmin s1: objective 1.50002 via newton, converged, violation 2.1e-13",
    "why": "'us' is the only drawable value in the witness",
    "file": "orbitals.sel"
   },
@@ -64,7 +64,7 @@
    "status": "ok",
    "target": "h0",
    "kind": "line",
-   "evidence": "argmin h0: objective 0 via newton, NOT CONVERGED, violation 1.0e+00",
+   "evidence": "argmin h0: objective 0.5 via newton, converged, violation 5.6e-15",
    "why": "'u0' is the only drawable value in the witness",
    "file": "schrodinger.sel"
   },
@@ -73,7 +73,7 @@
    "status": "ok",
    "target": "m1",
    "kind": "line",
-   "evidence": "argmin m1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00",
+   "evidence": "argmin m1: objective 3.55726 via newton, converged, violation 5.5e-10",
    "why": "'v1' is the only drawable value in the witness",
    "file": "bell.sel",
    "use": true
@@ -157,7 +157,7 @@
    "status": "ok",
    "target": "upsample",
    "kind": "line",
-   "evidence": "argmin upsample: objective 1.91588 via newton, NOT CONVERGED, violation 6.8e-01",
+   "evidence": "argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10",
    "why": "'R' is the only drawable value in the witness",
    "file": "upsample.sel"
   },
@@ -296,7 +296,7 @@
    "status": "ok",
    "target": "hedge",
    "kind": "surface",
-   "evidence": "argmin hedge: objective 0.000213654 via lbfgs, NOT CONVERGED",
+   "evidence": "argmin hedge: objective 0.000270192 via adam(0.05, 1500) >> adam(0.01, 1500), no convergence verdict (fixed budget)",
    "why": "'h' is the selection's first unknown",
    "file": "hedge.sel",
    "use": true

@@ -110,7 +110,7 @@ picture = V[T]
 | <img src="images/orbitals.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/orbitals/orbitals.png" width="420"> |
 
 *default chose `s1` -- 'us' is the only drawable value in the witness*  
-*argmin s1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00*
+*argmin s1: objective 1.50002 via newton, converged, violation 2.1e-13*
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -127,12 +127,19 @@ picture = V[T]
 
 V(x, y, z) = 0.5 (x^2 + y^2 + z^2)
 
+
+-- separable sketches of each shell (zero is a symmetric saddle): a
+-- Gaussian cloud, and the same cloud with the right angular factor
+gs3(x, y, z) = exp(-(x^2 + y^2 + z^2) / 2)
+gp3(x, y, z) = z gs3(x, y, z)
+gd3(x, y, z) = x y gs3(x, y, z)
+
 s1 = @[us: (R, R, R) -> R]
   int[x: -4..4, y: -4..4, z: -4..4]
     (0.5 (('[x] us(x, y, z))^2 + ('[y] us(x, y, z))^2 + ('[z] us(x, y, z))^2)
      + V(x, y, z) us(x, y, z)^2)
   st int[x: -4..4, y: -4..4, z: -4..4] us(x, y, z)^2 = 1
-s1 via newton disc us: cheb(16, 16, 16) quad 20
+s1 via newton disc us: cheb(16, 16, 16) quad 20 start us: gs3
 
 p2 = @[up: (R, R, R) -> R]
   int[x: -4..4, y: -4..4, z: -4..4]
@@ -140,7 +147,7 @@ p2 = @[up: (R, R, R) -> R]
      + V(x, y, z) up(x, y, z)^2)
   st int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z)^2 = 1,
      int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z) us(x, y, z) = 0
-p2 via newton disc up: cheb(16, 16, 16) quad 20
+p2 via newton disc up: cheb(16, 16, 16) quad 20 start up: gp3
 
 d3 = @[ud: (R, R, R) -> R]
   int[x: -4..4, y: -4..4, z: -4..4]
@@ -149,7 +156,7 @@ d3 = @[ud: (R, R, R) -> R]
   st int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z)^2 = 1,
      int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) us(x, y, z) = 0,
      int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) up(x, y, z) = 0
-d3 via newton disc ud: cheb(16, 16, 16) quad 20
+d3 via newton disc ud: cheb(16, 16, 16) quad 20 start ud: gd3
 ```
 
 </details>
@@ -321,7 +328,7 @@ area via lbfgs disc v: cheb(14, 12)
 | <img src="images/schrodinger.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schrodinger/schrodinger.png" width="420"> |
 
 *default chose `h0` -- 'u0' is the only drawable value in the witness*  
-*argmin h0: objective 0 via newton, NOT CONVERGED, violation 1.0e+00*
+*argmin h0: objective 0.5 via newton, converged, violation 5.6e-15*
 
 $$\min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1$$
 
@@ -346,36 +353,45 @@ Vh(x) = 0.5 x^2
 Vw(x) = (x^2 - 4)^2 / 8
 dpsi(u) = \x. '[x] u(x)
 
+-- the zero function is a symmetric saddle of every problem below (the
+-- energy and all constraints have zero gradient there), so each solve
+-- starts from a crude sketch of its state, projected onto the basis
+gs(x)   = exp(-x^2 / 2)
+sx(x)   = x gs(x)
+sxx(x)  = (2 x^2 - 1) gs(x)
+sw0(x)  = gs(x - 2) + gs(x + 2)
+sw1(x)  = gs(x - 2) - gs(x + 2)
+
 -- the harmonic oscillator: ground state and two excited states
 h0 = @[u0: R -> R]
   int[x: -6..6] (0.5 dpsi(u0)(x)^2 + Vh(x) u0(x)^2)
   st int[x: -6..6] u0(x)^2 = 1
-h0 via newton disc u0: cheb(48)
+h0 via newton disc u0: cheb(48) start u0: gs
 
 h1 = @[u1: R -> R]
   int[x: -6..6] (0.5 dpsi(u1)(x)^2 + Vh(x) u1(x)^2)
   st int[x: -6..6] u1(x)^2 = 1,
      int[x: -6..6] u1(x) u0(x) = 0
-h1 via newton disc u1: cheb(48)
+h1 via newton disc u1: cheb(48) start u1: sx
 
 h2 = @[u2: R -> R]
   int[x: -6..6] (0.5 dpsi(u2)(x)^2 + Vh(x) u2(x)^2)
   st int[x: -6..6] u2(x)^2 = 1,
      int[x: -6..6] u2(x) u0(x) = 0,
      int[x: -6..6] u2(x) u1(x) = 0
-h2 via newton disc u2: cheb(48)
+h2 via newton disc u2: cheb(48) start u2: sxx
 
 -- the double well: the tunnelling pair
 w0 = @[v0: R -> R]
   int[x: -6..6] (0.5 dpsi(v0)(x)^2 + Vw(x) v0(x)^2)
   st int[x: -6..6] v0(x)^2 = 1
-w0 via newton disc v0: cheb(48)
+w0 via newton disc v0: cheb(48) start v0: sw0
 
 w1 = @[v1: R -> R]
   int[x: -6..6] (0.5 dpsi(v1)(x)^2 + Vw(x) v1(x)^2)
   st int[x: -6..6] v1(x)^2 = 1,
      int[x: -6..6] v1(x) v0(x) = 0
-w1 via newton disc v1: cheb(48)
+w1 via newton disc v1: cheb(48) start v1: sw1
 ```
 
 </details>
@@ -387,7 +403,7 @@ w1 via newton disc v1: cheb(48)
 | <img src="images/bell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bell/bell.png" width="420"> |
 
 *default chose `m1` -- 'v1' is the only drawable value in the witness*  
-*argmin m1: objective 0 via newton, NOT CONVERGED, violation 1.0e+00*
+*argmin m1: objective 3.55726 via newton, converged, violation 5.5e-10*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -411,20 +427,27 @@ rho(x) = 1.0 - bead * cos(2.0 * pi * x)
 bubble(v) = \x. x * (1.0 - x) * v(x)
 du(f) = \x. '[x] f(x)
 
+-- mode-k sketches: sin(k pi x) over the pinned-ends bubble (the zeros
+-- cancel), so each solve starts in its own mode's valley, not at the
+-- symmetric zero saddle
+seed1(x) = sqrt(2) sin(pi x) / max(x (1 - x), 1e-9)
+seed2(x) = sqrt(2) sin(2 pi x) / max(x (1 - x), 1e-9)
+seed3(x) = sqrt(2) sin(3 pi x) / max(x (1 - x), 1e-9)
+
 m1 = @[v1: R -> R] int[x: 0..1] 0.5 * du(bubble(v1))(x)^2
   st int[x: 0..1] rho(x) * bubble(v1)(x)^2 = 1
-m1 via newton disc v1: cheb(28) quad 40
+m1 via newton disc v1: cheb(28) quad 40 start v1: seed1
 
 m2 = @[v2: R -> R] int[x: 0..1] 0.5 * du(bubble(v2))(x)^2
   st int[x: 0..1] rho(x) * bubble(v2)(x)^2 = 1,
      int[x: 0..1] rho(x) * bubble(v2)(x) * bubble(v1)(x) = 0
-m2 via newton disc v2: cheb(28) quad 40
+m2 via newton disc v2: cheb(28) quad 40 start v2: seed2
 
 m3 = @[v3: R -> R] int[x: 0..1] 0.5 * du(bubble(v3))(x)^2
   st int[x: 0..1] rho(x) * bubble(v3)(x)^2 = 1,
      int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v1)(x) = 0,
      int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v2)(x) = 0
-m3 via newton disc v3: cheb(28) quad 40
+m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 ```
 
 </details>
@@ -804,7 +827,7 @@ l1_tv     via lbfgs start u: y
 | <img src="images/color.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/color/color.png" width="420"> |
 
 *default chose `upsample` -- 'R' is the only drawable value in the witness*  
-*argmin upsample: objective 1.91588 via newton, NOT CONVERGED, violation 6.8e-01*
+*argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10*
 
 $$\min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1$$
 
@@ -822,7 +845,12 @@ $$\min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \
 -- t spans the visible band, 400nm (t = 0) to 700nm (t = 1). The
 -- color-matching lobes are analytic stand-ins for the CIE curves.
 --
--- Data: Xt, Yt, Zt, the target tristimulus integrals.
+-- Data: Xt, Yt, Zt, the target tristimulus integrals. The defaults
+-- are the coral target; run.py re-solves with each target's values.
+
+Xt = 0.18
+Yt = 0.11
+Zt = 0.04
 
 cmf_x(t) = 1.05 * exp(-((t - 0.68) / 0.13)^2) + 0.35 * exp(-((t - 0.16) / 0.08)^2)
 cmf_y(t) = 1.00 * exp(-((t - 0.50) / 0.14)^2)
@@ -1506,7 +1534,7 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 | <img src="images/wiener.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/wiener/wiener.png" width="420"> |
 
 *default chose `hedge` -- 'h' is the selection's first unknown*  
-*argmin hedge: objective 0.000213654 via lbfgs, NOT CONVERGED*
+*argmin hedge: objective 0.000270192 via adam(0.05, 1500) >> adam(0.01, 1500), no convergence verdict (fixed budget)*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -1530,7 +1558,10 @@ hedge = @[h: (R, R) -> R, c: R] E[z ~ N(zs, 1)]
   where S[t: 0..T] = S[t-1] * (1 + sig * sqrt(dt) * z[t-1]),
         S[0] = 1,
         m(s) = (log(s) + 1) / 2
-hedge via lbfgs disc h: cheb(8, 8) samples 2048
+-- a sampled variance has a Monte-Carlo floor no gradient bar can
+-- certify through: the budgeted schedule is the honest strategy, and
+-- the checks below pin the VALUES (premium, delta) against the formula
+hedge via adam(0.05, 1500) >> adam(0.01, 1500) disc h: cheb(8, 8) samples 2048
 ```
 
 </details>
