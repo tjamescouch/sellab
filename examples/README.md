@@ -311,6 +311,8 @@ $$\min_{v}\ \int_0^1\int_0^1 \sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1
 -- x (1 - x) y (1 - y) vanishes exactly on the boundary, so u = g there by
 -- construction, whatever v does.
 
+-- math: \min_{v}\ \int_0^1\int_0^1 \sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)
+
 a = 0.4
 g(x, y) = a sin(2 pi x) (1 - y)          -- the wire: wavy bottom edge, flat top
 
@@ -348,6 +350,8 @@ $$\min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big
 -- Two potentials: the harmonic oscillator (exact: E_n = n + 1/2, Hermite-
 -- Gaussian states) and a double well, whose lowest pair splits only by
 -- tunnelling through the barrier.
+
+-- math: \min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1
 
 Vh(x) = 0.5 x^2
 Vw(x) = (x^2 - 4)^2 / 8
@@ -585,6 +589,8 @@ $$\min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big
 -- is derived by hand, and run.py checks the solved field against the same
 -- closed form in numpy.
 
+-- math: \min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0
+
 xi(t) = t (1 - t)
 psi(x, y) = xi(x)^2 xi(y)^2 sin(2 pi x)
 us1 = dy(psi)
@@ -666,6 +672,8 @@ $$\min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big
 -- phase portrait: trajectories spiralling through the vector field).
 -- th0 below is a working default, so the program runs as pasted;
 -- run.py replaces it (p.edit) to solve the whole family of starts.
+
+-- math: \min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0
 
 c   = 0.25
 th0 = 2.4
@@ -848,6 +856,8 @@ $$\min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \
 -- Data: Xt, Yt, Zt, the target tristimulus integrals. The defaults
 -- are the coral target; run.py re-solves with each target's values.
 
+-- math: \min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1
+
 Xt = 0.18
 Yt = 0.11
 Zt = 0.04
@@ -895,6 +905,8 @@ $$\min_{a\in\mathbb{R}^5}\ \operatorname{area}\{\,F_P(a) = 0\,\}\qquad\text{(mar
 -- minimal surfaces come out.
 --
 -- Contributed from a live run (2026-12-17).
+
+-- math: \min_{a\in\mathbb{R}^5}\ \operatorname{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}
 
 n  = 32
 a0 = [0.5, -0.3, 0.2, 0.1, -0.1]     -- this start finds Neovius; small values find Schwarz P
@@ -951,6 +963,8 @@ $$\min_{v}\ \sum_{\text{cells}}\sum_{e\,\in\,\text{hit edges}}\big(\nabla f(p_e)
 -- centre. No 256-entry lookup table anywhere.
 --
 -- Contributed from a live run (2026-12-17).
+
+-- math: \min_{v}\ \sum_{\text{cells}}\sum_{e\,\in\,\text{hit edges}}\big(\nabla f(p_e)\cdot(v_c - p_e)\big)^2 + 10^{-3}\lVert v\rVert^2
 
 f(x, y, z) = max(max(max(abs(x), abs(y)), abs(z)) - 0.8, 0.95 - sqrt(x^2 + y^2 + z^2 + 1e-12))     -- cube minus ball
 n = 22
@@ -1046,6 +1060,8 @@ $$\min_{\theta}\ \int_0^1\Big(\tfrac12\,\theta'(s)^2 + \lambda\cos\theta(s)\Big)
 -- buckled branch -- no seed needed. Below pi^2 the straight rod really is
 -- the minimum, and it stays.
 
+-- math: \min_{\theta}\ \int_0^1\Big(\tfrac12\,\theta'(s)^2 + \lambda\cos\theta(s)\Big)\,ds\qquad \text{s.t.}\ \int_0^1 \sin\theta(s)\,ds = 0
+
 lam = 10.5
 
 elastica = @[th: R -> R]
@@ -1084,6 +1100,8 @@ $$\min_{v}\ \int_{-1}^{1} 2\pi\,r\,\sqrt{(H/2)^2 + r'^2}\,dt,\qquad r = e^{-\mat
 -- solution, the optimizer squeezes boundary layers between the
 -- quadrature nodes, and the witness says so -- not converged, with the
 -- under-resolved-integral note naming the quadrature.
+
+-- math: \min_{v}\ \int_{-1}^{1} 2\pi\,r\,\sqrt{(H/2)^2 + r'^2}\,dt,\qquad r = e^{-\mathrm{softplus}(v)\,(1-t^2)}
 
 H = 1.0
 
@@ -1124,6 +1142,8 @@ $$\min_{v}\ \int_{-1}^{1}\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 
 -- stationary point and a perfect saddle: from a cold start the solver
 -- says so and refuses (the witness suggests seeds); with seeds it drops
 -- into a pure phase at essentially zero energy.
+
+-- math: \min_{v}\ \int_{-1}^{1}\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v
 
 eps = 0.14
 
@@ -1169,6 +1189,8 @@ $$\min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y
 -- the cold start flows from it. Three classes are stable and give three
 -- distinct local minima; the fourth (north-south-north) is not -- smooth
 -- descent slides out of it, and run.py measures that instead of hiding it.
+
+-- math: \min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)
 
 wl = 0.35
 
@@ -1505,6 +1527,8 @@ $$\min_{h,p,q}\ \int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FO
 -- and the terminal condition h(1, x) = e^(-rho) -- four facts, one argmin.
 -- g = h - h_x plays V_W's role, d2 = -2h + 3h_x - h_xx plays V_WW's.
 
+-- math: \min_{h,p,q}\ \int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx
+
 mu  = 0.08
 r   = 0.02
 sig = 0.3
@@ -1628,6 +1652,8 @@ $$\min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-
 -- exp(sin(pi x) + y^2) it recovers all three parts as readable curves.
 --
 -- Contributed from a live run (2026-12-17).
+
+-- math: \min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-9}\big(\lVert A\rVert^2+\lVert B\rVert^2\big),\qquad \mathrm{net} = \ell_B\circ\ell_A,\ \ \ell_C(x)_o = \textstyle\sum_{i,m} C_{oim}\,T_m(\tanh x_i)
 
 cheb(m, s) = cos(m * acos1(s))
 acos1(s) = atan2(sqrt(max(1 - s^2, 1e-12)), s)
@@ -1753,6 +1779,8 @@ $$\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\math
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
+-- math: \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
+
 C   = text("markov2.txt")
 V   = vocab(C)
 L   = 12
@@ -2229,6 +2257,8 @@ $$\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\math
 -- j by exp(-score/t), so adding 1e9 to every future position's score removes
 -- it exactly.
 
+-- math: \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
+
 C   = text("markov2.txt")
 V   = vocab(C)
 L   = 12
@@ -2401,6 +2431,8 @@ $$\min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\
 ```sel
 -- Hello, world: a next-character model of Shakespeare.
 -- The corpus downloads once (to ~/.cache/sel) and is cached.
+
+-- math: \min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)
 
 C     = corpus("tinyshakespeare")         -- 1.1M characters, 65 distinct
 V     = vocab(C)

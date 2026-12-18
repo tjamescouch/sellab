@@ -88,14 +88,17 @@ def run_one(repo: pathlib.Path, name: str, out_dir: pathlib.Path) -> dict:
     return row
 
 
-def math_for(name: str) -> str:
-    """Hand-written TeX for an example's objective; examples/math.json.
-    Every entry restates what the .sel program itself says -- a caption
-    in notation, never a claim beyond the code."""
-    p = HERE / "math.json"
+def math_for(repo: pathlib.Path, name: str, fname: str | None) -> str:
+    """Hand-written TeX for an example's objective, inline in its .sel as
+    a `-- math:` comment. It restates what the program itself says -- a
+    caption in notation, never a claim beyond the code."""
+    p = repo / "examples" / name / (fname or f"{name}.sel")
     if not p.exists():
         return ""
-    return json.loads(p.read_text()).get(name, "")
+    for line in p.read_text().splitlines():
+        if line.lstrip().startswith("-- math:"):
+            return line.split("-- math:", 1)[1].strip()
+    return ""
 
 
 def sel_source(repo: pathlib.Path, name: str, fname: str | None) -> str:
@@ -173,7 +176,7 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         else:
             out.append(f"| **{r['status']}** -- {r.get('why') or ''} | {right} |")
         out.append("")
-        tex = math_for(name)
+        tex = math_for(repo, name, r.get("file"))
         if tex:
             out.append("$$" + tex + "$$")
             out.append("")
