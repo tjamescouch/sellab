@@ -1236,10 +1236,10 @@ tvct  via lbfgs
 ### [xray](files/xray/README.md)
 
 *solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/xray/README.md) (default, 7 artifact renders, and the handcrafted figure)  
-*argmin fit: objective 2.03041 via lbfgs >> lbfgs >> newton >> newton, converged, violation 6.8e-13*
+*argmin fit: objective 0.0882788 via lbfgs >> lbfgs >> newton >> newton, converged*
 
 ```math
-\min_{p,\,b}\ \sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
+\min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
 ```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -1259,7 +1259,7 @@ tvct  via lbfgs
 -- and checks that both fit below the noise while disagreeing about the
 -- lines.
 
--- math: \min_{p,\,b}\ \sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
+-- math: \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
 
 Ev : [K]
 kram : [K]
@@ -1277,9 +1277,12 @@ D2[i: 0..K-3, j: 0..K-1] = eq(j, i) - 2.0 * eq(j, i + 1) + eq(j, i + 2)
 
 -- the spectrum's scale is fixed by the constraint (the detector ratios
 -- cannot see it), chosen so the profile p sits at O(1)
+-- the objective is chi-square PER READING (23 of them): an O(1)
+-- objective keeps the gradient test meaningful -- the same lesson as
+-- the O(1) envelopes in the quantum examples
 fit = @[p: [K], b: R]
-  (sum((pa / pa[0] - mA)^2) + sum((pc / pc[0] - mC)^2)) / sg^2
-    + lam * sum((D2 p)^2)
+  ((sum((pa / pa[0] - mA)^2) + sum((pc / pc[0] - mC)^2)) / sg^2
+    + lam * sum((D2 p)^2)) / 23.0
   st +[k] Ev[k] * sp[k] = 2000.0
   where sp = kram * p^2 + b^2 * lines,
         pa = KA sp,
