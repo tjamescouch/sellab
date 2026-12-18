@@ -54,6 +54,8 @@ well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
 
 </details>
 
+**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=allencahn)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+
 ## the artifact walk
 
 Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).

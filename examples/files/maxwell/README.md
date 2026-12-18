@@ -85,6 +85,8 @@ picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 
 </details>
 
+**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=maxwell)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+
 ## the artifact walk
 
 Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).

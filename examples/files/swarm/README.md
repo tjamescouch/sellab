@@ -42,6 +42,8 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
 
 </details>
 
+**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=swarm)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+
 ## the artifact walk
 
 Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).

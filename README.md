@@ -115,11 +115,12 @@ the runtime per point and is about 100x slower.
   `picture` definition shows the right curve on a real axis, not an
   index.
 - Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
-- **The gallery is interactive**: `examples/viewer/` draws the gallery's
-  exported tensors in the browser with no plotting library and no build
-  step — re-window an image, scrub a volume's three cuts, read a curve
-  off its real axis. `python -m http.server` in `examples/`, open
-  `localhost:8000/viewer/`; every example opens on its own `picture`.
+- **The gallery is interactive — [live on GitHub Pages](https://tjamescouch.github.io/sellab/examples/viewer/)**:
+  `examples/viewer/` draws the gallery's exported tensors in the
+  browser with no plotting library and no build step — re-window an
+  image, scrub a volume's three cuts, read a curve off its real axis.
+  Every example opens on its own `picture` definition. (Locally:
+  `python -m http.server` in `examples/`, open `localhost:8000/viewer/`.)
 - `:use <name>` binds a registered dataloader's dict -- the data an
   example's driver would have built. The built-in loaders cover sel's
   gallery (`:use` alone lists them; the file-backed ones want

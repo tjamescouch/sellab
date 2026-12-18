@@ -50,3 +50,5 @@ picture[k: 0..40] = curve[k]
 
 </details>
 
+**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=grpo)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+

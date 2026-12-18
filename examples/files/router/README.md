@@ -122,6 +122,8 @@ picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 
 </details>
 
+**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=router)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+
 ## the artifact walk
 
 Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).

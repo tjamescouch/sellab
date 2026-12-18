@@ -63,6 +63,8 @@ m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 
 </details>
 
+**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=bell)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+
 ## the artifact walk
 
 Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
