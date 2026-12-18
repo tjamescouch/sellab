@@ -6,7 +6,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are paste-ready, no prompts to strip; a leading `:use` line binds the example's data through sellab's dataloader registry. Where the row draws, that paste is all it took.
 
-50 of 52 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+51 of 53 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -567,6 +567,18 @@ mode2 = @[v: R -> R, lam: R] res(v, lam)
 mode0 via newton disc v: cheb(20) quad 40 start lam: -0.4
 mode1 via newton disc v: cheb(20) quad 40 start lam: 0.9
 mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
+
+-- 4. The ladder (blow-up ladder report, 17 Dec 2026): hold lam fixed as
+-- data and the mode hunt becomes a 1-D landscape -- min over v of
+-- res(v, lam) dips to zero exactly at the eigenvalues. run.py sweeps
+-- lam0 across the window, then polishes each dip with the joint
+-- selection below, v and lam free together, seeded from the dip.
+lam0 = 0.0
+scan = @[vs: R -> R] res(vs, lam0)
+scan via newton disc vs: cheb(28) quad 40
+
+polish = @[vp: R -> R, lamp: R] res(vp, lamp)
+polish via newton disc vp: cheb(44) quad 60
 ```
 
 </details>
@@ -2566,6 +2578,128 @@ fit = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
 fit via adam(0.01, 500) batch 32
 
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+```
+
+</details>
+
+### router
+
+| sellab default | handcrafted ([router](https://github.com/tjamescouch/sel/blob/main/examples/router/README.md)) |
+|---|---|
+| <img src="images/router.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/router/router.png" width="420"> |
+
+*solved `fit`; the program's own `picture` definition drew it*  
+*argmin fit: objective 0.947191 via adam(0.01, 2000), no convergence verdict (fixed budget)*
+
+```math
+y_i = x_i + \mathrm{attn}_{j \in (i-W,\,i]}(x_i, x_j) + \sum_b \pi_b(i)\,\mathrm{attn}_{j \in \mathrm{block}\,b}(x_i, x_j),\qquad \pi(i)=\mathrm{softmax}_b\ q_r(x_i)\cdot k_r(\bar x_b)/\tau_c
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Attention that routes: a pooled block summary decides WHERE to look,
+-- exact token attention does the reading.
+--
+-- The corpus (make_data.py) hides two lags: the next character is
+-- (x[t-2] + x[t-10]) mod 4 with probability 0.9. Mod-4 addition makes
+-- either lag alone worthless, so the held-out loss says which lags a
+-- model retrieves. A fine window of 4 covers the t-2 lag; the t-10 lag
+-- is out of reach unless the coarse machinery finds it.
+--
+-- Three one-layer models on the same trunk:
+--   fit  (route): block summaries appear ONLY in routing scores; the
+--                 values retrieved are raw token values inside the
+--                 chosen block. Top-1 routing at inference reads
+--                 W + K + B positions, not L.
+--   fitp (pool):  the summary itself is retrieved (mean-pooled blocks,
+--                 the bottleneck: averaging 4 tokens into one vector
+--                 destroys the discrete value the mod-4 rule needs).
+--   fitd (dense): full causal attention, the quadratic reference.
+
+-- math: y_i = x_i + \mathrm{attn}_{j \in (i-W,\,i]}(x_i, x_j) + \sum_b \pi_b(i)\,\mathrm{attn}_{j \in \mathrm{block}\,b}(x_i, x_j),\qquad \pi(i)=\mathrm{softmax}_b\ q_r(x_i)\cdot k_r(\bar x_b)/\tau_c
+
+C   = text("duallag.txt")
+V   = vocab(C)
+L   = 24
+W   = 4.0
+B   = 4.0
+D   = windows(C, L)
+Dtr = train(D, 0.9)
+Dte = test(D, 0.9)
+
+pos  = linspace(0, L - 1, L)
+bend = linspace(B - 1, L - 1, 6)
+bidx = linspace(0, 5, 6)
+
+M[i, j]    = 1e9 ((pos[j] - pos[i]) > 0)                -- causal
+Mf[i, j]   = 1e9 (((pos[j] - pos[i]) > 0) + ((pos[i] - pos[j]) >= W))
+Mc[i, b]   = 1e9 ((bend[b] - pos[i]) >= 0)              -- whole blocks only
+has_c[i]   = (pos[i] >= B)
+in_b[b, j] = ((pos[j] >= (bidx[b] * B)) * (pos[j] < ((bidx[b] + 1) * B)))
+Mw[b, j]   = 1e9 (1.0 - in_b[b, j])                     -- stay inside block b
+
+rms(x) = x / sqrt(mean(x^2) + 1e-6)
+
+embed(v, d)  ? Em[v, d] = \x. Em[x]
+posenc(n, d) ? P[n, d]  = \xs. xs + P
+ffn(dm, dh)  ? W1[dh, dm], b1[dh], W2[dm, dh], b2[dm] = map(\x. x + W2 relu(W1 x + b1) + b2)
+out(dm, v)   ? Wo[v, dm] = map(\x. Wo norm(x))
+
+route(dm, dk) ? Wq[dk, dm], Wk[dk, dm], Wv[dm, dm],
+                Wqr[dk, dm], Wkr[dk, dm],
+                log_tc[1] = \xs. y
+  where xn[i] = rms(xs[i]),
+        qf[i] = Wq xn[i],
+        kf[j] = Wk xn[j],
+        vf[j] = Wv xn[j],
+        yf[i] = E[j ~ %[j; sqrt(dk)] (Mf[i, j] - (qf[i] . kf[j]))] vf[j],
+        xc[b] = (+[j] in_b[b, j] xn[j]) / B,
+        qr[i] = Wqr xn[i],
+        kr[b] = Wkr rms(xc[b]),
+        tc = sqrt(dk) * exp(log_tc[0]),
+        pick(i, b) = E[j ~ %[j; sqrt(dk)] ((M[i, j] + Mw[b, j]) - (qf[i] . kf[j]))] vf[j],
+        yc[i] = has_c[i] * (E[b ~ %[b; tc] (Mc[i, b] - (qr[i] . kr[b]))] pick(i, b)),
+        y[i] = xs[i] + yf[i] + yc[i]
+
+pool(dm, dk) ? Wq[dk, dm], Wk[dk, dm], Wv[dm, dm],
+               Wqc[dk, dm], Wkc[dk, dm], Wvc[dm, dm],
+               log_tc[1] = \xs. y
+  where xn[i] = rms(xs[i]),
+        xc[b] = (+[j] in_b[b, j] xn[j]) / B,
+        xnc[b] = rms(xc[b]),
+        qf[i] = Wq xn[i],
+        kf[j] = Wk xn[j],
+        vf[j] = Wv xn[j],
+        yf[i] = E[j ~ %[j; sqrt(dk)] (Mf[i, j] - (qf[i] . kf[j]))] vf[j],
+        qc[i] = Wqc xn[i],
+        kc[b] = Wkc xnc[b],
+        vc[b] = Wvc xnc[b],
+        tc = sqrt(dk) * exp(log_tc[0]),
+        yc[i] = has_c[i] * (E[b ~ %[b; tc] (Mc[i, b] - (qc[i] . kc[b]))] vc[b]),
+        y[i] = xs[i] + yf[i] + yc[i]
+
+dense(dm, dk) ? Wq[dk, dm], Wk[dk, dm], Wv[dm, dm] = \xs. y
+  where y[i] = xs[i] + E[j ~ %[j; sqrt(dk)] (M[i, j] - (Wq xs[i]) . (Wk xs[j]))] (Wv xs[j])
+
+net  = embed(V, 16) >> posenc(L, 16) >> route(16, 8) >> ffn(16, 32) >> out(16, V)
+netp = embed(V, 16) >> posenc(L, 16) >> pool(16, 8)  >> ffn(16, 32) >> out(16, V)
+netd = embed(V, 16) >> posenc(L, 16) >> dense(16, 8) >> ffn(16, 32) >> out(16, V)
+
+fit  = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
+fit via adam(0.01, 2000) batch 32
+fitp = @ E[(x, y) ~ Dtr] +[i] xent(netp(x)[i], y[i]) / L
+fitp via adam(0.01, 2000) batch 32
+fitd = @ E[(x, y) ~ Dtr] +[i] xent(netd(x)[i], y[i]) / L
+fitd via adam(0.01, 2000) batch 32
+
+loss  = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+lossp = E[(x, y) ~ Dte] +[i] xent(netp(x)[i], y[i]) / L
+lossd = E[(x, y) ~ Dte] +[i] xent(netd(x)[i], y[i]) / L
+
+-- the picture: held-out loss by position -- it steps DOWN where the
+-- routed branch can first reach the t-10 lag
+picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 ```
 
 </details>

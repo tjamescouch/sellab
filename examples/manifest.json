@@ -1,5 +1,5 @@
 {
- "sel_commit": "86e7a39",
+ "sel_commit": "b636dbd",
  "rows": [
   {
    "name": "vortex",
@@ -432,6 +432,15 @@
    "evidence": "argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)",
    "why": "'embed0.Em' is the selection's first unknown",
    "file": "transformer.sel"
+  },
+  {
+   "name": "router",
+   "status": "ok",
+   "target": "fit",
+   "kind": "picture",
+   "evidence": "argmin fit: objective 0.947191 via adam(0.01, 2000), no convergence verdict (fixed budget)",
+   "why": "the program defines its own picture",
+   "file": "router.sel"
   },
   {
    "name": "grpo",

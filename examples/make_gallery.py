@@ -54,7 +54,7 @@ def sectioned_order(repo: pathlib.Path) -> list[tuple[str, str]]:
     """(section, name) pairs in sel's own front-page order."""
     txt = (repo / "examples" / "README.md").read_text()
     out, section = [], ""
-    for m in re.finditer(r'^## (.+)$|<b><a href="([a-z0-9]+)/">', txt, re.M):
+    for m in re.finditer(r'^## (.+)$|<b><a href="([a-z0-9]+)/(?:README\.md)?">', txt, re.M):
         if m.group(1):
             section = m.group(1).strip()
         elif m.group(2):
