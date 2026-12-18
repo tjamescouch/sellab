@@ -31,7 +31,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 TIMEOUT = 900                       # per example; slow solves fail honestly
 RAW = "https://raw.githubusercontent.com/tjamescouch/sel/main/examples"
-REPO = "https://github.com/tjamescouch/sel/tree/main/examples"
+# blob links land on the rendered README, not a directory listing that
+# pushes it below the fold
+REPO = "https://github.com/tjamescouch/sel/blob/main/examples"
 
 
 def sel_repo() -> pathlib.Path:
@@ -117,7 +119,7 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
     out = [
         "# What the defaults draw",
         "",
-        "sel's [example gallery](" + REPO + "), replayed with **no driver "
+        "sel's [example gallery](" + REPO + "/README.md), replayed with **no driver "
         "and no plot command**: each bare `.sel` program is solved and "
         "handed to selplot's default chooser -- the picture a sellab "
         "session gives you for free. Next to it, the figure the example's "
@@ -158,7 +160,7 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         out.append(f"### {name}")
         out.append("")
         out.append("| sellab default | handcrafted ([" + name + "](" +
-                   REPO + "/" + name + ")) |")
+                   REPO + "/" + name + "/README.md)) |")
         out.append("|---|---|")
         if r["status"] == "ok":
             ev = (r.get("evidence") or "").replace("|", "\\|")

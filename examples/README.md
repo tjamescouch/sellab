@@ -1,6 +1,6 @@
 # What the defaults draw
 
-sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), replayed with **no driver and no plot command**: each bare `.sel` program is solved and handed to selplot's default chooser -- the picture a sellab session gives you for free. Next to it, the figure the example's author crafted by hand. The sections and order mirror sel's own examples page exactly.
+sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/README.md), replayed with **no driver and no plot command**: each bare `.sel` program is solved and handed to selplot's default chooser -- the picture a sellab session gives you for free. Next to it, the figure the example's author crafted by hand. The sections and order mirror sel's own examples page exactly.
 
 **The gap between the columns is the score.** The closer the default comes to the handcrafted picture, the better sellab's judgment is doing; an example that cannot run without its driver says so in its row, and that distance is measured too, not hidden.
 
@@ -12,7 +12,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 
 ### vortex
 
-| sellab default | handcrafted ([vortex](https://github.com/tjamescouch/sel/tree/main/examples/vortex)) |
+| sellab default | handcrafted ([vortex](https://github.com/tjamescouch/sel/blob/main/examples/vortex/README.md)) |
 |---|---|
 | <img src="images/vortex.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/vortex/vortex.png" width="420"> |
 
@@ -65,7 +65,7 @@ picture[i: 0..200] = ri + (1 - ri) v(ri)
 
 ### turing
 
-| sellab default | handcrafted ([turing](https://github.com/tjamescouch/sel/tree/main/examples/turing)) |
+| sellab default | handcrafted ([turing](https://github.com/tjamescouch/sel/blob/main/examples/turing/README.md)) |
 |---|---|
 | <img src="images/turing.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/turing/turing.png" width="420"> |
 
@@ -117,7 +117,7 @@ picture = V[T]
 
 ### orbitals
 
-| sellab default | handcrafted ([orbitals](https://github.com/tjamescouch/sel/tree/main/examples/orbitals)) |
+| sellab default | handcrafted ([orbitals](https://github.com/tjamescouch/sel/blob/main/examples/orbitals/README.md)) |
 |---|---|
 | <img src="images/orbitals.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/orbitals/orbitals.png" width="420"> |
 
@@ -179,7 +179,7 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20 start ud: gd3
 
 ### maxwell
 
-| sellab default | handcrafted ([maxwell](https://github.com/tjamescouch/sel/tree/main/examples/maxwell)) |
+| sellab default | handcrafted ([maxwell](https://github.com/tjamescouch/sel/blob/main/examples/maxwell/README.md)) |
 |---|---|
 | <img src="images/maxwell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/maxwell/maxwell.png" width="420"> |
 
@@ -262,7 +262,7 @@ picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 
 ### choreo
 
-| sellab default | handcrafted ([choreo](https://github.com/tjamescouch/sel/tree/main/examples/choreo)) |
+| sellab default | handcrafted ([choreo](https://github.com/tjamescouch/sel/blob/main/examples/choreo/README.md)) |
 |---|---|
 | <img src="images/choreo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/choreo/choreo.png" width="420"> |
 
@@ -329,7 +329,7 @@ picture[m: 0..M-1, c: 0..1] =
 
 ### soapfilm
 
-| sellab default | handcrafted ([soapfilm](https://github.com/tjamescouch/sel/tree/main/examples/soapfilm)) |
+| sellab default | handcrafted ([soapfilm](https://github.com/tjamescouch/sel/blob/main/examples/soapfilm/README.md)) |
 |---|---|
 | <img src="images/soapfilm.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/soapfilm/soapfilm.png" width="420"> |
 
@@ -364,7 +364,7 @@ area via lbfgs disc v: cheb(14, 12)
 
 ### schrodinger
 
-| sellab default | handcrafted ([schrodinger](https://github.com/tjamescouch/sel/tree/main/examples/schrodinger)) |
+| sellab default | handcrafted ([schrodinger](https://github.com/tjamescouch/sel/blob/main/examples/schrodinger/README.md)) |
 |---|---|
 | <img src="images/schrodinger.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schrodinger/schrodinger.png" width="420"> |
 
@@ -441,7 +441,7 @@ w1 via newton disc v1: cheb(48) start v1: sw1
 
 ### bell
 
-| sellab default | handcrafted ([bell](https://github.com/tjamescouch/sel/tree/main/examples/bell)) |
+| sellab default | handcrafted ([bell](https://github.com/tjamescouch/sel/blob/main/examples/bell/README.md)) |
 |---|---|
 | <img src="images/bell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bell/bell.png" width="420"> |
 
@@ -502,7 +502,7 @@ m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 
 ### blowup
 
-| sellab default | handcrafted ([blowup](https://github.com/tjamescouch/sel/tree/main/examples/blowup)) |
+| sellab default | handcrafted ([blowup](https://github.com/tjamescouch/sel/blob/main/examples/blowup/README.md)) |
 |---|---|
 | <img src="images/blowup.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/blowup/blowup.png" width="420"> |
 
@@ -555,7 +555,7 @@ mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
 
 ### nls3d
 
-| sellab default | handcrafted ([nls3d](https://github.com/tjamescouch/sel/tree/main/examples/nls3d)) |
+| sellab default | handcrafted ([nls3d](https://github.com/tjamescouch/sel/blob/main/examples/nls3d/README.md)) |
 |---|---|
 | <img src="images/nls3d.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nls3d/nls3d.png" width="420"> |
 
@@ -620,7 +620,7 @@ nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A:
 
 ### stokes
 
-| sellab default | handcrafted ([stokes](https://github.com/tjamescouch/sel/tree/main/examples/stokes)) |
+| sellab default | handcrafted ([stokes](https://github.com/tjamescouch/sel/blob/main/examples/stokes/README.md)) |
 |---|---|
 | <img src="images/stokes.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stokes/stokes.png" width="420"> |
 
@@ -671,7 +671,7 @@ stokes via newton disc v: cheb(14, 12)
 
 ### trefoil
 
-| sellab default | handcrafted ([trefoil](https://github.com/tjamescouch/sel/tree/main/examples/trefoil)) |
+| sellab default | handcrafted ([trefoil](https://github.com/tjamescouch/sel/blob/main/examples/trefoil/README.md)) |
 |---|---|
 | <img src="images/trefoil.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/trefoil/trefoil.png" width="420"> |
 
@@ -719,7 +719,7 @@ field via newton disc w: cheb(12, 12, 12) quad 32
 
 ### pendulum
 
-| sellab default | handcrafted ([pendulum](https://github.com/tjamescouch/sel/tree/main/examples/pendulum)) |
+| sellab default | handcrafted ([pendulum](https://github.com/tjamescouch/sel/blob/main/examples/pendulum/README.md)) |
 |---|---|
 | <img src="images/pendulum.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pendulum/pendulum.png" width="420"> |
 
@@ -757,7 +757,7 @@ swing via lsq disc th: cheb(48)
 
 ### ct
 
-| sellab default | handcrafted ([ct](https://github.com/tjamescouch/sel/tree/main/examples/ct)) |
+| sellab default | handcrafted ([ct](https://github.com/tjamescouch/sel/blob/main/examples/ct/README.md)) |
 |---|---|
 | <img src="images/ct.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/ct/ct.png" width="420"> |
 
@@ -809,13 +809,13 @@ tvct  via lbfgs
 
 ### dicom
 
-| sellab default | handcrafted ([dicom](https://github.com/tjamescouch/sel/tree/main/examples/dicom)) |
+| sellab default | handcrafted ([dicom](https://github.com/tjamescouch/sel/blob/main/examples/dicom/README.md)) |
 |---|---|
 | **no-sel-file** --  | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/dicom/dicom.png" width="420"> |
 
 ### denoise
 
-| sellab default | handcrafted ([denoise](https://github.com/tjamescouch/sel/tree/main/examples/denoise)) |
+| sellab default | handcrafted ([denoise](https://github.com/tjamescouch/sel/blob/main/examples/denoise/README.md)) |
 |---|---|
 | <img src="images/denoise.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/denoise/denoise.png" width="420"> |
 
@@ -906,7 +906,7 @@ l1_tv     via lbfgs start u: y
 
 ### color
 
-| sellab default | handcrafted ([color](https://github.com/tjamescouch/sel/tree/main/examples/color)) |
+| sellab default | handcrafted ([color](https://github.com/tjamescouch/sel/blob/main/examples/color/README.md)) |
 |---|---|
 | <img src="images/color.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/color/color.png" width="420"> |
 
@@ -959,7 +959,7 @@ upsample via newton disc R: cheb(24) quad 40
 
 ### schwarz
 
-| sellab default | handcrafted ([schwarz](https://github.com/tjamescouch/sel/tree/main/examples/schwarz)) |
+| sellab default | handcrafted ([schwarz](https://github.com/tjamescouch/sel/blob/main/examples/schwarz/README.md)) |
 |---|---|
 | <img src="images/schwarz.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schwarz/schwarz.png" width="420"> |
 
@@ -1021,7 +1021,7 @@ schwarz via lbfgs(200) start a: a0
 
 ### dualcontour
 
-| sellab default | handcrafted ([dualcontour](https://github.com/tjamescouch/sel/tree/main/examples/dualcontour)) |
+| sellab default | handcrafted ([dualcontour](https://github.com/tjamescouch/sel/blob/main/examples/dualcontour/README.md)) |
 |---|---|
 | <img src="images/dualcontour.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/dualcontour/dualcontour.png" width="420"> |
 
@@ -1073,7 +1073,7 @@ surface via lbfgs(300)
 
 ### transport
 
-| sellab default | handcrafted ([transport](https://github.com/tjamescouch/sel/tree/main/examples/transport)) |
+| sellab default | handcrafted ([transport](https://github.com/tjamescouch/sel/blob/main/examples/transport/README.md)) |
 |---|---|
 | <img src="images/transport.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transport/transport.png" width="420"> |
 
@@ -1117,7 +1117,7 @@ ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
 
 ### elastica
 
-| sellab default | handcrafted ([elastica](https://github.com/tjamescouch/sel/tree/main/examples/elastica)) |
+| sellab default | handcrafted ([elastica](https://github.com/tjamescouch/sel/blob/main/examples/elastica/README.md)) |
 |---|---|
 | <img src="images/elastica.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/elastica/elastica.png" width="420"> |
 
@@ -1156,7 +1156,7 @@ elastica via newton disc th: cheb(20) quad 48
 
 ### catenoid
 
-| sellab default | handcrafted ([catenoid](https://github.com/tjamescouch/sel/tree/main/examples/catenoid)) |
+| sellab default | handcrafted ([catenoid](https://github.com/tjamescouch/sel/blob/main/examples/catenoid/README.md)) |
 |---|---|
 | <img src="images/catenoid.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/catenoid/catenoid.png" width="420"> |
 
@@ -1200,7 +1200,7 @@ catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
 
 ### allencahn
 
-| sellab default | handcrafted ([allencahn](https://github.com/tjamescouch/sel/tree/main/examples/allencahn)) |
+| sellab default | handcrafted ([allencahn](https://github.com/tjamescouch/sel/blob/main/examples/allencahn/README.md)) |
 |---|---|
 | <img src="images/allencahn.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/allencahn/allencahn.png" width="420"> |
 
@@ -1252,7 +1252,7 @@ well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
 
 ### routes
 
-| sellab default | handcrafted ([routes](https://github.com/tjamescouch/sel/tree/main/examples/routes)) |
+| sellab default | handcrafted ([routes](https://github.com/tjamescouch/sel/blob/main/examples/routes/README.md)) |
 |---|---|
 | <img src="images/routes.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/routes/routes.png" width="420"> |
 
@@ -1311,7 +1311,7 @@ weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 
 ### geodesic
 
-| sellab default | handcrafted ([geodesic](https://github.com/tjamescouch/sel/tree/main/examples/geodesic)) |
+| sellab default | handcrafted ([geodesic](https://github.com/tjamescouch/sel/blob/main/examples/geodesic/README.md)) |
 |---|---|
 | <img src="images/geodesic.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/geodesic/geodesic.png" width="420"> |
 
@@ -1367,7 +1367,7 @@ geo via lbfgs start p: p0
 
 ### paths
 
-| sellab default | handcrafted ([paths](https://github.com/tjamescouch/sel/tree/main/examples/paths)) |
+| sellab default | handcrafted ([paths](https://github.com/tjamescouch/sel/blob/main/examples/paths/README.md)) |
 |---|---|
 | <img src="images/paths.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/paths/paths.png" width="420"> |
 
@@ -1436,7 +1436,7 @@ field via lbfgs
 
 ### tsp
 
-| sellab default | handcrafted ([tsp](https://github.com/tjamescouch/sel/tree/main/examples/tsp)) |
+| sellab default | handcrafted ([tsp](https://github.com/tjamescouch/sel/blob/main/examples/tsp/README.md)) |
 |---|---|
 | <img src="images/tsp.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tsp/tsp.png" width="420"> |
 
@@ -1492,7 +1492,7 @@ net via lbfgs start y: y0
 
 ### curves
 
-| sellab default | handcrafted ([curves](https://github.com/tjamescouch/sel/tree/main/examples/curves)) |
+| sellab default | handcrafted ([curves](https://github.com/tjamescouch/sel/blob/main/examples/curves/README.md)) |
 |---|---|
 | <img src="images/curves.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/curves/curves.png" width="420"> |
 
@@ -1526,7 +1526,7 @@ time via newton disc v: cheb(12) quad 64
 
 ### nosecone
 
-| sellab default | handcrafted ([nosecone](https://github.com/tjamescouch/sel/tree/main/examples/nosecone)) |
+| sellab default | handcrafted ([nosecone](https://github.com/tjamescouch/sel/blob/main/examples/nosecone/README.md)) |
 |---|---|
 | <img src="images/nosecone.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nosecone/nosecone.png" width="420"> |
 
@@ -1572,7 +1572,7 @@ cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 
 ### swarm
 
-| sellab default | handcrafted ([swarm](https://github.com/tjamescouch/sel/tree/main/examples/swarm)) |
+| sellab default | handcrafted ([swarm](https://github.com/tjamescouch/sel/blob/main/examples/swarm/README.md)) |
 |---|---|
 | <img src="images/swarm.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/swarm/swarm.png" width="420"> |
 
@@ -1614,7 +1614,7 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
 
 ### merton
 
-| sellab default | handcrafted ([merton](https://github.com/tjamescouch/sel/tree/main/examples/merton)) |
+| sellab default | handcrafted ([merton](https://github.com/tjamescouch/sel/blob/main/examples/merton/README.md)) |
 |---|---|
 | <img src="images/merton.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/merton/merton.png" width="420"> |
 
@@ -1662,7 +1662,7 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 
 ### wiener
 
-| sellab default | handcrafted ([wiener](https://github.com/tjamescouch/sel/tree/main/examples/wiener)) |
+| sellab default | handcrafted ([wiener](https://github.com/tjamescouch/sel/blob/main/examples/wiener/README.md)) |
 |---|---|
 | <img src="images/wiener.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/wiener/wiener.png" width="420"> |
 
@@ -1708,7 +1708,7 @@ hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) sampl
 
 ### frontier
 
-| sellab default | handcrafted ([frontier](https://github.com/tjamescouch/sel/tree/main/examples/frontier)) |
+| sellab default | handcrafted ([frontier](https://github.com/tjamescouch/sel/blob/main/examples/frontier/README.md)) |
 |---|---|
 | <img src="images/frontier.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/frontier/frontier.png" width="420"> |
 
@@ -1755,7 +1755,7 @@ sharpe via lbfgs
 
 ### kan
 
-| sellab default | handcrafted ([kan](https://github.com/tjamescouch/sel/tree/main/examples/kan)) |
+| sellab default | handcrafted ([kan](https://github.com/tjamescouch/sel/blob/main/examples/kan/README.md)) |
 |---|---|
 | <img src="images/kan.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/kan/kan.png" width="420"> |
 
@@ -1796,7 +1796,7 @@ kan via lbfgs(8000) start A: A0, B: B0
 
 ### diffusion
 
-| sellab default | handcrafted ([diffusion](https://github.com/tjamescouch/sel/tree/main/examples/diffusion)) |
+| sellab default | handcrafted ([diffusion](https://github.com/tjamescouch/sel/blob/main/examples/diffusion/README.md)) |
 |---|---|
 | <img src="images/diffusion.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/diffusion/diffusion.png" width="420"> |
 
@@ -1838,7 +1838,7 @@ fit via adam(0.003, 2000) batch 128
 
 ### stories
 
-| sellab default | handcrafted ([stories](https://github.com/tjamescouch/sel/tree/main/examples/stories)) |
+| sellab default | handcrafted ([stories](https://github.com/tjamescouch/sel/blob/main/examples/stories/README.md)) |
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'Str' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stories/stories.png" width="420"> |
 
@@ -1895,7 +1895,7 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 ### modern
 
-| sellab default | handcrafted ([modern](https://github.com/tjamescouch/sel/tree/main/examples/modern)) |
+| sellab default | handcrafted ([modern](https://github.com/tjamescouch/sel/blob/main/examples/modern/README.md)) |
 |---|---|
 | <img src="images/modern.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/modern/modern.png" width="420"> |
 
@@ -1951,7 +1951,7 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 ### video
 
-| sellab default | handcrafted ([video](https://github.com/tjamescouch/sel/tree/main/examples/video)) |
+| sellab default | handcrafted ([video](https://github.com/tjamescouch/sel/blob/main/examples/video/README.md)) |
 |---|---|
 | <img src="images/video.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/video/video.png" width="420"> |
 
@@ -1989,7 +1989,7 @@ flow via lbfgs
 
 ### circuit
 
-| sellab default | handcrafted ([circuit](https://github.com/tjamescouch/sel/tree/main/examples/circuit)) |
+| sellab default | handcrafted ([circuit](https://github.com/tjamescouch/sel/blob/main/examples/circuit/README.md)) |
 |---|---|
 | <img src="images/circuit.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/circuit/circuit.png" width="420"> |
 
@@ -2032,7 +2032,7 @@ bridge via lbfgs >> newton
 
 ### tline
 
-| sellab default | handcrafted ([tline](https://github.com/tjamescouch/sel/tree/main/examples/tline)) |
+| sellab default | handcrafted ([tline](https://github.com/tjamescouch/sel/blob/main/examples/tline/README.md)) |
 |---|---|
 | <img src="images/tline.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tline/tline.png" width="420"> |
 
@@ -2075,7 +2075,7 @@ lw via lbfgs >> newton disc f: cheb(16) quad 48
 
 ### overdrive
 
-| sellab default | handcrafted ([overdrive](https://github.com/tjamescouch/sel/tree/main/examples/overdrive)) |
+| sellab default | handcrafted ([overdrive](https://github.com/tjamescouch/sel/blob/main/examples/overdrive/README.md)) |
 |---|---|
 | <img src="images/overdrive.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/overdrive/overdrive.png" width="420"> |
 
@@ -2146,7 +2146,7 @@ overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 
 ### schmitt
 
-| sellab default | handcrafted ([schmitt](https://github.com/tjamescouch/sel/tree/main/examples/schmitt)) |
+| sellab default | handcrafted ([schmitt](https://github.com/tjamescouch/sel/blob/main/examples/schmitt/README.md)) |
 |---|---|
 | <img src="images/schmitt.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schmitt/schmitt.png" width="420"> |
 
@@ -2210,7 +2210,7 @@ schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 
 ### pll
 
-| sellab default | handcrafted ([pll](https://github.com/tjamescouch/sel/tree/main/examples/pll)) |
+| sellab default | handcrafted ([pll](https://github.com/tjamescouch/sel/blob/main/examples/pll/README.md)) |
 |---|---|
 | <img src="images/pll.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pll/pll.png" width="420"> |
 
@@ -2248,7 +2248,7 @@ picture = e(k[0], k[1])
 
 ### lqr
 
-| sellab default | handcrafted ([lqr](https://github.com/tjamescouch/sel/tree/main/examples/lqr)) |
+| sellab default | handcrafted ([lqr](https://github.com/tjamescouch/sel/blob/main/examples/lqr/README.md)) |
 |---|---|
 | <img src="images/lqr.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/lqr/lqr.png" width="420"> |
 
@@ -2305,7 +2305,7 @@ picture[0] = x0
 
 ### bec
 
-| sellab default | handcrafted ([bec](https://github.com/tjamescouch/sel/tree/main/examples/bec)) |
+| sellab default | handcrafted ([bec](https://github.com/tjamescouch/sel/blob/main/examples/bec/README.md)) |
 |---|---|
 | <img src="images/bec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bec/bec.png" width="420"> |
 
@@ -2373,7 +2373,7 @@ picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
 
 ### codec
 
-| sellab default | handcrafted ([codec](https://github.com/tjamescouch/sel/tree/main/examples/codec)) |
+| sellab default | handcrafted ([codec](https://github.com/tjamescouch/sel/blob/main/examples/codec/README.md)) |
 |---|---|
 | <img src="images/codec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/codec/codec.png" width="420"> |
 
@@ -2422,7 +2422,7 @@ elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
 
 ### transformer
 
-| sellab default | handcrafted ([transformer](https://github.com/tjamescouch/sel/tree/main/examples/transformer)) |
+| sellab default | handcrafted ([transformer](https://github.com/tjamescouch/sel/blob/main/examples/transformer/README.md)) |
 |---|---|
 | <img src="images/transformer.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transformer/transformer.png" width="420"> |
 
@@ -2482,7 +2482,7 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 ### grpo
 
-| sellab default | handcrafted ([grpo](https://github.com/tjamescouch/sel/tree/main/examples/grpo)) |
+| sellab default | handcrafted ([grpo](https://github.com/tjamescouch/sel/blob/main/examples/grpo/README.md)) |
 |---|---|
 | <img src="images/grpo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/grpo/grpo.png" width="420"> |
 
@@ -2530,7 +2530,7 @@ picture[k: 0..40] = curve[k]
 
 ### zoo
 
-| sellab default | handcrafted ([zoo](https://github.com/tjamescouch/sel/tree/main/examples/zoo)) |
+| sellab default | handcrafted ([zoo](https://github.com/tjamescouch/sel/blob/main/examples/zoo/README.md)) |
 |---|---|
 | <img src="images/zoo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/zoo/zoo.png" width="420"> |
 
@@ -2616,7 +2616,7 @@ oracle via adam(0.1, 120)
 
 ### hello
 
-| sellab default | handcrafted ([hello](https://github.com/tjamescouch/sel/tree/main/examples/hello)) |
+| sellab default | handcrafted ([hello](https://github.com/tjamescouch/sel/blob/main/examples/hello/README.md)) |
 |---|---|
 | <img src="images/hello.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hello/hello.png" width="420"> |
 
@@ -2654,7 +2654,7 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 
 ### optimizers
 
-| sellab default | handcrafted ([optimizers](https://github.com/tjamescouch/sel/tree/main/examples/optimizers)) |
+| sellab default | handcrafted ([optimizers](https://github.com/tjamescouch/sel/blob/main/examples/optimizers/README.md)) |
 |---|---|
 | <img src="images/optimizers.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/optimizers/optimizers.png" width="420"> |
 
@@ -2708,7 +2708,7 @@ ms[0] = [0.0, 0.0]
 
 ### bilevel
 
-| sellab default | handcrafted ([bilevel](https://github.com/tjamescouch/sel/tree/main/examples/bilevel)) |
+| sellab default | handcrafted ([bilevel](https://github.com/tjamescouch/sel/blob/main/examples/bilevel/README.md)) |
 |---|---|
 | <img src="images/bilevel.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bilevel/bilevel.png" width="420"> |
 
