@@ -16,7 +16,7 @@ SEL = os.environ.get("SEL_REPO")
 pytestmark = pytest.mark.skipif(
     not SEL, reason="SEL_REPO not set (point it at a sel checkout)")
 
-QUICK = "hello,pendulum,color"
+QUICK = "hello,pendulum,color,tunneling"
 
 
 def test_the_quick_rows_match_the_manifest():

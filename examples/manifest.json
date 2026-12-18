@@ -1,5 +1,5 @@
 {
- "sel_commit": "5bd16b0",
+ "sel_commit": "b25bbd3",
  "rows": [
   {
    "name": "vortex",
@@ -203,6 +203,27 @@
    "description": "eigenstates as selections: argmin \u27e8\u03c8|H|\u03c8\u27e9 st \u2016\u03c8\u2016 = 1, excited states by one more constraint.",
    "check": "harmonic well exact to 4e-12; the double-well tunnelling pair matches an independent eigensolver.",
    "crafted": "schrodinger.png"
+  },
+  {
+   "name": "tunneling",
+   "status": "ok",
+   "target": "w0",
+   "kind": "line",
+   "evidence": "argmin w0: objective 0.900407 via newton, converged, violation 3.6e-13",
+   "why": "'v0' is the only drawable value in the witness",
+   "file": "tunneling.sel",
+   "artifacts": [
+    {
+     "key": "w0.v0",
+     "png": "artifact-0-w0.v0.png",
+     "text": "w0.v0  [solve w0]: 601 points"
+    }
+   ],
+   "data": true,
+   "section": "Physics and PDEs",
+   "description": "a 2\u00d710\u207b\u00b9\u2077 tunnelling splitting read off float64 witnesses: Herring's boundary-flux formula as one sel expression over the solved pair.",
+   "check": "matches a 40-digit mpmath diagonalisation to 1 part in 10\u2076 at every one of 16 separations (worst 1.0\u00d710\u207b\u2077) while energy subtraction fails six orders earlier; parity purity, the eigen cross-route and the under-resolved-quadrature refusal are all asserted.",
+   "crafted": "tunneling.png"
   },
   {
    "name": "hydrogen",
@@ -593,7 +614,7 @@
    "data": true,
    "section": "Imaging",
    "description": "X-ray spectrometry by attenuation: recover a 120 kVp tube spectrum from 23 transmission readings (NIST attenuation tables), and check what the data does not determine.",
-   "check": "at two smoothing weights the fits both sit inside the 0.3% noise and both recover HVL\u2081/HVL\u2082 and mean energy to 0.5%/1%/0.5% \u2014 while the recovered K-line share swings 0.32 \u2192 0.06 (truth 0.10): beam quality is identifiable, the lines are not, and the spread is pinned in the test.",
+   "check": "at two smoothing weights the fits both sit inside the 0.3% noise and both recover HVL\u2081/HVL\u2082 and mean energy to 0.5%/1%/0.5% \u2014 while the recovered K-line share swings 0.26 \u2192 0.08 (truth 0.10): beam quality is identifiable, the lines are not, and the spread is pinned in the test.",
    "crafted": "xray.png"
   },
   {

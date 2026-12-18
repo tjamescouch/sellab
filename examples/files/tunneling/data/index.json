@@ -1,0 +1,27 @@
+{
+ "default": "w0.v0",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "w0.v0",
+   "origin": "solve w0",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 1.4451148611094311e-12,
+   "hi": 0.5917948935872333,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": -6.0,
+     "hi": 6.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-w0.v0.bin"
+  }
+ ]
+}

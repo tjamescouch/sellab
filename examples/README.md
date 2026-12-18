@@ -10,7 +10,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **And the tensors themselves ship alongside the pixels -- [the gallery is live](https://tjamescouch.github.io/sellab/examples/viewer/).** Each page's `data/` holds the walk as binaries plus an `index.json`, and [`viewer/`](https://tjamescouch.github.io/sellab/examples/viewer/) is a dependency-free page that draws them in the browser: re-window an image, scrub a volume's cuts, read a curve off its real axis. Every example opens on its own `picture` definition, the checked quantity, never a flattering slice. (Locally: `python -m http.server` in `examples/`, then `localhost:8000/viewer/`.)
 
-58 of 60 examples draw a default picture today -- and the honest number inside that: **16 of the 58 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 42 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+59 of 61 examples draw a default picture today -- and the honest number inside that: **16 of the 59 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 43 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -427,6 +427,50 @@ w1 = @[v1: R -> R]
   st int[x: -6..6] v1(x)^2 = 1,
      int[x: -6..6] v1(x) v0(x) = 0
 w1 via newton disc v1: cheb(48) start v1: sw1
+```
+
+</details>
+
+### [tunneling](files/tunneling/README.md)
+
+*default chose `w0` as a line* — [the pictures](files/tunneling/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin w0: objective 0.900407 via newton, converged, violation 3.6e-13*
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- quantum tunnelling in a double well: V = (x^2 - a^2)^2 / 8, two wells
+-- at +-a. The ground state w0 is even, the first excited state w1 odd;
+-- their splitting E1 - E0 falls like exp(-2 a^3/3) as the wells separate.
+a = 2.0
+Vw(x) = (x^2 - a^2)^2 / 8
+dpsi(u) = \x. '[x] u(x)
+
+-- parity-pure starting sketches: a Gaussian in each well, added / subtracted
+gs(x)  = exp(-a x^2 / 2)
+sw0(x) = gs(x - a) + gs(x + a)
+sw1(x) = gs(x - a) - gs(x + a)
+
+w0 = @[v0: R -> R]
+  int[x: -6..6] (0.5 dpsi(v0)(x)^2 + Vw(x) v0(x)^2)
+  st int[x: -6..6] v0(x)^2 = 1
+w0 via newton disc v0: cheb(96) quad 128 start v0: sw0
+
+w1 = @[v1: R -> R]
+  int[x: -6..6] (0.5 dpsi(v1)(x)^2 + Vw(x) v1(x)^2)
+  st int[x: -6..6] v1(x)^2 = 1,
+     int[x: -6..6] v1(x) v0(x) = 0
+w1 via newton disc v1: cheb(96) quad 128 start v1: sw1
+
+-- Herring's boundary-flux formula, one expression over the two solved
+-- states: the splitting read where the wavefunctions cross the barrier,
+-- not by subtracting two energies that agree to fifteen digits
+split = v0(0.0) * dpsi(v1)(0.0) / (2 * int[x: 0.0..6.0] v0(x) v1(x))
+
+-- the protection the formula leans on, measured: +1 for a pure even
+-- state, -1 for a pure odd one
+parity0 = int[x: -6..6] v0(x) v0(0 - x)
+parity1 = int[x: -6..6] v1(x) v1(0 - x)
 ```
 
 </details>
