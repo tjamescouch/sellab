@@ -12,8 +12,11 @@ person crafted, the better the defaults are doing. Examples that cannot
 run without their run.py driver say so in their row; that distance is
 measured too, not hidden.
 
-Writes examples/images/<name>.png, examples/manifest.json and examples/README.md,
-mirroring sel's examples/README.md sections and order exactly.
+Writes examples/files/<name>/ (default.png, the artifact walk's renders,
+and the example's own README.md), examples/manifest.json and
+examples/README.md, mirroring sel's examples/README.md sections and
+order exactly. The top page carries no images: the renderings live
+behind the click, on each example's page.
 --check re-runs the named examples into a scratch dir and asserts their
 status, chosen target and picture kind match the committed manifest.
 """
@@ -72,8 +75,8 @@ def crafted_png(repo: pathlib.Path, name: str) -> str | None:
 
 
 def run_one(repo: pathlib.Path, name: str, out_dir: pathlib.Path) -> dict:
-    out_dir.mkdir(exist_ok=True)
-    out = out_dir / f"{name}.png"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / "default.png"
     try:
         r = subprocess.run(
             [sys.executable, str(HERE / "run_one.py"),
@@ -139,6 +142,13 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "Where the row draws, "
         "that paste is all it took.",
         "",
+        "**The pictures live behind the click.** Each example's page "
+        "(`files/<name>/`) holds the default picture next to the "
+        "handcrafted one, and the session's **artifact walk**: every "
+        "tensor the solve produced, rendered the way `:step` shows it -- "
+        "solved functions on their own domains, matrices as heatmaps, "
+        "volumes as a multiplanar reformat.",
+        "",
         f"{ok} of {len(rows)} examples draw a default picture today. "
         "Generated against the sel checkout named in "
         "`examples/manifest.json`; CI replays the quick subset and holds "
@@ -154,29 +164,26 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
             section = sec
             out.append(f"## {sec}")
             out.append("")
-        crafted = crafted_png(repo, name)
-        right = (f'<img src="{RAW}/{name}/{crafted}" width="420">'
-                 if crafted else "*(no handcrafted figure)*")
-        out.append(f"### {name}")
+        out.append(f"### [{name}](files/{name}/README.md)")
         out.append("")
-        out.append("| sellab default | handcrafted ([" + name + "](" +
-                   REPO + "/" + name + "/README.md)) |")
-        out.append("|---|---|")
         if r["status"] == "ok":
             ev = (r.get("evidence") or "").replace("|", "\\|")
-            out.append(f'| <img src="images/{name}.png" width="420"> | {right} |')
-            out.append("")
+            n_art = len([a for a in (r.get("artifacts") or []) if a.get("png")])
+            walk = f", {n_art} artifact renders" if n_art else ""
             if r.get("kind") == "picture" and not r.get("target"):
-                out.append("*no selection to certify: the program's own "
-                           "`picture` definition, evaluated*  ")
+                head = ("no selection to certify: the program's own "
+                        "`picture` definition, evaluated")
             elif r.get("kind") == "picture":
-                out.append(f"*solved `{r.get('target')}`; the program's own "
-                           "`picture` definition drew it*  ")
+                head = (f"solved `{r.get('target')}`; the program's own "
+                        "`picture` definition drew it")
             else:
-                out.append(f"*default chose `{r.get('target')}` -- {r.get('why')}*  ")
+                head = f"default chose `{r.get('target')}` as a {r.get('kind')}"
+            out.append(f"*{head}* — [the pictures](files/{name}/README.md) "
+                       f"(default{walk}, and the handcrafted figure)  ")
             out.append(f"*{ev}*")
         else:
-            out.append(f"| **{r['status']}** -- {r.get('why') or ''} | {right} |")
+            out.append(f"**{r['status']}** -- {r.get('why') or ''} "
+                       f"([the row](files/{name}/README.md))")
         out.append("")
         tex = math_for(repo, name, r.get("file"))
         if tex:
@@ -202,6 +209,78 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
     return "\n".join(out) + "\n"
 
 
+def build_example_md(r: dict, repo: pathlib.Path) -> str:
+    """One example's page: default vs handcrafted, the evidence, the
+    program, and the artifact walk's renders."""
+    name = r["name"]
+    crafted = crafted_png(repo, name)
+    right = (f'<img src="{RAW}/{name}/{crafted}" width="440">'
+             if crafted else "*(no handcrafted figure)*")
+    out = [f"# {name}", "",
+           f"[&larr; the gallery](../../README.md) &middot; "
+           f"[the sel example]({REPO}/{name}/README.md)", ""]
+    if r["status"] == "ok":
+        out.append("| sellab default | handcrafted |")
+        out.append("|---|---|")
+        out.append(f'| <img src="default.png" width="440"> | {right} |')
+        out.append("")
+        if r.get("kind") == "picture" and not r.get("target"):
+            out.append("*no selection to certify: the program's own "
+                       "`picture` definition, evaluated*  ")
+        elif r.get("kind") == "picture":
+            out.append(f"*solved `{r.get('target')}`; the program's own "
+                       "`picture` definition drew it*  ")
+        else:
+            out.append(f"*default chose `{r.get('target')}` -- {r.get('why')}*  ")
+        out.append(f"*{(r.get('evidence') or '').replace('|', chr(92) + '|')}*")
+        out.append("")
+    else:
+        out.append(f"**{r['status']}** -- {r.get('why') or ''}")
+        out.append("")
+        out.append(f"| handcrafted |\n|---|\n| {right} |")
+        out.append("")
+    tex = math_for(repo, name, r.get("file"))
+    if tex:
+        out.append("```math\n" + tex + "\n```")
+        out.append("")
+    src_txt = sel_source(repo, name, r.get("file"))
+    if src_txt:
+        used = r.get("use")
+        summary = (" (paste it into sellab -- the :use line fetches its data)"
+                   if used else
+                   " (paste it into sellab)" if r["status"] == "ok"
+                   else " (needs its driver's data today)")
+        out.append("<details><summary>the program" + summary + "</summary>")
+        out.append("")
+        out.append("```sel")
+        if used:
+            out.append(f":use {name}")
+        out.append(src_txt)
+        out.append("```")
+        out.append("")
+        out.append("</details>")
+        out.append("")
+    arts = r.get("artifacts") or []
+    if arts:
+        out.append("## the artifact walk")
+        out.append("")
+        out.append("Every tensor this session produced, rendered the way "
+                   "`:step` shows it (`:artifacts` lists them; `:rotate` "
+                   "re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` "
+                   "restyle).")
+        out.append("")
+        for a in arts:
+            key, png, text = a.get("key"), a.get("png"), a.get("text") or ""
+            if png:
+                out.append(f"**`{key}`** -- {text}")
+                out.append("")
+                out.append(f'<img src="{png}" width="560">')
+            else:
+                out.append(f"**`{key}`** -- {text}")
+            out.append("")
+    return "\n".join(out) + "\n"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
@@ -216,7 +295,11 @@ def main():
     if args.md_only:
         manifest = json.loads((HERE / "manifest.json").read_text())
         (HERE / "README.md").write_text(build_md(manifest["rows"], repo))
-        print("wrote examples/README.md")
+        for r in manifest["rows"]:
+            d = HERE / "files" / r["name"]
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "README.md").write_text(build_example_md(r, repo))
+        print("wrote examples/README.md and the example pages")
         return
 
     if args.check:
@@ -226,7 +309,7 @@ def main():
         with tempfile.TemporaryDirectory() as td:
             bad = 0
             for n in names:
-                got = run_one(repo, n, pathlib.Path(td))
+                got = run_one(repo, n, pathlib.Path(td) / n)
                 w = want.get(n)
                 keys = ("status", "target", "kind")
                 if w is None or any(got.get(k) != w.get(k) for k in keys):
@@ -242,7 +325,7 @@ def main():
     names = [n for n in args.only.split(",") if n] or order
     rows_by = {}
     with cf.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futs = {pool.submit(run_one, repo, n, HERE / "images"): n for n in names}
+        futs = {pool.submit(run_one, repo, n, HERE / "files" / n): n for n in names}
         for f in cf.as_completed(futs):
             r = f.result()
             rows_by[r["name"]] = r
@@ -264,6 +347,10 @@ def main():
     (HERE / "manifest.json").write_text(json.dumps(
         {"sel_commit": head, "rows": rows}, indent=1))
     (HERE / "README.md").write_text(build_md(rows, repo))
+    for r in rows:
+        d = HERE / "files" / r["name"]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "README.md").write_text(build_example_md(r, repo))
     ok = sum(1 for r in rows if r["status"] == "ok")
     print(f"\n{ok}/{len(rows)} defaults drew; wrote examples/README.md, manifest.json")
 

@@ -1,0 +1,48 @@
+# pendulum
+
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/pendulum/README.md)
+
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pendulum/pendulum.png" width="440"> |
+
+*default chose `swing` -- 'th' is the only drawable value in the witness*  
+*argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05*
+
+```math
+\min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- A damped nonlinear pendulum: choose the motion th: R -> R minimising the
+-- squared ODE residual
+--     th'' + c th' + sin(th) = 0,    th(0) = th0,  th'(0) = 0.
+-- Solving an ODE as an argmin over a function is not a numerically gentle
+-- method, yet the Chebyshev solution matches an RK45 integration to ~1e-5
+-- even when launched near the inverted saddle (run.py checks, and draws the
+-- phase portrait: trajectories spiralling through the vector field).
+-- th0 below is a working default, so the program runs as pasted;
+-- run.py replaces it (p.edit) to solve the whole family of starts.
+
+-- math: \min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0
+
+c   = 0.25
+th0 = 2.4
+
+swing = @[th: R -> R] int[t: 0..20] (th''(t) + c th'(t) + sin(th(t)))^2
+          st  th(0) = th0,  th'(0) = 0
+swing via lsq disc th: cheb(48)
+```
+
+</details>
+
+## the artifact walk
+
+Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
+
+**`swing.th`** -- swing.th  [solve swing]: 601 points
+
+<img src="artifact-0-swing.th.png" width="560">
+

@@ -1,0 +1,52 @@
+# grpo
+
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/grpo/README.md)
+
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/grpo/grpo.png" width="440"> |
+
+*no selection to certify: the program's own `picture` definition, evaluated*  
+*evaluated; a fixed-budget ladder gives no convergence verdict*
+
+```math
+\theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
+```
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+
+```sel
+:use grpo
+-- GRPO on a sparse-reward contextual bandit: each prompt c has one correct answer.
+-- r[c, a] is 1 for the correct answer and 0 otherwise.
+
+-- math: \theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
+
+pi(W, c)      = %[a] -W[c, a]                       -- the policy: a softmax over answers
+logp(W, c, a) = log pi(W, c) a
+
+-- the clipped surrogate for one group of G answers to prompt c, sampled from the old policy Wo
+surrogate(W, Wo, c) = +[g] min(rho[g] A[g], clip(rho[g], 1 - e, 1 + e) A[g]) / G
+  where s      = draw(pi(Wo, c), G)
+        R[g]   = r[c, s[g]]
+        A[g]   = (R[g] - mean(R)) / (std(R) + 1e-6)
+        rho[g] = exp(logp(W, c, s[g]) - logp(Wo, c, s[g]))
+
+kl(W, c)  = E[a ~ pi(W, c)] (logp(W, c, a) - logp(W0, c, a))
+
+-- the GRPO iteration: each policy maximises the surrogate built from the previous one
+prompts   = data(cs)
+th[k]     = @+[W: [C, K]] E[c ~ prompts] surrogate(W, th[k-1], c) - b kl(W, c)
+th[0]     = W0
+th via adam(0.05, 4) iterations 40
+
+-- how well each iterate does: expected reward over prompts, computed exactly
+score(W)  = E[c ~ prompts] E[a ~ pi(W, c)] r[c, a]
+curve[k]  = score(th[k])
+
+-- the picture: expected reward along the ladder (0..iterations)
+picture[k: 0..40] = curve[k]
+```
+
+</details>
+

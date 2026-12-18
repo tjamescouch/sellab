@@ -29,8 +29,8 @@ def targets_of(src: str) -> list[str]:
 
 
 def replay(name: str, src: str, use: bool):
-    """One REPL session: (witness, target, fig, err, pictured) of the
-    first certifying target (or the first that ran at all)."""
+    """One REPL session: (witness, target, fig, err, pictured, repl) of
+    the first certifying target (or the first that ran at all)."""
     import sellab
     r = sellab.Repl()
     r.say = lambda *a, **k: print(*a, file=sys.stderr)
@@ -65,7 +65,47 @@ def replay(name: str, src: str, use: bool):
         # no target is a selection (grpo's iterate ladder): the
         # program's own picture definition still evaluates and draws
         r.feed(":plot picture")
-    return w, target, r.last_fig, err, pictured
+    return w, target, r.last_fig, err, pictured, r
+
+
+def render_artifacts(repl, out_dir, cap=8):
+    """The session's artifact walk, rendered to files: what :step would
+    show, one image per tensor (scalars keep their printed line). The
+    first few only -- a page, not an archive."""
+    if repl is None:
+        return []
+    from sellab._image import image
+    for old in out_dir.glob("artifact-*.png"):   # a rebuild starts clean
+        old.unlink()
+    entries = []
+    # the solve's own tensors first: they are the page's point, and the
+    # cap must not spend itself on a dataset's input matrices
+    items = sorted(repl.s.artifacts.items(),
+                   key=lambda kv: 0 if kv[1].origin.startswith("solve") else 1)
+    for i, (key, art) in enumerate(items):
+        if i >= cap:
+            entries.append({"key": f"... {len(repl.s.artifacts) - cap} more",
+                            "png": None, "text": "artifact walk truncated"})
+            break
+        try:
+            fig, text = image(art)
+        except Exception as ex:
+            entries.append({"key": key, "png": None,
+                            "text": f"cannot image: {str(ex).splitlines()[0][:100]}"})
+            continue
+        e = {"key": key, "png": None, "text": text}
+        if fig is not None:
+            safe = re.sub(r"[^A-Za-z0-9_.-]", "_", key)
+            fname = f"artifact-{i}-{safe}.png"
+            try:
+                fig.savefig(out_dir / fname, dpi=110)
+                e["png"] = fname
+            except Exception:
+                pass
+            import matplotlib.pyplot as plt
+            plt.close(fig)
+        entries.append(e)
+    return entries
 
 
 def main():
@@ -91,23 +131,26 @@ def main():
     src = sel_files[0].read_text()
     row["file"] = sel_files[0].name
     # first as a bare paste; if nothing certifies, again behind :use
+    repl = None
     try:
-        w, target, fig, err, pictured = replay(name, src, False)
+        w, target, fig, err, pictured, repl = replay(name, src, False)
     except Exception as e:
         w, target, fig, err, pictured = None, None, None, str(e).splitlines()[0][:120], False
     if w is None or not w.converged:
         import sellab
         if name in sellab.loader_names():
             try:
-                w2, t2, fig2, e2, p2 = replay(name, src, True)
+                w2, t2, fig2, e2, p2, repl2 = replay(name, src, True)
             except Exception as e:
-                w2, t2, fig2, e2, p2 = None, None, None, str(e).splitlines()[0][:120], False
+                w2, t2, fig2, e2, p2, repl2 = None, None, None, str(e).splitlines()[0][:120], False, None
             if w2 is not None and (w is None or (w2.converged and not w.converged)):
                 w, target, fig, err, pictured, row["use"] = w2, t2, fig2, e2, p2, True
+                repl = repl2
             elif w is None and fig is None and fig2 is not None:
                 # no witness either way, but the :use session's program
                 # still drew its own picture (grpo's evaluated ladder)
                 fig, pictured, row["use"] = fig2, p2, True
+                repl = repl2
             elif w is None and e2:
                 err = f"even with :use {name}: {e2}"
     if w is None and fig is not None and pictured:
@@ -142,6 +185,7 @@ def main():
         else:
             row["kind"] = d.subject.plot_kind
             row["why"] = d.why
+        row["artifacts"] = render_artifacts(repl, out.parent)
     except Exception as e:
         row["status"] = "no-picture"
         row["why"] = str(e).splitlines()[0][:120]

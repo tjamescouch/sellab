@@ -1,14 +1,21 @@
 {
- "sel_commit": "903868e",
+ "sel_commit": "e1a619f",
  "rows": [
   {
    "name": "vortex",
    "status": "ok",
    "target": "viscous",
    "kind": "picture",
-   "evidence": "argmin viscous: objective 3.90993e-23 via newton, converged",
+   "evidence": "argmin viscous: objective 3.90993e-23 via newton, converged, equation RMS 6.3e-12",
    "why": "the program defines its own picture",
-   "file": "vortex.sel"
+   "file": "vortex.sel",
+   "artifacts": [
+    {
+     "key": "viscous.v",
+     "png": "artifact-0-viscous.v.png",
+     "text": "viscous.v  [solve viscous]: 601 points"
+    }
+   ]
   },
   {
    "name": "turing",
@@ -18,7 +25,54 @@
    "evidence": "argmin fit: objective 1.12695e-20 via lbfgs, converged",
    "why": "the program defines its own picture",
    "file": "turing.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "fit.th",
+     "png": "artifact-0-fit.th.png",
+     "text": "fit.th  [solve fit]: 2 points"
+    },
+    {
+     "key": "data.n",
+     "png": null,
+     "text": "data.n  [data] = 128"
+    },
+    {
+     "key": "data.U0",
+     "png": "artifact-2-data.U0.png",
+     "text": "data.U0  [data]: 128x128"
+    },
+    {
+     "key": "data.V0",
+     "png": "artifact-3-data.V0.png",
+     "text": "data.V0  [data]: 128x128"
+    },
+    {
+     "key": "data.dt",
+     "png": null,
+     "text": "data.dt  [data] = 1"
+    },
+    {
+     "key": "data.Du",
+     "png": null,
+     "text": "data.Du  [data] = 0.16"
+    },
+    {
+     "key": "data.Dv",
+     "png": null,
+     "text": "data.Dv  [data] = 0.08"
+    },
+    {
+     "key": "data.f",
+     "png": null,
+     "text": "data.f  [data] = 0.0367"
+    },
+    {
+     "key": "... 5 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "orbitals",
@@ -27,7 +81,14 @@
    "kind": "slice",
    "evidence": "argmin s1: objective 1.50002 via newton, converged, violation 2.1e-13",
    "why": "'us' is the only drawable value in the witness",
-   "file": "orbitals.sel"
+   "file": "orbitals.sel",
+   "artifacts": [
+    {
+     "key": "s1.us",
+     "png": "artifact-0-s1.us.png",
+     "text": "s1.us  [solve s1]: MPR, 49x49x49"
+    }
+   ]
   },
   {
    "name": "maxwell",
@@ -36,7 +97,24 @@
    "kind": "picture",
    "evidence": "argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)",
    "why": "the program defines its own picture",
-   "file": "maxwell.sel"
+   "file": "maxwell.sel",
+   "artifacts": [
+    {
+     "key": "em.p",
+     "png": "artifact-0-em.p.png",
+     "text": "em.p  [solve em]: MPR, 49x49x49"
+    },
+    {
+     "key": "em.q",
+     "png": "artifact-1-em.q.png",
+     "text": "em.q  [solve em]: MPR, 49x49x49"
+    },
+    {
+     "key": "em.r",
+     "png": "artifact-2-em.r.png",
+     "text": "em.r  [solve em]: MPR, 49x49x49"
+    }
+   ]
   },
   {
    "name": "choreo",
@@ -45,7 +123,19 @@
    "kind": "picture",
    "evidence": "argmin orbit: objective 3.87898 via lbfgs, converged",
    "why": "the program defines its own picture",
-   "file": "choreo.sel"
+   "file": "choreo.sel",
+   "artifacts": [
+    {
+     "key": "orbit.A",
+     "png": "artifact-0-orbit.A.png",
+     "text": "orbit.A  [solve orbit]: 8 points"
+    },
+    {
+     "key": "orbit.B",
+     "png": "artifact-1-orbit.B.png",
+     "text": "orbit.B  [solve orbit]: 8 points"
+    }
+   ]
   },
   {
    "name": "soapfilm",
@@ -54,7 +144,14 @@
    "kind": "surface",
    "evidence": "argmin area: objective 1.16242 via lbfgs, converged",
    "why": "'u' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "soapfilm.sel"
+   "file": "soapfilm.sel",
+   "artifacts": [
+    {
+     "key": "area.v",
+     "png": "artifact-0-area.v.png",
+     "text": "area.v  [solve area]: 161x161"
+    }
+   ]
   },
   {
    "name": "schrodinger",
@@ -63,7 +160,14 @@
    "kind": "line",
    "evidence": "argmin h0: objective 0.5 via newton, converged, violation 5.6e-15",
    "why": "'u0' is the only drawable value in the witness",
-   "file": "schrodinger.sel"
+   "file": "schrodinger.sel",
+   "artifacts": [
+    {
+     "key": "h0.u0",
+     "png": "artifact-0-h0.u0.png",
+     "text": "h0.u0  [solve h0]: 601 points"
+    }
+   ]
   },
   {
    "name": "hydrogen",
@@ -72,7 +176,14 @@
    "kind": "line",
    "evidence": "argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12",
    "why": "'w1' is the only drawable value in the witness",
-   "file": "hydrogen.sel"
+   "file": "hydrogen.sel",
+   "artifacts": [
+    {
+     "key": "h1s.w1",
+     "png": "artifact-0-h1s.w1.png",
+     "text": "h1s.w1  [solve h1s]: 601 points"
+    }
+   ]
   },
   {
    "name": "aufbau",
@@ -81,7 +192,14 @@
    "kind": "line",
    "evidence": "argmin c1s: objective -0.5 via newton, converged, violation 3.2e-13",
    "why": "'u1' is the only drawable value in the witness",
-   "file": "aufbau.sel"
+   "file": "aufbau.sel",
+   "artifacts": [
+    {
+     "key": "c1s.u1",
+     "png": "artifact-0-c1s.u1.png",
+     "text": "c1s.u1  [solve c1s]: 601 points"
+    }
+   ]
   },
   {
    "name": "h2plus",
@@ -90,7 +208,19 @@
    "kind": "surface",
    "evidence": "argmin bond: objective -0.602635 via newton, converged, violation 3.1e-11",
    "why": "'v' is the selection's first unknown",
-   "file": "h2plus.sel"
+   "file": "h2plus.sel",
+   "artifacts": [
+    {
+     "key": "bond.v",
+     "png": "artifact-0-bond.v.png",
+     "text": "bond.v  [solve bond]: 161x161"
+    },
+    {
+     "key": "bond.Rb",
+     "png": null,
+     "text": "bond.Rb  [solve bond] = 1.997190596"
+    }
+   ]
   },
   {
    "name": "qbounce",
@@ -99,34 +229,82 @@
    "kind": "line",
    "evidence": "argmin n1: objective 1.85576 via newton, converged, violation 1.3e-11",
    "why": "'a1' is the only drawable value in the witness",
-   "file": "qbounce.sel"
+   "file": "qbounce.sel",
+   "artifacts": [
+    {
+     "key": "n1.a1",
+     "png": "artifact-0-n1.a1.png",
+     "text": "n1.a1  [solve n1]: 601 points"
+    }
+   ]
   },
   {
    "name": "bell",
    "status": "ok",
    "target": "m1",
    "kind": "line",
-   "evidence": "argmin m1: objective 3.55726 via newton, converged, violation 5.5e-10",
+   "evidence": "argmin m1: objective 3.55726 via newton, converged, violation 8.7e-11",
    "why": "'v1' is the only drawable value in the witness",
-   "file": "bell.sel"
+   "file": "bell.sel",
+   "artifacts": [
+    {
+     "key": "m1.v1",
+     "png": "artifact-0-m1.v1.png",
+     "text": "m1.v1  [solve m1]: 601 points"
+    }
+   ]
   },
   {
    "name": "blowup",
    "status": "ok",
    "target": "mode0",
    "kind": "line",
-   "evidence": "argmin mode0: objective 5.27714e-07 via newton, converged",
+   "evidence": "argmin mode0: objective 5.27714e-07 via newton, converged, equation RMS 4.2e-04",
    "why": "'v' is the selection's first unknown",
-   "file": "blowup.sel"
+   "file": "blowup.sel",
+   "artifacts": [
+    {
+     "key": "mode0.v",
+     "png": "artifact-0-mode0.v.png",
+     "text": "mode0.v  [solve mode0]: 601 points"
+    },
+    {
+     "key": "mode0.lam",
+     "png": null,
+     "text": "mode0.lam  [solve mode0] = -0.4108969405"
+    }
+   ]
   },
   {
    "name": "nls3d",
    "status": "ok",
    "target": "nls3d",
    "kind": "line",
-   "evidence": "argmin nls3d: objective 4.69278e-06 via newton, converged",
+   "evidence": "argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04",
    "why": "'f' is the selection's first unknown",
-   "file": "nls3d.sel"
+   "file": "nls3d.sel",
+   "artifacts": [
+    {
+     "key": "nls3d.f",
+     "png": "artifact-0-nls3d.f.png",
+     "text": "nls3d.f  [solve nls3d]: 601 points"
+    },
+    {
+     "key": "nls3d.g",
+     "png": "artifact-1-nls3d.g.png",
+     "text": "nls3d.g  [solve nls3d]: 601 points"
+    },
+    {
+     "key": "nls3d.A",
+     "png": null,
+     "text": "nls3d.A  [solve nls3d] = 1.885931693"
+    },
+    {
+     "key": "nls3d.b",
+     "png": null,
+     "text": "nls3d.b  [solve nls3d] = 0.91775806"
+    }
+   ]
   },
   {
    "name": "stokes",
@@ -135,7 +313,14 @@
    "kind": "surface",
    "evidence": "argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14",
    "why": "'u1' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "stokes.sel"
+   "file": "stokes.sel",
+   "artifacts": [
+    {
+     "key": "stokes.v",
+     "png": "artifact-0-stokes.v.png",
+     "text": "stokes.v  [solve stokes]: MPR, 161x161x2"
+    }
+   ]
   },
   {
    "name": "trefoil",
@@ -144,7 +329,14 @@
    "kind": "slice",
    "evidence": "argmin field: objective -2.49118e-06 via newton, converged",
    "why": "'u' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "trefoil.sel"
+   "file": "trefoil.sel",
+   "artifacts": [
+    {
+     "key": "field.w",
+     "png": "artifact-0-field.w.png",
+     "text": "field.w  [solve field]: MPR, 49x49x49"
+    }
+   ]
   },
   {
    "name": "pendulum",
@@ -153,7 +345,14 @@
    "kind": "line",
    "evidence": "argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05",
    "why": "'th' is the only drawable value in the witness",
-   "file": "pendulum.sel"
+   "file": "pendulum.sel",
+   "artifacts": [
+    {
+     "key": "swing.th",
+     "png": "artifact-0-swing.th.png",
+     "text": "swing.th  [solve swing]: 601 points"
+    }
+   ]
   },
   {
    "name": "ct",
@@ -163,7 +362,54 @@
    "evidence": "argmin ridge: objective 6.60092 via newton, converged",
    "why": "'x' is the only drawable value in the witness",
    "file": "ct.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "ridge.x",
+     "png": "artifact-0-ridge.x.png",
+     "text": "ridge.x  [solve ridge]: 48x48"
+    },
+    {
+     "key": "data.I",
+     "png": "artifact-1-data.I.png",
+     "text": "data.I  [data]: 30x71"
+    },
+    {
+     "key": "data.I0",
+     "png": null,
+     "text": "data.I0  [data] = 5000"
+    },
+    {
+     "key": "data.th",
+     "png": "artifact-3-data.th.png",
+     "text": "data.th  [data]: 30 points"
+    },
+    {
+     "key": "data.s",
+     "png": "artifact-4-data.s.png",
+     "text": "data.s  [data]: 71 points"
+    },
+    {
+     "key": "data.c",
+     "png": "artifact-5-data.c.png",
+     "text": "data.c  [data]: 48 points"
+    },
+    {
+     "key": "data.m",
+     "png": null,
+     "text": "data.m  [data] = 48"
+    },
+    {
+     "key": "data.V",
+     "png": null,
+     "text": "data.V  [data] = 30"
+    },
+    {
+     "key": "... 3 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "dicom",
@@ -181,7 +427,54 @@
    "evidence": "argmin fit: objective 2.03041 via lbfgs >> lbfgs >> newton >> newton, converged, violation 6.8e-13",
    "why": "'p' is the selection's first unknown",
    "file": "xray.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "fit.p",
+     "png": "artifact-0-fit.p.png",
+     "text": "fit.p  [solve fit]: 109 points"
+    },
+    {
+     "key": "fit.b",
+     "png": null,
+     "text": "fit.b  [solve fit] = 1.878720902"
+    },
+    {
+     "key": "data.Ev",
+     "png": "artifact-2-data.Ev.png",
+     "text": "data.Ev  [data]: 109 points"
+    },
+    {
+     "key": "data.kram",
+     "png": "artifact-3-data.kram.png",
+     "text": "data.kram  [data]: 109 points"
+    },
+    {
+     "key": "data.lines",
+     "png": "artifact-4-data.lines.png",
+     "text": "data.lines  [data]: 109 points"
+    },
+    {
+     "key": "data.KA",
+     "png": "artifact-5-data.KA.png",
+     "text": "data.KA  [data]: 13x109"
+    },
+    {
+     "key": "data.KC",
+     "png": "artifact-6-data.KC.png",
+     "text": "data.KC  [data]: 10x109"
+    },
+    {
+     "key": "data.mA",
+     "png": "artifact-7-data.mA.png",
+     "text": "data.mA  [data]: 13 points"
+    },
+    {
+     "key": "... 4 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "denoise",
@@ -190,7 +483,14 @@
    "kind": "heatmap",
    "evidence": "argmin tikhonov: objective 57.4271 via lbfgs, converged",
    "why": "'u' is the only drawable value in the witness",
-   "file": "denoise.sel"
+   "file": "denoise.sel",
+   "artifacts": [
+    {
+     "key": "tikhonov.u",
+     "png": "artifact-0-tikhonov.u.png",
+     "text": "tikhonov.u  [solve tikhonov]: 48x48"
+    }
+   ]
   },
   {
    "name": "color",
@@ -199,7 +499,14 @@
    "kind": "line",
    "evidence": "argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10",
    "why": "'R' is the only drawable value in the witness",
-   "file": "upsample.sel"
+   "file": "upsample.sel",
+   "artifacts": [
+    {
+     "key": "upsample.R",
+     "png": "artifact-0-upsample.R.png",
+     "text": "upsample.R  [solve upsample]: 601 points"
+    }
+   ]
   },
   {
    "name": "schwarz",
@@ -208,7 +515,14 @@
    "kind": "line",
    "evidence": "argmin schwarz: objective 3.5216 via lbfgs(200), converged",
    "why": "'a' is the only drawable value in the witness",
-   "file": "schwarz.sel"
+   "file": "schwarz.sel",
+   "artifacts": [
+    {
+     "key": "schwarz.a",
+     "png": "artifact-0-schwarz.a.png",
+     "text": "schwarz.a  [solve schwarz]: 5 points"
+    }
+   ]
   },
   {
    "name": "dualcontour",
@@ -217,7 +531,14 @@
    "kind": "none",
    "evidence": "argmin surface: objective 14.0737 via lbfgs(300), converged",
    "why": "nothing drawable in the witness",
-   "file": "dualcontour.sel"
+   "file": "dualcontour.sel",
+   "artifacts": [
+    {
+     "key": "surface.v",
+     "png": "artifact-0-surface.v.png",
+     "text": "surface.v  [solve surface]: MPR, 22x22x22x3"
+    }
+   ]
   },
   {
    "name": "transport",
@@ -227,7 +548,54 @@
    "evidence": "argmax plan: objective 0.128304 via lbfgs, converged",
    "why": "'f' is the selection's first unknown",
    "file": "transport.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "plan.f",
+     "png": "artifact-0-plan.f.png",
+     "text": "plan.f  [solve plan]: 2200 points"
+    },
+    {
+     "key": "plan.g",
+     "png": "artifact-1-plan.g.png",
+     "text": "plan.g  [solve plan]: 1800 points"
+    },
+    {
+     "key": "data.X",
+     "png": "artifact-2-data.X.png",
+     "text": "data.X  [data]: 2200x2"
+    },
+    {
+     "key": "data.Y",
+     "png": "artifact-3-data.Y.png",
+     "text": "data.Y  [data]: 1800x2"
+    },
+    {
+     "key": "data.a",
+     "png": "artifact-4-data.a.png",
+     "text": "data.a  [data]: 2200 points"
+    },
+    {
+     "key": "data.b",
+     "png": "artifact-5-data.b.png",
+     "text": "data.b  [data]: 1800 points"
+    },
+    {
+     "key": "data.eps",
+     "png": null,
+     "text": "data.eps  [data] = 0.01"
+    },
+    {
+     "key": "data.n",
+     "png": null,
+     "text": "data.n  [data] = 2200"
+    },
+    {
+     "key": "... 1 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "elastica",
@@ -236,7 +604,14 @@
    "kind": "line",
    "evidence": "argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17",
    "why": "'thp' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "elastica.sel"
+   "file": "elastica.sel",
+   "artifacts": [
+    {
+     "key": "elastica.th",
+     "png": "artifact-0-elastica.th.png",
+     "text": "elastica.th  [solve elastica]: 601 points"
+    }
+   ]
   },
   {
    "name": "catenoid",
@@ -245,7 +620,14 @@
    "kind": "line",
    "evidence": "argmin catenoid: objective 5.9918 via lbfgs(600) >> newton, converged",
    "why": "'r' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "catenoid.sel"
+   "file": "catenoid.sel",
+   "artifacts": [
+    {
+     "key": "catenoid.v",
+     "png": "artifact-0-catenoid.v.png",
+     "text": "catenoid.v  [solve catenoid]: 601 points"
+    }
+   ]
   },
   {
    "name": "allencahn",
@@ -254,7 +636,19 @@
    "kind": "surface",
    "evidence": "argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged",
    "why": "'u' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "allencahn.sel"
+   "file": "allencahn.sel",
+   "artifacts": [
+    {
+     "key": "well.u",
+     "png": "artifact-0-well.u.png",
+     "text": "well.u  [solve well]: 161x161"
+    },
+    {
+     "key": "ac.v",
+     "png": "artifact-1-ac.v.png",
+     "text": "ac.v  [solve ac]: 161x161"
+    }
+   ]
   },
   {
    "name": "routes",
@@ -263,7 +657,14 @@
    "kind": "line",
    "evidence": "argmin north: objective 0.572109 via lbfgs(400) >> newton, converged",
    "why": "'y' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "routes.sel"
+   "file": "routes.sel",
+   "artifacts": [
+    {
+     "key": "north.h",
+     "png": "artifact-0-north.h.png",
+     "text": "north.h  [solve north]: 601 points"
+    }
+   ]
   },
   {
    "name": "geodesic",
@@ -272,7 +673,14 @@
    "kind": "paths",
    "evidence": "argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09",
    "why": "'p' is the only drawable value in the witness",
-   "file": "bump.sel"
+   "file": "bump.sel",
+   "artifacts": [
+    {
+     "key": "geo.p",
+     "png": "artifact-0-geo.p.png",
+     "text": "geo.p  [solve geo]: MPR, 24x129x2"
+    }
+   ]
   },
   {
    "name": "paths",
@@ -282,7 +690,49 @@
    "evidence": "argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07",
    "why": "'u' is the only drawable value in the witness",
    "file": "paths.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "field.u",
+     "png": "artifact-0-field.u.png",
+     "text": "field.u  [solve field]: 32x32"
+    },
+    {
+     "key": "data.c",
+     "png": "artifact-1-data.c.png",
+     "text": "data.c  [data]: 32x32"
+    },
+    {
+     "key": "data.V0",
+     "png": "artifact-2-data.V0.png",
+     "text": "data.V0  [data]: 32x32"
+    },
+    {
+     "key": "data.M",
+     "png": "artifact-3-data.M.png",
+     "text": "data.M  [data]: 32x32"
+    },
+    {
+     "key": "data.n",
+     "png": null,
+     "text": "data.n  [data] = 32"
+    },
+    {
+     "key": "data.K",
+     "png": null,
+     "text": "data.K  [data] = 96"
+    },
+    {
+     "key": "data.gi",
+     "png": null,
+     "text": "data.gi  [data] = 29"
+    },
+    {
+     "key": "data.gj",
+     "png": null,
+     "text": "data.gj  [data] = 29"
+    }
+   ]
   },
   {
    "name": "tsp",
@@ -291,7 +741,14 @@
    "kind": "paths",
    "evidence": "argmin net: objective -1.35332 via lbfgs, converged",
    "why": "'y' is the only drawable value in the witness",
-   "file": "tsp.sel"
+   "file": "tsp.sel",
+   "artifacts": [
+    {
+     "key": "net.y",
+     "png": "artifact-0-net.y.png",
+     "text": "net.y  [solve net]: 100x2"
+    }
+   ]
   },
   {
    "name": "curves",
@@ -300,7 +757,14 @@
    "kind": "line",
    "evidence": "argmin time: objective 0.530884 via newton, converged",
    "why": "'y' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "brachistochrone.sel"
+   "file": "brachistochrone.sel",
+   "artifacts": [
+    {
+     "key": "time.v",
+     "png": "artifact-0-time.v.png",
+     "text": "time.v  [solve time]: 601 points"
+    }
+   ]
   },
   {
    "name": "nosecone",
@@ -309,7 +773,19 @@
    "kind": "line",
    "evidence": "argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged",
    "why": "'y' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "nosecone.sel"
+   "file": "nosecone.sel",
+   "artifacts": [
+    {
+     "key": "cone.q",
+     "png": "artifact-0-cone.q.png",
+     "text": "cone.q  [solve cone]: 601 points"
+    },
+    {
+     "key": "cone.c",
+     "png": null,
+     "text": "cone.c  [solve cone] = -0.6815812163"
+    }
+   ]
   },
   {
    "name": "swarm",
@@ -319,7 +795,49 @@
    "evidence": "argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08",
    "why": "'p' is the only drawable value in the witness",
    "file": "swarm.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "traj.p",
+     "png": "artifact-0-traj.p.png",
+     "text": "traj.p  [solve traj]: MPR, 57x24x2"
+    },
+    {
+     "key": "data.P0",
+     "png": "artifact-1-data.P0.png",
+     "text": "data.P0  [data]: 24x2"
+    },
+    {
+     "key": "data.P1",
+     "png": "artifact-2-data.P1.png",
+     "text": "data.P1  [data]: 24x2"
+    },
+    {
+     "key": "data.dmin2",
+     "png": "artifact-3-data.dmin2.png",
+     "text": "data.dmin2  [data]: 24x24"
+    },
+    {
+     "key": "data.T1",
+     "png": null,
+     "text": "data.T1  [data] = 57"
+    },
+    {
+     "key": "data.T",
+     "png": null,
+     "text": "data.T  [data] = 56"
+    },
+    {
+     "key": "data.N",
+     "png": null,
+     "text": "data.N  [data] = 24"
+    },
+    {
+     "key": "data.lam",
+     "png": null,
+     "text": "data.lam  [data] = 2"
+    }
+   ]
   },
   {
    "name": "merton",
@@ -328,7 +846,24 @@
    "kind": "surface",
    "evidence": "argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03",
    "why": "'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "hjb.sel"
+   "file": "hjb.sel",
+   "artifacts": [
+    {
+     "key": "hjb.h",
+     "png": "artifact-0-hjb.h.png",
+     "text": "hjb.h  [solve hjb, NOT converged]: 161x161"
+    },
+    {
+     "key": "hjb.pc",
+     "png": "artifact-1-hjb.pc.png",
+     "text": "hjb.pc  [solve hjb, NOT converged]: 161x161"
+    },
+    {
+     "key": "hjb.qc",
+     "png": "artifact-2-hjb.qc.png",
+     "text": "hjb.qc  [solve hjb, NOT converged]: 161x161"
+    }
+   ]
   },
   {
    "name": "wiener",
@@ -337,7 +872,19 @@
    "kind": "surface",
    "evidence": "argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)",
    "why": "'h' is the selection's first unknown",
-   "file": "hedge.sel"
+   "file": "hedge.sel",
+   "artifacts": [
+    {
+     "key": "hedge.h",
+     "png": "artifact-0-hedge.h.png",
+     "text": "hedge.h  [solve hedge, NOT converged]: 161x161"
+    },
+    {
+     "key": "hedge.c",
+     "png": null,
+     "text": "hedge.c  [solve hedge, NOT converged] = 0.0795700668"
+    }
+   ]
   },
   {
    "name": "frontier",
@@ -347,7 +894,39 @@
    "evidence": "argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10",
    "why": "'w' is the only drawable value in the witness",
    "file": "frontier.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "port.w",
+     "png": "artifact-0-port.w.png",
+     "text": "port.w  [solve port]: 8 points"
+    },
+    {
+     "key": "data.N",
+     "png": null,
+     "text": "data.N  [data] = 8"
+    },
+    {
+     "key": "data.mu",
+     "png": "artifact-2-data.mu.png",
+     "text": "data.mu  [data]: 8 points"
+    },
+    {
+     "key": "data.S",
+     "png": "artifact-3-data.S.png",
+     "text": "data.S  [data]: 8x8"
+    },
+    {
+     "key": "data.rt",
+     "png": null,
+     "text": "data.rt  [data] = 0"
+    },
+    {
+     "key": "data.rf",
+     "png": null,
+     "text": "data.rf  [data] = 0.02"
+    }
+   ]
   },
   {
    "name": "kan",
@@ -356,7 +935,19 @@
    "kind": "none",
    "evidence": "argmin kan: objective 1.71974e-06 via lbfgs(8000), converged",
    "why": "nothing drawable in the witness",
-   "file": "kan.sel"
+   "file": "kan.sel",
+   "artifacts": [
+    {
+     "key": "kan.A",
+     "png": "artifact-0-kan.A.png",
+     "text": "kan.A  [solve kan]: MPR, 1x2x9"
+    },
+    {
+     "key": "kan.B",
+     "png": "artifact-1-kan.B.png",
+     "text": "kan.B  [solve kan]: MPR, 1x1x9"
+    }
+   ]
   },
   {
    "name": "diffusion",
@@ -366,7 +957,54 @@
    "evidence": "argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)",
    "why": "'lin0.W' is the selection's first unknown",
    "file": "ddpm.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "fit.lin0.W",
+     "png": "artifact-0-fit.lin0.W.png",
+     "text": "fit.lin0.W  [solve fit, NOT converged]: 128x72"
+    },
+    {
+     "key": "fit.lin0.b",
+     "png": "artifact-1-fit.lin0.b.png",
+     "text": "fit.lin0.b  [solve fit, NOT converged]: 128 points"
+    },
+    {
+     "key": "fit.res0.W2",
+     "png": "artifact-2-fit.res0.W2.png",
+     "text": "fit.res0.W2  [solve fit, NOT converged]: 128x128"
+    },
+    {
+     "key": "fit.res0.W1",
+     "png": "artifact-3-fit.res0.W1.png",
+     "text": "fit.res0.W1  [solve fit, NOT converged]: 128x128"
+    },
+    {
+     "key": "fit.res0.b1",
+     "png": "artifact-4-fit.res0.b1.png",
+     "text": "fit.res0.b1  [solve fit, NOT converged]: 128 points"
+    },
+    {
+     "key": "fit.res0.b2",
+     "png": "artifact-5-fit.res0.b2.png",
+     "text": "fit.res0.b2  [solve fit, NOT converged]: 128 points"
+    },
+    {
+     "key": "fit.res1.W2",
+     "png": "artifact-6-fit.res1.W2.png",
+     "text": "fit.res1.W2  [solve fit, NOT converged]: 128x128"
+    },
+    {
+     "key": "fit.res1.W1",
+     "png": "artifact-7-fit.res1.W1.png",
+     "text": "fit.res1.W1  [solve fit, NOT converged]: 128x128"
+    },
+    {
+     "key": "... 8 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "stories",
@@ -384,7 +1022,54 @@
    "kind": "heatmap",
    "evidence": "argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)",
    "why": "'modern0.Em' is the selection's first unknown",
-   "file": "modern.sel"
+   "file": "modern.sel",
+   "artifacts": [
+    {
+     "key": "fit.modern0.Em",
+     "png": "artifact-0-fit.modern0.Em.png",
+     "text": "fit.modern0.Em  [solve fit, NOT converged]: 4x16"
+    },
+    {
+     "key": "fit.modern0.Wo",
+     "png": "artifact-1-fit.modern0.Wo.png",
+     "text": "fit.modern0.Wo  [solve fit, NOT converged]: MPR, 2x2x16x8"
+    },
+    {
+     "key": "fit.modern0.Wqa",
+     "png": "artifact-2-fit.modern0.Wqa.png",
+     "text": "fit.modern0.Wqa  [solve fit, NOT converged]: MPR, 2x2x4x16"
+    },
+    {
+     "key": "fit.modern0.Wqb",
+     "png": "artifact-3-fit.modern0.Wqb.png",
+     "text": "fit.modern0.Wqb  [solve fit, NOT converged]: MPR, 2x2x4x16"
+    },
+    {
+     "key": "fit.modern0.Wka",
+     "png": "artifact-4-fit.modern0.Wka.png",
+     "text": "fit.modern0.Wka  [solve fit, NOT converged]: MPR, 2x4x16"
+    },
+    {
+     "key": "fit.modern0.Wkb",
+     "png": "artifact-5-fit.modern0.Wkb.png",
+     "text": "fit.modern0.Wkb  [solve fit, NOT converged]: MPR, 2x4x16"
+    },
+    {
+     "key": "fit.modern0.Wv",
+     "png": "artifact-6-fit.modern0.Wv.png",
+     "text": "fit.modern0.Wv  [solve fit, NOT converged]: MPR, 2x8x16"
+    },
+    {
+     "key": "fit.modern0.W2",
+     "png": "artifact-7-fit.modern0.W2.png",
+     "text": "fit.modern0.W2  [solve fit, NOT converged]: 16x32"
+    },
+    {
+     "key": "... 2 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "video",
@@ -394,7 +1079,44 @@
    "evidence": "argmin flow: objective 0.00388162 via lbfgs, converged",
    "why": "'u' is the selection's first unknown",
    "file": "video.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "flow.u",
+     "png": "artifact-0-flow.u.png",
+     "text": "flow.u  [solve flow]: 192x192"
+    },
+    {
+     "key": "flow.v",
+     "png": "artifact-1-flow.v.png",
+     "text": "flow.v  [solve flow]: 192x192"
+    },
+    {
+     "key": "data.Ix",
+     "png": "artifact-2-data.Ix.png",
+     "text": "data.Ix  [data]: 192x192"
+    },
+    {
+     "key": "data.Iy",
+     "png": "artifact-3-data.Iy.png",
+     "text": "data.Iy  [data]: 192x192"
+    },
+    {
+     "key": "data.It",
+     "png": "artifact-4-data.It.png",
+     "text": "data.It  [data]: 192x192"
+    },
+    {
+     "key": "data.n",
+     "png": null,
+     "text": "data.n  [data] = 192"
+    },
+    {
+     "key": "data.lam",
+     "png": null,
+     "text": "data.lam  [data] = 0.02"
+    }
+   ]
   },
   {
    "name": "circuit",
@@ -403,7 +1125,14 @@
    "kind": "line",
    "evidence": "argmin bridge: objective 0.0083802 via lbfgs >> newton, converged",
    "why": "'v' is the only drawable value in the witness",
-   "file": "bridge.sel"
+   "file": "bridge.sel",
+   "artifacts": [
+    {
+     "key": "bridge.v",
+     "png": "artifact-0-bridge.v.png",
+     "text": "bridge.v  [solve bridge]: 3 points"
+    }
+   ]
   },
   {
    "name": "tline",
@@ -412,7 +1141,14 @@
    "kind": "line",
    "evidence": "argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10",
    "why": "'f' is the only drawable value in the witness",
-   "file": "coax.sel"
+   "file": "coax.sel",
+   "artifacts": [
+    {
+     "key": "cw.f",
+     "png": "artifact-0-cw.f.png",
+     "text": "cw.f  [solve cw]: 601 points"
+    }
+   ]
   },
   {
    "name": "overdrive",
@@ -421,16 +1157,30 @@
    "kind": "line",
    "evidence": "argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08",
    "why": "'vout' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "overdrive.sel"
+   "file": "overdrive.sel",
+   "artifacts": [
+    {
+     "key": "overdrive.u",
+     "png": "artifact-0-overdrive.u.png",
+     "text": "overdrive.u  [solve overdrive]: 601 points"
+    }
+   ]
   },
   {
    "name": "schmitt",
    "status": "ok",
    "target": "plain",
    "kind": "line",
-   "evidence": "argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged",
+   "evidence": "argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged, equation RMS 7.7e-03 (NOT satisfied)",
    "why": "'h' is the only drawable value in the witness",
-   "file": "schmitt.sel"
+   "file": "schmitt.sel",
+   "artifacts": [
+    {
+     "key": "plain.h",
+     "png": "artifact-0-plain.h.png",
+     "text": "plain.h  [solve plain]: 601 points"
+    }
+   ]
   },
   {
    "name": "pll",
@@ -440,7 +1190,24 @@
    "evidence": "argmin tune: objective 0.0399526 via lbfgs, converged",
    "why": "the program defines its own picture",
    "file": "pll.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "tune.k",
+     "png": "artifact-0-tune.k.png",
+     "text": "tune.k  [solve tune]: 2 points"
+    },
+    {
+     "key": "data.nz",
+     "png": "artifact-1-data.nz.png",
+     "text": "data.nz  [data]: 401 points"
+    },
+    {
+     "key": "data.k0",
+     "png": "artifact-2-data.k0.png",
+     "text": "data.k0  [data]: 2 points"
+    }
+   ]
   },
   {
    "name": "lqr",
@@ -449,7 +1216,14 @@
    "kind": "picture",
    "evidence": "argmin lqr: objective 69.2179 via newton, converged",
    "why": "the program defines its own picture",
-   "file": "lqr.sel"
+   "file": "lqr.sel",
+   "artifacts": [
+    {
+     "key": "lqr.u",
+     "png": "artifact-0-lqr.u.png",
+     "text": "lqr.u  [solve lqr]: 40x1"
+    }
+   ]
   },
   {
    "name": "bec",
@@ -458,7 +1232,19 @@
    "kind": "picture",
    "evidence": "argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10",
    "why": "the program defines its own picture",
-   "file": "bec.sel"
+   "file": "bec.sel",
+   "artifacts": [
+    {
+     "key": "bec.u",
+     "png": "artifact-0-bec.u.png",
+     "text": "bec.u  [solve bec]: 161x161"
+    },
+    {
+     "key": "bec.v",
+     "png": "artifact-1-bec.v.png",
+     "text": "bec.v  [solve bec]: 161x161"
+    }
+   ]
   },
   {
    "name": "codec",
@@ -468,7 +1254,54 @@
    "evidence": "argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)",
    "why": "'enc0.W2' is the selection's first unknown",
    "file": "codec.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "elbo.enc0.W2",
+     "png": "artifact-0-elbo.enc0.W2.png",
+     "text": "elbo.enc0.W2  [solve elbo, NOT converged]: 32x96"
+    },
+    {
+     "key": "elbo.enc0.W1",
+     "png": "artifact-1-elbo.enc0.W1.png",
+     "text": "elbo.enc0.W1  [solve elbo, NOT converged]: 96x1024"
+    },
+    {
+     "key": "elbo.enc0.b1",
+     "png": "artifact-2-elbo.enc0.b1.png",
+     "text": "elbo.enc0.b1  [solve elbo, NOT converged]: 96 points"
+    },
+    {
+     "key": "elbo.enc0.b2",
+     "png": "artifact-3-elbo.enc0.b2.png",
+     "text": "elbo.enc0.b2  [solve elbo, NOT converged]: 32 points"
+    },
+    {
+     "key": "elbo.dec0.V2",
+     "png": "artifact-4-elbo.dec0.V2.png",
+     "text": "elbo.dec0.V2  [solve elbo, NOT converged]: 1024x96"
+    },
+    {
+     "key": "elbo.dec0.V1",
+     "png": "artifact-5-elbo.dec0.V1.png",
+     "text": "elbo.dec0.V1  [solve elbo, NOT converged]: 96x16"
+    },
+    {
+     "key": "elbo.dec0.c1",
+     "png": "artifact-6-elbo.dec0.c1.png",
+     "text": "elbo.dec0.c1  [solve elbo, NOT converged]: 96 points"
+    },
+    {
+     "key": "elbo.dec0.c2",
+     "png": "artifact-7-elbo.dec0.c2.png",
+     "text": "elbo.dec0.c2  [solve elbo, NOT converged]: 1024 points"
+    },
+    {
+     "key": "... 7 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "transformer",
@@ -477,7 +1310,54 @@
    "kind": "heatmap",
    "evidence": "argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)",
    "why": "'embed0.Em' is the selection's first unknown",
-   "file": "transformer.sel"
+   "file": "transformer.sel",
+   "artifacts": [
+    {
+     "key": "fit.embed0.Em",
+     "png": "artifact-0-fit.embed0.Em.png",
+     "text": "fit.embed0.Em  [solve fit, NOT converged]: 4x16"
+    },
+    {
+     "key": "fit.posenc0.P",
+     "png": "artifact-1-fit.posenc0.P.png",
+     "text": "fit.posenc0.P  [solve fit, NOT converged]: 12x16"
+    },
+    {
+     "key": "fit.attn0.Wq",
+     "png": "artifact-2-fit.attn0.Wq.png",
+     "text": "fit.attn0.Wq  [solve fit, NOT converged]: 8x16"
+    },
+    {
+     "key": "fit.attn0.Wk",
+     "png": "artifact-3-fit.attn0.Wk.png",
+     "text": "fit.attn0.Wk  [solve fit, NOT converged]: 8x16"
+    },
+    {
+     "key": "fit.attn0.Wv",
+     "png": "artifact-4-fit.attn0.Wv.png",
+     "text": "fit.attn0.Wv  [solve fit, NOT converged]: 16x16"
+    },
+    {
+     "key": "fit.ffn0.W2",
+     "png": "artifact-5-fit.ffn0.W2.png",
+     "text": "fit.ffn0.W2  [solve fit, NOT converged]: 16x32"
+    },
+    {
+     "key": "fit.ffn0.W1",
+     "png": "artifact-6-fit.ffn0.W1.png",
+     "text": "fit.ffn0.W1  [solve fit, NOT converged]: 32x16"
+    },
+    {
+     "key": "fit.ffn0.b1",
+     "png": "artifact-7-fit.ffn0.b1.png",
+     "text": "fit.ffn0.b1  [solve fit, NOT converged]: 32 points"
+    },
+    {
+     "key": "... 2 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "router",
@@ -486,7 +1366,54 @@
    "kind": "picture",
    "evidence": "argmin fit: objective 0.947191 via adam(0.01, 2000), no convergence verdict (fixed budget)",
    "why": "the program defines its own picture",
-   "file": "router.sel"
+   "file": "router.sel",
+   "artifacts": [
+    {
+     "key": "fit.embed0.Em",
+     "png": "artifact-0-fit.embed0.Em.png",
+     "text": "fit.embed0.Em  [solve fit, NOT converged]: 4x16"
+    },
+    {
+     "key": "fit.posenc0.P",
+     "png": "artifact-1-fit.posenc0.P.png",
+     "text": "fit.posenc0.P  [solve fit, NOT converged]: 24x16"
+    },
+    {
+     "key": "fit.route0.Wq",
+     "png": "artifact-2-fit.route0.Wq.png",
+     "text": "fit.route0.Wq  [solve fit, NOT converged]: 8x16"
+    },
+    {
+     "key": "fit.route0.Wk",
+     "png": "artifact-3-fit.route0.Wk.png",
+     "text": "fit.route0.Wk  [solve fit, NOT converged]: 8x16"
+    },
+    {
+     "key": "fit.route0.Wv",
+     "png": "artifact-4-fit.route0.Wv.png",
+     "text": "fit.route0.Wv  [solve fit, NOT converged]: 16x16"
+    },
+    {
+     "key": "fit.route0.log_tc",
+     "png": "artifact-5-fit.route0.log_tc.png",
+     "text": "fit.route0.log_tc  [solve fit, NOT converged]: 1 points"
+    },
+    {
+     "key": "fit.route0.Wqr",
+     "png": "artifact-6-fit.route0.Wqr.png",
+     "text": "fit.route0.Wqr  [solve fit, NOT converged]: 8x16"
+    },
+    {
+     "key": "fit.route0.Wkr",
+     "png": "artifact-7-fit.route0.Wkr.png",
+     "text": "fit.route0.Wkr  [solve fit, NOT converged]: 8x16"
+    },
+    {
+     "key": "... 29 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "slowrl",
@@ -496,7 +1423,54 @@
    "evidence": "argmin fit: objective 1.38671 via adam(0.01, 250), no convergence verdict (fixed budget)",
    "why": "'embed0.Em' is the selection's first unknown",
    "file": "slowrl.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "fit.embed0.Em",
+     "png": "artifact-0-fit.embed0.Em.png",
+     "text": "fit.embed0.Em  [solve fit, NOT converged]: 4x16"
+    },
+    {
+     "key": "fit.posenc0.P",
+     "png": "artifact-1-fit.posenc0.P.png",
+     "text": "fit.posenc0.P  [solve fit, NOT converged]: 24x16"
+    },
+    {
+     "key": "fit.mix0.Wq",
+     "png": "artifact-2-fit.mix0.Wq.png",
+     "text": "fit.mix0.Wq  [solve fit, NOT converged]: 8x16"
+    },
+    {
+     "key": "fit.mix0.Wk",
+     "png": "artifact-3-fit.mix0.Wk.png",
+     "text": "fit.mix0.Wk  [solve fit, NOT converged]: 8x16"
+    },
+    {
+     "key": "fit.mix0.Wv",
+     "png": "artifact-4-fit.mix0.Wv.png",
+     "text": "fit.mix0.Wv  [solve fit, NOT converged]: 16x16"
+    },
+    {
+     "key": "fit.ffn0.W2",
+     "png": "artifact-5-fit.ffn0.W2.png",
+     "text": "fit.ffn0.W2  [solve fit, NOT converged]: 16x32"
+    },
+    {
+     "key": "fit.ffn0.W1",
+     "png": "artifact-6-fit.ffn0.W1.png",
+     "text": "fit.ffn0.W1  [solve fit, NOT converged]: 32x16"
+    },
+    {
+     "key": "fit.ffn0.b1",
+     "png": "artifact-7-fit.ffn0.b1.png",
+     "text": "fit.ffn0.b1  [solve fit, NOT converged]: 32 points"
+    },
+    {
+     "key": "... 3 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "grpo",
@@ -516,7 +1490,54 @@
    "evidence": "argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)",
    "why": "'W' is the only drawable value in the witness",
    "file": "policy_gradient.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "oracle.W",
+     "png": "artifact-0-oracle.W.png",
+     "text": "oracle.W  [solve oracle, NOT converged]: 16x16"
+    },
+    {
+     "key": "data.zoo_r",
+     "png": "artifact-1-data.zoo_r.png",
+     "text": "data.zoo_r  [data]: 16x16"
+    },
+    {
+     "key": "data.zoo_W0",
+     "png": "artifact-2-data.zoo_W0.png",
+     "text": "data.zoo_W0  [data]: 16x16"
+    },
+    {
+     "key": "data.zoo_cs",
+     "png": "artifact-3-data.zoo_cs.png",
+     "text": "data.zoo_cs  [data]: 16 points"
+    },
+    {
+     "key": "data.zoo_C",
+     "png": null,
+     "text": "data.zoo_C  [data] = 16"
+    },
+    {
+     "key": "data.zoo_K",
+     "png": null,
+     "text": "data.zoo_K  [data] = 16"
+    },
+    {
+     "key": "data.zoo_pc",
+     "png": "artifact-6-data.zoo_pc.png",
+     "text": "data.zoo_pc  [data]: 4000 points"
+    },
+    {
+     "key": "data.zoo_pw",
+     "png": "artifact-7-data.zoo_pw.png",
+     "text": "data.zoo_pw  [data]: 4000 points"
+    },
+    {
+     "key": "... 1 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   },
   {
    "name": "hello",
@@ -525,7 +1546,14 @@
    "kind": "heatmap",
    "evidence": "argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)",
    "why": "'bigram0.Wt' is the only drawable value in the witness",
-   "file": "shakespeare.sel"
+   "file": "shakespeare.sel",
+   "artifacts": [
+    {
+     "key": "fit.bigram0.Wt",
+     "png": "artifact-0-fit.bigram0.Wt.png",
+     "text": "fit.bigram0.Wt  [solve fit, NOT converged]: 65x65"
+    }
+   ]
   },
   {
    "name": "optimizers",
@@ -534,7 +1562,14 @@
    "kind": "line",
    "evidence": "argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)",
    "why": "'p' is the only drawable value in the witness",
-   "file": "optimizers.sel"
+   "file": "optimizers.sel",
+   "artifacts": [
+    {
+     "key": "fit.p",
+     "png": "artifact-0-fit.p.png",
+     "text": "fit.p  [solve fit, NOT converged]: 2 points"
+    }
+   ]
   },
   {
    "name": "bilevel",
@@ -544,7 +1579,54 @@
    "evidence": "argmin tune: objective 149.748 via lbfgs, converged",
    "why": "'l' is the only drawable value in the witness",
    "file": "hypertune.sel",
-   "use": true
+   "use": true,
+   "artifacts": [
+    {
+     "key": "tune.l",
+     "png": null,
+     "text": "tune.l  [solve tune] = 111.2148344"
+    },
+    {
+     "key": "data.xobs",
+     "png": "artifact-1-data.xobs.png",
+     "text": "data.xobs  [data]: 41 points"
+    },
+    {
+     "key": "data.u",
+     "png": "artifact-2-data.u.png",
+     "text": "data.u  [data]: 40 points"
+    },
+    {
+     "key": "data.x0",
+     "png": null,
+     "text": "data.x0  [data] = 1"
+    },
+    {
+     "key": "data.Xtr",
+     "png": "artifact-4-data.Xtr.png",
+     "text": "data.Xtr  [data]: 24x5"
+    },
+    {
+     "key": "data.ytr",
+     "png": "artifact-5-data.ytr.png",
+     "text": "data.ytr  [data]: 24 points"
+    },
+    {
+     "key": "data.Xva",
+     "png": "artifact-6-data.Xva.png",
+     "text": "data.Xva  [data]: 60x5"
+    },
+    {
+     "key": "data.yva",
+     "png": "artifact-7-data.yva.png",
+     "text": "data.yva  [data]: 60 points"
+    },
+    {
+     "key": "... 4 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ]
   }
  ]
 }

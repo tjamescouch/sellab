@@ -1,0 +1,74 @@
+# bilevel
+
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/bilevel/README.md)
+
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bilevel/bilevel.png" width="440"> |
+
+*default chose `tune` -- 'l' is the only drawable value in the witness*  
+*argmin tune: objective 149.748 via lbfgs, converged*
+
+```math
+\min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2
+```
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+
+```sel
+:use bilevel
+-- A hyperparameter tuned through an inner solve.
+--
+-- The inner selection is ridge regression at penalty l; the outer selection
+-- picks l to minimise validation error, differentiating through the inner
+-- solution. The inner problem has a closed form,
+--
+--     w*(l) = (Xtr' Xtr + l I)^-1 Xtr' ytr,
+--
+-- so the whole pipeline can be cross-checked against plain linear algebra.
+
+-- math: \min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2
+
+R(l) = @[w: [d]] ||ytr - Xtr w||^2 + l ||w||^2
+R via newton
+
+tune = @[l >= 0] ||yva - Xva R(l)||^2
+tune via lbfgs
+```
+
+</details>
+
+## the artifact walk
+
+Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
+
+**`tune.l`** -- tune.l  [solve tune] = 111.2148344
+
+**`data.xobs`** -- data.xobs  [data]: 41 points
+
+<img src="artifact-1-data.xobs.png" width="560">
+
+**`data.u`** -- data.u  [data]: 40 points
+
+<img src="artifact-2-data.u.png" width="560">
+
+**`data.x0`** -- data.x0  [data] = 1
+
+**`data.Xtr`** -- data.Xtr  [data]: 24x5
+
+<img src="artifact-4-data.Xtr.png" width="560">
+
+**`data.ytr`** -- data.ytr  [data]: 24 points
+
+<img src="artifact-5-data.ytr.png" width="560">
+
+**`data.Xva`** -- data.Xva  [data]: 60x5
+
+<img src="artifact-6-data.Xva.png" width="560">
+
+**`data.yva`** -- data.yva  [data]: 60 points
+
+<img src="artifact-7-data.yva.png" width="560">
+
+**`... 4 more`** -- artifact walk truncated
+

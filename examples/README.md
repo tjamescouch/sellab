@@ -6,18 +6,16 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are paste-ready, no prompts to strip; a leading `:use` line binds the example's data through sellab's dataloader registry. Where the row draws, that paste is all it took.
 
+**The pictures live behind the click.** Each example's page (`files/<name>/`) holds the default picture next to the handcrafted one, and the session's **artifact walk**: every tensor the solve produced, rendered the way `:step` shows it -- solved functions on their own domains, matrices as heatmaps, volumes as a multiplanar reformat.
+
 57 of 59 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
-### vortex
+### [vortex](files/vortex/README.md)
 
-| sellab default | handcrafted ([vortex](https://github.com/tjamescouch/sel/blob/main/examples/vortex/README.md)) |
-|---|---|
-| <img src="images/vortex.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/vortex/vortex.png" width="420"> |
-
-*solved `viscous`; the program's own `picture` definition drew it*  
-*argmin viscous: objective 3.90993e-23 via newton, converged*
+*solved `viscous`; the program's own `picture` definition drew it* — [the pictures](files/vortex/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin viscous: objective 3.90993e-23 via newton, converged, equation RMS 6.3e-12*
 
 ```math
 \min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}
@@ -65,13 +63,9 @@ picture[i: 0..200] = ri + (1 - ri) v(ri)
 
 </details>
 
-### turing
+### [turing](files/turing/README.md)
 
-| sellab default | handcrafted ([turing](https://github.com/tjamescouch/sel/blob/main/examples/turing/README.md)) |
-|---|---|
-| <img src="images/turing.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/turing/turing.png" width="420"> |
-
-*solved `fit`; the program's own `picture` definition drew it*  
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/turing/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 1.12695e-20 via lbfgs, converged*
 
 ```math
@@ -119,13 +113,9 @@ picture = V[T]
 
 </details>
 
-### orbitals
+### [orbitals](files/orbitals/README.md)
 
-| sellab default | handcrafted ([orbitals](https://github.com/tjamescouch/sel/blob/main/examples/orbitals/README.md)) |
-|---|---|
-| <img src="images/orbitals.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/orbitals/orbitals.png" width="420"> |
-
-*default chose `s1` -- 'us' is the only drawable value in the witness*  
+*default chose `s1` as a slice* — [the pictures](files/orbitals/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin s1: objective 1.50002 via newton, converged, violation 2.1e-13*
 
 ```math
@@ -183,13 +173,9 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20 start ud: gd3
 
 </details>
 
-### maxwell
+### [maxwell](files/maxwell/README.md)
 
-| sellab default | handcrafted ([maxwell](https://github.com/tjamescouch/sel/blob/main/examples/maxwell/README.md)) |
-|---|---|
-| <img src="images/maxwell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/maxwell/maxwell.png" width="420"> |
-
-*solved `em`; the program's own `picture` definition drew it*  
+*solved `em`; the program's own `picture` definition drew it* — [the pictures](files/maxwell/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
 
 ```math
@@ -268,13 +254,9 @@ picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 
 </details>
 
-### choreo
+### [choreo](files/choreo/README.md)
 
-| sellab default | handcrafted ([choreo](https://github.com/tjamescouch/sel/blob/main/examples/choreo/README.md)) |
-|---|---|
-| <img src="images/choreo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/choreo/choreo.png" width="420"> |
-
-*solved `orbit`; the program's own `picture` definition drew it*  
+*solved `orbit`; the program's own `picture` definition drew it* — [the pictures](files/choreo/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin orbit: objective 3.87898 via lbfgs, converged*
 
 ```math
@@ -337,13 +319,9 @@ picture[m: 0..M-1, c: 0..1] =
 
 </details>
 
-### soapfilm
+### [soapfilm](files/soapfilm/README.md)
 
-| sellab default | handcrafted ([soapfilm](https://github.com/tjamescouch/sel/blob/main/examples/soapfilm/README.md)) |
-|---|---|
-| <img src="images/soapfilm.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/soapfilm/soapfilm.png" width="420"> |
-
-*default chose `area` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `area` as a surface* — [the pictures](files/soapfilm/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin area: objective 1.16242 via lbfgs, converged*
 
 ```math
@@ -374,13 +352,9 @@ area via lbfgs disc v: cheb(14, 12)
 
 </details>
 
-### schrodinger
+### [schrodinger](files/schrodinger/README.md)
 
-| sellab default | handcrafted ([schrodinger](https://github.com/tjamescouch/sel/blob/main/examples/schrodinger/README.md)) |
-|---|---|
-| <img src="images/schrodinger.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schrodinger/schrodinger.png" width="420"> |
-
-*default chose `h0` -- 'u0' is the only drawable value in the witness*  
+*default chose `h0` as a line* — [the pictures](files/schrodinger/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin h0: objective 0.5 via newton, converged, violation 5.6e-15*
 
 ```math
@@ -453,13 +427,9 @@ w1 via newton disc v1: cheb(48) start v1: sw1
 
 </details>
 
-### hydrogen
+### [hydrogen](files/hydrogen/README.md)
 
-| sellab default | handcrafted ([hydrogen](https://github.com/tjamescouch/sel/blob/main/examples/hydrogen/README.md)) |
-|---|---|
-| <img src="images/hydrogen.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hydrogen/hydrogen.png" width="420"> |
-
-*default chose `h1s` -- 'w1' is the only drawable value in the witness*  
+*default chose `h1s` as a line* — [the pictures](files/hydrogen/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12*
 
 ```math
@@ -511,13 +481,9 @@ stark via newton disc g: cheb(56) quad 96
 
 </details>
 
-### aufbau
+### [aufbau](files/aufbau/README.md)
 
-| sellab default | handcrafted ([aufbau](https://github.com/tjamescouch/sel/blob/main/examples/aufbau/README.md)) |
-|---|---|
-| <img src="images/aufbau.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/aufbau/aufbau.png" width="420"> |
-
-*default chose `c1s` -- 'u1' is the only drawable value in the witness*  
+*default chose `c1s` as a line* — [the pictures](files/aufbau/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin c1s: objective -0.5 via newton, converged, violation 3.2e-13*
 
 ```math
@@ -671,13 +637,9 @@ z3d via newton disc x3: cheb(88) quad 150 start x3: y3d
 
 </details>
 
-### h2plus
+### [h2plus](files/h2plus/README.md)
 
-| sellab default | handcrafted ([h2plus](https://github.com/tjamescouch/sel/blob/main/examples/h2plus/README.md)) |
-|---|---|
-| <img src="images/h2plus.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/h2plus/h2plus.png" width="420"> |
-
-*default chose `bond` -- 'v' is the selection's first unknown*  
+*default chose `bond` as a surface* — [the pictures](files/h2plus/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin bond: objective -0.602635 via newton, converged, violation 3.1e-11*
 
 ```math
@@ -721,13 +683,9 @@ clamp via newton disc vc: cheb(14, 10) quad 40 start vc: one
 
 </details>
 
-### qbounce
+### [qbounce](files/qbounce/README.md)
 
-| sellab default | handcrafted ([qbounce](https://github.com/tjamescouch/sel/blob/main/examples/qbounce/README.md)) |
-|---|---|
-| <img src="images/qbounce.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/qbounce/qbounce.png" width="420"> |
-
-*default chose `n1` -- 'a1' is the only drawable value in the witness*  
+*default chose `n1` as a line* — [the pictures](files/qbounce/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin n1: objective 1.85576 via newton, converged, violation 1.3e-11*
 
 ```math
@@ -772,14 +730,10 @@ n3 via newton disc a3: cheb(48) quad 80 start a3: b3s
 
 </details>
 
-### bell
+### [bell](files/bell/README.md)
 
-| sellab default | handcrafted ([bell](https://github.com/tjamescouch/sel/blob/main/examples/bell/README.md)) |
-|---|---|
-| <img src="images/bell.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bell/bell.png" width="420"> |
-
-*default chose `m1` -- 'v1' is the only drawable value in the witness*  
-*argmin m1: objective 3.55726 via newton, converged, violation 5.5e-10*
+*default chose `m1` as a line* — [the pictures](files/bell/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin m1: objective 3.55726 via newton, converged, violation 8.7e-11*
 
 ```math
 \min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0
@@ -835,14 +789,10 @@ m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 
 </details>
 
-### blowup
+### [blowup](files/blowup/README.md)
 
-| sellab default | handcrafted ([blowup](https://github.com/tjamescouch/sel/blob/main/examples/blowup/README.md)) |
-|---|---|
-| <img src="images/blowup.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/blowup/blowup.png" width="420"> |
-
-*default chose `mode0` -- 'v' is the selection's first unknown*  
-*argmin mode0: objective 5.27714e-07 via newton, converged*
+*default chose `mode0` as a line* — [the pictures](files/blowup/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin mode0: objective 5.27714e-07 via newton, converged, equation RMS 4.2e-04*
 
 ```math
 \min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}
@@ -902,14 +852,10 @@ polish via newton disc vp: cheb(44) quad 60
 
 </details>
 
-### nls3d
+### [nls3d](files/nls3d/README.md)
 
-| sellab default | handcrafted ([nls3d](https://github.com/tjamescouch/sel/blob/main/examples/nls3d/README.md)) |
-|---|---|
-| <img src="images/nls3d.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nls3d/nls3d.png" width="420"> |
-
-*default chose `nls3d` -- 'f' is the selection's first unknown*  
-*argmin nls3d: objective 4.69278e-06 via newton, converged*
+*default chose `nls3d` as a line* — [the pictures](files/nls3d/README.md) (default, 2 artifact renders, and the handcrafted figure)  
+*argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04*
 
 ```math
 \min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw
@@ -969,13 +915,9 @@ nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A:
 
 </details>
 
-### stokes
+### [stokes](files/stokes/README.md)
 
-| sellab default | handcrafted ([stokes](https://github.com/tjamescouch/sel/blob/main/examples/stokes/README.md)) |
-|---|---|
-| <img src="images/stokes.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stokes/stokes.png" width="420"> |
-
-*default chose `stokes` -- 'u1' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `stokes` as a surface* — [the pictures](files/stokes/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14*
 
 ```math
@@ -1022,13 +964,9 @@ stokes via newton disc v: cheb(14, 12)
 
 </details>
 
-### trefoil
+### [trefoil](files/trefoil/README.md)
 
-| sellab default | handcrafted ([trefoil](https://github.com/tjamescouch/sel/blob/main/examples/trefoil/README.md)) |
-|---|---|
-| <img src="images/trefoil.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/trefoil/trefoil.png" width="420"> |
-
-*default chose `field` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `field` as a slice* — [the pictures](files/trefoil/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin field: objective -2.49118e-06 via newton, converged*
 
 ```math
@@ -1072,13 +1010,9 @@ field via newton disc w: cheb(12, 12, 12) quad 32
 
 </details>
 
-### pendulum
+### [pendulum](files/pendulum/README.md)
 
-| sellab default | handcrafted ([pendulum](https://github.com/tjamescouch/sel/blob/main/examples/pendulum/README.md)) |
-|---|---|
-| <img src="images/pendulum.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pendulum/pendulum.png" width="420"> |
-
-*default chose `swing` -- 'th' is the only drawable value in the witness*  
+*default chose `swing` as a line* — [the pictures](files/pendulum/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05*
 
 ```math
@@ -1112,13 +1046,9 @@ swing via lsq disc th: cheb(48)
 
 ## Imaging
 
-### ct
+### [ct](files/ct/README.md)
 
-| sellab default | handcrafted ([ct](https://github.com/tjamescouch/sel/blob/main/examples/ct/README.md)) |
-|---|---|
-| <img src="images/ct.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/ct/ct.png" width="420"> |
-
-*default chose `ridge` -- 'x' is the only drawable value in the witness*  
+*default chose `ridge` as a heatmap* — [the pictures](files/ct/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin ridge: objective 6.60092 via newton, converged*
 
 ```math
@@ -1166,19 +1096,13 @@ tvct  via lbfgs
 
 </details>
 
-### dicom
+### [dicom](files/dicom/README.md)
 
-| sellab default | handcrafted ([dicom](https://github.com/tjamescouch/sel/blob/main/examples/dicom/README.md)) |
-|---|---|
-| **no-sel-file** --  | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/dicom/dicom.png" width="420"> |
+**no-sel-file** --  ([the row](files/dicom/README.md))
 
-### xray
+### [xray](files/xray/README.md)
 
-| sellab default | handcrafted ([xray](https://github.com/tjamescouch/sel/blob/main/examples/xray/README.md)) |
-|---|---|
-| <img src="images/xray.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/xray/xray.png" width="420"> |
-
-*default chose `fit` -- 'p' is the selection's first unknown*  
+*default chose `fit` as a line* — [the pictures](files/xray/README.md) (default, 7 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 2.03041 via lbfgs >> lbfgs >> newton >> newton, converged, violation 6.8e-13*
 
 ```math
@@ -1234,13 +1158,9 @@ fit via lbfgs >> lbfgs >> newton >> newton start p: p0, b: 0.1
 
 </details>
 
-### denoise
+### [denoise](files/denoise/README.md)
 
-| sellab default | handcrafted ([denoise](https://github.com/tjamescouch/sel/blob/main/examples/denoise/README.md)) |
-|---|---|
-| <img src="images/denoise.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/denoise/denoise.png" width="420"> |
-
-*default chose `tikhonov` -- 'u' is the only drawable value in the witness*  
+*default chose `tikhonov` as a heatmap* — [the pictures](files/denoise/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin tikhonov: objective 57.4271 via lbfgs, converged*
 
 ```math
@@ -1327,13 +1247,9 @@ l1_tv     via lbfgs start u: y
 
 </details>
 
-### color
+### [color](files/color/README.md)
 
-| sellab default | handcrafted ([color](https://github.com/tjamescouch/sel/blob/main/examples/color/README.md)) |
-|---|---|
-| <img src="images/color.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/color/color.png" width="420"> |
-
-*default chose `upsample` -- 'R' is the only drawable value in the witness*  
+*default chose `upsample` as a line* — [the pictures](files/color/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10*
 
 ```math
@@ -1382,13 +1298,9 @@ upsample via newton disc R: cheb(24) quad 40
 
 ## Geometry and motion
 
-### schwarz
+### [schwarz](files/schwarz/README.md)
 
-| sellab default | handcrafted ([schwarz](https://github.com/tjamescouch/sel/blob/main/examples/schwarz/README.md)) |
-|---|---|
-| <img src="images/schwarz.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schwarz/schwarz.png" width="420"> |
-
-*default chose `schwarz` -- 'a' is the only drawable value in the witness*  
+*default chose `schwarz` as a line* — [the pictures](files/schwarz/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin schwarz: objective 3.5216 via lbfgs(200), converged*
 
 ```math
@@ -1446,13 +1358,9 @@ schwarz via lbfgs(200) start a: a0
 
 </details>
 
-### dualcontour
+### [dualcontour](files/dualcontour/README.md)
 
-| sellab default | handcrafted ([dualcontour](https://github.com/tjamescouch/sel/blob/main/examples/dualcontour/README.md)) |
-|---|---|
-| <img src="images/dualcontour.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/dualcontour/dualcontour.png" width="420"> |
-
-*default chose `surface` -- nothing drawable in the witness*  
+*default chose `surface` as a none* — [the pictures](files/dualcontour/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin surface: objective 14.0737 via lbfgs(300), converged*
 
 ```math
@@ -1500,13 +1408,9 @@ surface via lbfgs(300)
 
 </details>
 
-### transport
+### [transport](files/transport/README.md)
 
-| sellab default | handcrafted ([transport](https://github.com/tjamescouch/sel/blob/main/examples/transport/README.md)) |
-|---|---|
-| <img src="images/transport.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transport/transport.png" width="420"> |
-
-*default chose `plan` -- 'f' is the selection's first unknown*  
+*default chose `plan` as a line* — [the pictures](files/transport/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmax plan: objective 0.128304 via lbfgs, converged*
 
 ```math
@@ -1546,13 +1450,9 @@ ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
 
 </details>
 
-### elastica
+### [elastica](files/elastica/README.md)
 
-| sellab default | handcrafted ([elastica](https://github.com/tjamescouch/sel/blob/main/examples/elastica/README.md)) |
-|---|---|
-| <img src="images/elastica.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/elastica/elastica.png" width="420"> |
-
-*default chose `elastica` -- 'thp' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `elastica` as a line* — [the pictures](files/elastica/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17*
 
 ```math
@@ -1587,13 +1487,9 @@ elastica via newton disc th: cheb(20) quad 48
 
 </details>
 
-### catenoid
+### [catenoid](files/catenoid/README.md)
 
-| sellab default | handcrafted ([catenoid](https://github.com/tjamescouch/sel/blob/main/examples/catenoid/README.md)) |
-|---|---|
-| <img src="images/catenoid.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/catenoid/catenoid.png" width="420"> |
-
-*default chose `catenoid` -- 'r' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `catenoid` as a line* — [the pictures](files/catenoid/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin catenoid: objective 5.9918 via lbfgs(600) >> newton, converged*
 
 ```math
@@ -1633,13 +1529,9 @@ catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
 
 </details>
 
-### allencahn
+### [allencahn](files/allencahn/README.md)
 
-| sellab default | handcrafted ([allencahn](https://github.com/tjamescouch/sel/blob/main/examples/allencahn/README.md)) |
-|---|---|
-| <img src="images/allencahn.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/allencahn/allencahn.png" width="420"> |
-
-*default chose `ac` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `ac` as a surface* — [the pictures](files/allencahn/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*
 
 ```math
@@ -1687,13 +1579,9 @@ well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
 
 </details>
 
-### routes
+### [routes](files/routes/README.md)
 
-| sellab default | handcrafted ([routes](https://github.com/tjamescouch/sel/blob/main/examples/routes/README.md)) |
-|---|---|
-| <img src="images/routes.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/routes/routes.png" width="420"> |
-
-*default chose `north` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `north` as a line* — [the pictures](files/routes/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin north: objective 0.572109 via lbfgs(400) >> newton, converged*
 
 ```math
@@ -1748,13 +1636,9 @@ weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 
 </details>
 
-### geodesic
+### [geodesic](files/geodesic/README.md)
 
-| sellab default | handcrafted ([geodesic](https://github.com/tjamescouch/sel/blob/main/examples/geodesic/README.md)) |
-|---|---|
-| <img src="images/geodesic.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/geodesic/geodesic.png" width="420"> |
-
-*default chose `geo` -- 'p' is the only drawable value in the witness*  
+*default chose `geo` as a paths* — [the pictures](files/geodesic/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
 
 ```math
@@ -1806,13 +1690,9 @@ geo via lbfgs start p: p0
 
 </details>
 
-### paths
+### [paths](files/paths/README.md)
 
-| sellab default | handcrafted ([paths](https://github.com/tjamescouch/sel/blob/main/examples/paths/README.md)) |
-|---|---|
-| <img src="images/paths.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/paths/paths.png" width="420"> |
-
-*default chose `field` -- 'u' is the only drawable value in the witness*  
+*default chose `field` as a heatmap* — [the pictures](files/paths/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07*
 
 ```math
@@ -1877,13 +1757,9 @@ field via lbfgs
 
 </details>
 
-### tsp
+### [tsp](files/tsp/README.md)
 
-| sellab default | handcrafted ([tsp](https://github.com/tjamescouch/sel/blob/main/examples/tsp/README.md)) |
-|---|---|
-| <img src="images/tsp.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tsp/tsp.png" width="420"> |
-
-*default chose `net` -- 'y' is the only drawable value in the witness*  
+*default chose `net` as a paths* — [the pictures](files/tsp/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin net: objective -1.35332 via lbfgs, converged*
 
 ```math
@@ -1935,13 +1811,9 @@ net via lbfgs start y: y0
 
 </details>
 
-### curves
+### [curves](files/curves/README.md)
 
-| sellab default | handcrafted ([curves](https://github.com/tjamescouch/sel/blob/main/examples/curves/README.md)) |
-|---|---|
-| <img src="images/curves.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/curves/curves.png" width="420"> |
-
-*default chose `time` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `time` as a line* — [the pictures](files/curves/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin time: objective 0.530884 via newton, converged*
 
 ```math
@@ -1971,13 +1843,9 @@ time via newton disc v: cheb(12) quad 64
 
 </details>
 
-### nosecone
+### [nosecone](files/nosecone/README.md)
 
-| sellab default | handcrafted ([nosecone](https://github.com/tjamescouch/sel/blob/main/examples/nosecone/README.md)) |
-|---|---|
-| <img src="images/nosecone.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nosecone/nosecone.png" width="420"> |
-
-*default chose `cone` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `cone` as a line* — [the pictures](files/nosecone/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged*
 
 ```math
@@ -2019,13 +1887,9 @@ cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 
 </details>
 
-### swarm
+### [swarm](files/swarm/README.md)
 
-| sellab default | handcrafted ([swarm](https://github.com/tjamescouch/sel/blob/main/examples/swarm/README.md)) |
-|---|---|
-| <img src="images/swarm.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/swarm/swarm.png" width="420"> |
-
-*default chose `traj` -- 'p' is the only drawable value in the witness*  
+*default chose `traj` as a paths* — [the pictures](files/swarm/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08*
 
 ```math
@@ -2063,13 +1927,9 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
 
 ## Finance and stochastics
 
-### merton
+### [merton](files/merton/README.md)
 
-| sellab default | handcrafted ([merton](https://github.com/tjamescouch/sel/blob/main/examples/merton/README.md)) |
-|---|---|
-| <img src="images/merton.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/merton/merton.png" width="420"> |
-
-*default chose `hjb` -- 'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `hjb` as a surface* — [the pictures](files/merton/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03*
 
 ```math
@@ -2113,13 +1973,9 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 
 </details>
 
-### wiener
+### [wiener](files/wiener/README.md)
 
-| sellab default | handcrafted ([wiener](https://github.com/tjamescouch/sel/blob/main/examples/wiener/README.md)) |
-|---|---|
-| <img src="images/wiener.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/wiener/wiener.png" width="420"> |
-
-*default chose `hedge` -- 'h' is the selection's first unknown*  
+*default chose `hedge` as a surface* — [the pictures](files/wiener/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)*
 
 ```math
@@ -2161,13 +2017,9 @@ hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) sampl
 
 </details>
 
-### frontier
+### [frontier](files/frontier/README.md)
 
-| sellab default | handcrafted ([frontier](https://github.com/tjamescouch/sel/blob/main/examples/frontier/README.md)) |
-|---|---|
-| <img src="images/frontier.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/frontier/frontier.png" width="420"> |
-
-*default chose `port` -- 'w' is the only drawable value in the witness*  
+*default chose `port` as a line* — [the pictures](files/frontier/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
 
 ```math
@@ -2210,13 +2062,9 @@ sharpe via lbfgs
 
 ## Learning
 
-### kan
+### [kan](files/kan/README.md)
 
-| sellab default | handcrafted ([kan](https://github.com/tjamescouch/sel/blob/main/examples/kan/README.md)) |
-|---|---|
-| <img src="images/kan.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/kan/kan.png" width="420"> |
-
-*default chose `kan` -- nothing drawable in the witness*  
+*default chose `kan` as a none* — [the pictures](files/kan/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin kan: objective 1.71974e-06 via lbfgs(8000), converged*
 
 ```math
@@ -2253,13 +2101,9 @@ kan via lbfgs(8000) start A: A0, B: B0
 
 </details>
 
-### diffusion
+### [diffusion](files/diffusion/README.md)
 
-| sellab default | handcrafted ([diffusion](https://github.com/tjamescouch/sel/blob/main/examples/diffusion/README.md)) |
-|---|---|
-| <img src="images/diffusion.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/diffusion/diffusion.png" width="420"> |
-
-*default chose `fit` -- 'lin0.W' is the selection's first unknown*  
+*default chose `fit` as a heatmap* — [the pictures](files/diffusion/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)*
 
 ```math
@@ -2297,11 +2141,9 @@ fit via adam(0.003, 2000) batch 128
 
 </details>
 
-### stories
+### [stories](files/stories/README.md)
 
-| sellab default | handcrafted ([stories](https://github.com/tjamescouch/sel/blob/main/examples/stories/README.md)) |
-|---|---|
-| **needs-driver** -- no selection solves alone: unknown name 'Str' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stories/stories.png" width="420"> |
+**needs-driver** -- no selection solves alone: unknown name 'Str' ([the row](files/stories/README.md))
 
 ```math
 \min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
@@ -2356,13 +2198,9 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 </details>
 
-### modern
+### [modern](files/modern/README.md)
 
-| sellab default | handcrafted ([modern](https://github.com/tjamescouch/sel/blob/main/examples/modern/README.md)) |
-|---|---|
-| <img src="images/modern.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/modern/modern.png" width="420"> |
-
-*default chose `fit` -- 'modern0.Em' is the selection's first unknown*  
+*default chose `fit` as a heatmap* — [the pictures](files/modern/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
 ```math
@@ -2414,13 +2252,9 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 </details>
 
-### video
+### [video](files/video/README.md)
 
-| sellab default | handcrafted ([video](https://github.com/tjamescouch/sel/blob/main/examples/video/README.md)) |
-|---|---|
-| <img src="images/video.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/video/video.png" width="420"> |
-
-*default chose `flow` -- 'u' is the selection's first unknown*  
+*default chose `flow` as a heatmap* — [the pictures](files/video/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
 
 ```math
@@ -2454,13 +2288,9 @@ flow via lbfgs
 
 </details>
 
-### circuit
+### [circuit](files/circuit/README.md)
 
-| sellab default | handcrafted ([circuit](https://github.com/tjamescouch/sel/blob/main/examples/circuit/README.md)) |
-|---|---|
-| <img src="images/circuit.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/circuit/circuit.png" width="420"> |
-
-*default chose `bridge` -- 'v' is the only drawable value in the witness*  
+*default chose `bridge` as a line* — [the pictures](files/circuit/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
 
 ```math
@@ -2499,13 +2329,9 @@ bridge via lbfgs >> newton
 
 </details>
 
-### tline
+### [tline](files/tline/README.md)
 
-| sellab default | handcrafted ([tline](https://github.com/tjamescouch/sel/blob/main/examples/tline/README.md)) |
-|---|---|
-| <img src="images/tline.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/tline/tline.png" width="420"> |
-
-*default chose `cw` -- 'f' is the only drawable value in the witness*  
+*default chose `cw` as a line* — [the pictures](files/tline/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10*
 
 ```math
@@ -2544,13 +2370,9 @@ lw via lbfgs >> newton disc f: cheb(16) quad 48
 
 </details>
 
-### overdrive
+### [overdrive](files/overdrive/README.md)
 
-| sellab default | handcrafted ([overdrive](https://github.com/tjamescouch/sel/blob/main/examples/overdrive/README.md)) |
-|---|---|
-| <img src="images/overdrive.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/overdrive/overdrive.png" width="420"> |
-
-*default chose `overdrive` -- 'vout' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `overdrive` as a line* — [the pictures](files/overdrive/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08*
 
 ```math
@@ -2617,14 +2439,10 @@ overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 
 </details>
 
-### schmitt
+### [schmitt](files/schmitt/README.md)
 
-| sellab default | handcrafted ([schmitt](https://github.com/tjamescouch/sel/blob/main/examples/schmitt/README.md)) |
-|---|---|
-| <img src="images/schmitt.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/schmitt/schmitt.png" width="420"> |
-
-*default chose `plain` -- 'h' is the only drawable value in the witness*  
-*argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged*
+*default chose `plain` as a line* — [the pictures](files/schmitt/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged, equation RMS 7.7e-03 (NOT satisfied)*
 
 ```math
 \min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
@@ -2683,13 +2501,9 @@ schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 
 </details>
 
-### pll
+### [pll](files/pll/README.md)
 
-| sellab default | handcrafted ([pll](https://github.com/tjamescouch/sel/blob/main/examples/pll/README.md)) |
-|---|---|
-| <img src="images/pll.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/pll/pll.png" width="420"> |
-
-*solved `tune`; the program's own `picture` definition drew it*  
+*solved `tune`; the program's own `picture` definition drew it* — [the pictures](files/pll/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin tune: objective 0.0399526 via lbfgs, converged*
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -2721,13 +2535,9 @@ picture = e(k[0], k[1])
 
 </details>
 
-### lqr
+### [lqr](files/lqr/README.md)
 
-| sellab default | handcrafted ([lqr](https://github.com/tjamescouch/sel/blob/main/examples/lqr/README.md)) |
-|---|---|
-| <img src="images/lqr.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/lqr/lqr.png" width="420"> |
-
-*solved `lqr`; the program's own `picture` definition drew it*  
+*solved `lqr`; the program's own `picture` definition drew it* — [the pictures](files/lqr/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin lqr: objective 69.2179 via newton, converged*
 
 ```math
@@ -2780,13 +2590,9 @@ picture[0] = x0
 
 </details>
 
-### bec
+### [bec](files/bec/README.md)
 
-| sellab default | handcrafted ([bec](https://github.com/tjamescouch/sel/blob/main/examples/bec/README.md)) |
-|---|---|
-| <img src="images/bec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bec/bec.png" width="420"> |
-
-*solved `bec`; the program's own `picture` definition drew it*  
+*solved `bec`; the program's own `picture` definition drew it* — [the pictures](files/bec/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10*
 
 ```math
@@ -2850,13 +2656,9 @@ picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
 
 </details>
 
-### codec
+### [codec](files/codec/README.md)
 
-| sellab default | handcrafted ([codec](https://github.com/tjamescouch/sel/blob/main/examples/codec/README.md)) |
-|---|---|
-| <img src="images/codec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/codec/codec.png" width="420"> |
-
-*default chose `elbo` -- 'enc0.W2' is the selection's first unknown*  
+*default chose `elbo` as a heatmap* — [the pictures](files/codec/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
 
 ```math
@@ -2901,13 +2703,9 @@ elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
 
 </details>
 
-### transformer
+### [transformer](files/transformer/README.md)
 
-| sellab default | handcrafted ([transformer](https://github.com/tjamescouch/sel/blob/main/examples/transformer/README.md)) |
-|---|---|
-| <img src="images/transformer.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transformer/transformer.png" width="420"> |
-
-*default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
+*default chose `fit` as a heatmap* — [the pictures](files/transformer/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
 ```math
@@ -2963,13 +2761,9 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 </details>
 
-### router
+### [router](files/router/README.md)
 
-| sellab default | handcrafted ([router](https://github.com/tjamescouch/sel/blob/main/examples/router/README.md)) |
-|---|---|
-| <img src="images/router.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/router/router.png" width="420"> |
-
-*solved `fit`; the program's own `picture` definition drew it*  
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/router/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.947191 via adam(0.01, 2000), no convergence verdict (fixed budget)*
 
 ```math
@@ -3085,13 +2879,9 @@ picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 
 </details>
 
-### slowrl
+### [slowrl](files/slowrl/README.md)
 
-| sellab default | handcrafted ([slowrl](https://github.com/tjamescouch/sel/blob/main/examples/slowrl/README.md)) |
-|---|---|
-| <img src="images/slowrl.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/slowrl/slowrl.png" width="420"> |
-
-*default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
+*default chose `fit` as a heatmap* — [the pictures](files/slowrl/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 1.38671 via adam(0.01, 250), no convergence verdict (fixed budget)*
 
 ```math
@@ -3163,13 +2953,9 @@ ploss = E[(x, y) ~ Dte] posxent
 
 </details>
 
-### grpo
+### [grpo](files/grpo/README.md)
 
-| sellab default | handcrafted ([grpo](https://github.com/tjamescouch/sel/blob/main/examples/grpo/README.md)) |
-|---|---|
-| <img src="images/grpo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/grpo/grpo.png" width="420"> |
-
-*no selection to certify: the program's own `picture` definition, evaluated*  
+*no selection to certify: the program's own `picture` definition, evaluated* — [the pictures](files/grpo/README.md) (default, and the handcrafted figure)  
 *evaluated; a fixed-budget ladder gives no convergence verdict*
 
 ```math
@@ -3213,13 +2999,9 @@ picture[k: 0..40] = curve[k]
 
 </details>
 
-### zoo
+### [zoo](files/zoo/README.md)
 
-| sellab default | handcrafted ([zoo](https://github.com/tjamescouch/sel/blob/main/examples/zoo/README.md)) |
-|---|---|
-| <img src="images/zoo.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/zoo/zoo.png" width="420"> |
-
-*default chose `oracle` -- 'W' is the only drawable value in the witness*  
+*default chose `oracle` as a heatmap* — [the pictures](files/zoo/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)*
 
 ```math
@@ -3301,13 +3083,9 @@ oracle via adam(0.1, 120)
 
 </details>
 
-### hello
+### [hello](files/hello/README.md)
 
-| sellab default | handcrafted ([hello](https://github.com/tjamescouch/sel/blob/main/examples/hello/README.md)) |
-|---|---|
-| <img src="images/hello.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hello/hello.png" width="420"> |
-
-*default chose `fit` -- 'bigram0.Wt' is the only drawable value in the witness*  
+*default chose `fit` as a heatmap* — [the pictures](files/hello/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
 
 ```math
@@ -3341,13 +3119,9 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 
 ## Solvers and machinery
 
-### optimizers
+### [optimizers](files/optimizers/README.md)
 
-| sellab default | handcrafted ([optimizers](https://github.com/tjamescouch/sel/blob/main/examples/optimizers/README.md)) |
-|---|---|
-| <img src="images/optimizers.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/optimizers/optimizers.png" width="420"> |
-
-*default chose `fit` -- 'p' is the only drawable value in the witness*  
+*default chose `fit` as a line* — [the pictures](files/optimizers/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
 
 ```math
@@ -3397,13 +3171,9 @@ ms[0] = [0.0, 0.0]
 
 </details>
 
-### bilevel
+### [bilevel](files/bilevel/README.md)
 
-| sellab default | handcrafted ([bilevel](https://github.com/tjamescouch/sel/blob/main/examples/bilevel/README.md)) |
-|---|---|
-| <img src="images/bilevel.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bilevel/bilevel.png" width="420"> |
-
-*default chose `tune` -- 'l' is the only drawable value in the witness*  
+*default chose `tune` as a text* — [the pictures](files/bilevel/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmin tune: objective 149.748 via lbfgs, converged*
 
 ```math

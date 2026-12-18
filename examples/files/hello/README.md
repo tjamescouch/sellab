@@ -1,0 +1,48 @@
+# hello
+
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/hello/README.md)
+
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hello/hello.png" width="440"> |
+
+*default chose `fit` -- 'bigram0.Wt' is the only drawable value in the witness*  
+*argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
+
+```math
+\min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Hello, world: a next-character model of Shakespeare.
+-- The corpus downloads once (to ~/.cache/sel) and is cached.
+
+-- math: \min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)
+
+C     = corpus("tinyshakespeare")         -- 1.1M characters, 65 distinct
+V     = vocab(C)
+D     = windows(C, 1)                      -- (x, y): each character and the one after it
+Dtr   = train(D, 0.9)
+Dte   = test(D, 0.9)
+
+bigram(v) ? Wt[v, v] = \c. Wt[c]          -- logits for the next character, given this one
+model = bigram(V)
+
+fit   = @ E[(x, y) ~ Dtr] xent(model x, y)
+fit   via adam(0.05, 3000) batch 1024
+
+loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per character
+```
+
+</details>
+
+## the artifact walk
+
+Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
+
+**`fit.bigram0.Wt`** -- fit.bigram0.Wt  [solve fit, NOT converged]: 65x65
+
+<img src="artifact-0-fit.bigram0.Wt.png" width="560">
+

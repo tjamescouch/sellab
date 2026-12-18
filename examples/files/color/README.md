@@ -1,0 +1,63 @@
+# color
+
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/color/README.md)
+
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/color/color.png" width="440"> |
+
+*default chose `upsample` -- 'R' is the only drawable value in the witness*  
+*argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10*
+
+```math
+\min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Spectral upsampling. A renderer is handed a target color as three
+-- tristimulus integrals, and must choose a full reflectance spectrum
+-- R(t) that produces it -- underdetermined, since infinitely many
+-- metameric spectra match the same three numbers. The physically
+-- sensible pick is the smoothest curve that stays a real reflectance,
+-- between 0 (black) and 1 (perfect white), so the surface behaves
+-- under lights the artist never tested.
+--
+-- t spans the visible band, 400nm (t = 0) to 700nm (t = 1). The
+-- color-matching lobes are analytic stand-ins for the CIE curves.
+--
+-- Data: Xt, Yt, Zt, the target tristimulus integrals. The defaults
+-- are the coral target; run.py re-solves with each target's values.
+
+-- math: \min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1
+
+Xt = 0.18
+Yt = 0.11
+Zt = 0.04
+
+cmf_x(t) = 1.05 * exp(-((t - 0.68) / 0.13)^2) + 0.35 * exp(-((t - 0.16) / 0.08)^2)
+cmf_y(t) = 1.00 * exp(-((t - 0.50) / 0.14)^2)
+cmf_z(t) = 1.70 * exp(-((t - 0.18) / 0.10)^2)
+
+upsample = @[R: R -> R]
+  int[t: 0..1] R'(t)^2
+  st int[t: 0..1] cmf_x(t) * R(t) = Xt,
+     int[t: 0..1] cmf_y(t) * R(t) = Yt,
+     int[t: 0..1] cmf_z(t) * R(t) = Zt,
+     R(t) >= 0,
+     R(t) <= 1
+
+upsample via newton disc R: cheb(24) quad 40
+```
+
+</details>
+
+## the artifact walk
+
+Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
+
+**`upsample.R`** -- upsample.R  [solve upsample]: 601 points
+
+<img src="artifact-0-upsample.R.png" width="560">
+

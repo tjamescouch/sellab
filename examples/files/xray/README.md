@@ -1,0 +1,100 @@
+# xray
+
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/xray/README.md)
+
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/xray/xray.png" width="440"> |
+
+*default chose `fit` -- 'p' is the selection's first unknown*  
+*argmin fit: objective 2.03041 via lbfgs >> lbfgs >> newton >> newton, converged, violation 6.8e-13*
+
+```math
+\min_{p,\,b}\ \sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
+```
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+
+```sel
+:use xray
+-- Recover a 120 kVp X-ray tube spectrum from attenuation measurements:
+-- an energy-integrating detector read behind 13 aluminium and 10 copper
+-- thicknesses, 0.3% noise. The model is semi-empirical: the filtered
+-- Kramers continuum ramp and the tungsten K-line positions are given; a
+-- free non-negative profile p^2 reshapes the continuum (it has to find
+-- the anode self-filtration the ramp leaves out), b^2 scales the lines.
+--
+-- The point of the example is what the data does and does not pin down:
+-- the half-value layers and mean energy are identifiable, the K-line
+-- share is not -- see run.py, which solves at two smoothing weights lam
+-- and checks that both fit below the noise while disagreeing about the
+-- lines.
+
+-- math: \min_{p,\,b}\ \sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
+
+Ev : [K]
+kram : [K]
+lines : [K]
+KA : [MA, K]
+KC : [MC, K]
+mA : [MA]
+mC : [MC]
+sg : R
+lam : R
+
+-- second differences of the profile, for the smoothing term
+eq(a, c) = 1.0 * (abs(a - c) < 0.5)
+D2[i: 0..K-3, j: 0..K-1] = eq(j, i) - 2.0 * eq(j, i + 1) + eq(j, i + 2)
+
+-- the spectrum's scale is fixed by the constraint (the detector ratios
+-- cannot see it), chosen so the profile p sits at O(1)
+fit = @[p: [K], b: R]
+  (sum((pa / pa[0] - mA)^2) + sum((pc / pc[0] - mC)^2)) / sg^2
+    + lam * sum((D2 p)^2)
+  st +[k] Ev[k] * sp[k] = 2000.0
+  where sp = kram * p^2 + b^2 * lines,
+        pa = KA sp,
+        pc = KC sp
+
+p0[k: 0..K-1] = 1.0
+fit via lbfgs >> lbfgs >> newton >> newton start p: p0, b: 0.1
+```
+
+</details>
+
+## the artifact walk
+
+Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
+
+**`fit.p`** -- fit.p  [solve fit]: 109 points
+
+<img src="artifact-0-fit.p.png" width="560">
+
+**`fit.b`** -- fit.b  [solve fit] = 1.878720902
+
+**`data.Ev`** -- data.Ev  [data]: 109 points
+
+<img src="artifact-2-data.Ev.png" width="560">
+
+**`data.kram`** -- data.kram  [data]: 109 points
+
+<img src="artifact-3-data.kram.png" width="560">
+
+**`data.lines`** -- data.lines  [data]: 109 points
+
+<img src="artifact-4-data.lines.png" width="560">
+
+**`data.KA`** -- data.KA  [data]: 13x109
+
+<img src="artifact-5-data.KA.png" width="560">
+
+**`data.KC`** -- data.KC  [data]: 10x109
+
+<img src="artifact-6-data.KC.png" width="560">
+
+**`data.mA`** -- data.mA  [data]: 13 points
+
+<img src="artifact-7-data.mA.png" width="560">
+
+**`... 4 more`** -- artifact walk truncated
+

@@ -1,0 +1,83 @@
+# choreo
+
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/choreo/README.md)
+
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/choreo/choreo.png" width="440"> |
+
+*solved `orbit`; the program's own `picture` definition drew it*  
+*argmin orbit: objective 3.87898 via lbfgs, converged*
+
+```math
+\min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Choreographies: n equal bodies under gravity, every one chasing the
+-- next around a single closed curve, one n-th of a period apart. The
+-- whole problem is one selection over the curve's Fourier coefficients:
+-- minimise the action of the least-action principle, and the orbit --
+-- including the figure-eight of Chenciner and Montgomery -- comes out
+-- as a strict local minimum selected by the seed. Nothing here names
+-- an orbit; the shape is the answer the seed's valley holds.
+--
+-- The curve is x a cosine series, y a sine series. That symmetry
+-- (x even in time, y odd) quotients out rotation, translation and
+-- time-slide, and sharpens the minimum from flat to strict. It does
+-- not exclude the circle (which fits the same basis, with lower
+-- action): the Lissajous seed is what picks the eight's valley.
+--
+-- data: n (bodies), K (harmonics), M (time samples), soft (softening^2)
+
+-- math: \min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
+
+n    = 3                      -- three bodies
+K    = 8                      -- Fourier modes per axis; run.py ladders this up
+M    = 96                     -- time samples; laddered with K
+soft = 1e-12
+
+-- the Lissajous seed: one cosine on x, one double-frequency sine on y
+a0[k: 0..K-1] = select(k, 0, 1.2)
+b0[k: 0..K-1] = select(k - 1, 0, 0.55)
+
+t[m: 0..M-1] = 2 pi m / M
+
+-- action = kinetic + potential; gravity enters the action with +1/r.
+-- The n bodies share one speed profile, and each unordered pair appears
+-- once for each of the n time shifts, hence the n/2 factors.
+action(A, B) = (n / 2) * mean(dX^2 + dY^2)
+             + (n / 2) * (+[d: 1..n-1] mean(gap(d)^(-1/2)))
+  where dX[m: 0..M-1] = +[k: 0..K-1] -(k + 1) A[k] sin((k + 1) t[m])
+        dY[m: 0..M-1] = +[k: 0..K-1]  (k + 1) B[k] cos((k + 1) t[m])
+        cx(d)[m: 0..M-1] = +[k: 0..K-1] A[k] cos((k + 1) (t[m] + 2 pi d / n))
+        cy(d)[m: 0..M-1] = +[k: 0..K-1] B[k] sin((k + 1) (t[m] + 2 pi d / n))
+        gap(d)[m: 0..M-1] = (cx(0)[m] - cx(d)[m])^2
+                          + (cy(0)[m] - cy(d)[m])^2 + soft
+
+orbit = @[A: [K], B: [K]] action(A, B)
+
+orbit via lbfgs start A: a0, B: b0
+
+-- the picture: the orbit itself, the Fourier series sampled around once
+picture[m: 0..M-1, c: 0..1] =
+  select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M),
+            +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))
+```
+
+</details>
+
+## the artifact walk
+
+Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
+
+**`orbit.A`** -- orbit.A  [solve orbit]: 8 points
+
+<img src="artifact-0-orbit.A.png" width="560">
+
+**`orbit.B`** -- orbit.B  [solve orbit]: 8 points
+
+<img src="artifact-1-orbit.B.png" width="560">
+

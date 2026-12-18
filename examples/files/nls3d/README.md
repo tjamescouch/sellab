@@ -1,0 +1,85 @@
+# nls3d
+
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/nls3d/README.md)
+
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nls3d/nls3d.png" width="440"> |
+
+*default chose `nls3d` -- 'f' is the selection's first unknown*  
+*argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04*
+
+```math
+\min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- 3D Supercritical Cubic Nonlinear Schrodinger (i psi_t + lap psi + |psi|^2 psi = 0)
+-- Self-similar blow-up profile Q(y) = u(y) + i w(y) and unknown collapse rate b,
+-- solved jointly for BOTH the complex spatial profile and the two nonlinear
+-- eigenvalues (peak amplitude A and blow-up rate b) -- neither has a closed form:
+--
+--   Q'' + (2/y) Q' - Q + i b (Q + y Q') + |Q|^2 Q = 0
+--
+-- with Q'(0) = 0, Im Q(0) = 0, and outgoing radiation at y = L:
+--   L Q'(L) + (1 + i/b) Q(L) = 0.
+
+-- the ground branch's box and seed; run.py edits these per branch
+-- math: \min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw
+
+L  = 10.0
+A0 = 1.88
+b0 = 0.92
+d  = 1.0
+
+obj(f, g, A, b) =
+  (int[y: 0.05..L] (ru(y)^2 + rw(y)^2))
+  + 10.0 * ((L * up(L) + u(L) - w(L) / b)^2 + (L * wp(L) + w(L) + u(L) / b)^2)
+  -- the decay factor keeps u(0) = A but lets a branch start (f = 0) from a
+  -- decaying profile instead of a constant one: the first newton steps are
+  -- then tame on every platform, and the basin stops depending on the
+  -- machine's arithmetic. d is per-branch data, like the starts: 1 for the
+  -- low branches, 0 for the multi-oscillation branch whose basin needs the
+  -- flat start.
+  where u(y)  = A / (1 + d * y^2 / 4) + (y / L)^2 * f(y)
+        w(y)  = (y / L)^2 * g(y)
+        up(y) = '[y] u(y)
+        wp(y) = '[y] w(y)
+        upp(y)= '[y] up(y)
+        wpp(y)= '[y] wp(y)
+        r2(y) = u(y)^2 + w(y)^2
+        ru(y) = y * upp(y) + 2.0 * up(y) - y * (u(y) + b * (w(y) + y * wp(y)) - r2(y) * u(y))
+        rw(y) = y * wpp(y) + 2.0 * wp(y) - y * (w(y) - b * (u(y) + y * up(y)) - r2(y) * w(y))
+
+-- The low branches sit in basins newton reaches directly from their tuned
+-- starts. The multi-oscillation branch does not: from any nearby start,
+-- newton's early steps on this residual are platform-sensitive enough to
+-- fall into the ground state's basin on some machines. lbfgs first walks
+-- the residual down stably on every platform; newton then certifies.
+nls3d = @[f: R -> R, g: R -> R, A: R, b: R] obj(f, g, A, b)
+nls3d via newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: b0
+
+nls3d_far = @[f: R -> R, g: R -> R, A: R, b: R] obj(f, g, A, b)
+nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: b0
+```
+
+</details>
+
+## the artifact walk
+
+Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
+
+**`nls3d.f`** -- nls3d.f  [solve nls3d]: 601 points
+
+<img src="artifact-0-nls3d.f.png" width="560">
+
+**`nls3d.g`** -- nls3d.g  [solve nls3d]: 601 points
+
+<img src="artifact-1-nls3d.g.png" width="560">
+
+**`nls3d.A`** -- nls3d.A  [solve nls3d] = 1.885931693
+
+**`nls3d.b`** -- nls3d.b  [solve nls3d] = 0.91775806
+
