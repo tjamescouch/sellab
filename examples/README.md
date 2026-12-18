@@ -8,7 +8,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **The pictures live behind the click.** Each example's page (`files/<name>/`) holds the default picture next to the handcrafted one, and the session's **artifact walk**: every tensor the solve produced, rendered the way `:step` shows it -- solved functions on their own domains, matrices as heatmaps, volumes as a multiplanar reformat.
 
-57 of 59 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+57 of 59 examples draw a default picture today -- and the honest number inside that: **15 of the 57 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 42 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -429,7 +429,7 @@ w1 via newton disc v1: cheb(48) start v1: sw1
 
 ### [hydrogen](files/hydrogen/README.md)
 
-*default chose `h1s` as a line* — [the pictures](files/hydrogen/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `h1s`; the program's own `picture` definition drew it* — [the pictures](files/hydrogen/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12*
 
 ```math
@@ -477,13 +477,18 @@ dpf(g) = \r. '[r] pf(g)(r)
 stark = @[g: R -> R] (4.0 * pi / 3.0) * ((int[r: 0.0..Rm] (0.5 * dpf(g)(r)^2 + (r * (Rm - r) * g(r) / 4000.0)^2 - r^3 * ((Rm - r) * g(r) / 4000.0)^2 + 0.5 * pf(g)(r)^2))
         + (2.0 / sqrt(4.0 * pi)) * (int[r: 0.0..Rm] pf(g)(r) * r * rad(w1)(r)))
 stark via newton disc g: cheb(56) quad 96
+
+-- the picture: the ground state's radial probability density u(r)^2 --
+-- the physical curve, not the envelope-divided helper w1
+picture[i: 0..240] = rad(w1)(ri)^2
+  where ri = Rm * i / 240
 ```
 
 </details>
 
 ### [aufbau](files/aufbau/README.md)
 
-*default chose `c1s` as a line* — [the pictures](files/aufbau/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `c1s`; the program's own `picture` definition drew it* — [the pictures](files/aufbau/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin c1s: objective -0.5 via newton, converged, violation 3.2e-13*
 
 ```math
@@ -633,13 +638,18 @@ z3p via newton disc w3: cheb(88) quad 150 start w3: y3p
 z3d = @[x3: R -> R] int[r: 0.0..Rm] (0.5 * d2(x3)(r)^2 + 3.0 * q2(r) * x3(r)^2 - scr(r) * r * q2(r) * x3(r)^2)
   st int[r: 0.0..Rm] r2(x3)(r)^2 = 1
 z3d via newton disc x3: cheb(88) quad 150 start x3: y3d
+
+-- the picture: the 1s radial probability density u(r)^2, not the
+-- envelope-divided helper
+picture[i: 0..240] = (e0(ri) * u1(ri))^2
+  where ri = Rm * i / 240
 ```
 
 </details>
 
 ### [h2plus](files/h2plus/README.md)
 
-*default chose `bond` as a surface* — [the pictures](files/h2plus/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `bond`; the program's own `picture` definition drew it* — [the pictures](files/h2plus/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin bond: objective -0.602635 via newton, converged, violation 3.1e-11*
 
 ```math
@@ -679,13 +689,23 @@ bond via newton disc v: cheb(14, 10) quad 40 start v: one start Rb: 2.5
 clamp = @[vc: (R, R) -> R] U(vc, 0.9 + 0.26 * R0, R0)
   st int[x: 1.0..Xm, e: -1.0..1.0] (x^2 - e^2) * psi(vc, 0.9 + 0.26 * R0)(x, e)^2 = 1
 clamp via newton disc vc: cheb(14, 10) quad 40 start vc: one
+
+-- the picture: the electron density along the molecular axis -- two
+-- proton cusps and the bond between them, not the raw 2-D helper.
+-- On the axis, between the nuclei x = 1 and e runs with z; outside,
+-- e = +/-1 and x runs with z.
+picture[i: 0..240] = (exp(-(0.9 + 0.26 * Rb) * (xo - 1.0)) * v(xo, eo))^2
+  where zi = 0.0 - 4.0 + 8.0 * i / 240,
+        az = abs(zi),
+        xo = select(az > Rb / 2.0, 2.0 * az / Rb, 1.0),
+        eo = select(az > Rb / 2.0, select(zi >= 0.0, 1.0, 0.0 - 1.0), 2.0 * zi / Rb)
 ```
 
 </details>
 
 ### [qbounce](files/qbounce/README.md)
 
-*default chose `n1` as a line* — [the pictures](files/qbounce/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `n1`; the program's own `picture` definition drew it* — [the pictures](files/qbounce/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin n1: objective 1.85576 via newton, converged, violation 1.3e-11*
 
 ```math
@@ -726,6 +746,11 @@ n3 = @[a3: R -> R] int[z: 0.0..Zm] (0.5 * dbz(a3)(z)^2 + z * bz(a3)(z)^2)
      int[z: 0.0..Zm] bz(a3)(z) * bz(a1)(z) = 0,
      int[z: 0.0..Zm] bz(a3)(z) * bz(a2)(z) = 0
 n3 via newton disc a3: cheb(48) quad 80 start a3: b3s
+
+-- the picture: the ground state's density against height, micrometre-
+-- scale quantum mechanics -- not the raw helper a1
+picture[i: 0..240] = bz(a1)(zi)^2
+  where zi = Zm * i / 240
 ```
 
 </details>
@@ -791,7 +816,7 @@ m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 
 ### [blowup](files/blowup/README.md)
 
-*default chose `mode0` as a line* — [the pictures](files/blowup/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `mode0`; the program's own `picture` definition drew it* — [the pictures](files/blowup/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin mode0: objective 5.27714e-07 via newton, converged, equation RMS 4.2e-04*
 
 ```math
@@ -848,6 +873,10 @@ scan via newton disc vs: cheb(28) quad 40
 
 polish = @[vp: R -> R, lamp: R] res(vp, lamp)
 polish via newton disc vp: cheb(44) quad 60
+
+-- the picture: the blow-up profile F(y) itself, not the ansatz helper v
+picture[i: 0..240] = (1.0 - (yi / L)^2) * (A + yi^2 * v(yi))
+  where yi = L * i / 240
 ```
 
 </details>
@@ -1102,7 +1131,7 @@ tvct  via lbfgs
 
 ### [xray](files/xray/README.md)
 
-*default chose `fit` as a line* — [the pictures](files/xray/README.md) (default, 7 artifact renders, and the handcrafted figure)  
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/xray/README.md) (default, 7 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 2.03041 via lbfgs >> lbfgs >> newton >> newton, converged, violation 6.8e-13*
 
 ```math
@@ -1154,6 +1183,10 @@ fit = @[p: [K], b: R]
 
 p0[k: 0..K-1] = 1.0
 fit via lbfgs >> lbfgs >> newton >> newton start p: p0, b: 0.1
+
+-- the picture: the recovered spectrum itself, continuum plus K lines --
+-- not the profile helper p
+picture[k: 0..K-1] = kram[k] * p[k]^2 + b^2 * lines[k]
 ```
 
 </details>

@@ -16,7 +16,7 @@ def _is_witness(obj) -> bool:
     return hasattr(obj, "values") and hasattr(obj, "converged")
 
 
-def plot(target, subject=None, show=True, **domains):
+def plot(target, subject=None, show=True, cmap=None, **domains):
     """The one-liner. plot(w) draws the witness's picture; plot(w, "v")
     draws that subject; plot(w, "g(r) / r", r=(0.02, 1)) samples and
     draws any sel expression in the witness's scope (where-helpers
@@ -30,7 +30,7 @@ def plot(target, subject=None, show=True, **domains):
     else:
         raise TypeError("plot takes a witness, or a witness/program with "
                         "an expression and one domain, e.g. r=(0.02, 1)")
-    fig = draw(sp)
+    fig = draw(sp, cmap=cmap)
     if show:
         import matplotlib
         import matplotlib.pyplot as plt

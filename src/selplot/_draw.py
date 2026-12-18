@@ -4,14 +4,15 @@ from __future__ import annotations
 from ._spec import PlotSpec
 
 
-def draw(sp: PlotSpec, fig=None):
+def draw(sp: PlotSpec, fig=None, cmap=None):
     import matplotlib.pyplot as plt
 
     if sp.kind == "surface":
         fig = fig or plt.figure(figsize=(7, 5))
         ax = fig.add_subplot(111, projection="3d")
         X, Y = __import__("numpy").meshgrid(sp.x, sp.y)
-        ax.plot_surface(X, Y, sp.z, cmap="viridis", linewidth=0, antialiased=True)
+        ax.plot_surface(X, Y, sp.z, cmap=cmap or "viridis", linewidth=0,
+                        antialiased=True)
     else:
         fig = fig or plt.figure(figsize=(7, 4.5))
         ax = fig.add_subplot(111)
@@ -34,9 +35,11 @@ def draw(sp: PlotSpec, fig=None):
             ax.set_aspect("equal")
             ax.grid(True, alpha=0.3)
         elif sp.kind == "heatmap":
+            # index-drawn images keep square pixels (a round phantom
+            # draws round); domain extents keep auto, their units differ
             ext = sp.extras.get("extent")
-            im = ax.imshow(sp.z, aspect="auto" if ext is None else "equal",
-                           cmap="viridis", origin="lower", extent=ext)
+            im = ax.imshow(sp.z, aspect="equal" if ext is None else "auto",
+                           cmap=cmap or "viridis", origin="lower", extent=ext)
             fig.colorbar(im, ax=ax)
         elif sp.kind == "text":
             ax.axis("off")

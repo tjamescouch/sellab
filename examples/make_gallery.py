@@ -118,6 +118,7 @@ def sel_source(repo: pathlib.Path, name: str, fname: str | None) -> str:
 
 def build_md(rows: list[dict], repo: pathlib.Path) -> str:
     ok = sum(1 for r in rows if r["status"] == "ok")
+    pic = sum(1 for r in rows if r["status"] == "ok" and r.get("kind") == "picture")
     by = {r["name"]: r for r in rows}
     out = [
         "# What the defaults draw",
@@ -149,7 +150,13 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "solved functions on their own domains, matrices as heatmaps, "
         "volumes as a multiplanar reformat.",
         "",
-        f"{ok} of {len(rows)} examples draw a default picture today. "
+        f"{ok} of {len(rows)} examples draw a default picture today -- "
+        f"and the honest number inside that: **{pic} of the {ok} draw "
+        "the program's own `picture` definition**, the quantity the "
+        f"example's author plotted; the other {ok - pic} draw the "
+        "selection's first unknown, which can be an ansatz helper "
+        "rather than the answer. Closing that gap is the current work: "
+        "a `picture` definition in the .sel is the mechanism. "
         "Generated against the sel checkout named in "
         "`examples/manifest.json`; CI replays the quick subset and holds "
         "each row's status, target and picture kind to this file.",

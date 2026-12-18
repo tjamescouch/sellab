@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/blowup/blowup.png" width="440"> |
 
-*default chose `mode0` -- 'v' is the selection's first unknown*  
+*solved `mode0`; the program's own `picture` definition drew it*  
 *argmin mode0: objective 5.27714e-07 via newton, converged, equation RMS 4.2e-04*
 
 ```math
@@ -63,6 +63,10 @@ scan via newton disc vs: cheb(28) quad 40
 
 polish = @[vp: R -> R, lamp: R] res(vp, lamp)
 polish via newton disc vp: cheb(44) quad 60
+
+-- the picture: the blow-up profile F(y) itself, not the ansatz helper v
+picture[i: 0..240] = (1.0 - (yi / L)^2) * (A + yi^2 * v(yi))
+  where yi = L * i / 240
 ```
 
 </details>

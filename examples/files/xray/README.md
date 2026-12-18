@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/xray/xray.png" width="440"> |
 
-*default chose `fit` -- 'p' is the selection's first unknown*  
+*solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 2.03041 via lbfgs >> lbfgs >> newton >> newton, converged, violation 6.8e-13*
 
 ```math
@@ -58,6 +58,10 @@ fit = @[p: [K], b: R]
 
 p0[k: 0..K-1] = 1.0
 fit via lbfgs >> lbfgs >> newton >> newton start p: p0, b: 0.1
+
+-- the picture: the recovered spectrum itself, continuum plus K lines --
+-- not the profile helper p
+picture[k: 0..K-1] = kram[k] * p[k]^2 + b^2 * lines[k]
 ```
 
 </details>

@@ -23,14 +23,24 @@ import pathlib
 import sys
 
 REGISTRY: dict = {}
+DISPLAY: dict = {}        # per-loader display hints, e.g. {"cmap": "gray"}
 
 
-def register(name, fn=None):
-    """register("name", fn) or @register("name")."""
+def register(name, fn=None, *, display=None):
+    """register("name", fn) or @register("name"). An imaging dataset may
+    carry display hints -- register("ct", fn, display={"cmap": "gray"})
+    -- and :use applies them, so a CT slice comes up grey without being
+    asked."""
     if fn is None:
-        return lambda f: register(name, f)
+        return lambda f: register(name, f, display=display)
     REGISTRY[name] = fn
+    if display:
+        DISPLAY[name] = dict(display)
     return fn
+
+
+def display_hints(name) -> dict:
+    return dict(DISPLAY.get(name, {}))
 
 
 def names():
@@ -192,7 +202,7 @@ def _diffusion():
             "Dout": yeps.shape[1]}
 
 
-@register("ct")
+@register("ct", display={"cmap": "gray"})
 def _ct():
     return dict(_mod("ct").make_data())
 

@@ -551,3 +551,38 @@ def test_constructor_data_and_scalars_are_artifacts(capsys):
     r.feed(":step lam")                    # the scalar prints
     out = capsys.readouterr().out
     assert "= 2" in out
+
+
+def test_heatmap_defaults_square_pixels_and_cmap_plumbs():
+    import numpy as np
+    from selplot._draw import draw
+    from selplot._spec import PlotSpec
+    sp = PlotSpec(kind="heatmap", title="m", evidence="",
+                  x=np.arange(4), y=np.arange(3),
+                  z=np.zeros((3, 4)), xlabel="j", ylabel="i")
+    fig = draw(sp, cmap="gray")
+    ax = fig.axes[0]
+    # index-drawn pixels are square (the reviewer's round phantom drew
+    # as an oval), and the caller's colormap lands
+    assert ax.get_aspect() == 1.0
+    assert ax.images[0].get_cmap().name == "gray"
+
+
+def test_use_applies_a_loaders_display_hints(capsys):
+    from sellab import _data
+    _data.register("graytest", lambda: {"lam": 1.0},
+                   display={"cmap": "gray"})
+    try:
+        r = Repl()
+        r.feed(":use graytest")
+        out = capsys.readouterr().out
+        assert r.cmap == "gray"
+        assert "colormap: gray (the loader's choice)" in out
+        # an explicit user choice is never overridden
+        r2 = Repl()
+        r2.feed(":cmap magma")
+        r2.feed(":use graytest")
+        assert r2.cmap == "magma"
+    finally:
+        _data.REGISTRY.pop("graytest", None)
+        _data.DISPLAY.pop("graytest", None)

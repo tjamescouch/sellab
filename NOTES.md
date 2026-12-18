@@ -126,6 +126,24 @@ for demos; follow is the first feature aimed squarely at sellab as a
 research instrument. More of that axis: overlays of several follows,
 and a reference curve drawn into the follow plot itself.
 
+## score what is drawn, not that it drew (2026-12-18, gallery review)
+
+The gallery review's finding: "57 of 59 draw" flattered the chooser --
+in the three pages opened, the default drew the ansatz helper (blowup's
+v(y) wiggle, h2plus's basis surface), not the quantity the example is
+about. Three changes:
+
+- six sel examples (hydrogen, qbounce, aufbau, h2plus, blowup, xray)
+  gained `picture` definitions -- the program's own statement of the
+  quantity, the mechanism vortex already used. 15 of 57 rows now draw
+  the author's quantity; the top page reports that number next to the
+  flattering one, and closing the rest is ongoing.
+- selplot's heatmap aspect was backwards (auto for index-drawn, equal
+  for extents); now index-drawn pixels are square, extents stay auto.
+- dataloaders carry display hints: register("ct", fn,
+  display={"cmap": "gray"}) makes `:use ct` come up grey, unasked; an
+  explicit :cmap wins.
+
 ## imaging controls (2026-12-18, artifacts review on a real CT set)
 
 The first field report on the artifact walk (sinograms, a rank-4

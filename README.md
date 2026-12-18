@@ -106,6 +106,9 @@ the runtime per point and is about 100x slower.
   greys clip outside it, so two images become comparable instead of each
   autoscaling its differences away — and `:cmap gray` (or any
   colormap) restyles heatmaps; index-drawn images keep square pixels.
+  An imaging dataset can carry its own defaults: a loader registered
+  with `display={"cmap": "gray"}` makes `:use ct` come up grey without
+  being asked (an explicit `:cmap` of yours always wins).
 - Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - `:use <name>` binds a registered dataloader's dict -- the data an
   example's driver would have built. The built-in loaders cover sel's

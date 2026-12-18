@@ -133,7 +133,7 @@ class Repl:
                 # picture should not fail silently (sellab review)
                 self.say("picture failed:",
                          str(ex).splitlines()[0][:100], "-- default plot")
-        self.last_fig = selplot.plot(w, subject)
+        self.last_fig = selplot.plot(w, subject, cmap=self.cmap)
         self.last_error = None
         if w.converged is False:
             note = str(getattr(w, "note", "") or getattr(w, "reason", "") or "").strip()
@@ -203,6 +203,10 @@ class Repl:
                 msg = f"{arg}: bound {len(bound)} names ({', '.join(bound)})"
                 if starts:
                     msg += "; starts: " + ", ".join(starts)
+                hints = _data.display_hints(arg)
+                if hints.get("cmap") and self.cmap is None:
+                    self.cmap = hints["cmap"]
+                    msg += f"; colormap: {self.cmap} (the loader's choice)"
                 self.say(msg)
         elif cmd == "start":
             name, _, expr = arg.partition("=")
@@ -494,7 +498,8 @@ class Repl:
                 return
             from selplot._draw import draw
             from selplot._spec import expr_spec
-            self.last_fig = draw(expr_spec(self.s.program, expr.strip(), kw))
+            self.last_fig = draw(expr_spec(self.s.program, expr.strip(), kw),
+                                 cmap=self.cmap)
             self.last_error = None
             mentioned = set(re.findall(r"[A-Za-z_]\w*", expr))
             published = set(getattr(self.last_witness, "values", {}) or {})
@@ -546,7 +551,7 @@ class Repl:
             else:
                 self.say(f"{arg} = {val}")
                 return
-            self.last_fig = self._pop(draw(sp))
+            self.last_fig = self._pop(draw(sp, cmap=self.cmap))
             self.last_error = None
             mentioned = set(re.findall(r"[A-Za-z_]\w*", arg))
             # a name defined in the session pulls in what its definition

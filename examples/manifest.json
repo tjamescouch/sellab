@@ -1,5 +1,5 @@
 {
- "sel_commit": "e1a619f",
+ "sel_commit": "552a1c9",
  "rows": [
   {
    "name": "vortex",
@@ -173,9 +173,9 @@
    "name": "hydrogen",
    "status": "ok",
    "target": "h1s",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12",
-   "why": "'w1' is the only drawable value in the witness",
+   "why": "the program defines its own picture",
    "file": "hydrogen.sel",
    "artifacts": [
     {
@@ -189,9 +189,9 @@
    "name": "aufbau",
    "status": "ok",
    "target": "c1s",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin c1s: objective -0.5 via newton, converged, violation 3.2e-13",
-   "why": "'u1' is the only drawable value in the witness",
+   "why": "the program defines its own picture",
    "file": "aufbau.sel",
    "artifacts": [
     {
@@ -205,9 +205,9 @@
    "name": "h2plus",
    "status": "ok",
    "target": "bond",
-   "kind": "surface",
+   "kind": "picture",
    "evidence": "argmin bond: objective -0.602635 via newton, converged, violation 3.1e-11",
-   "why": "'v' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "h2plus.sel",
    "artifacts": [
     {
@@ -226,9 +226,9 @@
    "name": "qbounce",
    "status": "ok",
    "target": "n1",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin n1: objective 1.85576 via newton, converged, violation 1.3e-11",
-   "why": "'a1' is the only drawable value in the witness",
+   "why": "the program defines its own picture",
    "file": "qbounce.sel",
    "artifacts": [
     {
@@ -258,9 +258,9 @@
    "name": "blowup",
    "status": "ok",
    "target": "mode0",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin mode0: objective 5.27714e-07 via newton, converged, equation RMS 4.2e-04",
-   "why": "'v' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "blowup.sel",
    "artifacts": [
     {
@@ -423,9 +423,9 @@
    "name": "xray",
    "status": "ok",
    "target": "fit",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin fit: objective 2.03041 via lbfgs >> lbfgs >> newton >> newton, converged, violation 6.8e-13",
-   "why": "'p' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "xray.sel",
    "use": true,
    "artifacts": [

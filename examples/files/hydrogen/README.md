@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hydrogen/hydrogen.png" width="440"> |
 
-*default chose `h1s` -- 'w1' is the only drawable value in the witness*  
+*solved `h1s`; the program's own `picture` definition drew it*  
 *argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12*
 
 ```math
@@ -54,6 +54,11 @@ dpf(g) = \r. '[r] pf(g)(r)
 stark = @[g: R -> R] (4.0 * pi / 3.0) * ((int[r: 0.0..Rm] (0.5 * dpf(g)(r)^2 + (r * (Rm - r) * g(r) / 4000.0)^2 - r^3 * ((Rm - r) * g(r) / 4000.0)^2 + 0.5 * pf(g)(r)^2))
         + (2.0 / sqrt(4.0 * pi)) * (int[r: 0.0..Rm] pf(g)(r) * r * rad(w1)(r)))
 stark via newton disc g: cheb(56) quad 96
+
+-- the picture: the ground state's radial probability density u(r)^2 --
+-- the physical curve, not the envelope-divided helper w1
+picture[i: 0..240] = rad(w1)(ri)^2
+  where ri = Rm * i / 240
 ```
 
 </details>

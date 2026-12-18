@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/aufbau/aufbau.png" width="440"> |
 
-*default chose `c1s` -- 'u1' is the only drawable value in the witness*  
+*solved `c1s`; the program's own `picture` definition drew it*  
 *argmin c1s: objective -0.5 via newton, converged, violation 3.2e-13*
 
 ```math
@@ -156,6 +156,11 @@ z3p via newton disc w3: cheb(88) quad 150 start w3: y3p
 z3d = @[x3: R -> R] int[r: 0.0..Rm] (0.5 * d2(x3)(r)^2 + 3.0 * q2(r) * x3(r)^2 - scr(r) * r * q2(r) * x3(r)^2)
   st int[r: 0.0..Rm] r2(x3)(r)^2 = 1
 z3d via newton disc x3: cheb(88) quad 150 start x3: y3d
+
+-- the picture: the 1s radial probability density u(r)^2, not the
+-- envelope-divided helper
+picture[i: 0..240] = (e0(ri) * u1(ri))^2
+  where ri = Rm * i / 240
 ```
 
 </details>
