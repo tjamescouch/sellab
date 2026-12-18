@@ -17,7 +17,7 @@ jobs:
       # sel is not on PyPI; the gallery integration tests also want its
       # examples/ directory, so clone it rather than wheel-install it
       - run: git clone --depth 1 https://github.com/tjamescouch/sel ../sel
-      - run: pip install -e ".[dev]" && pip install -e ../sel
+      - run: pip install -e ../sel && pip install -e ".[dev]"
       - run: python -m pytest -q
         env:
           SEL_REPO: ../sel
