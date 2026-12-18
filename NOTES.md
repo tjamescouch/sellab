@@ -80,25 +80,11 @@ the picture is evaluated and the row says no verdict was available.
 The :plot eval branch (any array-valued sel expression draws) is what
 makes the convention one line of machinery.
 
-## Default pictures for plane paths and 3-variable functions
+## Per-example presentation is inline sel
 
-The kind-chooser gained two rules. An array shaped [M, 2] (M >= 3) is
-points in the plane and draws as the path through them with equal
-aspect -- a tsp tour, an lqr phase trajectory -- not as a 2-column
-heatmap. [K, T, 2] or [T, N, 2] draws as a fan of paths, the longer
-leading axis taken as time (geodesic's fan, swarm's trajectories). A
-function of three variables draws the heatmap of its mid-slice: the
-first two domains sampled, the third held at its midpoint (trefoil,
-orbitals, maxwell). Both are pinned in test_describe.py on live solves.
-
-## Per-example :plot directives (examples/plots.json)
-
-James's ruling for rows whose default picture falls short of the
-handcrafted one: the fence may end with extra paste lines -- a helper
-definition, then a :plot -- listed per example in examples/plots.json.
-run_one replays the WHOLE fence through the Repl (:use, program, solve,
-plot lines) and the row's image is what that session leaves on screen,
-so the page never shows a picture the paste cannot reproduce. :plot
-grew an expression branch for this: any sel expression that evaluates
-to an array draws directly (V[3500] a heatmap, an [M, 2] value the
-path through its points).
+(Superseded: examples/plots.json was removed in 92654d6; presentation
+lives in each program's `picture` definition -- see "The picture
+convention (inline sel)" above. The :plot expression branch it
+motivated stays: any sel expression that evaluates to an array draws
+directly, V[3500] a heatmap, an [M, 2] value the path through its
+points.)

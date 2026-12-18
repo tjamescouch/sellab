@@ -72,8 +72,11 @@ class Repl:
                     note = str(getattr(w, "note", "") or "").strip()
                     self.say("!! NOT CONVERGED --", note)
                 return
-            except Exception:
-                pass                       # fall back to the default
+            except Exception as ex:
+                # fall back to the default, but say why: a broken
+                # picture should not fail silently (sellab review)
+                self.say("picture failed:",
+                         str(ex).splitlines()[0][:100], "-- default plot")
         self.last_fig = selplot.plot(w, subject)
         self.last_error = None
         if w.converged is False:
@@ -264,9 +267,27 @@ class Repl:
                 self.say(f"{arg} = {val}")
                 return
             self.last_fig = self._pop(draw(sp))
-            if self.last_witness is not None:
-                # the value reads the program the witness solved: its
-                # picture carries that witness's evidence
+            self.last_error = None
+            mentioned = set(re.findall(r"[A-Za-z_]\w*", arg))
+            # a name defined in the session pulls in what its definition
+            # mentions, transitively: a program-defined picture built on
+            # the solution carries the verdict
+            from sellab._session import base_name
+            defs = {base_name(k): src for (kind, k), src
+                    in self.s.blocks.items() if kind == "def"}
+            seen: set = set()
+            while mentioned - seen:
+                for n in list(mentioned - seen):
+                    seen.add(n)
+                    if n in defs:
+                        mentioned |= set(re.findall(r"[A-Za-z_]\w*", defs[n]))
+            published = set(getattr(self.last_witness, "values", {}) or {})
+            if self.last_witness is not None \
+                    and mentioned & (published | {self.last_name}):
+                # the expression reads the last witness's values, so its
+                # picture carries that witness's evidence -- an unrelated
+                # [1, 2, 3] does not borrow a verdict (sellab review,
+                # 17 Dec 2026, same rule as the ;-domain branch above)
                 import textwrap
 
                 import selplot
@@ -483,10 +504,13 @@ class Repl:
         # escapes take no columns (GNU readline; libedit may show them,
         # so it gets the raw escapes, which it renders but miscounts
         # only while editing past the margin)
-        import readline as _rl
         esc = ("\x1b[34m", "\x1b[0m")
-        if "libedit" not in (getattr(_rl, "__doc__", "") or ""):
-            esc = ("\001\x1b[34m\002", "\001\x1b[0m\002")
+        try:
+            import readline as _rl
+            if "libedit" not in (getattr(_rl, "__doc__", "") or ""):
+                esc = ("\001\x1b[34m\002", "\001\x1b[0m\002")
+        except ImportError:               # stock Windows has no readline
+            pass
         blue = f"{esc[0]}sel{esc[1]}> "
         self.say("sellab (sel REPL) -- :help for commands")
         while True:

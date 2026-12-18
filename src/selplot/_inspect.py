@@ -60,7 +60,9 @@ class Evidence:
         if self.residuals:
             # the worst equation term carries the headline: a solve can
             # converge to the best COMPROMISE of an unsatisfiable equation
-            rms, scale, ok, _ = max(self.residuals, key=lambda e: e[0] / e[1])
+            rms, scale, ok, _ = max(self.residuals,
+                                    key=lambda e: e[0] / e[1] if e[1]
+                                    else float("inf"))
             r = (f", equation RMS {rms:.1e}"
                  + ("" if ok is None else "" if ok else " (NOT satisfied)"))
         return f"{self.kind} {self.label}: objective {self.objective:.6g} via {self.method}, {status}{v}{r}"

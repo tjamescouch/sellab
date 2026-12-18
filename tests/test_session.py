@@ -240,3 +240,12 @@ def test_a_start_reads_its_domain_through_a_helper():
         s.define(b)
     c = s.set_start("v", "0.1 * y")
     assert getattr(c, "shape", None) == (10,)   # projected on [0, L] cheb(10)
+
+
+def test_statement_splitting_survives_a_double_dash_in_a_string():
+    # sellab review (17 Dec 2026): the splitter cut lines at "--" even
+    # inside string literals, truncating csv("my--file.csv")
+    from sellab._session import _split_statements
+    chunks = _split_statements('a = 1.0\nf(x) = x + len("my--file.csv")\nb = 2.0')
+    assert len(chunks) == 3
+    assert 'csv")' in chunks[1]

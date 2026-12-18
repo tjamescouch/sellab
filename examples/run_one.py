@@ -5,8 +5,8 @@
 The whole row is a replayed REPL session: the example's .sel is fed to
 sellab's Repl line by line (the paste path, buffering and all), each
 target is referenced until one certifies, and the row's image is what
-that session leaves on screen -- the default picture, or the :plot
-lines examples/plots.json appends to the fence. A program that cannot
+that session leaves on screen -- the default picture, or the
+program's own `picture` definition. A program that cannot
 run bare is replayed again behind `:use <name>`. Failing honestly is
 part of the measurement: a row that fails HERE fails for a student
 pasting it too, which is exactly what the row must say.

@@ -370,3 +370,27 @@ def test_bare_data_lists_the_bound_symbols():
     r.flush()
     out = "\n".join(said)
     assert "omega" in out and "0.88" in out
+
+
+def test_an_unrelated_array_plot_does_not_borrow_the_last_verdict():
+    # sellab review (17 Dec 2026): :plot [1, 2, 3] after a failed solve
+    # stamped the failure's evidence and NOT CONVERGED onto the unrelated
+    # picture, and left last_error set so :save warned about a solve the
+    # picture never touched
+    import matplotlib
+    matplotlib.use("Agg")
+    r = Repl()
+    r.feed("bad = @[x: [3]] ||x - 1||^2")
+    r.feed("bad via sgd(0.9, 3)")        # a budgeted non-verdict solve
+    r.feed("bad")
+    r.feed(":plot [1.0, 2.0, 3.0]")
+    r.flush()
+    assert r.last_fig is not None
+    title = r.last_fig.axes[0].get_title()
+    assert "bad" not in title and "objective" not in title
+    assert r.last_error is None
+
+    # an expression that READS the solve still carries its evidence
+    r.feed(":plot x * 2")
+    r.flush()
+    assert "bad" in r.last_fig.axes[0].get_title()

@@ -4,8 +4,8 @@ sel itself rightly rejects two definitions of one name; the session keeps
 one block per name (redefining replaces, in the block's original position,
 so order-sensitive programs stay valid) and rebuilds the Program on every
 change -- rebuilding is sub-millisecond, solves are the cost. Witnesses
-are cached and all invalidated on any change (coarse but correct; a
-dependency graph can refine it later). A definition is free; referencing
+are cached; a change invalidates the witnesses that textually mention
+the changed name, transitively. A definition is free; referencing
 its name solves it.
 """
 from __future__ import annotations
@@ -35,14 +35,14 @@ def _split_statements(block: str) -> list[str]:
     with the statement above. A single statement comes back whole."""
     chunks, cur, depth = [], [], 0
     for line in block.split("\n"):
-        code0 = line.split("--", 1)[0]      # a comment-only line never
+        code0 = strip_comment(line)        # a comment-only line never
         starts = (code0 and not line[0].isspace() and depth == 0  # starts one
                   and code0.strip() and not re.match(r"where\b", line))
         if starts and cur:
             chunks.append("\n".join(cur))
             cur = []
         cur.append(line)
-        code = line.split("--", 1)[0]       # brackets in comments don't count
+        code = strip_comment(line)         # brackets in comments don't count
         for ch in code:
             if ch in "([{":
                 depth += 1
@@ -52,7 +52,7 @@ def _split_statements(block: str) -> list[str]:
         chunks.append("\n".join(cur))
     # drop chunks with no code (all blank, or all comments)
     return [c for c in chunks
-            if any(ln.split("--", 1)[0].strip() for ln in c.split("\n"))]
+            if any(strip_comment(ln).strip() for ln in c.split("\n"))]
 
 
 def stmt_key(block: str) -> tuple[str, str]:
@@ -388,7 +388,7 @@ class Session:
 
     def set_data(self, name: str, value):
         self.data[name] = value
-        self._invalidate()
+        self._invalidate(name)
 
     def use(self, name: str):
         """Bind a registered dataloader's dict: plain keys as data, keys
@@ -578,7 +578,10 @@ class Session:
                         self._user_starts[uname] = self._project_start(
                             uname, self._start_exprs[uname])
                     except Exception:
-                        pass
+                        # a start that no longer projects is dropped, not
+                        # silently left stale-shaped (sellab review)
+                        self._user_starts.pop(uname, None)
+                        self._start_exprs.pop(uname, None)
             start = {k: v for k, v in self._user_starts.items() if k in unknowns}
             if self.warm:
                 start = {**start, **(self._starts.get(name) or {})}
