@@ -4,6 +4,10 @@ A REPL for [sel](https://github.com/tjamescouch/sel) where the pictures
 show up with minimal effort: type a selection, type its name, see the
 matplotlib figure.
 
+**See it without installing anything: [the interactive gallery](https://tjamescouch.github.io/sellab/examples/viewer/)**
+— every example from sel's front page as live data in the browser, each
+opening on the quantity its tests check.
+
 Two packages, one repo:
 
 - **selplot** — the library. Inspects a solved witness, decides what the
