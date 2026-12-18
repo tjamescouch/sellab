@@ -1,5 +1,5 @@
 {
- "sel_commit": "82fb55f",
+ "sel_commit": "65eee31",
  "rows": [
   {
    "name": "vortex",
@@ -206,7 +206,7 @@
    "status": "ok",
    "target": "atom",
    "kind": "picture",
-   "evidence": "argmin atom: objective -2.90373 via lbfgs >> newton, converged, violation 2.0e-13",
+   "evidence": "argmin atom: objective -2.90372 via lbfgs >> newton, converged, violation 2.4e-10",
    "why": "the program defines its own picture",
    "file": "helium.sel",
    "artifacts": [
