@@ -475,3 +475,12 @@ def test_follow_marks_the_minimum(capsys):
     ax = r.last_fig.axes[0]
     texts = [t.get_text() for t in ax.texts]
     assert any(t.startswith("min:") and "a = 1" in t for t in texts), texts
+
+
+def test_converged_but_uncertified_is_said_aloud(capsys):
+    r = Repl()
+    feed_block(r, "fit = @[u: R -> R] int[x: 0.0..6.0] (u(x) - cos(9.0 * x))^2\n"
+                  "fit via newton disc u: cheb(6) quad 40")
+    r.feed("fit")
+    out = capsys.readouterr().out
+    assert "NOT certified" in out and "unresolved basis" in out

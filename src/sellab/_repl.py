@@ -132,6 +132,11 @@ class Repl:
             self.say("!! NOT CONVERGED --", note)
             if self.last_fig is not None:
                 self._stamp_unconverged(self.last_fig)
+        elif w.converged is True and getattr(w, "caveats", None):
+            # sel's note-backed verdict: converged passed, but a note says
+            # the number itself may be wrong -- say it where the picture is
+            self.say("!! converged but NOT certified --",
+                     "; ".join(w.caveats))
 
     # ------------------------------------------------------------- commands
     def command(self, line: str):
