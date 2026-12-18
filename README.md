@@ -154,6 +154,13 @@ the runtime per point and is about 100x slower.
 ## Try it
 
 ```sh
+pip install sellab                  # from PyPI, sel comes with it
+python -m sellab                    # or: sellab
+```
+
+or from a checkout:
+
+```sh
 python -m venv .venv
 .venv/bin/pip install -e '.[dev]' -e path/to/sel
 .venv/bin/python -m sellab          # or: .venv/bin/sellab
@@ -206,6 +213,6 @@ CI runs all of it against sel's main on every push.
 
 ```sh
 python -m venv .venv && .venv/bin/pip install -e '.[dev]'
-.venv/bin/pip install -e path/to/sel     # sel is not on PyPI yet
+.venv/bin/pip install -e path/to/sel     # the dev checkout wins over PyPI's sel
 .venv/bin/python -m pytest
 ```
