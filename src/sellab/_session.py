@@ -127,6 +127,8 @@ class Session:
         self.artifacts: dict[str, object] = {}         # name -> Artifact; one
         # ordered collection of every tensor the session has produced
         # (solved unknowns, bound data), for the REPL's :step / :rotate
+        for k, v in self.data.items():                 # data handed to the
+            self._record_data_artifact(k, v)           # constructor counts too
 
     # ------------------------------------------------------------- program
     @property
@@ -413,11 +415,20 @@ class Session:
     def set_data(self, name: str, value):
         self.data[name] = value
         self._invalidate(name)
+        self._record_data_artifact(name, value)
+
+    def _record_data_artifact(self, name, value):
+        # scalars join the walk too: they print when stepped to
         import numpy as np
-        if np.ndim(value) > 0:         # scalars are not worth stepping to
-            from ._image import Artifact
-            self.artifacts[f"data.{name}"] = Artifact(
-                f"data.{name}", np.asarray(value), origin="data")
+        from ._image import Artifact
+        try:
+            arr = np.asarray(value)
+            if arr.dtype == object:
+                return
+        except Exception:
+            return
+        self.artifacts[f"data.{name}"] = Artifact(
+            f"data.{name}", arr, origin="data")
 
     def use(self, name: str):
         """Bind a registered dataloader's dict: plain keys as data, keys

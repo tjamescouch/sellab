@@ -40,6 +40,12 @@ sellab -- type sel, see the picture
                          volumes as a multiplanar reformat (CT-style)
   :rotate                re-slice the current artifact (transpose a
                          matrix, change a volume's through-plane axis)
+  :slice [i|+|-|off]     scroll through a volume's slices one at a time
+                         (off returns to the three-plane MPR)
+  :wl center width       imaging window (window/level): greys clip
+                         outside it, so two images compare; :wl off
+  :cmap name             heatmap colormap (gray for a CT slice,
+                         viridis is the default); :cmap default
   :defs                  list definitions
   :new                   fresh session (definitions, data, witnesses gone)
   :save [file.png]       save the last figure
@@ -66,6 +72,8 @@ class Repl:
         self._hold_fig = None
         self._hold_axis = None
         self._step_idx = -1             # cursor into the artifact walk
+        self.cmap = None                # :cmap -- heatmap colormap override
+        self.wl = None                  # :wl -- imaging window (center, width)
 
     def say(self, *a):
         print(*a)
@@ -73,7 +81,7 @@ class Repl:
     def _show_artifact(self, art, i, n):
         from ._image import image
         try:
-            fig, text = image(art)
+            fig, text = image(art, cmap=self.cmap, wl=self.wl)
         except Exception as ex:
             self.say(f"cannot image {art.name}: {self._err_text(ex)}")
             return
@@ -267,6 +275,65 @@ class Repl:
                 return
             art.rot = (art.rot + 1) % nd
             self._show_artifact(art, self._step_idx, len(arts))
+        elif cmd == "slice":
+            arts = list(self.s.artifacts.values())
+            if not arts or self._step_idx < 0:
+                self.say(":step to a volume first, then :slice scrolls it")
+                return
+            art = arts[self._step_idx % len(arts)]
+            if art.value.ndim < 3:
+                self.say(f"{art.name} is rank {art.value.ndim}; "
+                         ":slice scrolls volumes (rank 3 up)")
+                return
+            nz = art.rotated().shape[-3] if art.value.ndim > 3 else art.rotated().shape[0]
+            if arg == "off":
+                art.cut = None
+            elif arg in ("", "+"):
+                art.cut = (nz // 2 if art.cut is None else art.cut + 1)
+            elif arg == "-":
+                art.cut = (nz // 2 if art.cut is None else art.cut - 1)
+            else:
+                try:
+                    art.cut = int(arg)
+                except ValueError:
+                    self.say(":slice takes an index, +, -, or off")
+                    return
+            self._show_artifact(art, self._step_idx, len(arts))
+        elif cmd == "wl":
+            if arg == "off" or not arg:
+                self.wl = None
+                self.say("window off -- images autoscale again")
+                return
+            try:
+                c, w = (float(x) for x in arg.split())
+                if w <= 0:
+                    raise ValueError
+            except ValueError:
+                self.say(":wl center width (width > 0), or :wl off")
+                return
+            self.wl = (c, w)
+            self.say(f"window {c:g} \u00b1 {w / 2:g} -- images now share it")
+            if self._step_idx >= 0 and self.s.artifacts:
+                arts = list(self.s.artifacts.values())
+                self._show_artifact(arts[self._step_idx % len(arts)],
+                                    self._step_idx, len(arts))
+        elif cmd == "cmap":
+            if arg in ("", "default"):
+                self.cmap = None
+                self.say("colormap: viridis (the default)")
+                return
+            import matplotlib.pyplot as plt
+            try:
+                plt.get_cmap(arg)
+            except ValueError:
+                self.say(f"no colormap '{arg}' (gray, bone, magma, ...)")
+                return
+            self.cmap = arg
+            self.say(f"colormap: {arg}")
+            if self._step_idx >= 0 and self.s.artifacts:
+                arts = list(self.s.artifacts.values())
+                self._show_artifact(arts[self._step_idx % len(arts)],
+                                    self._step_idx, len(arts))
         else:
             self.say(f"unknown command :{cmd} (:help lists them)")
 

@@ -342,9 +342,12 @@ def test_solves_and_data_join_the_artifact_collection():
     s.set_data("cube", np.zeros((3, 4, 5)))
     assert "data.cube" in s.artifacts
     assert s.artifacts["data.cube"].value.shape == (3, 4, 5)
-    # a scalar data bind is not worth stepping to
+    # a scalar data bind joins the walk too: it prints when stepped to
+    # (the artifacts review found the README promised this and the
+    # collection didn't deliver)
     s.set_data("omega", 0.5)
-    assert "data.omega" not in s.artifacts
+    assert "data.omega" in s.artifacts
+    assert s.artifacts["data.omega"].value.ndim == 0
 
 
 def test_a_function_artifact_samples_itself_on_its_own_domain():

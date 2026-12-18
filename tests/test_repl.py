@@ -497,3 +497,57 @@ def test_follow_takes_log_spacing(capsys):
     ratios = np.diff(np.log(xs))
     assert np.allclose(ratios, ratios[0])          # geometric steps
     assert r.last_fig.axes[0].get_xscale() == "log"
+
+
+def test_slice_scrolls_a_volume_and_off_returns_to_mpr(capsys):
+    import numpy as np
+    r = Repl()
+    r.s.set_data("cube", np.arange(60.0).reshape(3, 4, 5))
+    r.feed(":step cube")
+    capsys.readouterr()
+    r.feed(":slice")                       # from MPR to the central slice
+    out = capsys.readouterr().out
+    assert "slice 1/2 of 3x4x5" in out
+    r.feed(":slice +")
+    out = capsys.readouterr().out
+    assert "slice 2/2" in out
+    r.feed(":slice +")                     # clamps at the end, no wrap
+    out = capsys.readouterr().out
+    assert "slice 2/2" in out
+    r.feed(":slice off")
+    out = capsys.readouterr().out
+    assert "MPR, 3x4x5" in out
+
+
+def test_wl_and_cmap_shape_the_image(capsys):
+    import numpy as np
+    r = Repl()
+    r.s.set_data("img", np.linspace(0.0, 1.0, 36).reshape(6, 6))
+    r.feed(":cmap gray")
+    r.feed(":wl 0.2 0.1")
+    r.feed(":step img")
+    capsys.readouterr()
+    im = r.last_fig.axes[0].images[0]
+    assert im.get_cmap().name == "gray"
+    assert im.get_clim() == (0.15000000000000002, 0.25) or \
+        tuple(round(c, 6) for c in im.get_clim()) == (0.15, 0.25)
+    # index-drawn images keep square pixels (reviewer: the round phantom
+    # drew as an oval)
+    assert r.last_fig.axes[0].get_aspect() == 1.0
+    r.feed(":wl off")
+    r.feed(":step img")
+    im = r.last_fig.axes[0].images[0]
+    assert tuple(round(c, 6) for c in im.get_clim()) == (0.0, 1.0)
+
+
+def test_constructor_data_and_scalars_are_artifacts(capsys):
+    import numpy as np
+    from sellab import Session
+    s = Session(data={"A": np.ones((3, 3)), "lam": 2.0})
+    assert "data.A" in s.artifacts and "data.lam" in s.artifacts
+    r = Repl()
+    r.s.set_data("lam", 2.0)
+    capsys.readouterr()
+    r.feed(":step lam")                    # the scalar prints
+    out = capsys.readouterr().out
+    assert "= 2" in out

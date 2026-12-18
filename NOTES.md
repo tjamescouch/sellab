@@ -126,6 +126,28 @@ for demos; follow is the first feature aimed squarely at sellab as a
 research instrument. More of that axis: overlays of several follows,
 and a reference curve drawn into the follow plot itself.
 
+## imaging controls (2026-12-18, artifacts review on a real CT set)
+
+The first field report on the artifact walk (sinograms, a rank-4
+scanner tensor, a 16-slice volume) said rank-dispatch and provenance
+work, and named what a radiologist's eye misses:
+
+- `:wl center width` — window/level. Autoscale hid a beam-hardening
+  band the reviewer only saw after windowing by hand; a shared window
+  is also the only honest way to compare two reconstructions.
+- `:cmap gray` — viridis is right for a matrix, wrong for a CT slice.
+- equal aspect for index-drawn images (the round phantom drew as an
+  oval); domain-extent images keep auto since their units differ.
+- `:slice [i|+|-|off]` — scroll a volume cut by cut; off returns to
+  the MPR.
+- bugs: `Session(data=...)` now registers artifacts (only `set_data`
+  did), and scalar data joins the walk as the README promised.
+
+Named next steps from the same review, not yet done: a side-by-side or
+difference view for two images (the beam-hardening pair wanted it;
+`:hold` only stacks curves), per-axis slice scrolling beyond the
+through-plane axis, oblique cuts.
+
 ## artifacts, :step/:rotate, :hold, sample (2026-12-18, research review round 2)
 
 The round-2 review's verdict: good session layer, "I still don't use the

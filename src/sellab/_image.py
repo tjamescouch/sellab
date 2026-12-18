@@ -33,6 +33,7 @@ class Artifact:
         self.raw = raw
         self.origin = origin          # "solve h1s", "data", ...
         self.rot = 0
+        self.cut = None               # rank>=3: through-plane slice index, None = MPR
         self._value = None            # sampled/cached array
         self._axes = None             # per-axis (label, lo, hi) when known
 
@@ -93,10 +94,18 @@ class Artifact:
         return np.transpose(v, np.roll(np.arange(v.ndim), -(self.rot % v.ndim)))
 
 
-def image(art: Artifact):
-    """Draw one artifact by rank: returns (fig_or_None, said_text)."""
+def image(art: Artifact, cmap=None, wl=None):
+    """Draw one artifact by rank: returns (fig_or_None, said_text).
+
+    cmap names the colormap for heatmaps and volumes (default viridis --
+    right for a matrix; a CT slice wants gray). wl = (center, width) is
+    an imaging window: greys clip outside [c - w/2, c + w/2], so two
+    images in the same window are comparable -- autoscale hides exactly
+    the differences a window shows."""
     import matplotlib.pyplot as plt
 
+    cmap = cmap or "viridis"
+    lohi = ((wl[0] - wl[1] / 2.0, wl[0] + wl[1] / 2.0) if wl else None)
     v = art.rotated()
     head = f"{art.name}  [{art.origin}]" if art.origin else art.name
     if v.ndim == 0:
@@ -120,12 +129,18 @@ def image(art: Artifact):
         if art.axes and len(art.axes) == 2 and art.rot % 2 == 0:
             (_, a0, b0), (_, a1, b1) = art.axes
             extent = (a1, b1, a0, b0)
-        im = ax.imshow(v, origin="lower", aspect="auto", cmap="viridis",
-                       extent=extent)
+        # index-drawn images keep square pixels (a round phantom draws
+        # round); domain extents keep auto (the axes' units may differ)
+        im = ax.imshow(v, origin="lower",
+                       aspect="auto" if extent else "equal", cmap=cmap,
+                       extent=extent,
+                       vmin=lohi[0] if lohi else None,
+                       vmax=lohi[1] if lohi else None)
         fig.colorbar(im, ax=ax, shrink=0.85)
         ax.set_title(f"{head}  ({v.shape[0]}x{v.shape[1]}"
-                     + (", transposed" if art.rot % 2 else "") + ")",
-                     fontsize=10)
+                     + (", transposed" if art.rot % 2 else "")
+                     + (f", window {wl[0]:g}\u00b1{wl[1] / 2:g}" if wl else "")
+                     + ")", fontsize=10)
         fig.tight_layout()
         return fig, f"{head}: {v.shape[0]}x{v.shape[1]}"
     # rank 3 and up: multiplanar reformat of the LAST three axes at the
@@ -133,17 +148,30 @@ def image(art: Artifact):
     lead = tuple(s // 2 for s in v.shape[:-3])
     vol = v[lead] if lead else v
     nz, ny, nx = vol.shape
+    lo, hi = lohi if lohi else (float(np.nanmin(vol)), float(np.nanmax(vol)))
+    shape_s = "x".join(str(s) for s in v.shape)
+    if art.cut is not None:
+        # scroll mode: one through-plane slice, moved by :slice
+        k = max(0, min(int(art.cut), nz - 1))
+        art.cut = k
+        fig, ax = plt.subplots(figsize=(6.6, 5.2), dpi=120)
+        im = ax.imshow(vol[k], origin="lower", aspect="equal", cmap=cmap,
+                       vmin=lo, vmax=hi)
+        fig.colorbar(im, ax=ax, shrink=0.85)
+        fig.suptitle(f"{head}  slice {k}/{nz - 1} of {shape_s}"
+                     "  (:slice moves, :slice off for the MPR)", fontsize=10)
+        fig.tight_layout()
+        return fig, f"{head}: slice {k}/{nz - 1} of {shape_s}"
     cuts = [(vol[nz // 2, :, :], f"axis 0 = {nz // 2}"),
             (vol[:, ny // 2, :], f"axis 1 = {ny // 2}"),
             (vol[:, :, nx // 2], f"axis 2 = {nx // 2}")]
     fig, axs = plt.subplots(1, 3, figsize=(11.4, 4.0), dpi=120)
-    lo, hi = float(np.nanmin(vol)), float(np.nanmax(vol))
     for ax, (sl, lab) in zip(axs, cuts):
-        im = ax.imshow(sl, origin="lower", aspect="auto", cmap="viridis",
+        im = ax.imshow(sl, origin="lower", aspect="equal", cmap=cmap,
                        vmin=lo, vmax=hi)
         ax.set_title(lab, fontsize=9)
     fig.colorbar(im, ax=list(axs), shrink=0.8)
     extra = f" at leading index {lead}" if lead else ""
-    fig.suptitle(f"{head}  MPR of {'x'.join(str(s) for s in v.shape)}{extra}"
-                 "  (:rotate re-slices)", fontsize=10)
-    return fig, f"{head}: MPR, {'x'.join(str(s) for s in v.shape)}"
+    fig.suptitle(f"{head}  MPR of {shape_s}{extra}"
+                 "  (:rotate re-slices, :slice scrolls)", fontsize=10)
+    return fig, f"{head}: MPR, {shape_s}"

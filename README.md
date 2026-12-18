@@ -97,10 +97,16 @@ the runtime per point and is about 100x slower.
   `:artifacts` lists them, `:step [name]` images the next (or named)
   one — scalars print, vectors draw as lines, matrices as heatmaps,
   rank-3 tensors as a CT-style multiplanar reformat (three orthogonal
-  central slices) — and `:rotate` re-slices the current one. A solved
-  function samples itself on its own domain, so what you step through
-  is the graph, not the coefficients.
-- Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+  central slices) — and `:rotate` re-slices the current one, `:slice`
+  scrolls through a volume one cut at a time. A solved function samples
+  itself on its own domain, so what you step through is the graph, not
+  the coefficients. Data handed to `Session(data=...)` or `:data` is in
+  the walk too, scalars included.
+- **Imaging controls**: `:wl center width` sets a shared window/level —
+  greys clip outside it, so two images become comparable instead of each
+  autoscaling its differences away — and `:cmap gray` (or any
+  colormap) restyles heatmaps; index-drawn images keep square pixels.
+- Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - `:use <name>` binds a registered dataloader's dict -- the data an
   example's driver would have built. The built-in loaders cover sel's
   gallery (`:use` alone lists them; the file-backed ones want
