@@ -180,7 +180,7 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         out.append("")
         tex = math_for(repo, name, r.get("file"))
         if tex:
-            out.append("$$" + tex + "$$")
+            out.append("```math\n" + tex + "\n```")
             out.append("")
         src_txt = sel_source(repo, name, r.get("file"))
         if src_txt:

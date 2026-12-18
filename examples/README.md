@@ -19,7 +19,9 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 *solved `viscous`; the program's own `picture` definition drew it*  
 *argmin viscous: objective 3.90993e-23 via newton, converged*
 
-$$\min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}$$
+```math
+\min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -72,7 +74,9 @@ picture[i: 0..200] = ri + (1 - ri) v(ri)
 *solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 1.12695e-20 via lbfgs, converged*
 
-$$u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\ge0}\ \sum_{ij}\big(u^{f,k}-u\big)^2+\big(v^{f,k}-v\big)^2\ \ \text{at }t=T_0{+}W$$
+```math
+u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\ge0}\ \sum_{ij}\big(u^{f,k}-u\big)^2+\big(v^{f,k}-v\big)^2\ \ \text{at }t=T_0{+}W
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -124,7 +128,9 @@ picture = V[T]
 *default chose `s1` -- 'us' is the only drawable value in the witness*  
 *argmin s1: objective 1.50002 via newton, converged, violation 2.1e-13*
 
-$$\min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)$$
+```math
+\min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -186,7 +192,9 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20 start ud: gd3
 *solved `em`; the program's own `picture` definition drew it*  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
 
-$$\min_{A_\mu}\ \int_0^{T}  \int_{[0,1]^2}\Big[\big(\nabla \cdot E-\rho\big)^2+\big(\partial_tE-\nabla \times B+j\big)^2+\big(\partial_tB+\nabla \times E\big)^2\Big]\,dA\,dt$$
+```math
+\min_{A_\mu}\ \int_0^{T}  \int_{[0,1]^2}\Big[\big(\nabla \cdot E-\rho\big)^2+\big(\partial_tE-\nabla \times B+j\big)^2+\big(\partial_tB+\nabla \times E\big)^2\Big]\,dA\,dt
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -269,7 +277,9 @@ picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 *solved `orbit`; the program's own `picture` definition drew it*  
 *argmin orbit: objective 3.87898 via lbfgs, converged*
 
-$$\min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)$$
+```math
+\min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -336,7 +346,9 @@ picture[m: 0..M-1, c: 0..1] =
 *default chose `area` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin area: objective 1.16242 via lbfgs, converged*
 
-$$\min_{v}\ \int_0^1\int_0^1 \sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)$$
+```math
+\min_{v}\ \int_0^1\int_0^1 \sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -371,7 +383,9 @@ area via lbfgs disc v: cheb(14, 12)
 *default chose `h0` -- 'u0' is the only drawable value in the witness*  
 *argmin h0: objective 0.5 via newton, converged, violation 5.6e-15*
 
-$$\min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1$$
+```math
+\min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -448,7 +462,9 @@ w1 via newton disc v1: cheb(48) start v1: sw1
 *default chose `m1` -- 'v1' is the only drawable value in the witness*  
 *argmin m1: objective 3.55726 via newton, converged, violation 5.5e-10*
 
-$$\min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0$$
+```math
+\min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -509,7 +525,9 @@ m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 *default chose `mode0` -- 'v' is the selection's first unknown*  
 *argmin mode0: objective 5.27714e-07 via newton, converged*
 
-$$\min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}$$
+```math
+\min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -562,7 +580,9 @@ mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
 *default chose `nls3d` -- 'f' is the selection's first unknown*  
 *argmin nls3d: objective 4.69278e-06 via newton, converged*
 
-$$\min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw$$
+```math
+\min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -627,7 +647,9 @@ nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A:
 *default chose `stokes` -- 'u1' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14*
 
-$$\min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0$$
+```math
+\min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -678,7 +700,9 @@ stokes via newton disc v: cheb(14, 12)
 *default chose `field` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin field: objective -2.49118e-06 via newton, converged*
 
-$$\min_{u}\ \int_{[0,1]^3}\Big(\tfrac12|\nabla u|^2-\rho\,u\Big),\quad u|_{\partial}=0,\qquad\rho=\tfrac1M\sum_k e^{-\|x-c_k\|^2/2s^2}\ \ \text{(}c_k\text{ on a trefoil knot)}$$
+```math
+\min_{u}\ \int_{[0,1]^3}\Big(\tfrac12|\nabla u|^2-\rho\,u\Big),\quad u|_{\partial}=0,\qquad\rho=\tfrac1M\sum_k e^{-\|x-c_k\|^2/2s^2}\ \ \text{(}c_k\text{ on a trefoil knot)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -726,7 +750,9 @@ field via newton disc w: cheb(12, 12, 12) quad 32
 *default chose `swing` -- 'th' is the only drawable value in the witness*  
 *argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05*
 
-$$\min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0$$
+```math
+\min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -764,7 +790,9 @@ swing via lsq disc th: cheb(48)
 *default chose `ridge` -- 'x' is the only drawable value in the witness*  
 *argmin ridge: objective 6.60092 via newton, converged*
 
-$$\min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0$$
+```math
+\min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -822,7 +850,9 @@ tvct  via lbfgs
 *default chose `tikhonov` -- 'u' is the only drawable value in the witness*  
 *argmin tikhonov: objective 57.4271 via lbfgs, converged*
 
-$$\min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|$$
+```math
+\min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -913,7 +943,9 @@ l1_tv     via lbfgs start u: y
 *default chose `upsample` -- 'R' is the only drawable value in the witness*  
 *argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10*
 
-$$\min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1$$
+```math
+\min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -966,7 +998,9 @@ upsample via newton disc R: cheb(24) quad 40
 *default chose `schwarz` -- 'a' is the only drawable value in the witness*  
 *argmin schwarz: objective 3.5216 via lbfgs(200), converged*
 
-$$\min_{a\in\mathbb{R}^5}\ \operatorname{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}$$
+```math
+\min_{a\in\mathbb{R}^5}\ \operatorname{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1028,7 +1062,9 @@ schwarz via lbfgs(200) start a: a0
 *default chose `surface` -- nothing drawable in the witness*  
 *argmin surface: objective 14.0737 via lbfgs(300), converged*
 
-$$\min_{v}\ \sum_{\text{cells}}\sum_{e\,\in\,\text{hit edges}}\big(\nabla f(p_e)\cdot(v_c - p_e)\big)^2 + 10^{-3}\lVert v\rVert^2$$
+```math
+\min_{v}\ \sum_{\text{cells}}\sum_{e\,\in\,\text{hit edges}}\big(\nabla f(p_e)\cdot(v_c - p_e)\big)^2 + 10^{-3}\lVert v\rVert^2
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1080,7 +1116,9 @@ surface via lbfgs(300)
 *default chose `plan` -- 'f' is the selection's first unknown*  
 *argmax plan: objective 0.128304 via lbfgs, converged*
 
-$$\max_{f,\,g}\ f^{ \top}a+g^{ \top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}$$
+```math
+\max_{f,\,g}\ f^{ \top}a+g^{ \top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -1124,7 +1162,9 @@ ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
 *default chose `elastica` -- 'thp' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17*
 
-$$\min_{\theta}\ \int_0^1\Big(\tfrac12\,\theta'(s)^2 + \lambda\cos\theta(s)\Big)\,ds\qquad \text{s.t.}\ \int_0^1 \sin\theta(s)\,ds = 0$$
+```math
+\min_{\theta}\ \int_0^1\Big(\tfrac12\,\theta'(s)^2 + \lambda\cos\theta(s)\Big)\,ds\qquad \text{s.t.}\ \int_0^1 \sin\theta(s)\,ds = 0
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1163,7 +1203,9 @@ elastica via newton disc th: cheb(20) quad 48
 *default chose `catenoid` -- 'r' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin catenoid: objective 5.9918 via lbfgs(600) >> newton, converged*
 
-$$\min_{v}\ \int_{-1}^{1} 2\pi\,r\,\sqrt{(H/2)^2 + r'^2}\,dt,\qquad r = e^{-\mathrm{softplus}(v)\,(1-t^2)}$$
+```math
+\min_{v}\ \int_{-1}^{1} 2\pi\,r\,\sqrt{(H/2)^2 + r'^2}\,dt,\qquad r = e^{-\mathrm{softplus}(v)\,(1-t^2)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1207,7 +1249,9 @@ catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
 *default chose `ac` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*
 
-$$\min_{v}\ \int_{-1}^{1}\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v$$
+```math
+\min_{v}\ \int_{-1}^{1}\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1259,7 +1303,9 @@ well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
 *default chose `north` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin north: objective 0.572109 via lbfgs(400) >> newton, converged*
 
-$$\min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)$$
+```math
+\min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1318,7 +1364,9 @@ weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 *default chose `geo` -- 'p' is the only drawable value in the witness*  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
 
-$$\min_{p}\ \sum_{k,t}v_{k,t}^{ \top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{ \top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}$$
+```math
+\min_{p}\ \sum_{k,t}v_{k,t}^{ \top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{ \top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1374,7 +1422,9 @@ geo via lbfgs start p: p0
 *default chose `field` -- 'u' is the only drawable value in the witness*  
 *argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07*
 
-$$V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c\ \ (j\sim i)$$
+```math
+V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c\ \ (j\sim i)
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -1443,7 +1493,9 @@ field via lbfgs
 *default chose `net` -- 'y' is the only drawable value in the witness*  
 *argmin net: objective -1.35332 via lbfgs, converged*
 
-$$\min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}$$
+```math
+\min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1499,7 +1551,9 @@ net via lbfgs start y: y0
 *default chose `time` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin time: objective 0.530884 via newton, converged*
 
-$$\min_{y}\ \int_0^1\sqrt{\frac{1+y'^2}{2\,g\,y}}\,dx\qquad\text{(the brachistochrone: fastest descent)}$$
+```math
+\min_{y}\ \int_0^1\sqrt{\frac{1+y'^2}{2\,g\,y}}\,dx\qquad\text{(the brachistochrone: fastest descent)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1533,7 +1587,9 @@ time via newton disc v: cheb(12) quad 64
 *default chose `cone` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged*
 
-$$\min_{y,\,r_0}\ r_0^2+\int_0^1\frac{2\,r(s)\,(1-r_0)}{1+\big(y'(s)/(1-r_0)\big)^2}\,ds,\qquad r(s)=r_0+(1-r_0)\,s\quad\text{(Newton's least-resistance nose)}$$
+```math
+\min_{y,\,r_0}\ r_0^2+\int_0^1\frac{2\,r(s)\,(1-r_0)}{1+\big(y'(s)/(1-r_0)\big)^2}\,ds,\qquad r(s)=r_0+(1-r_0)\,s\quad\text{(Newton's least-resistance nose)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1579,7 +1635,9 @@ cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 *default chose `traj` -- 'p' is the only drawable value in the witness*  
 *argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08*
 
-$$\min_{p}\ \tfrac1N\sum_{t,i}\Big(\|p_{t+1,i}-p_{t,i}\|^2+\lambda\,\|p_{t+1,i}-2p_{t,i}+p_{t-1,i}\|^2\Big)\ \ \text{s.t.}\ \ p_0=P_0,\ p_T=P_1,\ \|p_{t,i}-p_{t,j}\|^2\ge d_{\min}^2$$
+```math
+\min_{p}\ \tfrac1N\sum_{t,i}\Big(\|p_{t+1,i}-p_{t,i}\|^2+\lambda\,\|p_{t+1,i}-2p_{t,i}+p_{t-1,i}\|^2\Big)\ \ \text{s.t.}\ \ p_0=P_0,\ p_T=P_1,\ \|p_{t,i}-p_{t,j}\|^2\ge d_{\min}^2
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -1621,7 +1679,9 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
 *default chose `hjb` -- 'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03*
 
-$$\min_{h,p,q}\ \int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx$$
+```math
+\min_{h,p,q}\ \int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1669,7 +1729,9 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 *default chose `hedge` -- 'h' is the selection's first unknown*  
 *argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)*
 
-$$\min_{h,\,c}\ \mathbb E\Big[\big((S_T-K)^+-\,c-\textstyle\sum_t h(t,S_t)\,(S_{t+1}-S_t)\big)^2\Big],\qquad S_{t+1}=S_t\,(1+\sigma\sqrt{\Delta t}\,z_t)$$
+```math
+\min_{h,\,c}\ \mathbb E\Big[\big((S_T-K)^+-\,c-\textstyle\sum_t h(t,S_t)\,(S_{t+1}-S_t)\big)^2\Big],\qquad S_{t+1}=S_t\,(1+\sigma\sqrt{\Delta t}\,z_t)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1715,7 +1777,9 @@ hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) sampl
 *default chose `port` -- 'w' is the only drawable value in the witness*  
 *argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
 
-$$\min_{w}\ w^{ \top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{ \top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{ \top}\mu-r_f}{\sqrt{w^{ \top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1$$
+```math
+\min_{w}\ w^{ \top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{ \top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{ \top}\mu-r_f}{\sqrt{w^{ \top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -1762,7 +1826,9 @@ sharpe via lbfgs
 *default chose `kan` -- nothing drawable in the witness*  
 *argmin kan: objective 1.71974e-06 via lbfgs(8000), converged*
 
-$$\min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-9}\big(\lVert A\rVert^2+\lVert B\rVert^2\big),\qquad \mathrm{net} = \ell_B\circ\ell_A,\ \ \ell_C(x)_o = \textstyle\sum_{i,m} C_{oim}\,T_m(\tanh x_i)$$
+```math
+\min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-9}\big(\lVert A\rVert^2+\lVert B\rVert^2\big),\qquad \mathrm{net} = \ell_B\circ\ell_A,\ \ \ell_C(x)_o = \textstyle\sum_{i,m} C_{oim}\,T_m(\tanh x_i)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1803,7 +1869,9 @@ kan via lbfgs(8000) start A: A0, B: B0
 *default chose `fit` -- 'lin0.W' is the selection's first unknown*  
 *argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)*
 
-$$\min_{\theta}\ \mathbb E_{(x_t,\,t),\,\varepsilon}\ \tfrac{1}{D}\big\|\varepsilon_\theta(x_t,t)-\varepsilon\big\|^2$$
+```math
+\min_{\theta}\ \mathbb E_{(x_t,\,t),\,\varepsilon}\ \tfrac{1}{D}\big\|\varepsilon_\theta(x_t,t)-\varepsilon\big\|^2
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -1842,7 +1910,9 @@ fit via adam(0.003, 2000) batch 128
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'Str' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stories/stories.png" width="420"> |
 
-$$\min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M$$
+```math
+\min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
+```
 
 <details><summary>the program (needs its driver's data today)</summary>
 
@@ -1902,7 +1972,9 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *default chose `fit` -- 'modern0.Em' is the selection's first unknown*  
 *argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
-$$\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)$$
+```math
+\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1958,7 +2030,9 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *default chose `flow` -- 'u' is the selection's first unknown*  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
 
-$$\min_{u,v}\ \overline{\big(I_x\,u+I_y\,v-I_t\big)^2}+\lambda\,\Big(\overline{|\nabla u|^2}+\overline{|\nabla v|^2}\Big)\qquad\text{(Horn--Schunck optical flow)}$$
+```math
+\min_{u,v}\ \overline{\big(I_x\,u+I_y\,v-I_t\big)^2}+\lambda\,\Big(\overline{|\nabla u|^2}+\overline{|\nabla v|^2}\Big)\qquad\text{(Horn--Schunck optical flow)}
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -1996,7 +2070,9 @@ flow via lbfgs
 *default chose `bridge` -- 'v' is the only drawable value in the witness*  
 *argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
 
-$$\min_{v}\ \tfrac12\sum_e g_e\,(B^{\mathrm r}v+s^{\mathrm r})_e^2+\sum_d\Big(I_sV_T\big(e^{u_d/V_T}-1\big)-I_s\,u_d\Big),\qquad u=B^{\mathrm d}v+s^{\mathrm d}\quad\text{(the co-content; its stationarity is KCL)}$$
+```math
+\min_{v}\ \tfrac12\sum_e g_e\,(B^{\mathrm r}v+s^{\mathrm r})_e^2+\sum_d\Big(I_sV_T\big(e^{u_d/V_T}-1\big)-I_s\,u_d\Big),\qquad u=B^{\mathrm d}v+s^{\mathrm d}\quad\text{(the co-content; its stationarity is KCL)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -2039,7 +2115,9 @@ bridge via lbfgs >> newton
 *default chose `cw` -- 'f' is the only drawable value in the witness*  
 *argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10*
 
-$$\min_{f}\ \int_a^b\pi\,r\,f'(r)^2\,dr\quad\text{s.t.}\quad f(a)=1,\ f(b)=0\qquad\text{(the coax potential; }C\text{ and }L\text{ fall out of the minimum)}$$
+```math
+\min_{f}\ \int_a^b\pi\,r\,f'(r)^2\,dr\quad\text{s.t.}\quad f(a)=1,\ f(b)=0\qquad\text{(the coax potential; }C\text{ and }L\text{ fall out of the minimum)}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -2082,7 +2160,9 @@ lw via lbfgs >> newton disc f: cheb(16) quad 48
 *default chose `overdrive` -- 'vout' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08*
 
-$$\min_{u}\ \int_0^1\Big(\tfrac{v_{\mathrm{in}}-v_-}{R_{\mathrm{in}}}+\tfrac{v_{\mathrm{out}}-v_-}{R_f}+i_D(v_{\mathrm{out}}-v_-)+C_f\tfrac{d}{dt}(v_{\mathrm{out}}-v_-)\Big)^2dt\ \ \text{s.t.}\ u(0)=u(1),\qquad v_-=\tfrac{u}{A},\ v_{\mathrm{out}}=-V_{\mathrm{rail}}\tanh\tfrac{u}{V_{\mathrm{rail}}}$$
+```math
+\min_{u}\ \int_0^1\Big(\tfrac{v_{\mathrm{in}}-v_-}{R_{\mathrm{in}}}+\tfrac{v_{\mathrm{out}}-v_-}{R_f}+i_D(v_{\mathrm{out}}-v_-)+C_f\tfrac{d}{dt}(v_{\mathrm{out}}-v_-)\Big)^2dt\ \ \text{s.t.}\ u(0)=u(1),\qquad v_-=\tfrac{u}{A},\ v_{\mathrm{out}}=-V_{\mathrm{rail}}\tanh\tfrac{u}{V_{\mathrm{rail}}}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -2153,7 +2233,9 @@ overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 *default chose `plain` -- 'h' is the only drawable value in the witness*  
 *argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged*
 
-$$\min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)$$
+```math
+\min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -2255,7 +2337,9 @@ picture = e(k[0], k[1])
 *solved `lqr`; the program's own `picture` definition drew it*  
 *argmin lqr: objective 69.2179 via newton, converged*
 
-$$\min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{ \top}Q\,x_{t+1}+u_t^{ \top}R\,u_t\big)+x_H^{ \top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}$$
+```math
+\min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{ \top}Q\,x_{t+1}+u_t^{ \top}R\,u_t\big)+x_H^{ \top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -2312,7 +2396,9 @@ picture[0] = x0
 *solved `bec`; the program's own `picture` definition drew it*  
 *argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10*
 
-$$\min_{\psi=u+iv}\ \int_{[-6,6]^2}\Big(\tfrac12|\nabla\psi|^2+\tfrac12 r^2|\psi|^2+\tfrac{g}{2}|\psi|^4-\Omega\,\mathrm{Re}\,\psi^{*}L_z\psi\Big)\,dA\quad\text{s.t.}\quad\int|\psi|^2=1,\qquad L_z=-i(x\,\partial_y-y\,\partial_x)$$
+```math
+\min_{\psi=u+iv}\ \int_{[-6,6]^2}\Big(\tfrac12|\nabla\psi|^2+\tfrac12 r^2|\psi|^2+\tfrac{g}{2}|\psi|^4-\Omega\,\mathrm{Re}\,\psi^{*}L_z\psi\Big)\,dA\quad\text{s.t.}\quad\int|\psi|^2=1,\qquad L_z=-i(x\,\partial_y-y\,\partial_x)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -2380,7 +2466,9 @@ picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
 *default chose `elbo` -- 'enc0.W2' is the selection's first unknown*  
 *argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
 
-$$\min_{\theta,\phi}\ \mathbb E_{x,\,\varepsilon}\Big[\tfrac{1}{2\sigma^2}\big\|g_\theta(z)-x\big\|^2+\sum_i\mathrm{KL}\big(\mathcal N(\mu_i,\sigma_i)\,\big\|\,\mathcal N(0,1)\big)\Big],\qquad z=\mu_\phi(x)+\sigma_\phi(x)\,\varepsilon$$
+```math
+\min_{\theta,\phi}\ \mathbb E_{x,\,\varepsilon}\Big[\tfrac{1}{2\sigma^2}\big\|g_\theta(z)-x\big\|^2+\sum_i\mathrm{KL}\big(\mathcal N(\mu_i,\sigma_i)\,\big\|\,\mathcal N(0,1)\big)\Big],\qquad z=\mu_\phi(x)+\sigma_\phi(x)\,\varepsilon
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -2429,7 +2517,9 @@ elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
 *default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
 *argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
-$$\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)$$
+```math
+\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -2489,7 +2579,9 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *no selection to certify: the program's own `picture` definition, evaluated*  
 *evaluated; a fixed-budget ladder gives no convergence verdict*
 
-$$\theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}$$
+```math
+\theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -2537,7 +2629,9 @@ picture[k: 0..40] = curve[k]
 *default chose `oracle` -- 'W' is the only drawable value in the witness*  
 *argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)*
 
-$$\theta_k=\arg\max_{W}\ \mathbb E_c\,\mathrm{sur}(W,\theta_{k-1},c)-\beta\,\mathrm{KL}\big(\pi_W\,\|\,\pi_{W_0}\big),\qquad\mathrm{sur}\in\{\text{REINFORCE},\ \text{PPO-clip},\ \text{GRPO},\ \dots\}$$
+```math
+\theta_k=\arg\max_{W}\ \mathbb E_c\,\mathrm{sur}(W,\theta_{k-1},c)-\beta\,\mathrm{KL}\big(\pi_W\,\|\,\pi_{W_0}\big),\qquad\mathrm{sur}\in\{\text{REINFORCE},\ \text{PPO-clip},\ \text{GRPO},\ \dots\}
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -2623,7 +2717,9 @@ oracle via adam(0.1, 120)
 *default chose `fit` -- 'bigram0.Wt' is the only drawable value in the witness*  
 *argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
 
-$$\min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)$$
+```math
+\min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -2661,7 +2757,9 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 *default chose `fit` -- 'p' is the only drawable value in the witness*  
 *argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
 
-$$\min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)$$
+```math
+\min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
+```
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -2715,7 +2813,9 @@ ms[0] = [0.0, 0.0]
 *default chose `tune` -- 'l' is the only drawable value in the witness*  
 *argmin tune: objective 149.748 via lbfgs, converged*
 
-$$\min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2$$
+```math
+\min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2
+```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
