@@ -7,10 +7,10 @@
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/xray/xray.png" width="440"> |
 
 *solved `fit`; the program's own `picture` definition drew it*  
-*argmin fit: objective 0.0882788 via lbfgs >> lbfgs >> newton >> newton, converged, violation 1.9e-12*
+*argmin fit: objective 0.377008 via lbfgs >> lbfgs >> newton >> newton, converged, violation 4.0e-11*
 
 ```math
-\min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
+\min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
 ```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -19,7 +19,9 @@
 :use xray
 -- Recover a 120 kVp X-ray tube spectrum from attenuation measurements:
 -- an energy-integrating detector read behind 13 aluminium and 10 copper
--- thicknesses, 0.3% noise. The model is semi-empirical: the filtered
+-- thicknesses, 0.3% noise OF EACH READING -- so each residual is
+-- divided by its reading: thick filters transmit 1.5%, and an absolute
+-- weight would let their misfit hide (F92). The model is semi-empirical: the filtered
 -- Kramers continuum ramp and the tungsten K-line positions are given; a
 -- free non-negative profile p^2 reshapes the continuum (it has to find
 -- the anode self-filtration the ramp leaves out), b^2 scales the lines.
@@ -30,7 +32,7 @@
 -- and checks that both fit below the noise while disagreeing about the
 -- lines.
 
--- math: \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
+-- math: \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
 
 Ev : [K]
 kram : [K]
@@ -53,7 +55,7 @@ D2[i: 0..K-3, j: 0..K-1] = eq(j, i) - 2.0 * eq(j, i + 1) + eq(j, i + 2)
 -- the O(1) envelopes in the quantum examples; the scale gauge is
 -- likewise stated in O(1) units (divided by its value, 2000)
 fit = @[p: [K], b: R]
-  ((sum((pa / pa[0] - mA)^2) + sum((pc / pc[0] - mC)^2)) / sg^2
+  ((sum(((pa / pa[0] - mA) / mA)^2) + sum(((pc / pc[0] - mC) / mC)^2)) / sg^2
     + lam * sum((D2 p)^2)) / 23.0
   st +[k] Ev[k] * sp[k] / 2000.0 = 1.0
   where sp = kram * p^2 + b^2 * lines,
@@ -82,7 +84,7 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 
 <img src="artifact-0-fit.p.png" width="560">
 
-**`fit.b`** -- fit.b  [solve fit] = 1.878720902
+**`fit.b`** -- fit.b  [solve fit] = 1.688602016
 
 **`data.Ev`** -- data.Ev  [data]: 109 points
 

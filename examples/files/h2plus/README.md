@@ -7,7 +7,7 @@
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/h2plus/h2plus.png" width="440"> |
 
 *solved `bond`; the program's own `picture` definition drew it*  
-*argmin bond: objective -0.602635 via newton, converged, violation 3.1e-11*
+*argmin bond: objective -0.602635 via newton, converged, violation 3.8e-11*
 
 ```math
 E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
@@ -29,7 +29,9 @@ E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
 -- math: E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
 --                 - (4/R) int x psi^2 + 1/R,
 --       st int (x^2 - e^2) psi^2 = 1,  minimised over v AND R
-Xm = 9.0
+Xm = 12.0  -- the box must hold the state: at Xm = 9 the energy dips
+           -- 3e-8 BELOW the exact bound (nothing pins psi at the wall,
+           -- so truncating the functional voids the bound theorem)
 psi(v, b)  = \x e. exp(-b * (x - 1.0)) * v(x, e)
 psx(v, b)  = \x e. '[x] psi(v, b)(x, e)
 pse(v, b)  = \x e. '[e] psi(v, b)(x, e)
@@ -40,19 +42,22 @@ U(v, b, Rb) = (2.0 / Rb^2) * (int[x: 1.0..Xm, e: -1.0..1.0] ((x^2 - 1.0) * psx(v
 
 bond = @[v: (R, R) -> R, Rb: R] U(v, 0.9 + 0.26 * Rb, Rb)
   st int[x: 1.0..Xm, e: -1.0..1.0] (x^2 - e^2) * psi(v, 0.9 + 0.26 * Rb)(x, e)^2 = 1
-bond via newton disc v: cheb(14, 10) quad 40 start v: one start Rb: 2.5
+bond via newton disc v: cheb(20, 10) quad 56 start v: one start Rb: 2.5
 
 -- the same molecule with the protons clamped at R0 (data): the energy curve
 clamp = @[vc: (R, R) -> R] U(vc, 0.9 + 0.26 * R0, R0)
   st int[x: 1.0..Xm, e: -1.0..1.0] (x^2 - e^2) * psi(vc, 0.9 + 0.26 * R0)(x, e)^2 = 1
-clamp via newton disc vc: cheb(14, 10) quad 40 start vc: one
+clamp via lbfgs(400) >> newton disc vc: cheb(20, 10) quad 56 start vc: one
 
 -- the picture: the electron density along the molecular axis -- two
 -- proton cusps and the bond between them, not the raw 2-D helper.
+-- The unit-norm constraint leaves out the volume element's constant
+-- 2 pi (R/2)^3, so the density divides it back in (F95).
 -- On the axis, between the nuclei x = 1 and e runs with z; outside,
 -- e = +/-1 and x runs with z.
 -- xaxis: z along the molecular axis  (Bohr radii)
 picture[i: 0..240] = (exp(-(0.9 + 0.26 * Rb) * (xo - 1.0)) * v(xo, eo))^2
+                     / (2.0 * pi * (Rb / 2.0)^3)
   where zi = 0.0 - 4.0 + 8.0 * i / 240,
         az = abs(zi),
         xo = select(az > Rb / 2.0, 2.0 * az / Rb, 1.0),
@@ -72,5 +77,5 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 
 <img src="artifact-0-bond.v.png" width="560">
 
-**`bond.Rb`** -- bond.Rb  [solve bond] = 1.997190596
+**`bond.Rb`** -- bond.Rb  [solve bond] = 1.997193319
 

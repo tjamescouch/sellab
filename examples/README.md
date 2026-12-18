@@ -495,7 +495,7 @@ picture_x[i: 0..240] = Rm * i / 240
 ### [aufbau](files/aufbau/README.md)
 
 *solved `c1s`; the program's own `picture` definition drew it* — [the pictures](files/aufbau/README.md) (default, 1 artifact renders, and the handcrafted figure)  
-*argmin c1s: objective -0.5 via newton, converged, violation 3.2e-13*
+*argmin c1s: objective -0.5 via eigen, converged, violation 1.6e-15*
 
 ```math
 E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
@@ -522,6 +522,16 @@ E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
 -- behaviour and pins the far wall; each is divided by its own maximum
 -- so it stays O(1) (an O(Rm^2) envelope strands the gradient at 1e-5
 -- and the witness rightly refuses to certify).
+--
+-- Every rung is quadratic with a unit norm and orthogonality to the
+-- states below -- exactly a generalized eigenproblem -- so each is
+-- solved via eigen: the global discrete optimum, no starting sketch.
+-- Except where the eigen witness refuses to certify: the r^3 and r^4
+-- envelopes of c3d, c4f and z3d leave the norm form with numerically
+-- null directions, which eigen must drop (the caveat names them).
+-- On z3d the drop restricts the subspace enough to raise the energy
+-- by 2e-4, so those three rungs stay on newton -- the caveat is the
+-- boundary of trust, and run.py pins the z3d gap as a check.
 Rm = 60.0
 Zc = 8.0
 sc = 1.0
@@ -550,56 +560,43 @@ q1(r) = r^2.0 * (Rm - r)^2.0 / n1^2.0
 q2(r) = r^4.0 * (Rm - r)^2.0 / n2^2.0
 q3(r) = r^6.0 * (Rm - r)^2.0 / n3^2.0
 
-g1s(r) = exp(-r)
-g2s(r) = (1.0 - r / 2.0) * exp(-r / 2.0)
-g3s(r) = (1.0 - 2.0 * r / 3.0 + 2.0 * r^2.0 / 27.0) * exp(-r / 3.0)
-g4s(r) = (1.0 - 0.75 * r + 0.125 * r^2.0 - r^3.0 / 192.0) * exp(-r / 4.0)
-g2p(r) = exp(-r / 2.0)
-g3p(r) = (1.0 - r / 6.0) * exp(-r / 3.0)
+-- the only starts left: the three iterative rungs below want a sketch
+-- of where to begin; an eigensolve needs none
 g3d(r) = exp(-r / 3.0)
 g4f(r) = exp(-r / 4.0)
--- screened starts: node positions and decay rates sketched from the
--- same finite-difference reference the energies are checked against
--- (reference.py); a start is a sketch, the checks are the evidence
-y1s(r) = exp(-7.0 * r)
-y2s(r) = (1.0 - r / 0.26) * exp(-4.0 * r)
-y3s(r) = (1.0 - r / 0.25) * (1.0 - r / 1.03) * exp(-0.85 * r)
-y4s(r) = (1.0 - r / 0.25) * (1.0 - r / 1.01) * (1.0 - r / 3.36) * exp(-0.9 * r)
-y2p(r) = exp(-1.8 * r)
-y3p(r) = (1.0 - 0.6 * r) * exp(-0.7 * r)
 y3d(r) = exp(-0.7 * r)
 
 -- ----------------------------------------------------- bare Coulomb
 c1s = @[u1: R -> R] int[r: 0.0..Rm] (0.5 * d0(u1)(r)^2 - r * q0(r) * u1(r)^2)
   st int[r: 0.0..Rm] r0(u1)(r)^2 = 1
-c1s via newton disc u1: cheb(72) quad 130 start u1: g1s
+c1s via eigen disc u1: cheb(72) quad 130
 
 c2s = @[u2: R -> R] int[r: 0.0..Rm] (0.5 * d0(u2)(r)^2 - r * q0(r) * u2(r)^2)
   st int[r: 0.0..Rm] r0(u2)(r)^2 = 1,
      int[r: 0.0..Rm] r0(u2)(r) * r0(u1)(r) = 0
-c2s via newton disc u2: cheb(72) quad 130 start u2: g2s
+c2s via eigen disc u2: cheb(72) quad 130
 
 c3s = @[u3: R -> R] int[r: 0.0..Rm] (0.5 * d0(u3)(r)^2 - r * q0(r) * u3(r)^2)
   st int[r: 0.0..Rm] r0(u3)(r)^2 = 1,
      int[r: 0.0..Rm] r0(u3)(r) * r0(u1)(r) = 0,
      int[r: 0.0..Rm] r0(u3)(r) * r0(u2)(r) = 0
-c3s via newton disc u3: cheb(72) quad 130 start u3: g3s
+c3s via eigen disc u3: cheb(72) quad 130
 
 c4s = @[u4: R -> R] int[r: 0.0..Rm] (0.5 * d0(u4)(r)^2 - r * q0(r) * u4(r)^2)
   st int[r: 0.0..Rm] r0(u4)(r)^2 = 1,
      int[r: 0.0..Rm] r0(u4)(r) * r0(u1)(r) = 0,
      int[r: 0.0..Rm] r0(u4)(r) * r0(u2)(r) = 0,
      int[r: 0.0..Rm] r0(u4)(r) * r0(u3)(r) = 0
-c4s via newton disc u4: cheb(72) quad 130 start u4: g4s
+c4s via eigen disc u4: cheb(72) quad 130
 
 c2p = @[p2: R -> R] int[r: 0.0..Rm] (0.5 * d1(p2)(r)^2 + q1(r) * p2(r)^2 - r * q1(r) * p2(r)^2)
   st int[r: 0.0..Rm] r1(p2)(r)^2 = 1
-c2p via newton disc p2: cheb(72) quad 130 start p2: g2p
+c2p via eigen disc p2: cheb(72) quad 130
 
 c3p = @[p3: R -> R] int[r: 0.0..Rm] (0.5 * d1(p3)(r)^2 + q1(r) * p3(r)^2 - r * q1(r) * p3(r)^2)
   st int[r: 0.0..Rm] r1(p3)(r)^2 = 1,
      int[r: 0.0..Rm] r1(p3)(r) * r1(p2)(r) = 0
-c3p via newton disc p3: cheb(72) quad 130 start p3: g3p
+c3p via eigen disc p3: cheb(72) quad 130
 
 c3d = @[dd3: R -> R] int[r: 0.0..Rm] (0.5 * d2(dd3)(r)^2 + 3.0 * q2(r) * dd3(r)^2 - r * q2(r) * dd3(r)^2)
   st int[r: 0.0..Rm] r2(dd3)(r)^2 = 1
@@ -612,34 +609,34 @@ c4f via newton disc f4: cheb(72) quad 130 start f4: g4f
 -- --------------------------------------------- the screened nucleus
 z1s = @[v1: R -> R] int[r: 0.0..Rm] (0.5 * d0(v1)(r)^2 - scr(r) * r * q0(r) * v1(r)^2)
   st int[r: 0.0..Rm] r0(v1)(r)^2 = 1
-z1s via newton disc v1: cheb(88) quad 150 start v1: y1s
+z1s via eigen disc v1: cheb(88) quad 150
 
 z2s = @[v2: R -> R] int[r: 0.0..Rm] (0.5 * d0(v2)(r)^2 - scr(r) * r * q0(r) * v2(r)^2)
   st int[r: 0.0..Rm] r0(v2)(r)^2 = 1,
      int[r: 0.0..Rm] r0(v2)(r) * r0(v1)(r) = 0
-z2s via newton disc v2: cheb(88) quad 150 start v2: y2s
+z2s via eigen disc v2: cheb(88) quad 150
 
 z3s = @[v3: R -> R] int[r: 0.0..Rm] (0.5 * d0(v3)(r)^2 - scr(r) * r * q0(r) * v3(r)^2)
   st int[r: 0.0..Rm] r0(v3)(r)^2 = 1,
      int[r: 0.0..Rm] r0(v3)(r) * r0(v1)(r) = 0,
      int[r: 0.0..Rm] r0(v3)(r) * r0(v2)(r) = 0
-z3s via newton disc v3: cheb(88) quad 150 start v3: y3s
+z3s via eigen disc v3: cheb(88) quad 150
 
 z4s = @[v4: R -> R] int[r: 0.0..Rm] (0.5 * d0(v4)(r)^2 - scr(r) * r * q0(r) * v4(r)^2)
   st int[r: 0.0..Rm] r0(v4)(r)^2 = 1,
      int[r: 0.0..Rm] r0(v4)(r) * r0(v1)(r) = 0,
      int[r: 0.0..Rm] r0(v4)(r) * r0(v2)(r) = 0,
      int[r: 0.0..Rm] r0(v4)(r) * r0(v3)(r) = 0
-z4s via newton disc v4: cheb(88) quad 150 start v4: y4s
+z4s via eigen disc v4: cheb(88) quad 150
 
 z2p = @[w2: R -> R] int[r: 0.0..Rm] (0.5 * d1(w2)(r)^2 + q1(r) * w2(r)^2 - scr(r) * r * q1(r) * w2(r)^2)
   st int[r: 0.0..Rm] r1(w2)(r)^2 = 1
-z2p via newton disc w2: cheb(88) quad 150 start w2: y2p
+z2p via eigen disc w2: cheb(88) quad 150
 
 z3p = @[w3: R -> R] int[r: 0.0..Rm] (0.5 * d1(w3)(r)^2 + q1(r) * w3(r)^2 - scr(r) * r * q1(r) * w3(r)^2)
   st int[r: 0.0..Rm] r1(w3)(r)^2 = 1,
      int[r: 0.0..Rm] r1(w3)(r) * r1(w2)(r) = 0
-z3p via newton disc w3: cheb(88) quad 150 start w3: y3p
+z3p via eigen disc w3: cheb(88) quad 150
 
 z3d = @[x3: R -> R] int[r: 0.0..Rm] (0.5 * d2(x3)(r)^2 + 3.0 * q2(r) * x3(r)^2 - scr(r) * r * q2(r) * x3(r)^2)
   st int[r: 0.0..Rm] r2(x3)(r)^2 = 1
@@ -744,7 +741,7 @@ noee via lbfgs >> newton disc w: cheb(6, 6, 6) quad 20 start w: one
 anion = @[va: (R, R, R) -> R]
   int[x: 0.0..Lb, y: 0.0..Lb, z: 0.0..Lb] den(va, alb, 1.0, 1.0)(x, y, z)
   st int[x: 0.0..Lb, y: 0.0..Lb, z: 0.0..Lb] nrm(va, alb)(x, y, z) = 1
-anion via lbfgs >> newton disc va: cheb(6, 6, 6) quad 24 start va: one
+anion via lbfgs >> newton disc va: cheb(6, 6, 6) quad 20 start va: one
 
 -- the picture: the amplitude with one electron AT the nucleus and the
 -- other at r -- then r2 = 0 gives (x, y, z) = (0, 2r, 0), and the
@@ -760,7 +757,7 @@ picture_x[i: 0..240] = 5.0 * i / 240
 ### [h2plus](files/h2plus/README.md)
 
 *solved `bond`; the program's own `picture` definition drew it* — [the pictures](files/h2plus/README.md) (default, 1 artifact renders, and the handcrafted figure)  
-*argmin bond: objective -0.602635 via newton, converged, violation 3.1e-11*
+*argmin bond: objective -0.602635 via newton, converged, violation 3.8e-11*
 
 ```math
 E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
@@ -782,7 +779,9 @@ E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
 -- math: E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
 --                 - (4/R) int x psi^2 + 1/R,
 --       st int (x^2 - e^2) psi^2 = 1,  minimised over v AND R
-Xm = 9.0
+Xm = 12.0  -- the box must hold the state: at Xm = 9 the energy dips
+           -- 3e-8 BELOW the exact bound (nothing pins psi at the wall,
+           -- so truncating the functional voids the bound theorem)
 psi(v, b)  = \x e. exp(-b * (x - 1.0)) * v(x, e)
 psx(v, b)  = \x e. '[x] psi(v, b)(x, e)
 pse(v, b)  = \x e. '[e] psi(v, b)(x, e)
@@ -793,19 +792,22 @@ U(v, b, Rb) = (2.0 / Rb^2) * (int[x: 1.0..Xm, e: -1.0..1.0] ((x^2 - 1.0) * psx(v
 
 bond = @[v: (R, R) -> R, Rb: R] U(v, 0.9 + 0.26 * Rb, Rb)
   st int[x: 1.0..Xm, e: -1.0..1.0] (x^2 - e^2) * psi(v, 0.9 + 0.26 * Rb)(x, e)^2 = 1
-bond via newton disc v: cheb(14, 10) quad 40 start v: one start Rb: 2.5
+bond via newton disc v: cheb(20, 10) quad 56 start v: one start Rb: 2.5
 
 -- the same molecule with the protons clamped at R0 (data): the energy curve
 clamp = @[vc: (R, R) -> R] U(vc, 0.9 + 0.26 * R0, R0)
   st int[x: 1.0..Xm, e: -1.0..1.0] (x^2 - e^2) * psi(vc, 0.9 + 0.26 * R0)(x, e)^2 = 1
-clamp via newton disc vc: cheb(14, 10) quad 40 start vc: one
+clamp via lbfgs(400) >> newton disc vc: cheb(20, 10) quad 56 start vc: one
 
 -- the picture: the electron density along the molecular axis -- two
 -- proton cusps and the bond between them, not the raw 2-D helper.
+-- The unit-norm constraint leaves out the volume element's constant
+-- 2 pi (R/2)^3, so the density divides it back in (F95).
 -- On the axis, between the nuclei x = 1 and e runs with z; outside,
 -- e = +/-1 and x runs with z.
 -- xaxis: z along the molecular axis  (Bohr radii)
 picture[i: 0..240] = (exp(-(0.9 + 0.26 * Rb) * (xo - 1.0)) * v(xo, eo))^2
+                     / (2.0 * pi * (Rb / 2.0)^3)
   where zi = 0.0 - 4.0 + 8.0 * i / 240,
         az = abs(zi),
         xo = select(az > Rb / 2.0, 2.0 * az / Rb, 1.0),
@@ -1248,10 +1250,10 @@ tvct  via lbfgs
 ### [xray](files/xray/README.md)
 
 *solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/xray/README.md) (default, 7 artifact renders, and the handcrafted figure)  
-*argmin fit: objective 0.0882788 via lbfgs >> lbfgs >> newton >> newton, converged, violation 1.9e-12*
+*argmin fit: objective 0.377008 via lbfgs >> lbfgs >> newton >> newton, converged, violation 4.0e-11*
 
 ```math
-\min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
+\min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
 ```
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
@@ -1260,7 +1262,9 @@ tvct  via lbfgs
 :use xray
 -- Recover a 120 kVp X-ray tube spectrum from attenuation measurements:
 -- an energy-integrating detector read behind 13 aluminium and 10 copper
--- thicknesses, 0.3% noise. The model is semi-empirical: the filtered
+-- thicknesses, 0.3% noise OF EACH READING -- so each residual is
+-- divided by its reading: thick filters transmit 1.5%, and an absolute
+-- weight would let their misfit hide (F92). The model is semi-empirical: the filtered
 -- Kramers continuum ramp and the tungsten K-line positions are given; a
 -- free non-negative profile p^2 reshapes the continuum (it has to find
 -- the anode self-filtration the ramp leaves out), b^2 scales the lines.
@@ -1271,7 +1275,7 @@ tvct  via lbfgs
 -- and checks that both fit below the noise while disagreeing about the
 -- lines.
 
--- math: \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
+-- math: \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
 
 Ev : [K]
 kram : [K]
@@ -1294,7 +1298,7 @@ D2[i: 0..K-3, j: 0..K-1] = eq(j, i) - 2.0 * eq(j, i + 1) + eq(j, i + 2)
 -- the O(1) envelopes in the quantum examples; the scale gauge is
 -- likewise stated in O(1) units (divided by its value, 2000)
 fit = @[p: [K], b: R]
-  ((sum((pa / pa[0] - mA)^2) + sum((pc / pc[0] - mC)^2)) / sg^2
+  ((sum(((pa / pa[0] - mA) / mA)^2) + sum(((pc / pc[0] - mC) / mC)^2)) / sg^2
     + lam * sum((D2 p)^2)) / 23.0
   st +[k] Ev[k] * sp[k] / 2000.0 = 1.0
   where sp = kram * p^2 + b^2 * lines,

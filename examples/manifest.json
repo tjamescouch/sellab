@@ -1,5 +1,5 @@
 {
- "sel_commit": "9ed0ca1",
+ "sel_commit": "5bd16b0",
  "rows": [
   {
    "name": "vortex",
@@ -230,7 +230,7 @@
    "status": "ok",
    "target": "c1s",
    "kind": "picture",
-   "evidence": "argmin c1s: objective -0.5 via newton, converged, violation 3.2e-13",
+   "evidence": "argmin c1s: objective -0.5 via eigen, converged, violation 1.6e-15",
    "why": "the program defines its own picture",
    "file": "aufbau.sel",
    "artifacts": [
@@ -243,7 +243,7 @@
    "data": true,
    "section": "Physics and PDEs",
    "description": "the shells, and why 4s fills before 3d: one selection per (n, l), orthogonal to the states below; screening breaks the Coulomb degeneracy by penetration.",
-   "check": "eight Coulomb states land on \u22121/(2n\u00b2) (degenerate to 1e-7); every screened level matches a Richardson-extrapolated FD eigensolver; E(3s)&lt;E(3p)&lt;E(3d) and E(4s)&lt;E(3d) \u2014 the aufbau inversion \u2014 with every witness certified.",
+   "check": "eight Coulomb states land on \u22121/(2n\u00b2) (degenerate to 1e-7); every screened level matches a Richardson-extrapolated FD eigensolver; E(3s)&lt;E(3p)&lt;E(3d) and E(4s)&lt;E(3d) \u2014 the aufbau inversion \u2014 with every witness certified; twelve rungs solve via eigen (the global optimum, no start), and the three the eigen witness refuses to certify stay iterative \u2014 on 3d the refusal is earned, a 2e-4 gap pinned as a check.",
    "crafted": "aufbau.png"
   },
   {
@@ -263,8 +263,8 @@
    ],
    "data": true,
    "section": "Physics and PDEs",
-   "description": "the first unsolvable atom, to six decimals: perimetric coordinates turn the three-body triangle into a box and cancel every Coulomb singularity, so the two-electron ground state is one smooth selection \u2014 and the same energy density at Z = 1 binds the hydrogen negative ion, which exists through correlation alone.",
-   "check": "repulsion-off yardstick lands on \u2212Z\u00b2 = \u22124 to 1e-6; E = \u22122.9037217 vs Pekeris \u22122.903724377, 2.7e-6 ABOVE it \u2014 the test asserts the sign, a variational bound sits above exact; ionization 24.5881 eV vs measured 24.5874 (the remainder is mass polarization + relativity + QED); E(H\u207b) = \u22120.527644 between exact \u22120.527751 and the \u22120.5 of two independent electrons, affinity 0.7518 eV vs measured 0.7542; exchange symmetry emerges unimposed \u2014 and the witness refuses to certify the basis, by name, which is pinned as a check.",
+   "description": "the first unsolvable atom, to 2.7 microhartree: perimetric coordinates turn the three-body triangle into a box and cancel every Coulomb singularity, so the two-electron ground state is one smooth selection \u2014 and the same energy density at Z = 1 binds the hydrogen negative ion, which exists through correlation alone.",
+   "check": "repulsion-off yardstick lands on \u2212Z\u00b2 = \u22124 to 1e-6; E = \u22122.9037217 vs Pekeris \u22122.903724377, 2.7e-6 ABOVE it \u2014 the test asserts the sign, a variational bound sits above exact; ionization 24.5881 eV vs measured 24.5874 (the remainder is mass polarization + relativity + QED); E(H\u207b) = \u22120.527644 between exact \u22120.527751 and the \u22120.5 of one bound electron with the other at infinity, affinity 0.7518 eV vs measured 0.7542; exchange symmetry emerges unimposed \u2014 and the witness refuses to certify the basis, by name, which is pinned as a check.",
    "crafted": "helium.png"
   },
   {
@@ -272,7 +272,7 @@
    "status": "ok",
    "target": "bond",
    "kind": "picture",
-   "evidence": "argmin bond: objective -0.602635 via newton, converged, violation 3.1e-11",
+   "evidence": "argmin bond: objective -0.602635 via newton, converged, violation 3.8e-11",
    "why": "the program defines its own picture",
    "file": "h2plus.sel",
    "artifacts": [
@@ -284,7 +284,7 @@
     {
      "key": "bond.Rb",
      "png": null,
-     "text": "bond.Rb  [solve bond] = 1.997190596"
+     "text": "bond.Rb  [solve bond] = 1.997193319"
     }
    ],
    "data": true,
@@ -539,7 +539,7 @@
    "status": "ok",
    "target": "fit",
    "kind": "picture",
-   "evidence": "argmin fit: objective 0.0882788 via lbfgs >> lbfgs >> newton >> newton, converged, violation 1.9e-12",
+   "evidence": "argmin fit: objective 0.377008 via lbfgs >> lbfgs >> newton >> newton, converged, violation 4.0e-11",
    "why": "the program defines its own picture",
    "file": "xray.sel",
    "use": true,
@@ -552,7 +552,7 @@
     {
      "key": "fit.b",
      "png": null,
-     "text": "fit.b  [solve fit] = 1.878720902"
+     "text": "fit.b  [solve fit] = 1.688602016"
     },
     {
      "key": "data.Ev",
@@ -1758,7 +1758,7 @@
    "data": true,
    "section": "Learning",
    "description": "a slow pathway: the routing table is data, no gradient flows through it; GRPO moves it on the model's own prediction loss while adam trains the predictor underneath.",
-   "check": "the group's rewards are flat until the fast pathway makes routing consequential (spread \u00d71352 at round 2), loss falls from chance 1.388 to 0.834, and the frozen-predictor reward evals match a numpy replica to 1e-15.",
+   "check": "the group's rewards are flat until the fast pathway makes routing consequential (spread \u00d71352 by round 2); the loss falls from chance 1.388 to 0.834 \u2014 and falls under a frozen-uniform control too, so the policy update's pinned effect is its mass concentrating on the far source's block, which the control cannot do; frozen-predictor reward evals match a numpy replica to 1e-15.",
    "crafted": "slowrl.png"
   },
   {
