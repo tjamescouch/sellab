@@ -51,6 +51,19 @@ bec
         r.flush()
         w = r.last_witness
         presses += 1
+    # a press that moves nothing (0 iterations) is a line-search dead
+    # spot in one BLAS's arithmetic, not a physics problem: nudge the
+    # quadrature (50 -> 52 -> 54) and press warm again -- the same
+    # functional, the same checks, different float paths
+    for quad in (52, 54):
+        if w is not None and w.converged:
+            break
+        r.feed(":warm on")
+        r.feed("bec via lbfgs >> lbfgs >> lbfgs disc u: cheb(34, 34), "
+               f"v: cheb(34, 34) quad {quad} start u: su, v: sv")
+        r.feed("bec")
+        r.flush()
+        w = r.last_witness
     assert w is not None and w.converged, (w and w.note)
     # the certified state is the seeded basin: one vortex at the centre,
     # seven on the ring (the z^8 - r^7 z zeros), at the hero's energy

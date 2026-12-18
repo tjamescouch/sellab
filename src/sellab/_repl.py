@@ -26,7 +26,7 @@ sellab -- type sel, see the picture
   :use name              bind a registered dataloader's data (:use lists them)
   :start u = expr        starting iterate, as a sel expression
   :warm [on|off]         warm-start re-solves from the last witness
-  :follow fit a=-6..4 (21) [plot expr]
+  :follow fit a=-6..4 (21) [plot expr]   (or (17 log): log-spaced steps)
                          warm continuation: redefine a along the range,
                          re-solve fit from the previous solution, plot
                          the curve (objective, or expr) with verdicts
@@ -287,13 +287,20 @@ class Repl:
         if rest.startswith("[") and rest.endswith("]"):
             values = [self._num(s) for s in rest[1:-1].split(",") if s.strip()]
         else:
-            rm = re.match(r"(.+?)\.\.(.+?)(?:\((\d+)\))?\s*$", rest)
+            rm = re.match(r"(.+?)\.\.(.+?)(?:\((\d+)(\s+log)?\))?\s*$", rest)
             if not rm:
-                self.say("usage: :follow <selection> <name> = a .. b (n) [plot <expr>]")
+                self.say("usage: :follow <selection> <name> = a .. b (n [log]) [plot <expr>]")
                 return
             a, b = self._num(rm.group(1)), self._num(rm.group(2))
             n = int(rm.group(3) or 11)
-            values = list(np.linspace(a, b, n))
+            if rm.group(4):
+                # a regularization path wants log spacing (research review)
+                if a <= 0 or b <= 0:
+                    self.say("log spacing needs positive endpoints")
+                    return
+                values = list(np.geomspace(a, b, n))
+            else:
+                values = list(np.linspace(a, b, n))
         import time
         t0 = time.time()
         try:
@@ -342,6 +349,9 @@ class Repl:
         ax.annotate(f"min: {r.name} = {r.values[i]:g}, {ys[i]:.6g}",
                     (r.values[i], ys[i]), textcoords="offset points",
                     xytext=(10, 10), fontsize=9, color="#b35900")
+        vs = np.asarray(r.values, dtype=float)
+        if np.all(vs > 0) and vs.max() / vs.min() > 100.0:
+            ax.set_xscale("log")           # a log-spaced path reads as one
         ax.set_xlabel(r.name)
         ax.set_ylabel(r.expr or f"objective of {r.target}")
         bad = sum(1 for c in r.converged if c is False)

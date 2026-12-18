@@ -484,3 +484,16 @@ def test_converged_but_uncertified_is_said_aloud(capsys):
     r.feed("fit")
     out = capsys.readouterr().out
     assert "NOT certified" in out and "unresolved basis" in out
+
+
+def test_follow_takes_log_spacing(capsys):
+    r = Repl()
+    feed_block(r, "lam = 1.0\nfit = @[x: R] (x - 1.0)^2 + lam * x^2\n"
+                  "fit via newton start x: 0.5")
+    r.feed(":follow fit lam = 1e-4 .. 1e4 (9 log)")
+    capsys.readouterr()
+    import numpy as np
+    xs = r.last_fig.axes[0].lines[0].get_xdata()
+    ratios = np.diff(np.log(xs))
+    assert np.allclose(ratios, ratios[0])          # geometric steps
+    assert r.last_fig.axes[0].get_xscale() == "log"
