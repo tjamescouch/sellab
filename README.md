@@ -109,6 +109,11 @@ the runtime per point and is about 100x slower.
   An imaging dataset can carry its own defaults: a loader registered
   with `display={"cmap": "gray"}` makes `:use ct` come up grey without
   being asked (an explicit `:cmap` of yours always wins).
+- **A curve keeps its coordinate**: `:plot foo` pairs a 1-D tensor with
+  a companion `foo_x` tensor when the program defines one, and a
+  `-- xaxis: E (keV)` comment in the paste names the axis — so a
+  `picture` definition shows the right curve on a real axis, not an
+  index.
 - Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - `:use <name>` binds a registered dataloader's dict -- the data an
   example's driver would have built. The built-in loaders cover sel's

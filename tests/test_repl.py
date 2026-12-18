@@ -586,3 +586,23 @@ def test_use_applies_a_loaders_display_hints(capsys):
     finally:
         _data.REGISTRY.pop("graytest", None)
         _data.DISPLAY.pop("graytest", None)
+
+
+def test_picture_x_gives_the_curve_a_real_axis(capsys):
+    import numpy as np
+    r = Repl()
+    feed_block(r, "fit = @[c: R] (c - 2)^2\nfit via newton\n"
+                  "-- xaxis: r (Bohr radii)\n"
+                  "picture[i: 0..10] = c * i\n"
+                  "picture_x[i: 0..10] = 5.0 * i / 10")
+    r.feed("fit")
+    r.flush()
+    capsys.readouterr()
+    r.feed(":plot picture")
+    ax = r.last_fig.axes[0]
+    xs = ax.lines[0].get_xdata()
+    assert float(xs[-1]) == 5.0          # the coordinate, not the index
+    assert ax.get_xlabel() == "r (Bohr radii)"
+    # without a companion tensor the index remains, said as such
+    r.feed(":plot picture_x")
+    assert r.last_fig.axes[0].get_xlabel() == "i"

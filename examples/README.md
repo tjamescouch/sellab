@@ -57,8 +57,10 @@ balanced  via newton disc v: cheb(16) quad 32
 stretched via newton disc v: cheb(16) quad 32
 
 -- the picture: the recovered swirl profile u_theta(r) = g(r) / r
+-- xaxis: r
 picture[i: 0..200] = ri + (1 - ri) v(ri)
   where ri = 0.02 + 0.98 i / 200
+picture_x[i: 0..200] = 0.02 + 0.98 i / 200
 ```
 
 </details>
@@ -480,8 +482,10 @@ stark via newton disc g: cheb(56) quad 96
 
 -- the picture: the ground state's radial probability density u(r)^2 --
 -- the physical curve, not the envelope-divided helper w1
+-- xaxis: r  (Bohr radii)
 picture[i: 0..240] = rad(w1)(ri)^2
   where ri = Rm * i / 240
+picture_x[i: 0..240] = Rm * i / 240
 ```
 
 </details>
@@ -641,8 +645,10 @@ z3d via newton disc x3: cheb(88) quad 150 start x3: y3d
 
 -- the picture: the 1s radial probability density u(r)^2, not the
 -- envelope-divided helper
+-- xaxis: r  (Bohr radii)
 picture[i: 0..240] = (e0(ri) * u1(ri))^2
   where ri = Rm * i / 240
+picture_x[i: 0..240] = Rm * i / 240
 ```
 
 </details>
@@ -694,11 +700,13 @@ clamp via newton disc vc: cheb(14, 10) quad 40 start vc: one
 -- proton cusps and the bond between them, not the raw 2-D helper.
 -- On the axis, between the nuclei x = 1 and e runs with z; outside,
 -- e = +/-1 and x runs with z.
+-- xaxis: z along the molecular axis  (Bohr radii)
 picture[i: 0..240] = (exp(-(0.9 + 0.26 * Rb) * (xo - 1.0)) * v(xo, eo))^2
   where zi = 0.0 - 4.0 + 8.0 * i / 240,
         az = abs(zi),
         xo = select(az > Rb / 2.0, 2.0 * az / Rb, 1.0),
         eo = select(az > Rb / 2.0, select(zi >= 0.0, 1.0, 0.0 - 1.0), 2.0 * zi / Rb)
+picture_x[i: 0..240] = 0.0 - 4.0 + 8.0 * i / 240
 ```
 
 </details>
@@ -749,8 +757,10 @@ n3 via newton disc a3: cheb(48) quad 80 start a3: b3s
 
 -- the picture: the ground state's density against height, micrometre-
 -- scale quantum mechanics -- not the raw helper a1
+-- xaxis: height z  (units of 7.39 um)
 picture[i: 0..240] = bz(a1)(zi)^2
   where zi = Zm * i / 240
+picture_x[i: 0..240] = Zm * i / 240
 ```
 
 </details>
@@ -875,8 +885,10 @@ polish = @[vp: R -> R, lamp: R] res(vp, lamp)
 polish via newton disc vp: cheb(44) quad 60
 
 -- the picture: the blow-up profile F(y) itself, not the ansatz helper v
+-- xaxis: y  (similarity variable)
 picture[i: 0..240] = (1.0 - (yi / L)^2) * (A + yi^2 * v(yi))
   where yi = L * i / 240
+picture_x[i: 0..240] = L * i / 240
 ```
 
 </details>
@@ -1186,7 +1198,9 @@ fit via lbfgs >> lbfgs >> newton >> newton start p: p0, b: 0.1
 
 -- the picture: the recovered spectrum itself, continuum plus K lines --
 -- not the profile helper p
+-- xaxis: E  (keV)
 picture[k: 0..K-1] = kram[k] * p[k]^2 + b^2 * lines[k]
+picture_x[k: 0..K-1] = Ev[k]
 ```
 
 </details>

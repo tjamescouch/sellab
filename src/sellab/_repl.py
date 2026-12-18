@@ -7,6 +7,7 @@ not parse yet opens a continuation prompt; an empty line ends the block
 """
 from __future__ import annotations
 
+import pathlib
 import re
 
 from ._session import Session, stmt_key, strip_comment
@@ -73,6 +74,7 @@ class Repl:
         self._hold_axis = None
         self._step_idx = -1             # cursor into the artifact walk
         self.cmap = None                # :cmap -- heatmap colormap override
+        self._xaxis = None              # a pasted `-- xaxis:` caption
         self.wl = None                  # :wl -- imaging window (center, width)
 
     def say(self, *a):
@@ -89,6 +91,11 @@ class Repl:
         if fig is not None:
             self.last_fig = fig
             self._pop(fig)
+
+    def _xaxis_label(self):
+        """The program's own name for the picture's axis: the last
+        `-- xaxis: <label>` comment the paste carried."""
+        return self._xaxis
 
     def _hold_plot(self, label, xs, ys, xlabel=None):
         """One more curve on the held axes, legend growing as they stack."""
@@ -162,6 +169,7 @@ class Repl:
             self.last_fig = self.last_error = None
             self._hold_fig = self._hold_axis = None
             self._step_idx = -1
+            self._xaxis = None
             self.say("fresh session")
         elif cmd == "defs":
             for key in self.s.order:
@@ -173,6 +181,13 @@ class Repl:
                         if self.s.warm else ""))
         elif cmd == "load":
             keys = self.s.load(arg)
+            try:
+                m = re.search(r"--\s*xaxis:\s*(.+)",
+                              pathlib.Path(arg).read_text())
+                if m:
+                    self._xaxis = m.group(1).strip()
+            except OSError:
+                pass
             self.say(f"loaded {len(keys)} definitions from {arg}")
         elif cmd == "data":
             import numpy as np
@@ -534,6 +549,7 @@ class Repl:
             except Exception as ex:
                 self.say(f"error: {str(ex).splitlines()[0]}")
                 return
+            from sellab._session import base_name
             if val.ndim == 2 and val.shape[1] == 2 and val.shape[0] >= 3:
                 sp = PlotSpec(kind="paths", title=arg, evidence="",
                               xlabel="x", ylabel="y",
@@ -546,8 +562,21 @@ class Repl:
                               y=np.arange(val.shape[0]), z=val,
                               xlabel="j", ylabel="i")
             elif val.ndim == 1:
+                # a companion <name>_x tensor is the coordinate: the
+                # right curve deserves a real axis, not an index (the
+                # gallery review's last gap). A `-- xaxis: <label>`
+                # comment in the program names it.
+                xs, xlabel = np.arange(val.shape[0]), "i"
+                xname = f"{base_name(arg)}_x" if arg.isidentifier() else None
+                if xname and xname in self.s.names():
+                    try:
+                        xv = np.asarray(self.s.eval(xname))
+                        if xv.shape == val.shape:
+                            xs, xlabel = xv, self._xaxis_label() or xname
+                    except Exception:
+                        pass
                 sp = PlotSpec(kind="line", title=arg, evidence="",
-                              x=np.arange(val.shape[0]), y=val, xlabel="i")
+                              x=xs, y=val, xlabel=xlabel)
             else:
                 self.say(f"{arg} = {val}")
                 return
@@ -714,8 +743,13 @@ class Repl:
             self.flush()
             return
         if strip_comment(line).strip() == "":
-            return                             # a comment line: as in a sel
-            # file, it neither closes the open block nor evaluates
+            # a comment line: as in a sel file, it neither closes the
+            # open block nor evaluates -- but a structured `-- xaxis:`
+            # caption is kept, so a pasted picture keeps its coordinate
+            m = re.search(r"--\s*xaxis:\s*(.+)", line)
+            if m:
+                self._xaxis = m.group(1).strip()
+            return
         line = strip_comment(line).rstrip()    # trailing comments too, so a
         # pasted file stores the same blocks Session.load stores; the
         # marker inside a string (csv("my--file.csv")) is not a comment
