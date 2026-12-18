@@ -9,10 +9,12 @@ unknown's starting iterate instead. Register your own with
     import sellab
     sellab.register_loader("mine", lambda: {"y": my_array})
 
-The built-in loaders cover sel's examples whose data is built by their
-drivers. Each one re-states the driver's recipe (or imports the
-example's own reference.py, which single-sources it); the file-backed
-ones need a sel checkout and look for it at $SEL_REPO, then at
+The built-in loaders cover only the examples whose data is a genuine
+external artifact -- a sinogram, video frames, a training set, a noise
+record, an rng-built market or instance. Everything expressible as a
+formula lives in the example's own program as defaults; a loader that
+merely restated numbers has no reason to exist. Loaders that read from
+a sel checkout look for it at $SEL_REPO, then at
 ../selection-calculus/sel and ~/dev/selection-calculus/sel.
 """
 import importlib.util
@@ -74,65 +76,11 @@ def _mod(name, filename="reference.py"):
 # Each mirrors the example's run.py (constants restated from it) or
 # calls the example's reference.py, which single-sources the recipe.
 
-@register("nosecone")
-def _nosecone():
-    return {"H": 1.5}
-
-
-@register("optimizers")
-def _optimizers():
-    import numpy as np
-    return {"p0": np.array([-1.5, 1.8])}
-
-
-@register("bell")
-def _bell():
-    return {"bead": 0.75}
-
-
-@register("trefoil")
-def _trefoil():
-    import numpy as np
-    m, sigma = 120, 0.08
-    t = np.linspace(0, 2 * np.pi, m, endpoint=False)
-    return {"cx": 0.5 + 0.13 * (np.sin(t) + 2 * np.sin(2 * t)),
-            "cy": 0.5 + 0.13 * (np.cos(t) - 2 * np.cos(2 * t)),
-            "cz": 0.5 + 0.22 * (-np.sin(3 * t)),
-            "s": sigma, "M": float(m)}
-
-
-@register("wiener")
-def _wiener():
-    import numpy as np
-    return {"T": 32, "zs": np.zeros(32)}      # hedge.sel, the page's row
-
-
-@register("maxwell")
-def _maxwell():
-    import numpy as np
-    r = _mod("maxwell")
-    return {"om": 2 * np.pi * 2.0, "sg": 0.1, "Tend": 0.5,
-            "eta": r.ETA, "eps": r.EPS}
-
-
 @register("frontier")
 def _frontier():
     r = _mod("frontier")
     mu, S, _ = r.instance(8)
     return {"N": 8, "mu": mu, "S": S, "rt": 0.0, "rf": 0.02}
-
-
-@register("lqr")
-def _lqr():
-    r = _mod("lqr")
-    return {"H": r.H, "A": r.A, "B": r.B, "Q": r.Q, "R": r.R,
-            "Qf": r.QF, "x0": r.X0}
-
-
-@register("vortex")
-def _vortex():
-    r = _mod("vortex")
-    return {"gam": r.GAM, "nu_low": 0.25, "nu_mid": 0.06, "nu_high": 0.02}
 
 
 @register("paths")
@@ -186,13 +134,6 @@ def _swarm():
     out = dict(data)
     out["start p"] = line
     return out
-
-
-@register("nls3d")
-def _nls3d():
-    r = _mod("nls3d")
-    _name, L, A0, b0, d, _label = r.BRANCHES[0]
-    return {"L": L, "A0": A0, "b0": b0, "d": d}
 
 
 @register("grpo")
@@ -266,15 +207,6 @@ def _video():
             "lam": 0.02}
 
 
-@register("circuit")
-def _circuit():
-    r = _mod("circuit")
-    Br, sr, gr, Bd, sd = r.bridge_network()     # the page's row: bridge.sel
-    return {"Br": Br, "sr": sr, "gr": gr, "Bd": Bd, "sd": sd,
-            "mr": len(gr), "md": len(sd), "nf": 3,
-            "isat": r.ISAT, "vt": r.VT}
-
-
 @register("turing")
 def _turing():
     import numpy as np
@@ -286,17 +218,6 @@ def _turing():
     return {"n": n, "U0": U0, "V0": V0, "dt": 1.0, "Du": 0.16, "Dv": 0.08,
             "f": 0.0367, "k": 0.0649, "T": 3500, "T0": 2000, "W": 25,
             "th0": np.array([0.05, 0.05])}      # the mitosis regime
-
-
-@register("choreo")
-def _choreo():
-    import numpy as np
-    k0 = 8                                       # the ladder's first rung
-    A = np.zeros(k0)
-    B = np.zeros(k0)
-    A[0], B[1] = 1.2, 0.55                       # the Lissajous seed
-    return {"n": 3, "K": k0, "M": 96, "soft": 1e-12,
-            "start A": A, "start B": B}
 
 
 @register("bec")

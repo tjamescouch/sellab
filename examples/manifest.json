@@ -1,5 +1,5 @@
 {
- "sel_commit": "191d56e",
+ "sel_commit": "685aab7",
  "rows": [
   {
    "name": "vortex",
@@ -8,8 +8,7 @@
    "kind": "picture",
    "evidence": "argmin viscous: objective 3.90993e-23 via newton, converged",
    "why": "the program defines its own picture",
-   "file": "vortex.sel",
-   "use": true
+   "file": "vortex.sel"
   },
   {
    "name": "turing",
@@ -37,8 +36,7 @@
    "kind": "picture",
    "evidence": "argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)",
    "why": "the program defines its own picture",
-   "file": "maxwell.sel",
-   "use": true
+   "file": "maxwell.sel"
   },
   {
    "name": "choreo",
@@ -47,8 +45,7 @@
    "kind": "picture",
    "evidence": "argmin orbit: objective 3.87898 via lbfgs, converged",
    "why": "the program defines its own picture",
-   "file": "choreo.sel",
-   "use": true
+   "file": "choreo.sel"
   },
   {
    "name": "soapfilm",
@@ -75,8 +72,7 @@
    "kind": "line",
    "evidence": "argmin m1: objective 3.55726 via newton, converged, violation 5.5e-10",
    "why": "'v1' is the only drawable value in the witness",
-   "file": "bell.sel",
-   "use": true
+   "file": "bell.sel"
   },
   {
    "name": "blowup",
@@ -94,8 +90,7 @@
    "kind": "line",
    "evidence": "argmin nls3d: objective 4.69278e-06 via newton, converged",
    "why": "'f' is the selection's first unknown",
-   "file": "nls3d.sel",
-   "use": true
+   "file": "nls3d.sel"
   },
   {
    "name": "stokes",
@@ -113,8 +108,7 @@
    "kind": "slice",
    "evidence": "argmin field: objective -2.49118e-06 via newton, converged",
    "why": "'u' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "trefoil.sel",
-   "use": true
+   "file": "trefoil.sel"
   },
   {
    "name": "pendulum",
@@ -269,8 +263,7 @@
    "kind": "line",
    "evidence": "argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged",
    "why": "'y' is a where-helper built on the unknown without derivatives -- the quantity the program names",
-   "file": "nosecone.sel",
-   "use": true
+   "file": "nosecone.sel"
   },
   {
    "name": "swarm",
@@ -296,10 +289,9 @@
    "status": "ok",
    "target": "hedge",
    "kind": "surface",
-   "evidence": "argmin hedge: objective 0.000270192 via adam(0.05, 1500) >> adam(0.01, 1500), no convergence verdict (fixed budget)",
+   "evidence": "argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)",
    "why": "'h' is the selection's first unknown",
-   "file": "hedge.sel",
-   "use": true
+   "file": "hedge.sel"
   },
   {
    "name": "frontier",
@@ -365,8 +357,7 @@
    "kind": "line",
    "evidence": "argmin bridge: objective 0.0083802 via lbfgs >> newton, converged",
    "why": "'v' is the only drawable value in the witness",
-   "file": "bridge.sel",
-   "use": true
+   "file": "bridge.sel"
   },
   {
    "name": "tline",
@@ -412,8 +403,7 @@
    "kind": "picture",
    "evidence": "argmin lqr: objective 69.2179 via newton, converged",
    "why": "the program defines its own picture",
-   "file": "lqr.sel",
-   "use": true
+   "file": "lqr.sel"
   },
   {
    "name": "bec",
@@ -480,8 +470,7 @@
    "kind": "line",
    "evidence": "argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)",
    "why": "'p' is the only drawable value in the witness",
-   "file": "optimizers.sel",
-   "use": true
+   "file": "optimizers.sel"
   },
   {
    "name": "bilevel",

@@ -71,6 +71,12 @@ def stmt_key(block: str) -> tuple[str, str]:
     rest = body[m.end():].lstrip()
     if rest.startswith("via") or rest.startswith("disc"):
         return ("via", name)
+    if rest.startswith(":"):
+        # a shape declaration (gr : [mr]) is its own statement: it must
+        # never fold over a definition of the same name, or a program
+        # carrying both (in-file defaults under driver-era declarations)
+        # would lose its data on paste while sel.Program(src) keeps it
+        return ("decl", name)
     mi = _INDEXED.match(body)
     if mi:
         idx = re.sub(r"\s+", " ", mi.group(2).strip())

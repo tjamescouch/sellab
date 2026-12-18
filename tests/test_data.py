@@ -11,7 +11,7 @@ import sellab
 
 def test_the_registry_lists_builtin_loaders_and_rejects_unknown_names():
     names = sellab.loader_names()
-    for expected in ("nosecone", "lqr", "trefoil", "ct"):
+    for expected in ("ct", "turing", "pll", "video"):
         assert expected in names
     with pytest.raises(LookupError) as e:
         sellab.load_data("no-such-example")
@@ -37,11 +37,11 @@ def test_use_binds_data_and_starts_from_a_registered_loader():
 
 @pytest.mark.skipif(not os.environ.get("SEL_REPO"),
                     reason="needs a sel checkout (set SEL_REPO)")
-def test_use_makes_the_nosecone_gallery_paste_solve():
+def test_a_self_contained_gallery_paste_solves_with_no_loader():
+    """nosecone carries its own H = 1.5 now; the paste needs no :use."""
     repo = pathlib.Path(os.environ["SEL_REPO"])
     src = (repo / "examples" / "nosecone" / "nosecone.sel").read_text()
     s = sellab.Session()
-    s.use("nosecone")            # the fence's first line
     s.define(src)
     w = s.run("cone")
     assert w.converged, w.note

@@ -211,3 +211,16 @@ def test_define_tolerates_a_pasted_files_comment_lines():
     assert s.run("fit").converged
     with pytest.raises(ValueError, match="only comments"):
         s.define("-- nothing but commentary")
+
+
+def test_a_shape_declaration_never_folds_over_a_definition():
+    """circuit's bridge.sel carried driver-era declarations (gr : [mr])
+    below its in-file defaults (gr = [...]); keying both as ('def', 'gr')
+    made the declaration replace the data, so the paste lost names that
+    sel.Program(src) kept. Equivalent programs must agree."""
+    s = Session()
+    s.define("gr = [0.01, 0.001]")
+    s.define("gr : [2]")
+    s.define("cost = @[v: [2]] sum(gr * (v - 1)^2)\ncost via newton")
+    w = s.run("cost")
+    assert w.converged, w.note

@@ -19,10 +19,9 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *solved `viscous`; the program's own `picture` definition drew it*  
 *argmin viscous: objective 3.90993e-23 via newton, converged*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use vortex
 -- Steady axisymmetric 3D Navier-Stokes vortex (the Burgers-Rott family).
 --
 -- Fluid spirals inward (u_r = -0.5 * gam * r) while stretching along the
@@ -34,6 +33,11 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 --
 -- where g(r) = r * u_theta(r) is the circulation profile. Lowering viscosity
 -- concentrates the swirl into a tighter, faster core.
+
+gam     = 2.0                  -- the strain rate of the axial stretching
+nu_low  = 0.25
+nu_mid  = 0.06
+nu_high = 0.02
 
 res(v, nu) = int[r: 0.02..1.0] (0.5 * gam * r * gp(r) + nu * (gpp(r) - gp(r) / r))^2
   where g(r)   = r^2 + r * (1.0 - r) * v(r)
@@ -170,10 +174,9 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20 start ud: gd3
 *solved `em`; the program's own `picture` definition drew it*  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use maxwell
 -- Maxwell's equations in tensor form, solved for the field-strength
 -- tensor itself.
 --
@@ -201,6 +204,14 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20 start ud: gd3
 -- its dual, read from the solved field -- run.py checks these contractions
 -- against explicit numpy einsums, and the whole field against an
 -- independent FDTD (Yee) solve.
+
+om   = 2 pi 2.0                -- the dipole rings twice per light-crossing
+sg   = 0.1
+Tend = 0.5                     -- half a light-crossing: no reflections yet
+eta  = [[-1, 0, 0], [0, 1, 0], [0, 0, 1]]
+eps  = [[[0, 0, 0], [0, 0, 1], [0, -1, 0]],
+        [[0, 0, -1], [0, 0, 0], [1, 0, 0]],
+        [[0, 1, 0], [-1, 0, 0], [0, 0, 0]]]
 
 G(x, y)  = exp(-((x - 0.5)^2 + (y - 0.5)^2) / (2 sg^2))
 s(t)     = sin(om t)
@@ -242,10 +253,9 @@ picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 *solved `orbit`; the program's own `picture` definition drew it*  
 *argmin orbit: objective 3.87898 via lbfgs, converged*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use choreo
 -- Choreographies: n equal bodies under gravity, every one chasing the
 -- next around a single closed curve, one n-th of a period apart. The
 -- whole problem is one selection over the curve's Fourier coefficients:
@@ -261,6 +271,15 @@ picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 -- action): the Lissajous seed is what picks the eight's valley.
 --
 -- data: n (bodies), K (harmonics), M (time samples), soft (softening^2)
+
+n    = 3                      -- three bodies
+K    = 8                      -- Fourier modes per axis; run.py ladders this up
+M    = 96                     -- time samples; laddered with K
+soft = 1e-12
+
+-- the Lissajous seed: one cosine on x, one double-frequency sine on y
+a0[k: 0..K-1] = select(k, 0, 1.2)
+b0[k: 0..K-1] = select(k - 1, 0, 0.55)
 
 t[m: 0..M-1] = 2 pi m / M
 
@@ -278,7 +297,7 @@ action(A, B) = (n / 2) * mean(dX^2 + dY^2)
 
 orbit = @[A: [K], B: [K]] action(A, B)
 
-orbit via lbfgs
+orbit via lbfgs start A: a0, B: b0
 
 -- the picture: the orbit itself, the Fourier series sampled around once
 picture[m: 0..M-1, c: 0..1] =
@@ -409,10 +428,9 @@ w1 via newton disc v1: cheb(48) start v1: sw1
 *default chose `m1` -- 'v1' is the only drawable value in the witness*  
 *argmin m1: objective 3.55726 via newton, converged, violation 5.5e-10*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use bell
 -- The bead-loaded string: turning a harmonic string into a metallic bell.
 -- Contributed from a live run (2026-12-17).
 --
@@ -426,6 +444,8 @@ w1 via newton disc v1: cheb(48) start v1: sw1
 -- drags down the fundamental, whose antinode sits on the load, while the
 -- second mode, with a node there, barely moves: the ratios stretch to
 -- the inharmonic series of a bell, and you can hear it.
+
+bead = 0.75                    -- the bead's mass ratio; 0 is the plain string
 
 rho(x) = 1.0 - bead * cos(2.0 * pi * x)
 bubble(v) = \x. x * (1.0 - x) * v(x)
@@ -514,10 +534,9 @@ mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
 *default chose `nls3d` -- 'f' is the selection's first unknown*  
 *argmin nls3d: objective 4.69278e-06 via newton, converged*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use nls3d
 -- 3D Supercritical Cubic Nonlinear Schrodinger (i psi_t + lap psi + |psi|^2 psi = 0)
 -- Self-similar blow-up profile Q(y) = u(y) + i w(y) and unknown collapse rate b,
 -- solved jointly for BOTH the complex spatial profile and the two nonlinear
@@ -527,6 +546,12 @@ mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
 --
 -- with Q'(0) = 0, Im Q(0) = 0, and outgoing radiation at y = L:
 --   L Q'(L) + (1 + i/b) Q(L) = 0.
+
+-- the ground branch's box and seed; run.py edits these per branch
+L  = 10.0
+A0 = 1.88
+b0 = 0.92
+d  = 1.0
 
 obj(f, g, A, b) =
   (int[y: 0.05..L] (ru(y)^2 + rw(y)^2))
@@ -621,10 +646,9 @@ stokes via newton disc v: cheb(14, 12)
 *default chose `field` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin field: objective -2.49118e-06 via newton, converged*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use trefoil
 -- The electrostatic potential of a charged trefoil knot.
 --
 -- The charge density is a Gaussian tube along a trefoil curve (M sample
@@ -636,6 +660,14 @@ stokes via newton disc v: cheb(14, 12)
 --
 -- The unknown is a function of three variables; 12^3 = 1,728 Chebyshev
 -- coefficients, so Newton runs matrix-free (CG on Hessian-vector products).
+
+-- the charged trefoil, scaled into the unit box
+M  = 120
+s  = 0.08
+tt[i: 0..M-1] = 2 pi i / M
+cx[i: 0..M-1] = 0.5 + 0.13 (sin(tt[i]) + 2 sin(2 tt[i]))
+cy[i: 0..M-1] = 0.5 + 0.13 (cos(tt[i]) - 2 cos(2 tt[i]))
+cz[i: 0..M-1] = 0.5 + 0.22 (0 - sin(3 tt[i]))
 
 rho(x, y, z) = +[k] exp(-((x - cx[k])^2 + (y - cy[k])^2 + (z - cz[k])^2) / (2 s^2)) / M
 
@@ -1433,10 +1465,9 @@ time via newton disc v: cheb(12) quad 64
 *default chose `cone` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use nosecone
 -- Newton's minimal-resistance nose cone (1685). Contributed from a live
 -- run (2026-12-17); the reformulation is ours. The contribution solved
 -- for the whole profile y(r) as one function and fought the solution's
@@ -1452,6 +1483,8 @@ time via newton disc v: cheb(12) quad 64
 --
 -- Nothing imposes Newton's famous conditions. The solve finds the flat
 -- nose radius and the 45-degree shoulder slope on its own.
+
+H = 1.5                        -- height; run.py edits this to sweep
 
 cone = @[q: R -> R, c: R]
   r0^2 + int[s: 0.0..1.0]
@@ -1558,12 +1591,11 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 | <img src="images/wiener.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/wiener/wiener.png" width="420"> |
 
 *default chose `hedge` -- 'h' is the selection's first unknown*  
-*argmin hedge: objective 0.000270192 via adam(0.05, 1500) >> adam(0.01, 1500), no convergence verdict (fixed budget)*
+*argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use wiener
 -- Hedging a call option, with no formula in sight. The unknown is a whole
 -- trading strategy h(t, moneyness) plus a premium c; the objective is the
 -- variance of the hedged book over the Wiener process: sell the option,
@@ -1572,6 +1604,9 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 -- Black-Scholes price -- found here from sampled paths alone.
 --
 -- Data: T (rebalancing steps) and zs (a zero vector of length T).
+
+T  = 32
+zs[t: 0..T-1] = 0
 
 dt  = 1 / T
 sig = 0.2
@@ -1582,10 +1617,11 @@ hedge = @[h: (R, R) -> R, c: R] E[z ~ N(zs, 1)]
   where S[t: 0..T] = S[t-1] * (1 + sig * sqrt(dt) * z[t-1]),
         S[0] = 1,
         m(s) = (log(s) + 1) / 2
--- a sampled variance has a Monte-Carlo floor no gradient bar can
--- certify through: the budgeted schedule is the honest strategy, and
--- the checks below pin the VALUES (premium, delta) against the formula
-hedge via adam(0.05, 1500) >> adam(0.01, 1500) disc h: cheb(8, 8) samples 2048
+-- a sampled variance offers no verdict: the payoff kink (max) defeats
+-- the gradient test, so the schedule explores (adam), polishes the
+-- fixed-noise objective (lbfgs), then holds under fresh noise -- and
+-- run.py pins the VALUES (premium, delta) against the formula
+hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) samples 2048
 ```
 
 </details>
@@ -1864,10 +1900,9 @@ flow via lbfgs
 *default chose `bridge` -- 'v' is the only drawable value in the witness*  
 *argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use circuit
 -- DC operating point of a diode bridge. SPICE Newton-iterates Kirchhoff's
 -- equations and famously needs rescue heuristics; for voltage-controlled
 -- monotone elements the same point is the argmin of the circuit's
@@ -1875,11 +1910,17 @@ flow via lbfgs
 -- diode the integral of Shockley's law -- and that sum is convex, so the
 -- solve carries a certificate where SPICE has folklore.
 
-Br : [mr, nf]
-sr : [mr]
-gr : [mr]
-Bd : [md, nf]
-sd : [md]
+-- the Graetz bridge: four diodes between a source and a load
+Br   = [[-1, 0, 0], [0, 1, -1], [0, 1, 0], [0, 0, 1]]
+sr   = [5.0, 0, 0, 0]
+gr   = [0.01, 0.001, 1e-6, 1e-6]
+Bd   = [[1, -1, 0], [0, -1, 0], [-1, 0, 1], [0, 0, 1]]
+sd   = [0.0, 0, 0, 0]
+mr   = 4
+md   = 4
+nf   = 3
+isat = 1e-9
+vt   = 0.025
 
 bridge = @[v: [nf]] 0.5 * sum(gr * (Br v + sr)^2)
        + sum(isat * vt * (exp((Bd v + sd) / vt) - 1) - isat * (Bd v + sd))
@@ -2102,10 +2143,9 @@ picture = e(k[0], k[1])
 *solved `lqr`; the program's own `picture` definition drew it*  
 *argmin lqr: objective 69.2179 via newton, converged*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use lqr
 -- Finite-horizon LQR on a double integrator: position p, velocity v,
 -- controllable acceleration u. Move to the origin, paying for state error
 -- and control effort:
@@ -2123,6 +2163,15 @@ picture = e(k[0], k[1])
 -- The stage cost reads the successor state x[t+1] (the states the
 -- controls can influence), which is also what lets the offsets infer
 -- every index range from the data.
+-- the double integrator, dt = 0.1, over H steps
+H  = 40
+A  = [[1, 0.1], [0, 1]]
+B  = [[0.005], [0.1]]
+Q  = [[10, 0], [0, 1]]
+R  = [[0.5]]
+Qf = [[50, 0], [0, 10]]
+x0 = [1.0, 0.0]
+
 lqr = @[u: [H, 1]]
   (+[t] (x[t+1] . (Q x[t+1]) + u[t] . (R u[t]))) + x[H] . (Qf x[H])
   where x[t: 0..H] = A x[t-1] + B u[t-1], x[0] = x0
@@ -2462,10 +2511,9 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 *default chose `fit` -- 'p' is the only drawable value in the witness*  
 *argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use optimizers
 -- Three optimizers written in SEL, raced down the Rosenbrock valley.
 --
 -- A step rule is an ordinary function (x, g, state...) -> (x', state'...);
@@ -2474,6 +2522,8 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 -- explicit-range recurrences give the full trajectories for the picture --
 -- and a check: the rule machinery and the hand-written recurrence must land
 -- on the same point exactly.
+
+p0 = [-1.5, 1.8]               -- the start, high on the valley wall
 
 lo(p) = (1 - p[0])^2 + 100 (p[1] - p[0]^2)^2
 g(p)  = '[p] lo(p)
