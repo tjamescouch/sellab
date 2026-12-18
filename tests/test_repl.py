@@ -343,3 +343,30 @@ picture[i: 0..10] = c[0] + c[1] i / 10
     assert "picture" in ax.get_title() and "argmin fit" in ax.get_title()
     ys = ax.lines[0].get_ydata()
     assert abs(ys[0] - 2.0) < 1e-6 and abs(ys[-1] - 5.0) < 1e-6
+
+
+def test_a_bare_builtin_name_says_what_it_is_and_lists_the_data():
+    """Typing `data` evaluates sel's dataset-constructor builtin; the
+    repr alone (<builtin data>) read like a failed lookup and sent James
+    hunting for a shadowing bug. The REPL now says it is a builtin and,
+    for `data`, shows the session's bound names."""
+    r = Repl()
+    said = []
+    r.say = lambda *a, **k: said.append(" ".join(str(x) for x in a))
+    r.feed(":data omega=0.88")
+    r.feed("data")
+    r.flush()
+    out = "\n".join(said)
+    assert "a sel builtin" in out
+    assert "omega" in out
+
+
+def test_bare_data_lists_the_bound_symbols():
+    r = Repl()
+    said = []
+    r.say = lambda *a, **k: said.append(" ".join(str(x) for x in a))
+    r.feed(":data omega=0.88")
+    r.feed(":data")
+    r.flush()
+    out = "\n".join(said)
+    assert "omega" in out and "0.88" in out

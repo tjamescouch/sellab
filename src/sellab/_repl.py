@@ -22,7 +22,7 @@ sellab -- type sel, see the picture
   :plot [name]           plot the last witness, or that subject/name
   :plot expr ; v=a..b    plot any expression over a range
   :load file.sel         load a file as definitions
-  :data name=0.88        bind a data symbol (number or .npy path)
+  :data name=0.88        bind a data symbol (bare :data lists what is bound)
   :use name              bind a registered dataloader's data (:use lists them)
   :start u = expr        starting iterate, as a sel expression
   :warm [on|off]         warm-start re-solves from the last witness
@@ -110,6 +110,14 @@ class Repl:
             self.say(f"loaded {len(keys)} definitions from {arg}")
         elif cmd == "data":
             import numpy as np
+            if not arg:
+                if not self.s.data:
+                    self.say("no data bound")
+                else:
+                    for k in sorted(self.s.data):
+                        v = np.asarray(self.s.data[k])
+                        self.say(f"  {k}: {v.shape if v.ndim else float(v)}")
+                return
             name, _, val = arg.partition("=")
             val = val.strip()
             try:
@@ -124,7 +132,9 @@ class Repl:
                 self.say("loaders: " + ", ".join(_data.names()))
             else:
                 bound, starts = self.s.use(arg)
-                msg = f"data for {arg}: " + ", ".join(bound)
+                # phrased as a sentence: the old "data for turing: n, U0,
+                # ..." read like a line of sel source in a transcript
+                msg = f"{arg}: bound {len(bound)} names ({', '.join(bound)})"
                 if starts:
                     msg += "; starts: " + ", ".join(starts)
                 self.say(msg)
@@ -362,7 +372,17 @@ class Repl:
             return
         try:
             v = self.s.eval(text)
-            self.say(repr(self.s.program.ev.value(v)))
+            shown = repr(self.s.program.ev.value(v))
+            if shown.startswith("<builtin") and text.strip().isidentifier():
+                # a bare builtin's repr answers nothing: say what it is,
+                # and for `data` point at what people usually wanted
+                shown += " -- a sel builtin, not a session value"
+                if text.strip() == "data":
+                    bound = sorted(self.s.data) if self.s.data else []
+                    shown += ("; your session's bound data: "
+                              + (", ".join(bound) if bound else "none")
+                              + "  (:data lists it)")
+            self.say(shown)
         except Exception as e:
             self.last_error = str(e)
             self.say(f"error: {self._err_text(e)}")
