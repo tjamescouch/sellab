@@ -86,7 +86,27 @@
    "role": "artifact",
    "shape": [],
    "value": 30.0
+  },
+  {
+   "key": "data.l2",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 6.0
+  },
+  {
+   "key": "data.ltv",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.1
+  },
+  {
+   "key": "data.eps",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 1e-06
   }
- ],
- "truncated": 3
+ ]
 }

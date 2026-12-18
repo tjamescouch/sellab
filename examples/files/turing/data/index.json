@@ -89,7 +89,46 @@
    "role": "artifact",
    "shape": [],
    "value": 0.0367
+  },
+  {
+   "key": "data.k",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.0649
+  },
+  {
+   "key": "data.T",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 3500.0
+  },
+  {
+   "key": "data.T0",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 2000.0
+  },
+  {
+   "key": "data.W",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 25.0
+  },
+  {
+   "key": "data.th0",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    2
+   ],
+   "lo": 0.05,
+   "hi": 0.05,
+   "dtype": "float32",
+   "file": "12-data.th0.bin"
   }
- ],
- "truncated": 5
+ ]
 }

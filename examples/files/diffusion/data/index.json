@@ -104,7 +104,95 @@
    "hi": 0.5381344394124269,
    "dtype": "float32",
    "file": "7-fit.res1.W1.bin"
+  },
+  {
+   "key": "fit.res1.b1",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    128
+   ],
+   "lo": -0.27252121701048043,
+   "hi": 0.1145411366460151,
+   "dtype": "float32",
+   "file": "8-fit.res1.b1.bin"
+  },
+  {
+   "key": "fit.res1.b2",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    128
+   ],
+   "lo": -0.1366433980722672,
+   "hi": 0.13160477081187472,
+   "dtype": "float32",
+   "file": "9-fit.res1.b2.bin"
+  },
+  {
+   "key": "fit.lin1.W",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    64,
+    128
+   ],
+   "lo": -0.3137794949354737,
+   "hi": 0.27317363595268085,
+   "dtype": "float32",
+   "file": "10-fit.lin1.W.bin"
+  },
+  {
+   "key": "fit.lin1.b",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    64
+   ],
+   "lo": -0.04334724562283313,
+   "hi": 0.06313196067938331,
+   "dtype": "float32",
+   "file": "11-fit.lin1.b.bin"
+  },
+  {
+   "key": "data.Xin",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    512,
+    72
+   ],
+   "lo": -3.809164524078369,
+   "hi": 3.7145018577575684,
+   "dtype": "float32",
+   "file": "12-data.Xin.bin"
+  },
+  {
+   "key": "data.Yeps",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    512,
+    64
+   ],
+   "lo": -3.8397328853607178,
+   "hi": 3.967623710632324,
+   "dtype": "float32",
+   "file": "13-data.Yeps.bin"
+  },
+  {
+   "key": "data.Din",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 72.0
+  },
+  {
+   "key": "data.Dout",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 64.0
   }
- ],
- "truncated": 8
+ ]
 }

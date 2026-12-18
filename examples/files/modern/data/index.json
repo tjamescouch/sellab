@@ -116,7 +116,32 @@
    "hi": 0.6895898033160218,
    "dtype": "float32",
    "file": "7-fit.modern0.W2.bin"
+  },
+  {
+   "key": "fit.modern0.W1",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    32,
+    16
+   ],
+   "lo": -0.8915255393006833,
+   "hi": 0.9152266069507615,
+   "dtype": "float32",
+   "file": "8-fit.modern0.W1.bin"
+  },
+  {
+   "key": "fit.modern0.W3",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    32,
+    16
+   ],
+   "lo": -0.9840566001900353,
+   "hi": 0.9157296385493469,
+   "dtype": "float32",
+   "file": "9-fit.modern0.W3.bin"
   }
- ],
- "truncated": 2
+ ]
 }

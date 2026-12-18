@@ -73,12 +73,14 @@ def _entry(i, key, art, out_dir):
     return e, data.nbytes
 
 
-def export_walk(repl, out_dir, cap=8, budget=4 << 20):
+def export_walk(repl, out_dir, cap=40, budget=8 << 20):
     """Write the session's walk under out_dir; returns index dict.
 
-    cap bounds the entry count the way the rendered walk is bounded;
-    budget bounds the total bytes, so one huge tensor cannot turn a
-    gallery row into an archive. A clean rebuild: stale files go first.
+    cap bounds the entry count and budget the total bytes, so one huge
+    session cannot turn a gallery row into an archive -- but data is
+    cheap next to pixels, so the caps sit far above the rendered walk's
+    eight: a page shows eight pictures, the viewer can hold the whole
+    session. A clean rebuild: stale files go first.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in list(out_dir.glob("*.bin")) + [out_dir / "index.json"]:

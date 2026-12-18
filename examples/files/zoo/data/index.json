@@ -92,7 +92,18 @@
    "hi": 15.0,
    "dtype": "float32",
    "file": "7-data.zoo_pw.bin"
+  },
+  {
+   "key": "data.zoo_pl",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    4000
+   ],
+   "lo": 0.0,
+   "hi": 15.0,
+   "dtype": "float32",
+   "file": "8-data.zoo_pl.bin"
   }
- ],
- "truncated": 1
+ ]
 }

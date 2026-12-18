@@ -109,7 +109,39 @@
    "hi": 1.0003771906632801,
    "dtype": "float32",
    "file": "7-data.mA.bin"
+  },
+  {
+   "key": "data.mC",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    10
+   ],
+   "lo": 0.01443256711885969,
+   "hi": 0.9993436250082024,
+   "dtype": "float32",
+   "file": "8-data.mC.bin"
+  },
+  {
+   "key": "data.sg",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.003
+  },
+  {
+   "key": "data.K",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 109.0
+  },
+  {
+   "key": "data.lam",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 30.0
   }
- ],
- "truncated": 4
+ ]
 }

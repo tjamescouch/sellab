@@ -82,7 +82,19 @@
    "role": "artifact",
    "shape": [],
    "value": 0.5
+  },
+  {
+   "key": "data.W0",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    32,
+    16
+   ],
+   "lo": 0.0,
+   "hi": 0.0,
+   "dtype": "float32",
+   "file": "8-data.W0.bin"
   }
- ],
- "truncated": 1
+ ]
 }

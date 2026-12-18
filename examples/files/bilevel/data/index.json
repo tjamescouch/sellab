@@ -91,7 +91,46 @@
    "hi": 4.604918736232396,
    "dtype": "float32",
    "file": "7-data.yva.bin"
+  },
+  {
+   "key": "data.d",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 5.0
+  },
+  {
+   "key": "data.THtr",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    8,
+    3
+   ],
+   "lo": -1.7134394379643105,
+   "hi": 1.9266627091351407,
+   "dtype": "float32",
+   "file": "9-data.THtr.bin"
+  },
+  {
+   "key": "data.THva",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    8,
+    3
+   ],
+   "lo": -1.4826036502195519,
+   "hi": 2.0679174990560782,
+   "dtype": "float32",
+   "file": "10-data.THva.bin"
+  },
+  {
+   "key": "data.d2",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 3.0
   }
- ],
- "truncated": 4
+ ]
 }

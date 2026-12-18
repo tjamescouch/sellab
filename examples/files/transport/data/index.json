@@ -91,7 +91,13 @@
    "role": "artifact",
    "shape": [],
    "value": 2200.0
+  },
+  {
+   "key": "data.m",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 1800.0
   }
- ],
- "truncated": 1
+ ]
 }

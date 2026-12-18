@@ -106,7 +106,31 @@
    "hi": 0.13181105220392225,
    "dtype": "float32",
    "file": "7-fit.ffn0.b1.bin"
+  },
+  {
+   "key": "fit.ffn0.b2",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    16
+   ],
+   "lo": -0.11327200750859304,
+   "hi": 0.06240928948956544,
+   "dtype": "float32",
+   "file": "8-fit.ffn0.b2.bin"
+  },
+  {
+   "key": "fit.out0.Wo",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    16
+   ],
+   "lo": -0.3250678507303288,
+   "hi": 0.5175223213776874,
+   "dtype": "float32",
+   "file": "9-fit.out0.Wo.bin"
   }
- ],
- "truncated": 2
+ ]
 }

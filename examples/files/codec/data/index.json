@@ -103,7 +103,67 @@
    "hi": 0.13477970237419118,
    "dtype": "float32",
    "file": "7-elbo.dec0.c2.bin"
+  },
+  {
+   "key": "data.X",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    372,
+    512
+   ],
+   "lo": -0.8385569852941176,
+   "hi": 0.888568474264706,
+   "dtype": "float32",
+   "file": "8-data.X.bin"
+  },
+  {
+   "key": "data.Ns",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    372,
+    16
+   ],
+   "lo": -3.772275156122734,
+   "hi": 3.945549686526577,
+   "dtype": "float32",
+   "file": "9-data.Ns.bin"
+  },
+  {
+   "key": "data.R",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 1116.0
+  },
+  {
+   "key": "data.D",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 1024.0
+  },
+  {
+   "key": "data.Hh",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 96.0
+  },
+  {
+   "key": "data.K",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 16.0
+  },
+  {
+   "key": "data.s2",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.003
   }
- ],
- "truncated": 7
+ ]
 }
