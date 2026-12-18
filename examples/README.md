@@ -8,7 +8,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **The pictures live behind the click.** Each example's page (`files/<name>/`) holds the default picture next to the handcrafted one, and the session's **artifact walk**: every tensor the solve produced, rendered the way `:step` shows it -- solved functions on their own domains, matrices as heatmaps, volumes as a multiplanar reformat.
 
-57 of 59 examples draw a default picture today -- and the honest number inside that: **15 of the 57 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 42 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+58 of 60 examples draw a default picture today -- and the honest number inside that: **16 of the 58 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 42 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -649,6 +649,98 @@ z3d via newton disc x3: cheb(88) quad 150 start x3: y3d
 picture[i: 0..240] = (e0(ri) * u1(ri))^2
   where ri = Rm * i / 240
 picture_x[i: 0..240] = Rm * i / 240
+```
+
+</details>
+
+### [helium](files/helium/README.md)
+
+*solved `atom`; the program's own `picture` definition drew it* — [the pictures](files/helium/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin atom: objective -2.90373 via lbfgs >> newton, converged, violation 2.0e-13*
+
+```math
+E=\min_\psi\int\Big(\tfrac12\big[r_1r_2r_{12}(\Psi_1^2+\Psi_2^2+2\Psi_u^2)+r_2(r_1^2-r_2^2+r_{12}^2)\Psi_1\Psi_u+r_1(r_2^2-r_1^2+r_{12}^2)\Psi_2\Psi_u\big]+\big(r_1r_2-Z\,r_{12}(r_1+r_2)\big)\psi^2\Big)\ \ \text{st}\ \int r_1r_2r_{12}\,\psi^2=1
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Helium: two electrons, one nucleus -- the first system quantum
+-- mechanics could not solve in closed form -- in PERIMETRIC coordinates:
+-- x = -r1 + r2 + r12, y = r1 - r2 + r12, z = r1 + r2 - r12. The
+-- triangle inequalities become x, y, z >= 0 independently, so the
+-- domain is a box, and the volume element r1 r2 r12 dx dy dz kills
+-- every Coulomb singularity: the integrand is smooth and polynomial-
+-- weighted (Pekeris 1958). Exchange r1 <-> r2 is x <-> y.
+--
+-- r1 = (y + z)/2,  r2 = (x + z)/2,  r12 = (x + y)/2
+--
+-- The envelope exp(-al (r1 + r2)) peels off the two-electron decay;
+-- al = 1.7 sits between the bare Z = 2 and the screened 27/16.
+--
+-- math: E=\min_\psi\int\Big(\tfrac12\big[r_1r_2r_{12}(\Psi_1^2+\Psi_2^2+2\Psi_u^2)+r_2(r_1^2-r_2^2+r_{12}^2)\Psi_1\Psi_u+r_1(r_2^2-r_1^2+r_{12}^2)\Psi_2\Psi_u\big]+\big(r_1r_2-Z\,r_{12}(r_1+r_2)\big)\psi^2\Big)\ \ \text{st}\ \int r_1r_2r_{12}\,\psi^2=1
+
+Z = 2.0
+al = 1.7
+L = 12.0
+
+-- r1 + r2 = (x + y + 2 z)/2, so this is exp(-al (r1 + r2))
+env(x, y, z) = exp(-al * (x + y + 2.0 * z) / 2.0)
+psi(v) = \x y z. env(x, y, z) * v(x, y, z)
+px(v) = \x y z. '[x] psi(v)(x, y, z)
+py(v) = \x y z. '[y] psi(v)(x, y, z)
+pz(v) = \x y z. '[z] psi(v)(x, y, z)
+one(x, y, z) = 1.0 + 0.0 * x
+
+r1c(y, z) = (y + z) / 2.0
+r2c(x, z) = (x + z) / 2.0
+uc(x, y)  = (x + y) / 2.0
+
+atom = @[v: (R, R, R) -> R]
+  int[x: 0.0..L, y: 0.0..L, z: 0.0..L]
+    (0.5 * (r1c(y, z) * r2c(x, z) * uc(x, y) *
+              ((py(v)(x, y, z) + pz(v)(x, y, z) - px(v)(x, y, z))^2
+             + (px(v)(x, y, z) + pz(v)(x, y, z) - py(v)(x, y, z))^2
+             + 2.0 * (px(v)(x, y, z) + py(v)(x, y, z) - pz(v)(x, y, z))^2)
+          + r2c(x, z) * (r1c(y, z)^2 - r2c(x, z)^2 + uc(x, y)^2)
+              * (py(v)(x, y, z) + pz(v)(x, y, z) - px(v)(x, y, z))
+              * (px(v)(x, y, z) + py(v)(x, y, z) - pz(v)(x, y, z))
+          + r1c(y, z) * (r2c(x, z)^2 - r1c(y, z)^2 + uc(x, y)^2)
+              * (px(v)(x, y, z) + pz(v)(x, y, z) - py(v)(x, y, z))
+              * (px(v)(x, y, z) + py(v)(x, y, z) - pz(v)(x, y, z)))
+     + (r1c(y, z) * r2c(x, z)
+        - Z * uc(x, y) * (r1c(y, z) + r2c(x, z))) * psi(v)(x, y, z)^2)
+  st int[x: 0.0..L, y: 0.0..L, z: 0.0..L]
+       r1c(y, z) * r2c(x, z) * uc(x, y) * psi(v)(x, y, z)^2 = 1
+atom via lbfgs >> newton disc v: cheb(6, 6, 6) quad 18 start v: one
+
+-- the same functional with the electron-electron repulsion OFF: two
+-- independent hydrogenic electrons, E = -Z^2 exactly -- a yardstick that
+-- validates the kinetic quadratic form and the quadrature at once
+noee = @[w: (R, R, R) -> R]
+  int[x: 0.0..L, y: 0.0..L, z: 0.0..L]
+    (0.5 * (r1c(y, z) * r2c(x, z) * uc(x, y) *
+              ((py(w)(x, y, z) + pz(w)(x, y, z) - px(w)(x, y, z))^2
+             + (px(w)(x, y, z) + pz(w)(x, y, z) - py(w)(x, y, z))^2
+             + 2.0 * (px(w)(x, y, z) + py(w)(x, y, z) - pz(w)(x, y, z))^2)
+          + r2c(x, z) * (r1c(y, z)^2 - r2c(x, z)^2 + uc(x, y)^2)
+              * (py(w)(x, y, z) + pz(w)(x, y, z) - px(w)(x, y, z))
+              * (px(w)(x, y, z) + py(w)(x, y, z) - pz(w)(x, y, z))
+          + r1c(y, z) * (r2c(x, z)^2 - r1c(y, z)^2 + uc(x, y)^2)
+              * (px(w)(x, y, z) + pz(w)(x, y, z) - py(w)(x, y, z))
+              * (px(w)(x, y, z) + py(w)(x, y, z) - pz(w)(x, y, z)))
+     - Z * uc(x, y) * (r1c(y, z) + r2c(x, z)) * psi(w)(x, y, z)^2)
+  st int[x: 0.0..L, y: 0.0..L, z: 0.0..L]
+       r1c(y, z) * r2c(x, z) * uc(x, y) * psi(w)(x, y, z)^2 = 1
+noee via lbfgs >> newton disc w: cheb(6, 6, 6) quad 18 start w: one
+
+-- the picture: the amplitude with one electron AT the nucleus and the
+-- other at r -- then r2 = 0 gives (x, y, z) = (0, 2r, 0), and the
+-- nuclear cusp is the kink at r = 0
+-- xaxis: r  (Bohr radii)
+picture[i: 0..240] = psi(v)(0.0, 2.0 * ri, 0.0)^2
+  where ri = 5.0 * i / 240
+picture_x[i: 0..240] = 5.0 * i / 240
 ```
 
 </details>

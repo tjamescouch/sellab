@@ -1,5 +1,5 @@
 {
- "sel_commit": "552a1c9",
+ "sel_commit": "683fe3f",
  "rows": [
   {
    "name": "vortex",
@@ -198,6 +198,22 @@
      "key": "c1s.u1",
      "png": "artifact-0-c1s.u1.png",
      "text": "c1s.u1  [solve c1s]: 601 points"
+    }
+   ]
+  },
+  {
+   "name": "helium",
+   "status": "ok",
+   "target": "atom",
+   "kind": "picture",
+   "evidence": "argmin atom: objective -2.90373 via lbfgs >> newton, converged, violation 2.0e-13",
+   "why": "the program defines its own picture",
+   "file": "helium.sel",
+   "artifacts": [
+    {
+     "key": "atom.v",
+     "png": "artifact-0-atom.v.png",
+     "text": "atom.v  [solve atom]: MPR, 49x49x49"
     }
    ]
   },
