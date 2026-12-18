@@ -1,10 +1,10 @@
 # modern
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/modern/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/modern/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/modern/modern.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/modern/modern.png" width="440"> |
 
 *default chose `fit` -- 'modern0.Em' is the selection's first unknown*  
 *argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)*

@@ -1,10 +1,10 @@
 # zoo
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/zoo/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/zoo/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/zoo/zoo.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/zoo/zoo.png" width="440"> |
 
 *default chose `oracle` -- 'W' is the only drawable value in the witness*  
 *argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)*

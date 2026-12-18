@@ -1,10 +1,10 @@
 # codec
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/codec/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/codec/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/codec/codec.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/codec/codec.png" width="440"> |
 
 *default chose `elbo` -- 'enc0.W2' is the selection's first unknown*  
 *argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*

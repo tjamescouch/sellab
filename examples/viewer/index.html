@@ -365,7 +365,7 @@ async function showExample() {
   if (row.description) $("#desc").textContent = row.description;
   $("#evidence").textContent = row.evidence || row.why || "";
   $("#links").innerHTML =
-    `<a href="${SEL}/${EX}/README.md">the sel example</a> · ` +
+    `<a href="${SEL}/files/${EX}/README.md">the sel example</a> · ` +
     `<a href="${HERE}/files/${EX}/README.md">this row in the gallery</a> · ` +
     `<a href="./">all examples</a>`;
   const side = $("#side"), main = $("#main");
@@ -418,7 +418,7 @@ async function showExample() {
     if (row.crafted && !main.querySelector(".crafted")) {
       const cf = document.createElement("div"); cf.className = "crafted";
       cf.innerHTML = `<h4>the handcrafted figure</h4>` +
-        `<img loading="lazy" src="${SEL_RAW}/${EX}/${row.crafted}" ` +
+        `<img loading="lazy" src="${SEL_RAW}/files/${EX}/${row.crafted}" ` +
         `alt="the example's handcrafted figure">` +
         `<div class="note">what the example's own run.py draws -- the ` +
         `canvases above are the same tensors, live</div>`;
@@ -434,7 +434,7 @@ async function showExample() {
         if (!det.open || det.dataset.done) return;
         det.dataset.done = "1";
         try {
-          const r = await fetch(`${SEL_RAW}/${EX}/${row.file}`);
+          const r = await fetch(`${SEL_RAW}/files/${EX}/${row.file}`);
           const txt = await r.text();
           const pre = det.querySelector("pre"); pre.textContent = "";
           for (const ln of txt.split("\n")) {

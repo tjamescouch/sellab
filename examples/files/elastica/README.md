@@ -1,10 +1,10 @@
 # elastica
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/elastica/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/elastica/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/elastica/elastica.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/elastica/elastica.png" width="440"> |
 
 *default chose `elastica` -- 'thp' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17*

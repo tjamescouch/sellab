@@ -1,10 +1,10 @@
 # router
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/router/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/router/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/router/router.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/router/router.png" width="440"> |
 
 *solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 0.947191 via adam(0.01, 2000), no convergence verdict (fixed budget)*

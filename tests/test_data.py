@@ -40,7 +40,7 @@ def test_use_binds_data_and_starts_from_a_registered_loader():
 def test_a_self_contained_gallery_paste_solves_with_no_loader():
     """nosecone carries its own H = 1.5 now; the paste needs no :use."""
     repo = pathlib.Path(os.environ["SEL_REPO"])
-    src = (repo / "examples" / "nosecone" / "nosecone.sel").read_text()
+    src = (repo / "examples" / "files" / "nosecone" / "nosecone.sel").read_text()
     s = sellab.Session()
     s.define(src)
     w = s.run("cone")

@@ -1,10 +1,10 @@
 # hello
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/hello/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/hello/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hello/hello.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hello/hello.png" width="440"> |
 
 *default chose `fit` -- 'bigram0.Wt' is the only drawable value in the witness*  
 *argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*

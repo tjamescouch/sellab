@@ -66,7 +66,7 @@ def sel_repo() -> pathlib.Path:
 
 
 def example_dir(name) -> pathlib.Path:
-    return sel_repo() / "examples" / name
+    return sel_repo() / "examples" / "files" / name
 
 
 def _mod(name, filename="reference.py"):

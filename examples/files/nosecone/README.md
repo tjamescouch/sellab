@@ -1,10 +1,10 @@
 # nosecone
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/nosecone/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/nosecone/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nosecone/nosecone.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nosecone/nosecone.png" width="440"> |
 
 *default chose `cone` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged*

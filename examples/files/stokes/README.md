@@ -1,10 +1,10 @@
 # stokes
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/stokes/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/stokes/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stokes/stokes.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stokes/stokes.png" width="440"> |
 
 *default chose `stokes` -- 'u1' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14*

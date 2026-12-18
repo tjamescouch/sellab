@@ -1,10 +1,10 @@
 # xray
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/xray/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/xray/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/xray/xray.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/xray/xray.png" width="440"> |
 
 *solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 0.0882788 via lbfgs >> lbfgs >> newton >> newton, converged, violation 1.9e-12*

@@ -1,10 +1,10 @@
 # transformer
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/transformer/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/transformer/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/transformer/transformer.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transformer/transformer.png" width="440"> |
 
 *default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
 *argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)*

@@ -1,10 +1,10 @@
 # soapfilm
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/soapfilm/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/soapfilm/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/soapfilm/soapfilm.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/soapfilm/soapfilm.png" width="440"> |
 
 *default chose `area` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin area: objective 1.16242 via lbfgs, converged*

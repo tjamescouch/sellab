@@ -60,7 +60,7 @@ def story_for(repo: pathlib.Path) -> dict:
     txt = (repo / "examples" / "README.md").read_text()
     out = {}
     for section, name in sectioned_order(repo):
-        m = re.search(r'<b><a href="' + name + r'/(?:README\.md)?">' + name
+        m = re.search(r'<b><a href="files/' + name + r'/(?:README\.md)?">' + name
                       + r"</a></b> — (.*?)</p>", txt, re.S)
         if not m:
             out[name] = {"section": section}
@@ -85,7 +85,7 @@ def sectioned_order(repo: pathlib.Path) -> list[tuple[str, str]]:
     """(section, name) pairs in sel's own front-page order."""
     txt = (repo / "examples" / "README.md").read_text()
     out, section = [], ""
-    for m in re.finditer(r'^## (.+)$|<b><a href="([a-z0-9]+)/(?:README\.md)?">', txt, re.M):
+    for m in re.finditer(r'^## (.+)$|<b><a href="files/([a-z0-9]+)/(?:README\.md)?">', txt, re.M):
         if m.group(1):
             section = m.group(1).strip()
         elif m.group(2):
@@ -94,7 +94,7 @@ def sectioned_order(repo: pathlib.Path) -> list[tuple[str, str]]:
 
 
 def crafted_png(repo: pathlib.Path, name: str) -> str | None:
-    d = repo / "examples" / name
+    d = repo / "examples" / "files" / name
     best = d / f"{name}.png"
     if best.exists():
         return best.name
@@ -108,7 +108,7 @@ def run_one(repo: pathlib.Path, name: str, out_dir: pathlib.Path) -> dict:
     try:
         r = subprocess.run(
             [sys.executable, str(HERE / "run_one.py"),
-             str(repo / "examples" / name), str(out)],
+             str(repo / "examples" / "files" / name), str(out)],
             capture_output=True, text=True, timeout=TIMEOUT)
         line = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
         row = json.loads(line) if line.startswith("{") else {
@@ -125,7 +125,7 @@ def math_for(repo: pathlib.Path, name: str, fname: str | None) -> str:
     """Hand-written TeX for an example's objective, inline in its .sel as
     a `-- math:` comment. It restates what the program itself says -- a
     caption in notation, never a claim beyond the code."""
-    p = repo / "examples" / name / (fname or f"{name}.sel")
+    p = repo / "examples" / "files" / name / (fname or f"{name}.sel")
     if not p.exists():
         return ""
     for line in p.read_text().splitlines():
@@ -137,7 +137,7 @@ def math_for(repo: pathlib.Path, name: str, fname: str | None) -> str:
 def sel_source(repo: pathlib.Path, name: str, fname: str | None) -> str:
     if not fname:
         return ""
-    f = repo / "examples" / name / fname
+    f = repo / "examples" / "files" / name / fname
     try:
         return f.read_text().rstrip()
     except OSError:
@@ -259,11 +259,11 @@ def build_example_md(r: dict, repo: pathlib.Path) -> str:
     program, and the artifact walk's renders."""
     name = r["name"]
     crafted = crafted_png(repo, name)
-    right = (f'<img src="{RAW}/{name}/{crafted}" width="440">'
+    right = (f'<img src="{RAW}/files/{name}/{crafted}" width="440">'
              if crafted else "*(no handcrafted figure)*")
     out = [f"# {name}", "",
            f"[&larr; the gallery](../../README.md) &middot; "
-           f"[the sel example]({REPO}/{name}/README.md)", ""]
+           f"[the sel example]({REPO}/files/{name}/README.md)", ""]
     if r["status"] == "ok":
         out.append("| sellab default | handcrafted |")
         out.append("|---|---|")

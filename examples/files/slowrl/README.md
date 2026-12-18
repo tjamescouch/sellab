@@ -1,10 +1,10 @@
 # slowrl
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/slowrl/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/slowrl/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/slowrl/slowrl.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/slowrl/slowrl.png" width="440"> |
 
 *default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
 *argmin fit: objective 1.38671 via adam(0.01, 250), no convergence verdict (fixed budget)*

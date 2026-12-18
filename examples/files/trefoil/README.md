@@ -1,10 +1,10 @@
 # trefoil
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/trefoil/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/trefoil/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/trefoil/trefoil.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/trefoil/trefoil.png" width="440"> |
 
 *default chose `field` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin field: objective -2.49118e-06 via newton, converged*

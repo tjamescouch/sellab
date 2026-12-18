@@ -1,10 +1,10 @@
 # nls3d
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/nls3d/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/nls3d/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/nls3d/nls3d.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nls3d/nls3d.png" width="440"> |
 
 *default chose `nls3d` -- 'f' is the selection's first unknown*  
 *argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04*

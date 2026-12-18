@@ -23,7 +23,7 @@ from sellab import Repl  # noqa: E402
 
 
 def _bec_path():
-    p = pathlib.Path(sel.__file__).resolve().parent.parent.parent / "examples" / "bec" / "bec.sel"
+    p = pathlib.Path(sel.__file__).resolve().parent.parent.parent / "examples" / "files" / "bec" / "bec.sel"
     return p if p.exists() else None
 
 

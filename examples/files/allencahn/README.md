@@ -1,10 +1,10 @@
 # allencahn
 
-[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/allencahn/README.md)
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/allencahn/README.md)
 
 | sellab default | handcrafted |
 |---|---|
-| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/allencahn/allencahn.png" width="440"> |
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/allencahn/allencahn.png" width="440"> |
 
 *default chose `ac` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*

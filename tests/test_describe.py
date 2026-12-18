@@ -80,7 +80,7 @@ def _sel_examples():
 def test_gallery_soapfilm_subject_is_the_surface():
     # the plan's motivating case: the gallery picture is u from the where
     # block, drawn as a surface over the program's own domain
-    src = (_sel_examples() / "soapfilm" / "soapfilm.sel").read_text()
+    src = (_sel_examples() / "files" / "soapfilm" / "soapfilm.sel").read_text()
     w = sel.Program(src).run("area")
     d = describe(w)
     assert d.subject.name == "u" and d.subject.source == "where"
