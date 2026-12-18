@@ -150,6 +150,16 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "solved functions on their own domains, matrices as heatmaps, "
         "volumes as a multiplanar reformat.",
         "",
+        "**And the tensors themselves ship alongside the pixels.** Each "
+        "page's `data/` holds the walk as binaries plus an `index.json`, "
+        "and [`viewer/`](viewer/index.html) is a dependency-free page "
+        "that draws them in the browser: re-window an image, scrub a "
+        "volume's cuts, read a curve off its real axis. Serve this "
+        "directory (`python -m http.server` in `examples/`, then "
+        "`localhost:8000/viewer/`) -- GitHub's raw view cannot run it. "
+        "Every example opens on its own `picture` definition, the "
+        "checked quantity, never a flattering slice.",
+        "",
         f"{ok} of {len(rows)} examples draw a default picture today -- "
         f"and the honest number inside that: **{pic} of the {ok} draw "
         "the program's own `picture` definition**, the quantity the "
@@ -266,6 +276,12 @@ def build_example_md(r: dict, repo: pathlib.Path) -> str:
         out.append("```")
         out.append("")
         out.append("</details>")
+        out.append("")
+    if r.get("data"):
+        out.append("**Interactive**: these tensors are exported as data, "
+                   "not pixels -- serve the gallery (`python -m http.server` "
+                   f"in `examples/`) and open `/viewer/?ex={name}` to "
+                   "re-window, re-slice and scrub them in the browser.")
         out.append("")
     arts = r.get("artifacts") or []
     if arts:

@@ -1,0 +1,27 @@
+{
+ "default": "time.v",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "time.v",
+   "origin": "solve time",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.8306550166417488,
+   "hi": 3.1722133169233397,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-time.v.bin"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    96,
+    2
+   ],
+   "dtype": "float32",
+   "lo": -1.07618248462677,
+   "hi": 1.07618248462677,
+   "file": "picture.bin"
+  },
+  {
+   "key": "orbit.A",
+   "origin": "solve orbit",
+   "role": "artifact",
+   "shape": [
+    8
+   ],
+   "lo": -0.02516235192546638,
+   "hi": 1.0955580373225777,
+   "dtype": "float32",
+   "file": "0-orbit.A.bin"
+  },
+  {
+   "key": "orbit.B",
+   "origin": "solve orbit",
+   "role": "artifact",
+   "shape": [
+    8
+   ],
+   "lo": -0.05579774303065936,
+   "hi": 0.3375944626788513,
+   "dtype": "float32",
+   "file": "1-orbit.B.bin"
+  }
+ ]
+}

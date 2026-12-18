@@ -1,0 +1,27 @@
+{
+ "default": "catenoid.v",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "catenoid.v",
+   "origin": "solve catenoid",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -1.778697251179883,
+   "hi": -1.7216242995552733,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": -1.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-catenoid.v.bin"
+  }
+ ]
+}

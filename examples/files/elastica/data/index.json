@@ -1,0 +1,27 @@
+{
+ "default": "elastica.th",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "elastica.th",
+   "origin": "solve elastica",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -0.6992282962890621,
+   "hi": 0.6992282962890619,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-elastica.th.bin"
+  }
+ ]
+}

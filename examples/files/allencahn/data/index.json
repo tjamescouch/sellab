@@ -1,0 +1,58 @@
+{
+ "default": "well.u",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "well.u",
+   "origin": "solve well",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": 0.9999998047925144,
+   "hi": 1.0000000930881843,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": -1.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x1",
+     "lo": -1.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-well.u.bin"
+  },
+  {
+   "key": "ac.v",
+   "origin": "solve ac",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": 0.3974810053580264,
+   "hi": 4.6278303509957945,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": -1.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x1",
+     "lo": -1.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-ac.v.bin"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "default": "cone.q",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "cone.q",
+   "origin": "solve cone",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.43550032347814,
+   "hi": 0.7037268327225972,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-cone.q.bin"
+  },
+  {
+   "key": "cone.c",
+   "origin": "solve cone",
+   "role": "artifact",
+   "shape": [],
+   "value": -0.6815812162848561
+  }
+ ]
+}

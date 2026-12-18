@@ -1,0 +1,115 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": "E  (keV)",
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    109
+   ],
+   "dtype": "float32",
+   "lo": 0.0,
+   "hi": 3.639477014541626,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
+  {
+   "key": "fit.p",
+   "origin": "solve fit",
+   "role": "artifact",
+   "shape": [
+    109
+   ],
+   "lo": 0.3434452818597427,
+   "hi": 0.8655329054527483,
+   "dtype": "float32",
+   "file": "0-fit.p.bin"
+  },
+  {
+   "key": "fit.b",
+   "origin": "solve fit",
+   "role": "artifact",
+   "shape": [],
+   "value": 1.878720901877405
+  },
+  {
+   "key": "data.Ev",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    109
+   ],
+   "lo": 12.0,
+   "hi": 120.0,
+   "dtype": "float32",
+   "file": "2-data.Ev.bin"
+  },
+  {
+   "key": "data.kram",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    109
+   ],
+   "lo": 0.0,
+   "hi": 1.2913423230412937,
+   "dtype": "float32",
+   "file": "3-data.kram.bin"
+  },
+  {
+   "key": "data.lines",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    109
+   ],
+   "lo": 0.0,
+   "hi": 1.0,
+   "dtype": "float32",
+   "file": "4-data.lines.bin"
+  },
+  {
+   "key": "data.KA",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    13,
+    109
+   ],
+   "lo": 1.3156042062548057e-35,
+   "hi": 120.0,
+   "dtype": "float32",
+   "file": "5-data.KA.bin"
+  },
+  {
+   "key": "data.KC",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    10,
+    109
+   ],
+   "lo": 3.3880903513026e-311,
+   "hi": 120.0,
+   "dtype": "float32",
+   "file": "6-data.KC.bin"
+  },
+  {
+   "key": "data.mA",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    13
+   ],
+   "lo": 0.21752248422777437,
+   "hi": 1.0003771906632801,
+   "dtype": "float32",
+   "file": "7-data.mA.bin"
+  }
+ ],
+ "truncated": 4
+}

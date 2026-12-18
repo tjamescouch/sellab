@@ -1,0 +1,112 @@
+{
+ "default": "fit.embed0.Em",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "fit.embed0.Em",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    16
+   ],
+   "lo": -0.40855481677512995,
+   "hi": 0.7203047995019237,
+   "dtype": "float32",
+   "file": "0-fit.embed0.Em.bin"
+  },
+  {
+   "key": "fit.posenc0.P",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    24,
+    16
+   ],
+   "lo": -0.8000322498036372,
+   "hi": 0.807559979475066,
+   "dtype": "float32",
+   "file": "1-fit.posenc0.P.bin"
+  },
+  {
+   "key": "fit.mix0.Wq",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    8,
+    16
+   ],
+   "lo": -0.7126201310447388,
+   "hi": 0.478150735645465,
+   "dtype": "float32",
+   "file": "2-fit.mix0.Wq.bin"
+  },
+  {
+   "key": "fit.mix0.Wk",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    8,
+    16
+   ],
+   "lo": -0.6439704513920469,
+   "hi": 0.601562563662443,
+   "dtype": "float32",
+   "file": "3-fit.mix0.Wk.bin"
+  },
+  {
+   "key": "fit.mix0.Wv",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    16,
+    16
+   ],
+   "lo": -0.7577267545851372,
+   "hi": 0.635036637015418,
+   "dtype": "float32",
+   "file": "4-fit.mix0.Wv.bin"
+  },
+  {
+   "key": "fit.ffn0.W2",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    16,
+    32
+   ],
+   "lo": -0.588098489171154,
+   "hi": 0.6411634087011371,
+   "dtype": "float32",
+   "file": "5-fit.ffn0.W2.bin"
+  },
+  {
+   "key": "fit.ffn0.W1",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    32,
+    16
+   ],
+   "lo": -0.7190300242366086,
+   "hi": 0.7606338414004334,
+   "dtype": "float32",
+   "file": "6-fit.ffn0.W1.bin"
+  },
+  {
+   "key": "fit.ffn0.b1",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    32
+   ],
+   "lo": -0.13751033503513502,
+   "hi": 0.1094590566979914,
+   "dtype": "float32",
+   "file": "7-fit.ffn0.b1.bin"
+  }
+ ],
+ "truncated": 3
+}

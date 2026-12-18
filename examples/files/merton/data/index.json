@@ -1,0 +1,83 @@
+{
+ "default": "hjb.h",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "hjb.h",
+   "origin": "solve hjb, NOT converged",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": 0.9502449290221004,
+   "hi": 3.768590123187716,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x1",
+     "lo": -0.7,
+     "hi": 0.7
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-hjb.h.bin"
+  },
+  {
+   "key": "hjb.pc",
+   "origin": "solve hjb, NOT converged",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": 0.32010199176467347,
+   "hi": 0.4760678636784641,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x1",
+     "lo": -0.7,
+     "hi": 0.7
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-hjb.pc.bin"
+  },
+  {
+   "key": "hjb.qc",
+   "origin": "solve hjb, NOT converged",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": -0.6643142162654588,
+   "hi": 0.007811914963215392,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x1",
+     "lo": -0.7,
+     "hi": 0.7
+    }
+   ],
+   "dtype": "float32",
+   "file": "2-hjb.qc.bin"
+  }
+ ]
+}

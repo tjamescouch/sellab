@@ -1,0 +1,87 @@
+{
+ "default": "flow.u",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "flow.u",
+   "origin": "solve flow",
+   "role": "artifact",
+   "shape": [
+    192,
+    192
+   ],
+   "lo": -1.2050232017103761,
+   "hi": 2.963571476441708,
+   "dtype": "float32",
+   "file": "0-flow.u.bin"
+  },
+  {
+   "key": "flow.v",
+   "origin": "solve flow",
+   "role": "artifact",
+   "shape": [
+    192,
+    192
+   ],
+   "lo": -1.9807556824772876,
+   "hi": 1.9562747553856064,
+   "dtype": "float32",
+   "file": "1-flow.v.bin"
+  },
+  {
+   "key": "data.Ix",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    192,
+    192
+   ],
+   "lo": -0.484313725490196,
+   "hi": 0.6313725490196078,
+   "dtype": "float32",
+   "file": "2-data.Ix.bin"
+  },
+  {
+   "key": "data.Iy",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    192,
+    192
+   ],
+   "lo": -0.49607843137254903,
+   "hi": 0.49607843137254903,
+   "dtype": "float32",
+   "file": "3-data.Iy.bin"
+  },
+  {
+   "key": "data.It",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    192,
+    192
+   ],
+   "lo": -0.8309019607843137,
+   "hi": 0.922745098039219,
+   "dtype": "float32",
+   "file": "4-data.It.bin"
+  },
+  {
+   "key": "data.n",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 192.0
+  },
+  {
+   "key": "data.lam",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.02
+  }
+ ]
+}

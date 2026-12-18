@@ -1,0 +1,22 @@
+{
+ "default": "stokes.v",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "stokes.v",
+   "origin": "solve stokes",
+   "role": "artifact",
+   "shape": [
+    54,
+    54,
+    2
+   ],
+   "lo": -0.4008129561693219,
+   "hi": 0.39944373530865596,
+   "dtype": "uint8",
+   "file": "0-stokes.v.bin"
+  }
+ ]
+}

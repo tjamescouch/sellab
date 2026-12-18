@@ -108,6 +108,21 @@ def render_artifacts(repl, out_dir, cap=8):
     return entries
 
 
+def export_data(repl, out_dir):
+    """The same walk as tensors, for the interactive viewer; a row that
+    cannot export says so without failing the render."""
+    if repl is None:
+        return False
+    try:
+        from sellab._export import export_walk
+        export_walk(repl, out_dir / "data")
+        return True
+    except Exception as ex:
+        print(f"data export failed: {str(ex).splitlines()[0][:100]}",
+              file=sys.stderr)
+        return False
+
+
 def main():
     ex = pathlib.Path(sys.argv[1]).resolve()
     out = pathlib.Path(sys.argv[2]).resolve()
@@ -161,6 +176,7 @@ def main():
                    evidence="evaluated; a fixed-budget ladder gives no "
                             "convergence verdict",
                    why="the program defines its own picture")
+        row["data"] = export_data(repl, out.parent)
         print(json.dumps(row))
         return
     if w is None:
@@ -186,6 +202,7 @@ def main():
             row["kind"] = d.subject.plot_kind
             row["why"] = d.why
         row["artifacts"] = render_artifacts(repl, out.parent)
+        row["data"] = export_data(repl, out.parent)
     except Exception as e:
         row["status"] = "no-picture"
         row["why"] = str(e).splitlines()[0][:120]

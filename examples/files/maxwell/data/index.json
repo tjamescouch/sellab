@@ -1,0 +1,114 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    61,
+    61
+   ],
+   "dtype": "float32",
+   "lo": -0.05320349708199501,
+   "hi": 0.05320349708199501,
+   "file": "picture.bin"
+  },
+  {
+   "key": "em.p",
+   "origin": "solve em",
+   "role": "artifact",
+   "shape": [
+    49,
+    49,
+    49
+   ],
+   "lo": -2.294788799201162,
+   "hi": 0.3633741632616802,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 0.5
+    },
+    {
+     "label": "x1",
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x2",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "uint8",
+   "file": "0-em.p.bin"
+  },
+  {
+   "key": "em.q",
+   "origin": "solve em",
+   "role": "artifact",
+   "shape": [
+    49,
+    49,
+    49
+   ],
+   "lo": -0.45681062701073966,
+   "hi": 0.4568106270107395,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 0.5
+    },
+    {
+     "label": "x1",
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x2",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "uint8",
+   "file": "1-em.q.bin"
+  },
+  {
+   "key": "em.r",
+   "origin": "solve em",
+   "role": "artifact",
+   "shape": [
+    49,
+    49,
+    49
+   ],
+   "lo": -0.201491826407409,
+   "hi": 0.20149182640740895,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 0.5
+    },
+    {
+     "label": "x1",
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x2",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "uint8",
+   "file": "2-em.r.bin"
+  }
+ ]
+}

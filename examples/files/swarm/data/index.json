@@ -1,0 +1,89 @@
+{
+ "default": "traj.p",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "traj.p",
+   "origin": "solve traj",
+   "role": "artifact",
+   "shape": [
+    57,
+    24,
+    2
+   ],
+   "lo": -1.0000000000808578,
+   "hi": 0.9999999994244616,
+   "dtype": "uint8",
+   "file": "0-traj.p.bin"
+  },
+  {
+   "key": "data.P0",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    24,
+    2
+   ],
+   "lo": -1.0,
+   "hi": 1.0,
+   "dtype": "float32",
+   "file": "1-data.P0.bin"
+  },
+  {
+   "key": "data.P1",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    24,
+    2
+   ],
+   "lo": -0.9980267284282716,
+   "hi": 0.9980267284282716,
+   "dtype": "float32",
+   "file": "2-data.P1.bin"
+  },
+  {
+   "key": "data.dmin2",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    24,
+    24
+   ],
+   "lo": 0.0,
+   "hi": 0.055200161411709366,
+   "dtype": "float32",
+   "file": "3-data.dmin2.bin"
+  },
+  {
+   "key": "data.T1",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 57.0
+  },
+  {
+   "key": "data.T",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 56.0
+  },
+  {
+   "key": "data.N",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 24.0
+  },
+  {
+   "key": "data.lam",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 2.0
+  }
+ ]
+}

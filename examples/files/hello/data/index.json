@@ -1,0 +1,21 @@
+{
+ "default": "fit.bigram0.Wt",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "fit.bigram0.Wt",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    65,
+    65
+   ],
+   "lo": -8.416271789913875,
+   "hi": 5.779394288371777,
+   "dtype": "float32",
+   "file": "0-fit.bigram0.Wt.bin"
+  }
+ ]
+}

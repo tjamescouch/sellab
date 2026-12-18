@@ -1,0 +1,36 @@
+{
+ "default": "kan.A",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "kan.A",
+   "origin": "solve kan",
+   "role": "artifact",
+   "shape": [
+    1,
+    2,
+    9
+   ],
+   "lo": -0.7643098786333058,
+   "hi": 0.8454591564708502,
+   "dtype": "uint8",
+   "file": "0-kan.A.bin"
+  },
+  {
+   "key": "kan.B",
+   "origin": "solve kan",
+   "role": "artifact",
+   "shape": [
+    1,
+    1,
+    9
+   ],
+   "lo": -5.427364701480097,
+   "hi": 5.766900866642023,
+   "dtype": "uint8",
+   "file": "1-kan.B.bin"
+  }
+ ]
+}

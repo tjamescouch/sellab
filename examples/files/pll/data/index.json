@@ -1,0 +1,56 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    401
+   ],
+   "dtype": "float32",
+   "lo": -0.4691569209098816,
+   "hi": 0.800000011920929,
+   "file": "picture.bin"
+  },
+  {
+   "key": "tune.k",
+   "origin": "solve tune",
+   "role": "artifact",
+   "shape": [
+    2
+   ],
+   "lo": 0.00338995833906762,
+   "hi": 0.14179339321174328,
+   "dtype": "float32",
+   "file": "0-tune.k.bin"
+  },
+  {
+   "key": "data.nz",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    401
+   ],
+   "lo": -2.2633650936736402,
+   "hi": 1.839622043429338,
+   "dtype": "float32",
+   "file": "1-data.nz.bin"
+  },
+  {
+   "key": "data.k0",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    2
+   ],
+   "lo": 0.01,
+   "hi": 0.2,
+   "dtype": "float32",
+   "file": "2-data.k0.bin"
+  }
+ ]
+}

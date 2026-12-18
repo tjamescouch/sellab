@@ -1,0 +1,88 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    41
+   ],
+   "dtype": "float32",
+   "lo": 0.0625,
+   "hi": 0.7010024189949036,
+   "file": "picture.bin"
+  },
+  {
+   "key": "data.r",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    32,
+    16
+   ],
+   "lo": 0.0,
+   "hi": 1.0,
+   "dtype": "float32",
+   "file": "0-data.r.bin"
+  },
+  {
+   "key": "data.cs",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    32
+   ],
+   "lo": 0.0,
+   "hi": 31.0,
+   "dtype": "float32",
+   "file": "1-data.cs.bin"
+  },
+  {
+   "key": "data.C",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 32.0
+  },
+  {
+   "key": "data.K",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 16.0
+  },
+  {
+   "key": "data.G",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 8.0
+  },
+  {
+   "key": "data.e",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.2
+  },
+  {
+   "key": "data.b",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.04
+  },
+  {
+   "key": "data.p0",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.5
+  }
+ ],
+ "truncated": 1
+}

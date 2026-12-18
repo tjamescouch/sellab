@@ -1,0 +1,66 @@
+{
+ "default": "port.w",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "port.w",
+   "origin": "solve port",
+   "role": "artifact",
+   "shape": [
+    8
+   ],
+   "lo": -0.22349890790892288,
+   "hi": 0.7486311204607096,
+   "dtype": "float32",
+   "file": "0-port.w.bin"
+  },
+  {
+   "key": "data.N",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 8.0
+  },
+  {
+   "key": "data.mu",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    8
+   ],
+   "lo": -0.058556716257853934,
+   "hi": 0.11924292327415305,
+   "dtype": "float32",
+   "file": "2-data.mu.bin"
+  },
+  {
+   "key": "data.S",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    8,
+    8
+   ],
+   "lo": 0.008122544974517571,
+   "hi": 0.03904757192433317,
+   "dtype": "float32",
+   "file": "3-data.S.bin"
+  },
+  {
+   "key": "data.rt",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.0
+  },
+  {
+   "key": "data.rf",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.02
+  }
+ ]
+}

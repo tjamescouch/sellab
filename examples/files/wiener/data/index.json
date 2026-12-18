@@ -1,0 +1,40 @@
+{
+ "default": "hedge.h",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "hedge.h",
+   "origin": "solve hedge, NOT converged",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": -97.9952134720455,
+   "hi": 73.13396673015826,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": -1.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x1",
+     "lo": -1.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-hedge.h.bin"
+  },
+  {
+   "key": "hedge.c",
+   "origin": "solve hedge, NOT converged",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.07957006680087675
+  }
+ ]
+}

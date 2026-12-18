@@ -1,0 +1,71 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    121,
+    121
+   ],
+   "dtype": "float32",
+   "lo": 6.200981564269739e-16,
+   "hi": 0.0358237586915493,
+   "file": "picture.bin"
+  },
+  {
+   "key": "bec.u",
+   "origin": "solve bec",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": -0.18871257343587938,
+   "hi": 0.1868983448222194,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": -6.0,
+     "hi": 6.0
+    },
+    {
+     "label": "x1",
+     "lo": -6.0,
+     "hi": 6.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-bec.u.bin"
+  },
+  {
+   "key": "bec.v",
+   "origin": "solve bec",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": -0.188463630683674,
+   "hi": 0.18846363069114644,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": -6.0,
+     "hi": 6.0
+    },
+    {
+     "label": "x1",
+     "lo": -6.0,
+     "hi": 6.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-bec.v.bin"
+  }
+ ]
+}

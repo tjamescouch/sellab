@@ -1,0 +1,40 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": "r  (Bohr radii)",
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    241
+   ],
+   "dtype": "float32",
+   "lo": 0.0,
+   "hi": 0.5413411259651184,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
+  {
+   "key": "c1s.u1",
+   "origin": "solve c1s",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -6.192824031359123e-13,
+   "hi": 30.00000000000371,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 60.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-c1s.u1.bin"
+  }
+ ]
+}

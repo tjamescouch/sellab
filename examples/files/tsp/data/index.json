@@ -1,0 +1,21 @@
+{
+ "default": "net.y",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "net.y",
+   "origin": "solve net",
+   "role": "artifact",
+   "shape": [
+    100,
+    2
+   ],
+   "lo": 0.048450114610389165,
+   "hi": 0.9856684112681611,
+   "dtype": "float32",
+   "file": "0-net.y.bin"
+  }
+ ]
+}

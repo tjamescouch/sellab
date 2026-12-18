@@ -1,0 +1,27 @@
+{
+ "default": "m1.v1",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "m1.v1",
+   "origin": "solve m1",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 3.393066866808821,
+   "hi": 4.937809554750059,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-m1.v1.bin"
+  }
+ ]
+}

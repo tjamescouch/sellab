@@ -1,0 +1,40 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": "height z  (units of 7.39 um)",
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    241
+   ],
+   "dtype": "float32",
+   "lo": 0.0,
+   "hi": 0.7352133393287659,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
+  {
+   "key": "n1.a1",
+   "origin": "solve n1",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -1.6975310046518644e-13,
+   "hi": 4.959839723968074,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 14.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-n1.a1.bin"
+  }
+ ]
+}

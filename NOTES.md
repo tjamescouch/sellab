@@ -166,6 +166,29 @@ difference view for two images (the beam-hardening pair wanted it;
 `:hold` only stacks curves), per-axis slice scrolling beyond the
 through-plane axis, oblique cuts.
 
+Update 2026-12-18 (same day): per-axis scrolling exists in the browser
+now -- the interactive gallery (below) gives all three cuts of a volume
+their own slider. The terminal `:slice` stays through-plane-only; the
+side-by-side/difference view and oblique cuts remain open in both.
+
+## the interactive gallery (2026-12-18, "do the plotting ourselves")
+
+James: a non-matplotlib front end would unlock a lot -- build it. v1
+shipped: `sellab._export.export_walk` writes each gallery row's artifact
+walk as data (`files/<name>/data/`: float32 binaries, volumes quantized
+to uint8 against a recorded range, one index.json), run_one exports it
+alongside the renders, and `examples/viewer/index.html` is one
+dependency-free page -- hand-rolled canvas: curves with real axes and
+`picture_x`, images with live window/level and palette toggle, volumes
+as three MPR cuts each with its own slider. Honesty carried over: the
+default view is the program's `picture` (index.json names it), the
+evidence line heads the page, deep links `?ex=name&k=key`. Export caps:
+walk cap 8 (same as renders), 4 MB/row budget, volumes strided to 64
+per axis. Open next tier: a Three.js orbit view (slice planes in a box)
+once the 2-D tiers prove out; a `:serve` command pushing a live session
+to the same page over a websocket; the multi-target replay could ride
+the same index.json.
+
 ## artifacts, :step/:rotate, :hold, sample (2026-12-18, research review round 2)
 
 The round-2 review's verdict: good session layer, "I still don't use the

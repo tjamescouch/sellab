@@ -1,0 +1,21 @@
+{
+ "default": "tikhonov.u",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "tikhonov.u",
+   "origin": "solve tikhonov",
+   "role": "artifact",
+   "shape": [
+    48,
+    48
+   ],
+   "lo": -0.02926813860845619,
+   "hi": 0.8916229843575032,
+   "dtype": "float32",
+   "file": "0-tikhonov.u.bin"
+  }
+ ]
+}

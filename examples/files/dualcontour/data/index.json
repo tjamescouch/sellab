@@ -1,0 +1,23 @@
+{
+ "default": "surface.v",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "surface.v",
+   "origin": "solve surface",
+   "role": "artifact",
+   "shape": [
+    22,
+    22,
+    22,
+    3
+   ],
+   "lo": -1.36512621501825,
+   "hi": 1.3651262150182621,
+   "dtype": "uint8",
+   "file": "0-surface.v.bin"
+  }
+ ]
+}

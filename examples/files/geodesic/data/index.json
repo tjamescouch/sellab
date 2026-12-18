@@ -1,0 +1,22 @@
+{
+ "default": "geo.p",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "geo.p",
+   "origin": "solve geo",
+   "role": "artifact",
+   "shape": [
+    24,
+    43,
+    2
+   ],
+   "lo": -1.6000000008648096,
+   "hi": 1.5499818897168132,
+   "dtype": "uint8",
+   "file": "0-geo.p.bin"
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "default": "fit.modern0.Em",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "fit.modern0.Em",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    16
+   ],
+   "lo": -0.40078945269724137,
+   "hi": 0.7045220515459047,
+   "dtype": "float32",
+   "file": "0-fit.modern0.Em.bin"
+  },
+  {
+   "key": "fit.modern0.Wo",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    2,
+    2,
+    16,
+    8
+   ],
+   "lo": -1.5421793298282,
+   "hi": 1.0314073083582023,
+   "dtype": "uint8",
+   "file": "1-fit.modern0.Wo.bin"
+  },
+  {
+   "key": "fit.modern0.Wqa",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    2,
+    2,
+    4,
+    16
+   ],
+   "lo": -0.7834114975706086,
+   "hi": 1.2663704527337232,
+   "dtype": "uint8",
+   "file": "2-fit.modern0.Wqa.bin"
+  },
+  {
+   "key": "fit.modern0.Wqb",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    2,
+    2,
+    4,
+    16
+   ],
+   "lo": -0.8587192255720513,
+   "hi": 0.5078313928533459,
+   "dtype": "uint8",
+   "file": "3-fit.modern0.Wqb.bin"
+  },
+  {
+   "key": "fit.modern0.Wka",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    2,
+    4,
+    16
+   ],
+   "lo": -0.6446721290373832,
+   "hi": 0.6051890116956579,
+   "dtype": "uint8",
+   "file": "4-fit.modern0.Wka.bin"
+  },
+  {
+   "key": "fit.modern0.Wkb",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    2,
+    4,
+    16
+   ],
+   "lo": -0.8052710868023416,
+   "hi": 0.7575907266788198,
+   "dtype": "uint8",
+   "file": "5-fit.modern0.Wkb.bin"
+  },
+  {
+   "key": "fit.modern0.Wv",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    2,
+    8,
+    16
+   ],
+   "lo": -0.8494088421425521,
+   "hi": 0.677060910147166,
+   "dtype": "uint8",
+   "file": "6-fit.modern0.Wv.bin"
+  },
+  {
+   "key": "fit.modern0.W2",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    16,
+    32
+   ],
+   "lo": -1.153710418191211,
+   "hi": 0.6895898033160218,
+   "dtype": "float32",
+   "file": "7-fit.modern0.W2.bin"
+  }
+ ],
+ "truncated": 2
+}

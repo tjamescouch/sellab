@@ -1,0 +1,27 @@
+{
+ "default": "h0.u0",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "h0.u0",
+   "origin": "solve h0",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 2.321617299100298e-08,
+   "hi": 0.7511255444597077,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": -6.0,
+     "hi": 6.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-h0.u0.bin"
+  }
+ ]
+}

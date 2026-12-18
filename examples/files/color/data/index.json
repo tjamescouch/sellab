@@ -1,0 +1,27 @@
+{
+ "default": "upsample.R",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "upsample.R",
+   "origin": "solve upsample",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.10673348540985396,
+   "hi": 0.8531672622079689,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-upsample.R.bin"
+  }
+ ]
+}

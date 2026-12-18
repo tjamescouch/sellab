@@ -1,0 +1,20 @@
+{
+ "default": "fit.p",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "fit.p",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    2
+   ],
+   "lo": 1.0000057805590479,
+   "hi": 1.000008895338143,
+   "dtype": "float32",
+   "file": "0-fit.p.bin"
+  }
+ ]
+}

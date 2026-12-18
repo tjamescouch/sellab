@@ -1,0 +1,34 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    41,
+    2
+   ],
+   "dtype": "float32",
+   "lo": -0.9121572971343994,
+   "hi": 1.0,
+   "file": "picture.bin"
+  },
+  {
+   "key": "lqr.u",
+   "origin": "solve lqr",
+   "role": "artifact",
+   "shape": [
+    40,
+    1
+   ],
+   "lo": -3.7911292921104898,
+   "hi": 0.8265081152793203,
+   "dtype": "float32",
+   "file": "0-lqr.u.bin"
+  }
+ ]
+}

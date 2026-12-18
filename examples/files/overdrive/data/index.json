@@ -1,0 +1,27 @@
+{
+ "default": "overdrive.u",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "overdrive.u",
+   "origin": "solve overdrive",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -0.667560032826952,
+   "hi": 0.6675600346714397,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-overdrive.u.bin"
+  }
+ ]
+}

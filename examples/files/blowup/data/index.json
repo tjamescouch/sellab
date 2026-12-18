@@ -1,0 +1,47 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": "y  (similarity variable)",
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    241
+   ],
+   "dtype": "float32",
+   "lo": -1.9802215099334717,
+   "hi": 1.2000000476837158,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
+  {
+   "key": "mode0.v",
+   "origin": "solve mode0",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -1.1477600619675699,
+   "hi": -0.8421446371357876,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 3.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-mode0.v.bin"
+  },
+  {
+   "key": "mode0.lam",
+   "origin": "solve mode0",
+   "role": "artifact",
+   "shape": [],
+   "value": -0.4108969404980804
+  }
+ ]
+}

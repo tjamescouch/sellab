@@ -1,0 +1,33 @@
+{
+ "default": "area.v",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "area.v",
+   "origin": "solve area",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": -43.84408483145758,
+   "hi": 43.844127778570396,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x1",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-area.v.bin"
+  }
+ ]
+}

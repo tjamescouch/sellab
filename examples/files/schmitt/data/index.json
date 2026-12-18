@@ -1,0 +1,27 @@
+{
+ "default": "plain.h",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "plain.h",
+   "origin": "solve plain",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -10.312003135950569,
+   "hi": 3.0391645052807803,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-plain.h.bin"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": "r",
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    201
+   ],
+   "dtype": "float32",
+   "lo": 0.046242207288742065,
+   "hi": 1.0437684059143066,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
+  {
+   "key": "viscous.v",
+   "origin": "solve viscous",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.026777761584002645,
+   "hi": 1.3739294290012296,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.02,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-viscous.v.bin"
+  }
+ ]
+}

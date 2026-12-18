@@ -1,0 +1,27 @@
+{
+ "default": "cw.f",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "cw.f",
+   "origin": "solve cw",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -2.7818477382757223e-10,
+   "hi": 1.0000000002781853,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 1.0,
+     "hi": 3.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-cw.f.bin"
+  }
+ ]
+}

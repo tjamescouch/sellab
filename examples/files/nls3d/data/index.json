@@ -1,0 +1,60 @@
+{
+ "default": "nls3d.f",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "nls3d.f",
+   "origin": "solve nls3d",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -33.592875791197535,
+   "hi": -0.13477108272127936,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.05,
+     "hi": 10.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-nls3d.f.bin"
+  },
+  {
+   "key": "nls3d.g",
+   "origin": "solve nls3d",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -29.30038766009997,
+   "hi": -0.12911667567465646,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.05,
+     "hi": 10.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-nls3d.g.bin"
+  },
+  {
+   "key": "nls3d.A",
+   "origin": "solve nls3d",
+   "role": "artifact",
+   "shape": [],
+   "value": 1.885931693124236
+  },
+  {
+   "key": "nls3d.b",
+   "origin": "solve nls3d",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.9177580600478429
+  }
+ ]
+}

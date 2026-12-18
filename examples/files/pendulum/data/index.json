@@ -1,0 +1,27 @@
+{
+ "default": "swing.th",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "swing.th",
+   "origin": "solve swing",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -1.28013117991263,
+   "hi": 2.3999999999999857,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 20.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-swing.th.bin"
+  }
+ ]
+}

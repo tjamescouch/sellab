@@ -1,0 +1,53 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": "z along the molecular axis  (Bohr radii)",
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    241
+   ],
+   "dtype": "float32",
+   "lo": 0.00033932767109945416,
+   "hi": 1.308724284172058,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
+  {
+   "key": "bond.v",
+   "origin": "solve bond",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": 0.7883102156881021,
+   "hi": 2.668275511698021,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 1.0,
+     "hi": 9.0
+    },
+    {
+     "label": "x1",
+     "lo": -1.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-bond.v.bin"
+  },
+  {
+   "key": "bond.Rb",
+   "origin": "solve bond",
+   "role": "artifact",
+   "shape": [],
+   "value": 1.9971905961559242
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "default": "field.w",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "field.w",
+   "origin": "solve field",
+   "role": "artifact",
+   "shape": [
+    49,
+    49,
+    49
+   ],
+   "lo": 0.02103586373582193,
+   "hi": 0.08961243152858477,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x1",
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x2",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "uint8",
+   "file": "0-field.w.bin"
+  }
+ ]
+}

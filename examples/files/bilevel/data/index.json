@@ -1,0 +1,97 @@
+{
+ "default": "data.xobs",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "tune.l",
+   "origin": "solve tune",
+   "role": "artifact",
+   "shape": [],
+   "value": 111.21483435008771
+  },
+  {
+   "key": "data.xobs",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    41
+   ],
+   "lo": -0.3446909192468185,
+   "hi": 1.0256432109459983,
+   "dtype": "float32",
+   "file": "1-data.xobs.bin"
+  },
+  {
+   "key": "data.u",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    40
+   ],
+   "lo": -0.7568024953079283,
+   "hi": 0.9994772762780824,
+   "dtype": "float32",
+   "file": "2-data.u.bin"
+  },
+  {
+   "key": "data.x0",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 1.0
+  },
+  {
+   "key": "data.Xtr",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    24,
+    5
+   ],
+   "lo": -2.3250307746388343,
+   "hi": 2.002392583645255,
+   "dtype": "float32",
+   "file": "4-data.Xtr.bin"
+  },
+  {
+   "key": "data.ytr",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    24
+   ],
+   "lo": -2.634060685561714,
+   "hi": 3.887043432651711,
+   "dtype": "float32",
+   "file": "5-data.ytr.bin"
+  },
+  {
+   "key": "data.Xva",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    60,
+    5
+   ],
+   "lo": -3.772275156122734,
+   "hi": 3.0660367390488967,
+   "dtype": "float32",
+   "file": "6-data.Xva.bin"
+  },
+  {
+   "key": "data.yva",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    60
+   ],
+   "lo": -5.758342530853965,
+   "hi": 4.604918736232396,
+   "dtype": "float32",
+   "file": "7-data.yva.bin"
+  }
+ ],
+ "truncated": 4
+}

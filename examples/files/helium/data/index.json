@@ -1,0 +1,52 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": "r  (Bohr radii)",
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    241
+   ],
+   "dtype": "float32",
+   "lo": 2.0760373445227742e-05,
+   "hi": 36.83294677734375,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
+  {
+   "key": "atom.v",
+   "origin": "solve atom",
+   "role": "artifact",
+   "shape": [
+    49,
+    49,
+    49
+   ],
+   "lo": -50146.383720053884,
+   "hi": 111016.59110690873,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 16.0
+    },
+    {
+     "label": "x1",
+     "lo": 0.0,
+     "hi": 16.0
+    },
+    {
+     "label": "x2",
+     "lo": 0.0,
+     "hi": 16.0
+    }
+   ],
+   "dtype": "uint8",
+   "file": "0-atom.v.bin"
+  }
+ ]
+}

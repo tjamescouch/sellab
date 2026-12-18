@@ -1,0 +1,20 @@
+{
+ "default": "schwarz.a",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "schwarz.a",
+   "origin": "solve schwarz",
+   "role": "artifact",
+   "shape": [
+    5
+   ],
+   "lo": -1.1808783326308334,
+   "hi": 0.25686619015793766,
+   "dtype": "float32",
+   "file": "0-schwarz.a.bin"
+  }
+ ]
+}

@@ -15,7 +15,8 @@
      "png": "artifact-0-viscous.v.png",
      "text": "viscous.v  [solve viscous]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "turing",
@@ -72,7 +73,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "orbitals",
@@ -88,7 +90,8 @@
      "png": "artifact-0-s1.us.png",
      "text": "s1.us  [solve s1]: MPR, 49x49x49"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "maxwell",
@@ -114,7 +117,8 @@
      "png": "artifact-2-em.r.png",
      "text": "em.r  [solve em]: MPR, 49x49x49"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "choreo",
@@ -135,7 +139,8 @@
      "png": "artifact-1-orbit.B.png",
      "text": "orbit.B  [solve orbit]: 8 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "soapfilm",
@@ -151,7 +156,8 @@
      "png": "artifact-0-area.v.png",
      "text": "area.v  [solve area]: 161x161"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "schrodinger",
@@ -167,7 +173,8 @@
      "png": "artifact-0-h0.u0.png",
      "text": "h0.u0  [solve h0]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "hydrogen",
@@ -183,7 +190,8 @@
      "png": "artifact-0-h1s.w1.png",
      "text": "h1s.w1  [solve h1s]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "aufbau",
@@ -199,7 +207,8 @@
      "png": "artifact-0-c1s.u1.png",
      "text": "c1s.u1  [solve c1s]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "helium",
@@ -215,7 +224,8 @@
      "png": "artifact-0-atom.v.png",
      "text": "atom.v  [solve atom]: MPR, 49x49x49"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "h2plus",
@@ -236,7 +246,8 @@
      "png": null,
      "text": "bond.Rb  [solve bond] = 1.997190596"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "qbounce",
@@ -252,7 +263,8 @@
      "png": "artifact-0-n1.a1.png",
      "text": "n1.a1  [solve n1]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "bell",
@@ -268,7 +280,8 @@
      "png": "artifact-0-m1.v1.png",
      "text": "m1.v1  [solve m1]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "blowup",
@@ -289,7 +302,8 @@
      "png": null,
      "text": "mode0.lam  [solve mode0] = -0.4108969405"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "nls3d",
@@ -320,7 +334,8 @@
      "png": null,
      "text": "nls3d.b  [solve nls3d] = 0.91775806"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "stokes",
@@ -336,7 +351,8 @@
      "png": "artifact-0-stokes.v.png",
      "text": "stokes.v  [solve stokes]: MPR, 161x161x2"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "trefoil",
@@ -352,7 +368,8 @@
      "png": "artifact-0-field.w.png",
      "text": "field.w  [solve field]: MPR, 49x49x49"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "pendulum",
@@ -368,7 +385,8 @@
      "png": "artifact-0-swing.th.png",
      "text": "swing.th  [solve swing]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "ct",
@@ -425,7 +443,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "dicom",
@@ -490,7 +509,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "denoise",
@@ -506,7 +526,8 @@
      "png": "artifact-0-tikhonov.u.png",
      "text": "tikhonov.u  [solve tikhonov]: 48x48"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "color",
@@ -522,7 +543,8 @@
      "png": "artifact-0-upsample.R.png",
      "text": "upsample.R  [solve upsample]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "schwarz",
@@ -538,7 +560,8 @@
      "png": "artifact-0-schwarz.a.png",
      "text": "schwarz.a  [solve schwarz]: 5 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "dualcontour",
@@ -554,7 +577,8 @@
      "png": "artifact-0-surface.v.png",
      "text": "surface.v  [solve surface]: MPR, 22x22x22x3"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "transport",
@@ -611,7 +635,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "elastica",
@@ -627,7 +652,8 @@
      "png": "artifact-0-elastica.th.png",
      "text": "elastica.th  [solve elastica]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "catenoid",
@@ -643,7 +669,8 @@
      "png": "artifact-0-catenoid.v.png",
      "text": "catenoid.v  [solve catenoid]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "allencahn",
@@ -664,7 +691,8 @@
      "png": "artifact-1-ac.v.png",
      "text": "ac.v  [solve ac]: 161x161"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "routes",
@@ -680,7 +708,8 @@
      "png": "artifact-0-north.h.png",
      "text": "north.h  [solve north]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "geodesic",
@@ -696,7 +725,8 @@
      "png": "artifact-0-geo.p.png",
      "text": "geo.p  [solve geo]: MPR, 24x129x2"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "paths",
@@ -748,7 +778,8 @@
      "png": null,
      "text": "data.gj  [data] = 29"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "tsp",
@@ -764,7 +795,8 @@
      "png": "artifact-0-net.y.png",
      "text": "net.y  [solve net]: 100x2"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "curves",
@@ -780,7 +812,8 @@
      "png": "artifact-0-time.v.png",
      "text": "time.v  [solve time]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "nosecone",
@@ -801,7 +834,8 @@
      "png": null,
      "text": "cone.c  [solve cone] = -0.6815812163"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "swarm",
@@ -853,7 +887,8 @@
      "png": null,
      "text": "data.lam  [data] = 2"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "merton",
@@ -879,7 +914,8 @@
      "png": "artifact-2-hjb.qc.png",
      "text": "hjb.qc  [solve hjb, NOT converged]: 161x161"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "wiener",
@@ -900,7 +936,8 @@
      "png": null,
      "text": "hedge.c  [solve hedge, NOT converged] = 0.0795700668"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "frontier",
@@ -942,7 +979,8 @@
      "png": null,
      "text": "data.rf  [data] = 0.02"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "kan",
@@ -963,7 +1001,8 @@
      "png": "artifact-1-kan.B.png",
      "text": "kan.B  [solve kan]: MPR, 1x1x9"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "diffusion",
@@ -1020,7 +1059,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "stories",
@@ -1085,7 +1125,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "video",
@@ -1132,7 +1173,8 @@
      "png": null,
      "text": "data.lam  [data] = 0.02"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "circuit",
@@ -1148,7 +1190,8 @@
      "png": "artifact-0-bridge.v.png",
      "text": "bridge.v  [solve bridge]: 3 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "tline",
@@ -1164,7 +1207,8 @@
      "png": "artifact-0-cw.f.png",
      "text": "cw.f  [solve cw]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "overdrive",
@@ -1180,7 +1224,8 @@
      "png": "artifact-0-overdrive.u.png",
      "text": "overdrive.u  [solve overdrive]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "schmitt",
@@ -1196,7 +1241,8 @@
      "png": "artifact-0-plain.h.png",
      "text": "plain.h  [solve plain]: 601 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "pll",
@@ -1223,7 +1269,8 @@
      "png": "artifact-2-data.k0.png",
      "text": "data.k0  [data]: 2 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "lqr",
@@ -1239,7 +1286,8 @@
      "png": "artifact-0-lqr.u.png",
      "text": "lqr.u  [solve lqr]: 40x1"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "bec",
@@ -1260,7 +1308,8 @@
      "png": "artifact-1-bec.v.png",
      "text": "bec.v  [solve bec]: 161x161"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "codec",
@@ -1317,7 +1366,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "transformer",
@@ -1373,7 +1423,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "router",
@@ -1429,7 +1480,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "slowrl",
@@ -1486,7 +1538,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "grpo",
@@ -1496,7 +1549,8 @@
    "evidence": "evaluated; a fixed-budget ladder gives no convergence verdict",
    "why": "the program defines its own picture",
    "file": "grpo.sel",
-   "use": true
+   "use": true,
+   "data": true
   },
   {
    "name": "zoo",
@@ -1553,7 +1607,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "hello",
@@ -1569,7 +1624,8 @@
      "png": "artifact-0-fit.bigram0.Wt.png",
      "text": "fit.bigram0.Wt  [solve fit, NOT converged]: 65x65"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "optimizers",
@@ -1585,7 +1641,8 @@
      "png": "artifact-0-fit.p.png",
      "text": "fit.p  [solve fit, NOT converged]: 2 points"
     }
-   ]
+   ],
+   "data": true
   },
   {
    "name": "bilevel",
@@ -1642,7 +1699,8 @@
      "png": null,
      "text": "artifact walk truncated"
     }
-   ]
+   ],
+   "data": true
   }
  ]
 }

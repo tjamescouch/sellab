@@ -1,0 +1,20 @@
+{
+ "default": "bridge.v",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "bridge.v",
+   "origin": "solve bridge",
+   "role": "artifact",
+   "shape": [
+    3
+   ],
+   "lo": 0.37912429691518584,
+   "hi": 4.614003783185915,
+   "dtype": "float32",
+   "file": "0-bridge.v.bin"
+  }
+ ]
+}

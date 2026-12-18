@@ -1,0 +1,27 @@
+{
+ "default": "north.h",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "north.h",
+   "origin": "solve north",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -0.7716151175060597,
+   "hi": 38.197376654609144,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-north.h.bin"
+  }
+ ]
+}

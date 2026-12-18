@@ -1,0 +1,97 @@
+{
+ "default": "plan.f",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "plan.f",
+   "origin": "solve plan",
+   "role": "artifact",
+   "shape": [
+    2200
+   ],
+   "lo": -0.16270735806805994,
+   "hi": 0.570840105038595,
+   "dtype": "float32",
+   "file": "0-plan.f.bin"
+  },
+  {
+   "key": "plan.g",
+   "origin": "solve plan",
+   "role": "artifact",
+   "shape": [
+    1800
+   ],
+   "lo": -0.04717507893111556,
+   "hi": 0.21366606615651898,
+   "dtype": "float32",
+   "file": "1-plan.g.bin"
+  },
+  {
+   "key": "data.X",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    440,
+    2
+   ],
+   "lo": -0.9990975328896325,
+   "hi": 0.9481012271786377,
+   "dtype": "float32",
+   "file": "2-data.X.bin"
+  },
+  {
+   "key": "data.Y",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    450,
+    2
+   ],
+   "lo": -0.8288883736480013,
+   "hi": 1.0,
+   "dtype": "float32",
+   "file": "3-data.Y.bin"
+  },
+  {
+   "key": "data.a",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    2200
+   ],
+   "lo": 0.00045454545454545455,
+   "hi": 0.00045454545454545455,
+   "dtype": "float32",
+   "file": "4-data.a.bin"
+  },
+  {
+   "key": "data.b",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    1800
+   ],
+   "lo": 0.0005555555555555556,
+   "hi": 0.0005555555555555556,
+   "dtype": "float32",
+   "file": "5-data.b.bin"
+  },
+  {
+   "key": "data.eps",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.01
+  },
+  {
+   "key": "data.n",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 2200.0
+  }
+ ],
+ "truncated": 1
+}

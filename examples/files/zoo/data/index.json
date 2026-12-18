@@ -1,0 +1,98 @@
+{
+ "default": "oracle.W",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "oracle.W",
+   "origin": "solve oracle, NOT converged",
+   "role": "artifact",
+   "shape": [
+    16,
+    16
+   ],
+   "lo": -4.0723779010366545,
+   "hi": 5.353344188399122,
+   "dtype": "float32",
+   "file": "0-oracle.W.bin"
+  },
+  {
+   "key": "data.zoo_r",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    16,
+    16
+   ],
+   "lo": 0.0,
+   "hi": 1.0,
+   "dtype": "float32",
+   "file": "1-data.zoo_r.bin"
+  },
+  {
+   "key": "data.zoo_W0",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    16,
+    16
+   ],
+   "lo": -1.980444456964435,
+   "hi": 2.8400226133198174,
+   "dtype": "float32",
+   "file": "2-data.zoo_W0.bin"
+  },
+  {
+   "key": "data.zoo_cs",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    16
+   ],
+   "lo": 0.0,
+   "hi": 15.0,
+   "dtype": "float32",
+   "file": "3-data.zoo_cs.bin"
+  },
+  {
+   "key": "data.zoo_C",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 16.0
+  },
+  {
+   "key": "data.zoo_K",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 16.0
+  },
+  {
+   "key": "data.zoo_pc",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    4000
+   ],
+   "lo": 0.0,
+   "hi": 15.0,
+   "dtype": "float32",
+   "file": "6-data.zoo_pc.bin"
+  },
+  {
+   "key": "data.zoo_pw",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    4000
+   ],
+   "lo": 0.0,
+   "hi": 15.0,
+   "dtype": "float32",
+   "file": "7-data.zoo_pw.bin"
+  }
+ ],
+ "truncated": 1
+}
