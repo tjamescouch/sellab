@@ -19,6 +19,8 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 *solved `viscous`; the program's own `picture` definition drew it*  
 *argmin viscous: objective 3.90993e-23 via newton, converged*
 
+$$\min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -33,6 +35,8 @@ sel's [example gallery](https://github.com/tjamescouch/sel/tree/main/examples), 
 --
 -- where g(r) = r * u_theta(r) is the circulation profile. Lowering viscosity
 -- concentrates the swirl into a tighter, faster core.
+
+-- math: \min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}
 
 gam     = 2.0                  -- the strain rate of the axial stretching
 nu_low  = 0.25
@@ -68,6 +72,8 @@ picture[i: 0..200] = ri + (1 - ri) v(ri)
 *solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 1.12695e-20 via lbfgs, converged*
 
+$$u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\ge0}\ \sum_{ij}\big(u^{f,k}-u\big)^2+\big(v^{f,k}-v\big)^2\ \ \text{at }t=T_0{+}W$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -85,6 +91,8 @@ picture[i: 0..200] = ri + (1 - ri) v(ri)
 -- fit is the inverse problem: given the pattern at step T0 and the pattern
 -- W steps later, recover the feed and kill rates by differentiating
 -- straight through the W-step rollout.
+
+-- math: u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\ge0}\ \sum_{ij}\big(u^{f,k}-u\big)^2+\big(v^{f,k}-v\big)^2\ \ \text{at }t=T_0{+}W
 
 A[i: 0..n-1, j: 0..n-1] = (j = mod(i + 1, n)) * 1.0 + (j = mod(i - 1, n)) - 2 (i = j)
 
@@ -116,6 +124,8 @@ picture = V[T]
 *default chose `s1` -- 'us' is the only drawable value in the witness*  
 *argmin s1: objective 1.50002 via newton, converged, violation 2.1e-13*
 
+$$\min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -128,6 +138,8 @@ picture = V[T]
 -- 16^3 = 4,096 Chebyshev coefficients per orbital, so Newton runs
 -- matrix-free. The witness objective is the energy level, and the trap has
 -- exact answers: E = 3/2, 5/2, 7/2 and Gaussian-times-polynomial orbitals.
+
+-- math: \min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)
 
 V(x, y, z) = 0.5 (x^2 + y^2 + z^2)
 
@@ -174,6 +186,8 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20 start ud: gd3
 *solved `em`; the program's own `picture` definition drew it*  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
 
+$$\min_{A_\mu}\ \int_0^{T}\!\!\int_{[0,1]^2}\Big[\big(\nabla\!\cdot\!E-\rho\big)^2+\big(\partial_tE-\nabla\!\times\!B+j\big)^2+\big(\partial_tB+\nabla\!\times\!E\big)^2\Big]\,dA\,dt$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -204,6 +218,8 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20 start ud: gd3
 -- its dual, read from the solved field -- run.py checks these contractions
 -- against explicit numpy einsums, and the whole field against an
 -- independent FDTD (Yee) solve.
+
+-- math: \min_{A_\mu}\ \int_0^{T}\!\!\int_{[0,1]^2}\Big[\big(\nabla\!\cdot\!E-\rho\big)^2+\big(\partial_tE-\nabla\!\times\!B+j\big)^2+\big(\partial_tB+\nabla\!\times\!E\big)^2\Big]\,dA\,dt
 
 om   = 2 pi 2.0                -- the dipole rings twice per light-crossing
 sg   = 0.1
@@ -253,6 +269,8 @@ picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 *solved `orbit`; the program's own `picture` definition drew it*  
 *argmin orbit: objective 3.87898 via lbfgs, converged*
 
+$$\min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -271,6 +289,8 @@ picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 -- action): the Lissajous seed is what picks the eight's valley.
 --
 -- data: n (bodies), K (harmonics), M (time samples), soft (softening^2)
+
+-- math: \min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
 
 n    = 3                      -- three bodies
 K    = 8                      -- Fourier modes per axis; run.py ladders this up
@@ -428,6 +448,8 @@ w1 via newton disc v1: cheb(48) start v1: sw1
 *default chose `m1` -- 'v1' is the only drawable value in the witness*  
 *argmin m1: objective 3.55726 via newton, converged, violation 5.5e-10*
 
+$$\min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -444,6 +466,8 @@ w1 via newton disc v1: cheb(48) start v1: sw1
 -- drags down the fundamental, whose antinode sits on the load, while the
 -- second mode, with a node there, barely moves: the ratios stretch to
 -- the inharmonic series of a bell, and you can hear it.
+
+-- math: \min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0
 
 bead = 0.75                    -- the bead's mass ratio; 0 is the plain string
 
@@ -485,6 +509,8 @@ m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 *default chose `mode0` -- 'v' is the selection's first unknown*  
 *argmin mode0: objective 5.27714e-07 via newton, converged*
 
+$$\min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -498,6 +524,8 @@ m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 -- hollow-core peak), each at its own quantized eigenvalue lam_k.
 
 -- the similarity scales live here; reference.py pins the same values
+-- math: \min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}
+
 L = 3.0
 A = 1.2
 
@@ -534,6 +562,8 @@ mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
 *default chose `nls3d` -- 'f' is the selection's first unknown*  
 *argmin nls3d: objective 4.69278e-06 via newton, converged*
 
+$$\min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -548,6 +578,8 @@ mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
 --   L Q'(L) + (1 + i/b) Q(L) = 0.
 
 -- the ground branch's box and seed; run.py edits these per branch
+-- math: \min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw
+
 L  = 10.0
 A0 = 1.88
 b0 = 0.92
@@ -646,6 +678,8 @@ stokes via newton disc v: cheb(14, 12)
 *default chose `field` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin field: objective -2.49118e-06 via newton, converged*
 
+$$\min_{u}\ \int_{[0,1]^3}\Big(\tfrac12|\nabla u|^2-\rho\,u\Big),\quad u|_{\partial}=0,\qquad\rho=\tfrac1M\sum_k e^{-\|x-c_k\|^2/2s^2}\ \ \text{(}c_k\text{ on a trefoil knot)}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -662,6 +696,8 @@ stokes via newton disc v: cheb(14, 12)
 -- coefficients, so Newton runs matrix-free (CG on Hessian-vector products).
 
 -- the charged trefoil, scaled into the unit box
+-- math: \min_{u}\ \int_{[0,1]^3}\Big(\tfrac12|\nabla u|^2-\rho\,u\Big),\quad u|_{\partial}=0,\qquad\rho=\tfrac1M\sum_k e^{-\|x-c_k\|^2/2s^2}\ \ \text{(}c_k\text{ on a trefoil knot)}
+
 M  = 120
 s  = 0.08
 tt[i: 0..M-1] = 2 pi i / M
@@ -728,6 +764,8 @@ swing via lsq disc th: cheb(48)
 *default chose `ridge` -- 'x' is the only drawable value in the witness*  
 *argmin ridge: objective 6.60092 via newton, converged*
 
+$$\min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -738,6 +776,8 @@ swing via lsq disc th: cheb(48)
 -- th [V], detector offsets s [T], pixel centres c [m], penalties l2 and ltv.
 
 -- Beer-Lambert: the log turns counts into line integrals
+-- math: \min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0
+
 p       = -log(I / I0)
 
 -- The Radon transform on a pixel grid. Pixel (i, j) lands on the detector at
@@ -782,6 +822,8 @@ tvct  via lbfgs
 *default chose `tikhonov` -- 'u' is the only drawable value in the witness*  
 *argmin tikhonov: objective 57.4271 via lbfgs, converged*
 
+$$\min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -791,6 +833,8 @@ tvct  via lbfgs
 -- phantom (ramp, plateau, disk), Gaussian noise by Box-Muller on hash
 -- noise, salt-and-pepper outliers, the forward difference D (DT = D'),
 -- the Neumann Laplacian L, and the regularisation parameters.
+
+-- math: \min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|
 
 N      = 48
 eps    = 1e-4
@@ -1036,6 +1080,8 @@ surface via lbfgs(300)
 *default chose `plan` -- 'f' is the selection's first unknown*  
 *argmax plan: objective 0.128304 via lbfgs, converged*
 
+$$\max_{f,\,g}\ f^{\!\top}a+g^{\!\top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -1054,6 +1100,8 @@ surface via lbfgs(300)
 -- need its simplex constraints. The plan P recovers from the solved duals,
 -- and its row and column sums ARE the dual's gradient, so "gradient norm
 -- 1e-9" in the witness literally means "the marginals match a and b".
+
+-- math: \max_{f,\,g}\ f^{\!\top}a+g^{\!\top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}
 
 cost[i, j] = ||X[i] - Y[j]||^2
 
@@ -1270,6 +1318,8 @@ weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 *default chose `geo` -- 'p' is the only drawable value in the witness*  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
 
+$$\min_{p}\ \sum_{k,t}v_{k,t}^{\!\top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{\!\top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -1288,6 +1338,8 @@ weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 
 -- the fan's geometry lives in the program: a 24-geodesic fan across a
 -- Gaussian bump, endpoints on two vertical lines; run.py pins the same
+-- math: \min_{p}\ \sum_{k,t}v_{k,t}^{\!\top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{\!\top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}
+
 K   = 24
 T   = 128
 T1  = T + 1
@@ -1322,6 +1374,8 @@ geo via lbfgs start p: p0
 *default chose `field` -- 'u' is the only drawable value in the witness*  
 *argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07*
 
+$$V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c\ \ (j\sim i)$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -1339,6 +1393,8 @@ geo via lbfgs start p: p0
 -- Route 1: Bellman value iteration, a pure recurrence -- no selection.
 -- Clamped indices make the border cell its own neighbour, which is harmless
 -- under min; the scan reaches the exact fixed point and stays there.
+-- math: V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c\ \ (j\sim i)
+
 near(W)[i: 0..n-1, j: 0..n-1] =
   min(min(W[max(i - 1, 0), j], W[min(i + 1, n - 1), j]),
       min(W[i, max(j - 1, 0)], W[i, min(j + 1, n - 1)]))
@@ -1387,6 +1443,8 @@ field via lbfgs
 *default chose `net` -- 'y' is the only drawable value in the witness*  
 *argmin net: objective -1.35332 via lbfgs, converged*
 
+$$\min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -1409,6 +1467,8 @@ field via lbfgs
 -- a full 40-city instance lives in the program (hash-noise cities, a
 -- small ring to start, one mid-anneal temperature), so the paste solves
 -- one honest stage; run.py replaces k, C, n, M per stage and instance
+-- math: \min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}
+
 n = 40
 M = 100
 k = 0.05
@@ -1439,6 +1499,8 @@ net via lbfgs start y: y0
 *default chose `time` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin time: objective 0.530884 via newton, converged*
 
+$$\min_{y}\ \int_0^1\sqrt{\frac{1+y'^2}{2\,g\,y}}\,dx\qquad\text{(the brachistochrone: fastest descent)}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -1447,6 +1509,8 @@ net via lbfgs start y: y0
 -- shape; the integral is the time. x (1 - x) pins both endpoints.
 --
 -- Data: depth, how far below the lip the destination lies.
+
+-- math: \min_{y}\ \int_0^1\sqrt{\frac{1+y'^2}{2\,g\,y}}\,dx\qquad\text{(the brachistochrone: fastest descent)}
 
 g     = 9.81
 y0    = 0.02
@@ -1469,6 +1533,8 @@ time via newton disc v: cheb(12) quad 64
 *default chose `cone` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged*
 
+$$\min_{y,\,r_0}\ r_0^2+\int_0^1\frac{2\,r(s)\,(1-r_0)}{1+\big(y'(s)/(1-r_0)\big)^2}\,ds,\qquad r(s)=r_0+(1-r_0)\,s\quad\text{(Newton's least-resistance nose)}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -1487,6 +1553,8 @@ time via newton disc v: cheb(12) quad 64
 --
 -- Nothing imposes Newton's famous conditions. The solve finds the flat
 -- nose radius and the 45-degree shoulder slope on its own.
+
+-- math: \min_{y,\,r_0}\ r_0^2+\int_0^1\frac{2\,r(s)\,(1-r_0)}{1+\big(y'(s)/(1-r_0)\big)^2}\,ds,\qquad r(s)=r_0+(1-r_0)\,s\quad\text{(Newton's least-resistance nose)}
 
 H = 1.5                        -- height; run.py edits this to sweep
 
@@ -1511,6 +1579,8 @@ cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 *default chose `traj` -- 'p' is the only drawable value in the witness*  
 *argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08*
 
+$$\min_{p}\ \tfrac1N\sum_{t,i}\Big(\|p_{t+1,i}-p_{t,i}\|^2+\lambda\,\|p_{t+1,i}-2p_{t,i}+p_{t-1,i}\|^2\Big)\ \ \text{s.t.}\ \ p_0=P_0,\ p_T=P_1,\ \|p_{t,i}-p_{t,j}\|^2\ge d_{\min}^2$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -1528,6 +1598,8 @@ cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 --
 -- Straight lines would all meet in the middle (the start run.py gives the
 -- solver); the constraint turns the crossing into a vortex.
+
+-- math: \min_{p}\ \tfrac1N\sum_{t,i}\Big(\|p_{t+1,i}-p_{t,i}\|^2+\lambda\,\|p_{t+1,i}-2p_{t,i}+p_{t-1,i}\|^2\Big)\ \ \text{s.t.}\ \ p_0=P_0,\ p_T=P_1,\ \|p_{t,i}-p_{t,j}\|^2\ge d_{\min}^2
 
 traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
          + lam (+[t] +[i] +[d] (p[t+1, i, d] - 2 p[t, i, d] + p[t-1, i, d])^2)) / N
@@ -1597,6 +1669,8 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 *default chose `hedge` -- 'h' is the selection's first unknown*  
 *argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)*
 
+$$\min_{h,\,c}\ \mathbb E\Big[\big((S_T-K)^+-\,c-\textstyle\sum_t h(t,S_t)\,(S_{t+1}-S_t)\big)^2\Big],\qquad S_{t+1}=S_t\,(1+\sigma\sqrt{\Delta t}\,z_t)$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -1608,6 +1682,8 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 -- Black-Scholes price -- found here from sampled paths alone.
 --
 -- Data: T (rebalancing steps) and zs (a zero vector of length T).
+
+-- math: \min_{h,\,c}\ \mathbb E\Big[\big((S_T-K)^+-\,c-\textstyle\sum_t h(t,S_t)\,(S_{t+1}-S_t)\big)^2\Big],\qquad S_{t+1}=S_t\,(1+\sigma\sqrt{\Delta t}\,z_t)
 
 T  = 32
 zs[t: 0..T-1] = 0
@@ -1639,6 +1715,8 @@ hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) sampl
 *default chose `port` -- 'w' is the only drawable value in the witness*  
 *argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
 
+$$\min_{w}\ w^{\!\top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{\!\top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{\!\top}\mu-r_f}{\sqrt{w^{\!\top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -1652,6 +1730,8 @@ hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) sampl
 -- closed forms this program is checked against: the KKT linear system for
 -- each portfolio, the two-fund theorem (variance is an exact quadratic in
 -- rt along the frontier), and S^-1 (mu - rf) for the tangency portfolio.
+
+-- math: \min_{w}\ w^{\!\top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{\!\top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{\!\top}\mu-r_f}{\sqrt{w^{\!\top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1
 
 port = @[w: [N]] w . (S w)
   st +[i] w[i] = 1, w . mu = rt
@@ -1723,6 +1803,8 @@ kan via lbfgs(8000) start A: A0, B: B0
 *default chose `fit` -- 'lin0.W' is the selection's first unknown*  
 *argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)*
 
+$$\min_{\theta}\ \mathbb E_{(x_t,\,t),\,\varepsilon}\ \tfrac{1}{D}\big\|\varepsilon_\theta(x_t,t)-\varepsilon\big\|^2$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -1736,6 +1818,8 @@ kan via lbfgs(8000) start A: A0, B: B0
 --   2. 32x32 spectral-space (top 8x8 2D DCT coefficients) diffusion
 --
 -- Contributed from a live run (2026-12-17).
+
+-- math: \min_{\theta}\ \mathbb E_{(x_t,\,t),\,\varepsilon}\ \tfrac{1}{D}\big\|\varepsilon_\theta(x_t,t)-\varepsilon\big\|^2
 
 Xin : [N, Din]
 Yeps : [N, Dout]
@@ -1758,6 +1842,8 @@ fit via adam(0.003, 2000) batch 128
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'Str' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stories/stories.png" width="420"> |
 
+$$\min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{\!\top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M$$
+
 <details><summary>the program (needs its driver's data today)</summary>
 
 ```sel
@@ -1774,6 +1860,8 @@ fit via adam(0.003, 2000) batch 128
 -- Str (training tokens), Xte / Yte (held-out windows cut from the tail of
 -- the stream, so nothing leaks) and the vocabulary size V come from run.py,
 -- which normalises the corpus to plain ASCII.
+
+-- math: \min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{\!\top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
 
 L   = 128
 Dtr = windows(Str, L)
@@ -1870,6 +1958,8 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *default chose `flow` -- 'u' is the selection's first unknown*  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
 
+$$\min_{u,v}\ \overline{\big(I_x\,u+I_y\,v-I_t\big)^2}+\lambda\,\Big(\overline{|\nabla u|^2}+\overline{|\nabla v|^2}\Big)\qquad\text{(Horn--Schunck optical flow)}$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -1879,6 +1969,8 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 -- (Ix u + Iy v = It is the linearized brightness-constancy equation);
 -- the smoothness term wants the field to vary slowly. Both are means,
 -- so the objective is per-pixel and lam has units.
+
+-- math: \min_{u,v}\ \overline{\big(I_x\,u+I_y\,v-I_t\big)^2}+\lambda\,\Big(\overline{|\nabla u|^2}+\overline{|\nabla v|^2}\Big)\qquad\text{(Horn--Schunck optical flow)}
 
 Ix : [n, n]
 Iy : [n, n]
@@ -1904,6 +1996,8 @@ flow via lbfgs
 *default chose `bridge` -- 'v' is the only drawable value in the witness*  
 *argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
 
+$$\min_{v}\ \tfrac12\sum_e g_e\,(B^{\mathrm r}v+s^{\mathrm r})_e^2+\sum_d\Big(I_sV_T\big(e^{u_d/V_T}-1\big)-I_s\,u_d\Big),\qquad u=B^{\mathrm d}v+s^{\mathrm d}\quad\text{(the co-content; its stationarity is KCL)}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -1915,6 +2009,8 @@ flow via lbfgs
 -- solve carries a certificate where SPICE has folklore.
 
 -- the Graetz bridge: four diodes between a source and a load
+-- math: \min_{v}\ \tfrac12\sum_e g_e\,(B^{\mathrm r}v+s^{\mathrm r})_e^2+\sum_d\Big(I_sV_T\big(e^{u_d/V_T}-1\big)-I_s\,u_d\Big),\qquad u=B^{\mathrm d}v+s^{\mathrm d}\quad\text{(the co-content; its stationarity is KCL)}
+
 Br   = [[-1, 0, 0], [0, 1, -1], [0, 1, 0], [0, 0, 1]]
 sr   = [5.0, 0, 0, 0]
 gr   = [0.01, 0.001, 1e-6, 1e-6]
@@ -1943,6 +2039,8 @@ bridge via lbfgs >> newton
 *default chose `cw` -- 'f' is the only drawable value in the witness*  
 *argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10*
 
+$$\min_{f}\ \int_a^b\pi\,r\,f'(r)^2\,dr\quad\text{s.t.}\quad f(a)=1,\ f(b)=0\qquad\text{(the coax potential; }C\text{ and }L\text{ fall out of the minimum)}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -1954,6 +2052,8 @@ bridge via lbfgs >> newton
 -- unit voltage (eps = 1, per unit length, the 2 pi r from the area
 -- element):
 -- inner and outer conductor radii; reference.py pins the same values
+-- math: \min_{f}\ \int_a^b\pi\,r\,f'(r)^2\,dr\quad\text{s.t.}\quad f(a)=1,\ f(b)=0\qquad\text{(the coax potential; }C\text{ and }L\text{ fall out of the minimum)}
+
 a = 1.0
 b = 3.0
 
@@ -1982,6 +2082,8 @@ lw via lbfgs >> newton disc f: cheb(16) quad 48
 *default chose `overdrive` -- 'vout' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08*
 
+$$\min_{u}\ \int_0^1\Big(\tfrac{v_{\mathrm{in}}-v_-}{R_{\mathrm{in}}}+\tfrac{v_{\mathrm{out}}-v_-}{R_f}+i_D(v_{\mathrm{out}}-v_-)+C_f\tfrac{d}{dt}(v_{\mathrm{out}}-v_-)\Big)^2dt\ \ \text{s.t.}\ u(0)=u(1),\qquad v_-=\tfrac{u}{A},\ v_{\mathrm{out}}=-V_{\mathrm{rail}}\tanh\tfrac{u}{V_{\mathrm{rail}}}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -2009,6 +2111,8 @@ lw via lbfgs >> newton disc f: cheb(16) quad 48
 
 -- the circuit's constants live in the program; run.py sweeps the input
 -- level with p.edit(Vin=...) -- pasted bare, this solves the 0.25 V drive
+-- math: \min_{u}\ \int_0^1\Big(\tfrac{v_{\mathrm{in}}-v_-}{R_{\mathrm{in}}}+\tfrac{v_{\mathrm{out}}-v_-}{R_f}+i_D(v_{\mathrm{out}}-v_-)+C_f\tfrac{d}{dt}(v_{\mathrm{out}}-v_-)\Big)^2dt\ \ \text{s.t.}\ u(0)=u(1),\qquad v_-=\tfrac{u}{A},\ v_{\mathrm{out}}=-V_{\mathrm{rail}}\tanh\tfrac{u}{V_{\mathrm{rail}}}
+
 Vin   = 0.25
 Rin   = 1.0
 Rf    = 10.0
@@ -2049,6 +2153,8 @@ overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 *default chose `plain` -- 'h' is the only drawable value in the witness*  
 *argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged*
 
+$$\min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -2069,6 +2175,8 @@ overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 --   tau v' + v = Vdd/2 (1 + tanh(G (v+ - vin)))
 --
 -- v(t) = Vdd + t h(t) builds in the initial state v(0) = Vdd.
+
+-- math: \min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
 
 Vdd    = 3.3
 Vref   = 1.65
@@ -2147,6 +2255,8 @@ picture = e(k[0], k[1])
 *solved `lqr`; the program's own `picture` definition drew it*  
 *argmin lqr: objective 69.2179 via newton, converged*
 
+$$\min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{\!\top}Q\,x_{t+1}+u_t^{\!\top}R\,u_t\big)+x_H^{\!\top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -2168,6 +2278,8 @@ picture = e(k[0], k[1])
 -- controls can influence), which is also what lets the offsets infer
 -- every index range from the data.
 -- the double integrator, dt = 0.1, over H steps
+-- math: \min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{\!\top}Q\,x_{t+1}+u_t^{\!\top}R\,u_t\big)+x_H^{\!\top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}
+
 H  = 40
 A  = [[1, 0.1], [0, 1]]
 B  = [[0.005], [0.1]]
@@ -2200,6 +2312,8 @@ picture[0] = x0
 *solved `bec`; the program's own `picture` definition drew it*  
 *argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10*
 
+$$\min_{\psi=u+iv}\ \int_{[-6,6]^2}\Big(\tfrac12|\nabla\psi|^2+\tfrac12 r^2|\psi|^2+\tfrac{g}{2}|\psi|^4-\Omega\,\mathrm{Re}\,\psi^{*}L_z\psi\Big)\,dA\quad\text{s.t.}\quad\int|\psi|^2=1,\qquad L_z=-i(x\,\partial_y-y\,\partial_x)$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -2216,6 +2330,8 @@ picture[0] = x0
 -- radius is ~4.6, so the domain is [-6, 6]^2 and run.py checks the
 -- density at the walls is ~0 -- a smaller box squeezes the lattice into
 -- a square artifact (this example once shipped that way).
+
+-- math: \min_{\psi=u+iv}\ \int_{[-6,6]^2}\Big(\tfrac12|\nabla\psi|^2+\tfrac12 r^2|\psi|^2+\tfrac{g}{2}|\psi|^4-\Omega\,\mathrm{Re}\,\psi^{*}L_z\psi\Big)\,dA\quad\text{s.t.}\quad\int|\psi|^2=1,\qquad L_z=-i(x\,\partial_y-y\,\partial_x)
 
 omega = 0.88
 g = 80.0
@@ -2264,6 +2380,8 @@ picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
 *default chose `elbo` -- 'enc0.W2' is the selection's first unknown*  
 *argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
 
+$$\min_{\theta,\phi}\ \mathbb E_{x,\,\varepsilon}\Big[\tfrac{1}{2\sigma^2}\big\|g_\theta(z)-x\big\|^2+\sum_i\mathrm{KL}\big(\mathcal N(\mu_i,\sigma_i)\,\big\|\,\mathcal N(0,1)\big)\Big],\qquad z=\mu_\phi(x)+\sigma_\phi(x)\,\varepsilon$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -2279,6 +2397,8 @@ picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
 -- Data: patches X [R, D] (mean removed), noise Ns [R, K], observation
 -- variance s2 (the rate-distortion knob: recon error is weighed 1/(2 s2)
 -- against the KL).
+
+-- math: \min_{\theta,\phi}\ \mathbb E_{x,\,\varepsilon}\Big[\tfrac{1}{2\sigma^2}\big\|g_\theta(z)-x\big\|^2+\sum_i\mathrm{KL}\big(\mathcal N(\mu_i,\sigma_i)\,\big\|\,\mathcal N(0,1)\big)\Big],\qquad z=\mu_\phi(x)+\sigma_\phi(x)\,\varepsilon
 
 X : [R, D]
 Ns : [R, K]
@@ -2369,12 +2489,16 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *no selection to certify: the program's own `picture` definition, evaluated*  
 *evaluated; a fixed-budget ladder gives no convergence verdict*
 
+$$\theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1\!\pm\!\epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
 :use grpo
 -- GRPO on a sparse-reward contextual bandit: each prompt c has one correct answer.
 -- r[c, a] is 1 for the correct answer and 0 otherwise.
+
+-- math: \theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1\!\pm\!\epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
 
 pi(W, c)      = %[a] -W[c, a]                       -- the policy: a softmax over answers
 logp(W, c, a) = log pi(W, c) a
@@ -2413,6 +2537,8 @@ picture[k: 0..40] = curve[k]
 *default chose `oracle` -- 'W' is the only drawable value in the witness*  
 *argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)*
 
+$$\theta_k=\arg\max_{W}\ \mathbb E_c\,\mathrm{sur}(W,\theta_{k-1},c)-\beta\,\mathrm{KL}\big(\pi_W\,\|\,\pi_{W_0}\big),\qquad\mathrm{sur}\in\{\text{REINFORCE},\ \text{PPO-clip},\ \text{GRPO},\ \dots\}$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -2422,6 +2548,8 @@ picture[k: 0..40] = curve[k]
 -- sampled from the previous iterate, minus a KL penalty to the reference --
 -- and the methods differ ONLY in the advantage line. `oracle` maximises
 -- the exact expected reward (no sampling): the ceiling.
+
+-- math: \theta_k=\arg\max_{W}\ \mathbb E_c\,\mathrm{sur}(W,\theta_{k-1},c)-\beta\,\mathrm{KL}\big(\pi_W\,\|\,\pi_{W_0}\big),\qquad\mathrm{sur}\in\{\text{REINFORCE},\ \text{PPO-clip},\ \text{GRPO},\ \dots\}
 
 pi(W, c)      = %[a] -W[c, a]
 logp(W, c, a) = log pi(W, c) a
@@ -2533,6 +2661,8 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 *default chose `fit` -- 'p' is the only drawable value in the witness*  
 *argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
 
+$$\min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)$$
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -2544,6 +2674,8 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 -- explicit-range recurrences give the full trajectories for the picture --
 -- and a check: the rule machinery and the hand-written recurrence must land
 -- on the same point exactly.
+
+-- math: \min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
 
 p0 = [-1.5, 1.8]               -- the start, high on the valley wall
 
@@ -2583,6 +2715,8 @@ ms[0] = [0.0, 0.0]
 *default chose `tune` -- 'l' is the only drawable value in the witness*  
 *argmin tune: objective 149.748 via lbfgs, converged*
 
+$$\min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2$$
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -2596,6 +2730,8 @@ ms[0] = [0.0, 0.0]
 --     w*(l) = (Xtr' Xtr + l I)^-1 Xtr' ytr,
 --
 -- so the whole pipeline can be cross-checked against plain linear algebra.
+
+-- math: \min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2
 
 R(l) = @[w: [d]] ||ytr - Xtr w||^2 + l ||w||^2
 R via newton
