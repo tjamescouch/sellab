@@ -224,3 +224,19 @@ def test_a_shape_declaration_never_folds_over_a_definition():
     s.define("cost = @[v: [2]] sum(gr * (v - 1)^2)\ncost via newton")
     w = s.run("cost")
     assert w.converged, w.note
+
+
+def test_a_start_reads_its_domain_through_a_helper():
+    # the blow-up shape: the selection's body is one helper call, and the
+    # integral (with the domain) lives inside the helper -- :start used to
+    # fail with "no integral to read a domain from" and leave no start set
+    s = Session()
+    for b in ["L = 3.0", "A = 1.2",
+              "res(v, lam) = int[y: 0.0..L] (('[y] '[y] F(y)) - lam * F(y))^2\n"
+              "  where F(y) = (1.0 - (y / L)^2) * (A + y^2 * v(y))",
+              "lam0 = 2.0",
+              "d0 = @[v: R -> R] res(v, lam0)",
+              "d0 via newton disc v: cheb(10) quad 16"]:
+        s.define(b)
+    c = s.set_start("v", "0.1 * y")
+    assert getattr(c, "shape", None) == (10,)   # projected on [0, L] cheb(10)

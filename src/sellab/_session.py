@@ -490,21 +490,43 @@ class Session:
         raise ValueError(f"no via line discretizes '{uname}' (disc {uname}: cheb(...))")
 
     def _int_axes(self, label: str) -> tuple[list[str], list[tuple[float, float]]]:
-        """The selection's integral variables and their domains."""
+        """The selection's integral variables and their domains. The
+        integral may sit in a helper the selection calls (res(v, lam) with
+        the int inside res), so definitions are followed breadth-first:
+        the selection's own body wins over anything a helper holds."""
         import sel.nodes as N
         from sel.evaluator import walk
+        from sel.parser import parse
 
         p = self.program
-        node = p[label].node
-        for nn in walk(node.body):
-            if isinstance(nn, N.Binder) and nn.kind == "int":
-                names, doms = [], []
-                for b in nn.binds:
-                    dom = p.ev.eval(b.domain, p.scope)
-                    names.append(b.name)
-                    doms.append((float(p.ev.value(dom.lo)), float(p.ev.value(dom.hi))))
-                return names, doms
-        raise ValueError(f"'{label}' has no integral to read a domain from")
+        defs = {}
+        for st in parse(self.source):
+            if isinstance(st, N.Def):
+                defs[st.name] = st
+
+        queue, seen = [p[label].node.body], set()
+        while queue:
+            body, nxt = queue.pop(0), []
+            for nn in walk(body):
+                if isinstance(nn, N.Binder) and nn.kind == "int":
+                    names, doms = [], []
+                    try:
+                        for b in nn.binds:
+                            dom = p.ev.eval(b.domain, p.scope)
+                            names.append(b.name)
+                            doms.append((float(p.ev.value(dom.lo)),
+                                         float(p.ev.value(dom.hi))))
+                        return names, doms
+                    except Exception:
+                        continue        # a locally-scoped domain; keep looking
+                if isinstance(nn, N.Name) and nn.id in defs and nn.id not in seen:
+                    seen.add(nn.id)
+                    nxt.append(defs[nn.id])
+            queue.extend(nxt)
+        raise ValueError(
+            f"'{label}' has no integral to read a domain from, in its body or "
+            f"the helpers it calls; no start was set -- give it on the via "
+            f"line instead (... start v: f)")
 
     # ------------------------------------------------------------ solving
     def names(self) -> list[str]:
