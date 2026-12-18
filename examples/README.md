@@ -186,7 +186,7 @@ d3 via newton disc ud: cheb(16, 16, 16) quad 20 start ud: gd3
 *solved `em`; the program's own `picture` definition drew it*  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
 
-$$\min_{A_\mu}\ \int_0^{T}\!\!\int_{[0,1]^2}\Big[\big(\nabla\!\cdot\!E-\rho\big)^2+\big(\partial_tE-\nabla\!\times\!B+j\big)^2+\big(\partial_tB+\nabla\!\times\!E\big)^2\Big]\,dA\,dt$$
+$$\min_{A_\mu}\ \int_0^{T}  \int_{[0,1]^2}\Big[\big(\nabla \cdot E-\rho\big)^2+\big(\partial_tE-\nabla \times B+j\big)^2+\big(\partial_tB+\nabla \times E\big)^2\Big]\,dA\,dt$$
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -219,7 +219,7 @@ $$\min_{A_\mu}\ \int_0^{T}\!\!\int_{[0,1]^2}\Big[\big(\nabla\!\cdot\!E-\rho\big)
 -- against explicit numpy einsums, and the whole field against an
 -- independent FDTD (Yee) solve.
 
--- math: \min_{A_\mu}\ \int_0^{T}\!\!\int_{[0,1]^2}\Big[\big(\nabla\!\cdot\!E-\rho\big)^2+\big(\partial_tE-\nabla\!\times\!B+j\big)^2+\big(\partial_tB+\nabla\!\times\!E\big)^2\Big]\,dA\,dt
+-- math: \min_{A_\mu}\ \int_0^{T}  \int_{[0,1]^2}\Big[\big(\nabla \cdot E-\rho\big)^2+\big(\partial_tE-\nabla \times B+j\big)^2+\big(\partial_tB+\nabla \times E\big)^2\Big]\,dA\,dt
 
 om   = 2 pi 2.0                -- the dipole rings twice per light-crossing
 sg   = 0.1
@@ -1080,7 +1080,7 @@ surface via lbfgs(300)
 *default chose `plan` -- 'f' is the selection's first unknown*  
 *argmax plan: objective 0.128304 via lbfgs, converged*
 
-$$\max_{f,\,g}\ f^{\!\top}a+g^{\!\top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}$$
+$$\max_{f,\,g}\ f^{ \top}a+g^{ \top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}$$
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -1101,7 +1101,7 @@ $$\max_{f,\,g}\ f^{\!\top}a+g^{\!\top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-
 -- and its row and column sums ARE the dual's gradient, so "gradient norm
 -- 1e-9" in the witness literally means "the marginals match a and b".
 
--- math: \max_{f,\,g}\ f^{\!\top}a+g^{\!\top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}
+-- math: \max_{f,\,g}\ f^{ \top}a+g^{ \top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}
 
 cost[i, j] = ||X[i] - Y[j]||^2
 
@@ -1318,7 +1318,7 @@ weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 *default chose `geo` -- 'p' is the only drawable value in the witness*  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
 
-$$\min_{p}\ \sum_{k,t}v_{k,t}^{\!\top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{\!\top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}$$
+$$\min_{p}\ \sum_{k,t}v_{k,t}^{ \top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{ \top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}$$
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -1338,7 +1338,7 @@ $$\min_{p}\ \sum_{k,t}v_{k,t}^{\!\top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=
 
 -- the fan's geometry lives in the program: a 24-geodesic fan across a
 -- Gaussian bump, endpoints on two vertical lines; run.py pins the same
--- math: \min_{p}\ \sum_{k,t}v_{k,t}^{\!\top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{\!\top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}
+-- math: \min_{p}\ \sum_{k,t}v_{k,t}^{ \top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{ \top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}
 
 K   = 24
 T   = 128
@@ -1715,7 +1715,7 @@ hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) sampl
 *default chose `port` -- 'w' is the only drawable value in the witness*  
 *argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
 
-$$\min_{w}\ w^{\!\top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{\!\top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{\!\top}\mu-r_f}{\sqrt{w^{\!\top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1$$
+$$\min_{w}\ w^{ \top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{ \top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{ \top}\mu-r_f}{\sqrt{w^{ \top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1$$
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -1731,7 +1731,7 @@ $$\min_{w}\ w^{\!\top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w
 -- each portfolio, the two-fund theorem (variance is an exact quadratic in
 -- rt along the frontier), and S^-1 (mu - rf) for the tangency portfolio.
 
--- math: \min_{w}\ w^{\!\top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{\!\top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{\!\top}\mu-r_f}{\sqrt{w^{\!\top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1
+-- math: \min_{w}\ w^{ \top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{ \top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{ \top}\mu-r_f}{\sqrt{w^{ \top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1
 
 port = @[w: [N]] w . (S w)
   st +[i] w[i] = 1, w . mu = rt
@@ -1842,7 +1842,7 @@ fit via adam(0.003, 2000) batch 128
 |---|---|
 | **needs-driver** -- no selection solves alone: unknown name 'Str' | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/stories/stories.png" width="420"> |
 
-$$\min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{\!\top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M$$
+$$\min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M$$
 
 <details><summary>the program (needs its driver's data today)</summary>
 
@@ -1861,7 +1861,7 @@ $$\min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\m
 -- the stream, so nothing leaks) and the vocabulary size V come from run.py,
 -- which normalises the corpus to plain ASCII.
 
--- math: \min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{\!\top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
+-- math: \min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
 
 L   = 128
 Dtr = windows(Str, L)
@@ -2255,7 +2255,7 @@ picture = e(k[0], k[1])
 *solved `lqr`; the program's own `picture` definition drew it*  
 *argmin lqr: objective 69.2179 via newton, converged*
 
-$$\min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{\!\top}Q\,x_{t+1}+u_t^{\!\top}R\,u_t\big)+x_H^{\!\top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}$$
+$$\min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{ \top}Q\,x_{t+1}+u_t^{ \top}R\,u_t\big)+x_H^{ \top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}$$
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -2278,7 +2278,7 @@ $$\min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{\!\top}Q\,x_{t+1}+u_t^{\!\top}R\,u_t\b
 -- controls can influence), which is also what lets the offsets infer
 -- every index range from the data.
 -- the double integrator, dt = 0.1, over H steps
--- math: \min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{\!\top}Q\,x_{t+1}+u_t^{\!\top}R\,u_t\big)+x_H^{\!\top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}
+-- math: \min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{ \top}Q\,x_{t+1}+u_t^{ \top}R\,u_t\big)+x_H^{ \top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}
 
 H  = 40
 A  = [[1, 0.1], [0, 1]]
@@ -2489,7 +2489,7 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *no selection to certify: the program's own `picture` definition, evaluated*  
 *evaluated; a fixed-budget ladder gives no convergence verdict*
 
-$$\theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1\!\pm\!\epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}$$
+$$\theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}$$
 
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
@@ -2498,7 +2498,7 @@ $$\theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mat
 -- GRPO on a sparse-reward contextual bandit: each prompt c has one correct answer.
 -- r[c, a] is 1 for the correct answer and 0 otherwise.
 
--- math: \theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1\!\pm\!\epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
+-- math: \theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
 
 pi(W, c)      = %[a] -W[c, a]                       -- the policy: a softmax over answers
 logp(W, c, a) = log pi(W, c) a
