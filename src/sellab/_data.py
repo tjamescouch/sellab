@@ -218,3 +218,19 @@ def _turing():
     return {"n": n, "U0": U0, "V0": V0, "dt": 1.0, "Du": 0.16, "Dv": 0.08,
             "f": 0.0367, "k": 0.0649, "T": 3500, "T0": 2000, "W": 25,
             "th0": np.array([0.05, 0.05])}      # the mitosis regime
+
+
+@register("slowrl")
+def _slowrl():
+    """The slow-pathway example's routing table: GRPO learns it in
+    run.py; the loader hands the pasted program its round-0 policy --
+    uniform over the admissible blocks (whole blocks strictly in the
+    past), zero elsewhere."""
+    import numpy as np
+    L, K, B = 24, 6, 4
+    pi = np.zeros((L, K))
+    for i in range(L):
+        adm = [b for b in range(K) if (b + 1) * B - 1 < i]
+        for b in adm:
+            pi[i, b] = 1.0 / len(adm)
+    return {"PI": pi}

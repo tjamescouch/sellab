@@ -6,7 +6,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are paste-ready, no prompts to strip; a leading `:use` line binds the example's data through sellab's dataloader registry. Where the row draws, that paste is all it took.
 
-51 of 53 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+52 of 54 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -2700,6 +2700,84 @@ lossd = E[(x, y) ~ Dte] +[i] xent(netd(x)[i], y[i]) / L
 -- the picture: held-out loss by position -- it steps DOWN where the
 -- routed branch can first reach the t-10 lag
 picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
+```
+
+</details>
+
+### slowrl
+
+| sellab default | handcrafted ([slowrl](https://github.com/tjamescouch/sel/blob/main/examples/slowrl/README.md)) |
+|---|---|
+| <img src="images/slowrl.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/slowrl/slowrl.png" width="420"> |
+
+*default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
+*argmin fit: objective 1.38671 via adam(0.01, 250), no convergence verdict (fixed budget)*
+
+```math
+\theta_{k+1}=\theta_k+\eta\,\frac1G\sum_{g,i}\min\big(\rho\,A_g,\ \mathrm{clip}(\rho,1\pm\epsilon)A_g\big)\nabla_\theta\log\pi_\theta(b_{g,i}\,|\,i),\qquad A_g=\frac{R_g-\bar R}{\mathrm{std}\,R},\quad R_g=-\mathrm{loss}(\text{predictor}\,|\,\text{routing}_g)
+```
+
+<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+
+```sel
+:use slowrl
+-- The fast half of a two-timescale learner.
+--
+-- Routing is DATA here: PI[i, b] -- how much each query position reads
+-- each block -- comes from outside the program, and no gradient ever
+-- flows through it. adam trains everything else (embed, attention,
+-- ffn, head) under whatever routing it is handed.
+--
+-- The slow half lives in run.py: every round it samples whole routing
+-- tables from a policy, scores each one by THIS model's own held-out
+-- prediction loss (no labels, no critic, no external reward), and
+-- moves the policy by the group-relative clipped surrogate (GRPO).
+--
+-- math: \theta_{k+1}=\theta_k+\eta\,\frac1G\sum_{g,i}\min\big(\rho\,A_g,\ \mathrm{clip}(\rho,1\pm\epsilon)A_g\big)\nabla_\theta\log\pi_\theta(b_{g,i}\,|\,i),\qquad A_g=\frac{R_g-\bar R}{\mathrm{std}\,R},\quad R_g=-\mathrm{loss}(\text{predictor}\,|\,\text{routing}_g)
+
+C   = text("duallag.txt")
+V   = vocab(C)
+L   = 24
+W   = 4.0
+B   = 4.0
+D   = windows(C, L)
+Dtr = train(D, 0.9)
+Dte = test(D, 0.9)
+
+pos  = linspace(0, L - 1, L)
+bidx = linspace(0, 5, 6)
+
+M[i, j]    = 1e9 ((pos[j] - pos[i]) > 0)                -- causal
+Mf[i, j]   = 1e9 (((pos[j] - pos[i]) > 0) + ((pos[i] - pos[j]) >= W))
+has_c[i]   = (pos[i] >= 2.0 * B)
+in_b[b, j] = ((pos[j] >= (bidx[b] * B)) * (pos[j] < ((bidx[b] + 1) * B)))
+Mw[b, j]   = 1e9 (1.0 - in_b[b, j])                     -- stay inside block b
+
+rms(x) = x / sqrt(mean(x^2) + 1e-6)
+
+embed(v, d)  ? Em[v, d] = \x. Em[x]
+posenc(n, d) ? P[n, d]  = \xs. xs + P
+ffn(dm, dh)  ? W1[dh, dm], b1[dh], W2[dm, dh], b2[dm] = map(\x. x + W2 relu(W1 x + b1) + b2)
+out(dm, v)   ? Wo[v, dm] = map(\x. Wo norm(x))
+
+mix(dm, dk) ? Wq[dk, dm], Wk[dk, dm], Wv[dm, dm] = \xs. y
+  where xn[i] = rms(xs[i]),
+        qf[i] = Wq xn[i],
+        kf[j] = Wk xn[j],
+        vf[j] = Wv xn[j],
+        yf[i] = E[j ~ %[j; sqrt(dk)] (Mf[i, j] - (qf[i] . kf[j]))] vf[j],
+        pick(i, b) = E[j ~ %[j; sqrt(dk)] ((M[i, j] + Mw[b, j]) - (qf[i] . kf[j]))] vf[j],
+        yc[i] = has_c[i] * (+[b] PI[i, b] pick(i, b)),
+        y[i] = xs[i] + yf[i] + yc[i]
+
+net = embed(V, 16) >> posenc(L, 16) >> mix(16, 8) >> ffn(16, 32) >> out(16, V)
+
+fit = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
+fit via adam(0.01, 250) batch 32
+
+loss  = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+ploss = E[(x, y) ~ Dte] posxent
+  where posxent[i] = xent(net(x)[i], y[i])
 ```
 
 </details>

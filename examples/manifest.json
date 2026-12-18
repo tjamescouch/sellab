@@ -1,5 +1,5 @@
 {
- "sel_commit": "b636dbd",
+ "sel_commit": "0d58ea1",
  "rows": [
   {
    "name": "vortex",
@@ -441,6 +441,16 @@
    "evidence": "argmin fit: objective 0.947191 via adam(0.01, 2000), no convergence verdict (fixed budget)",
    "why": "the program defines its own picture",
    "file": "router.sel"
+  },
+  {
+   "name": "slowrl",
+   "status": "ok",
+   "target": "fit",
+   "kind": "heatmap",
+   "evidence": "argmin fit: objective 1.38671 via adam(0.01, 250), no convergence verdict (fixed budget)",
+   "why": "'embed0.Em' is the selection's first unknown",
+   "file": "slowrl.sel",
+   "use": true
   },
   {
    "name": "grpo",
