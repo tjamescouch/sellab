@@ -1,5 +1,5 @@
 {
- "sel_commit": "685aab7",
+ "sel_commit": "86e7a39",
  "rows": [
   {
    "name": "vortex",
@@ -410,10 +410,9 @@
    "status": "ok",
    "target": "bec",
    "kind": "picture",
-   "evidence": "argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 3.4e-08",
+   "evidence": "argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10",
    "why": "the program defines its own picture",
-   "file": "bec.sel",
-   "use": true
+   "file": "bec.sel"
   },
   {
    "name": "codec",

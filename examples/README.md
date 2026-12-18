@@ -1126,9 +1126,12 @@ $$\min_{v}\ \int_{-1}^{1} 2\pi\,r\,\sqrt{(H/2)^2 + r'^2}\,dt,\qquad r = e^{-\mat
 -- strictly positive everywhere, and exactly 1 on both rings, whatever v
 -- does -- the boundary conditions cost nothing.
 --
--- Below the existence limit H_c ~ 1.3255 this converges to the catenoid,
--- r = c cosh(z / c), and the area matches the closed form. Past H_c no
--- smooth film exists: the true optimum is the Goldschmidt two-disk
+-- Below the existence limit H_c ~ 1.3255 the minimum is the catenoid,
+-- r = c cosh(z / c), and the area matches the closed form. A cold start
+-- converges up to about H = 1.30; the last sliver before H_c needs
+-- continuation, each solve seeded from the one before, which is how
+-- run.py's sweep reaches 1.31 (review F70). Past H_c no smooth film
+-- exists: the true optimum is the Goldschmidt two-disk
 -- solution, the optimizer squeezes boundary layers between the
 -- quadrature nodes, and the witness says so -- not converged, with the
 -- under-resolved-integral note naming the quadrature.
@@ -1218,9 +1221,10 @@ $$\min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y
 -- is the same in all four selections; what differs is the base path the
 -- unknown bends: over all three hills, under all three, or weaving
 -- between them. Each base path is a homotopy class's representative and
--- the cold start flows from it. Three classes are stable and give three
+-- the cold start flows from it. In this basis three classes hold and give three
 -- distinct local minima; the fourth (north-south-north) is not -- smooth
--- descent slides out of it, and run.py measures that instead of hiding it.
+-- descent slides out of it in the cheb(28) basis -- the piecewise-linear
+-- reference holds the class -- and run.py measures both instead of hiding them.
 
 -- math: \min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)
 
@@ -2194,25 +2198,27 @@ picture[0] = x0
 | <img src="images/bec.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/bec/bec.png" width="420"> |
 
 *solved `bec`; the program's own `picture` definition drew it*  
-*argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 3.4e-08*
+*argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10*
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
-:use bec
 -- A rotating Bose-Einstein condensate: the Abrikosov vortex lattice.
 --
 -- Minimise the Gross-Pitaevskii energy in the rotating frame over a complex
 -- order parameter psi = u + i v -- kinetic energy, harmonic trap, repulsive
 -- self-interaction, and the rotation term -omega psi* Lz psi -- subject to
 -- unit L2 norm. Nothing in the objective names a vortex, but the count is
--- the seed's: the start used by run.py imprints eight quantised windings,
--- and the minimiser relaxes them into the lattice (F46).
+-- the seed's: the program's own start (below) imprints eight quantised
+-- windings, and the minimiser relaxes them into the lattice (F46, F73).
 --
 -- The box must hold the whole cloud: at omega = 0.88 the Thomas-Fermi
 -- radius is ~4.6, so the domain is [-6, 6]^2 and run.py checks the
 -- density at the walls is ~0 -- a smaller box squeezes the lattice into
 -- a square artifact (this example once shipped that way).
+
+omega = 0.88
+g = 80.0
 
 bec = @[u: (R, R) -> R, v: (R, R) -> R]
   int[x: -6..6, y: -6..6] (
@@ -2224,7 +2230,23 @@ bec = @[u: (R, R) -> R, v: (R, R) -> R]
   )
   st int[x: -6..6, y: -6..6] (u(x, y)^2 + v(x, y)^2) = 1
 
+-- the seed, in sel: one winding at the centre and a ring of seven at
+-- radius 2.3. Over the 7th roots of unity the ring product telescopes,
+-- prod_k (z - 2.3 w^k) = z^7 - 2.3^7, so the whole eight-winding seed
+-- is z (z^7 - 2.3^7) = z^8 - 2.3^7 z under a Gaussian envelope --
+-- plain polynomial arithmetic, no arctan needed (F73)
+re2(x, y) = x^2 - y^2
+im2(x, y) = 2 x y
+re4(x, y) = re2(x, y)^2 - im2(x, y)^2
+im4(x, y) = 2 re2(x, y) im2(x, y)
+re8(x, y) = re4(x, y)^2 - im4(x, y)^2
+im8(x, y) = 2 re4(x, y) im4(x, y)
+env(x, y) = 0.001 exp(-(x^2 + y^2) / 4)
+su(x, y) = env(x, y) (re8(x, y) - 2.3^7 x)
+sv(x, y) = env(x, y) (im8(x, y) - 2.3^7 y)
+
 bec via lbfgs >> lbfgs >> lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 50
+  start u: su, v: sv
 
 -- the picture: the condensate density, vortex cores and all
 picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2

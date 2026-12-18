@@ -218,25 +218,3 @@ def _turing():
     return {"n": n, "U0": U0, "V0": V0, "dt": 1.0, "Du": 0.16, "Dv": 0.08,
             "f": 0.0367, "k": 0.0649, "T": 3500, "T0": 2000, "W": 25,
             "th0": np.array([0.05, 0.05])}      # the mitosis regime
-
-
-@register("bec")
-def _bec():
-    import numpy as np
-    r = _mod("bec")
-    deg = 33
-    ring = [(0.0, 0.0)] + [(2.3 * np.cos(2 * np.pi * k / 7),
-                            2.3 * np.sin(2 * np.pi * k / 7))
-                           for k in range(7)]
-
-    def psi(x, y):
-        amp = 0.32 * np.exp(-(x**2 + y**2) / 9.0)
-        ph = np.zeros_like(x)
-        for cx, cy in ring:
-            ph = ph + np.arctan2(y - cy, x - cx)
-            amp = amp * np.tanh(2.0 * np.sqrt((x - cx)**2 + (y - cy)**2))
-        return amp, ph
-
-    u0 = r.cheb_coeffs(lambda x, y: psi(x, y)[0] * np.cos(psi(x, y)[1]), deg)
-    v0 = r.cheb_coeffs(lambda x, y: psi(x, y)[0] * np.sin(psi(x, y)[1]), deg)
-    return {"omega": 0.88, "g": 80.0, "start u": u0, "start v": v0}

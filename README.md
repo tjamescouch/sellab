@@ -23,27 +23,20 @@ seed its real and imaginary parts under the Gaussian and the first
 press lands in that basin on any machine:
 
 ```
-sel> :data omega=0.88
-sel> :data g=80.0
 sel> :load path/to/sel/examples/bec/bec.sel
-sel> :start u = 0.02 * exp(-(x^2 + y^2) / 3.5) * (x^8 - 28*x^6*y^2 + 70*x^4*y^4 - 28*x^2*y^6 + y^8 - 340.0 * x)
-sel> :start v = 0.02 * exp(-(x^2 + y^2) / 3.5) * (8*x^7*y - 56*x^5*y^3 + 56*x^3*y^5 - 8*x*y^7 - 340.0 * y)
-sel> :warm                     -- re-asking keeps the landed iterate
-sel> bec                       -- ~2 min: lands at 2.58654, not yet certified
-sel> bec via lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 64
-sel> bec                       -- 20 s at the finer quadrature: converged
-                               -- (stopped a hair short? press again: a
-                               --  restart clears lbfgs's stale memory)
+sel> bec                       -- ~2 min: converged, 2.58654. The program
+                               -- carries its own seed (the eight windings
+                               -- are the zeros of z^8 - 2.3^7 z) and its
+                               -- own restart chain, so one press certifies
 sel> :plot u(x, y)^2 + v(x, y)^2 ; x=-6..6, y=-6..6
 ```
 
-<img src="docs/bec.png" width="560" alt="Rotating BEC density, one central vortex core and seven in a ring; the title carries the energy, the convergence verdict, and the re-measured unit norm">
+<img src="docs/bec.png" width="560" alt="Rotating BEC density, one central vortex core and seven in a ring; the title carries the energy, the convergence verdict, and the constraint violation">
 
 The title is the evidence: the energy, the solver's verdict, and the
-norm re-measured by trapezoid against the unit-norm constraint. Every
-claim in this picture is pinned by `tests/test_hero.py`, which drives
-these exact lines through the REPL and asserts the norm and the vortex
-cores.
+unit-norm constraint's violation. Every claim in this picture is pinned
+by `tests/test_hero.py`, which drives these exact lines through the
+REPL, re-measures the norm by trapezoid, and asserts the vortex cores.
 
 ## selplot
 
