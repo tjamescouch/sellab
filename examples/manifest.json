@@ -1,5 +1,5 @@
 {
- "sel_commit": "65eee31",
+ "sel_commit": "e564504",
  "rows": [
   {
    "name": "vortex",
@@ -440,7 +440,7 @@
    "status": "ok",
    "target": "fit",
    "kind": "picture",
-   "evidence": "argmin fit: objective 0.0882788 via lbfgs >> lbfgs >> newton >> newton, converged",
+   "evidence": "argmin fit: objective 0.0882788 via lbfgs >> lbfgs >> newton >> newton, converged, violation 1.9e-12",
    "why": "the program defines its own picture",
    "file": "xray.sel",
    "use": true,
@@ -453,7 +453,7 @@
     {
      "key": "fit.b",
      "png": null,
-     "text": "fit.b  [solve fit] = -1.878720902"
+     "text": "fit.b  [solve fit] = 1.878720902"
     },
     {
      "key": "data.Ev",

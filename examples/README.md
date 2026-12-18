@@ -1246,7 +1246,7 @@ tvct  via lbfgs
 ### [xray](files/xray/README.md)
 
 *solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/xray/README.md) (default, 7 artifact renders, and the handcrafted figure)  
-*argmin fit: objective 0.0882788 via lbfgs >> lbfgs >> newton >> newton, converged*
+*argmin fit: objective 0.0882788 via lbfgs >> lbfgs >> newton >> newton, converged, violation 1.9e-12*
 
 ```math
 \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)-T_m\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
@@ -1289,11 +1289,12 @@ D2[i: 0..K-3, j: 0..K-1] = eq(j, i) - 2.0 * eq(j, i + 1) + eq(j, i + 2)
 -- cannot see it), chosen so the profile p sits at O(1)
 -- the objective is chi-square PER READING (23 of them): an O(1)
 -- objective keeps the gradient test meaningful -- the same lesson as
--- the O(1) envelopes in the quantum examples
+-- the O(1) envelopes in the quantum examples; the scale gauge is
+-- likewise stated in O(1) units (divided by its value, 2000)
 fit = @[p: [K], b: R]
   ((sum((pa / pa[0] - mA)^2) + sum((pc / pc[0] - mC)^2)) / sg^2
     + lam * sum((D2 p)^2)) / 23.0
-  st +[k] Ev[k] * sp[k] = 2000.0
+  st +[k] Ev[k] * sp[k] / 2000.0 = 1.0
   where sp = kram * p^2 + b^2 * lines,
         pa = KA sp,
         pc = KC sp
