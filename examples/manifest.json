@@ -1,5 +1,5 @@
 {
- "sel_commit": "0d58ea1",
+ "sel_commit": "3112e50",
  "rows": [
   {
    "name": "vortex",
@@ -64,6 +64,33 @@
    "evidence": "argmin h0: objective 0.5 via newton, converged, violation 5.6e-15",
    "why": "'u0' is the only drawable value in the witness",
    "file": "schrodinger.sel"
+  },
+  {
+   "name": "hydrogen",
+   "status": "ok",
+   "target": "h1s",
+   "kind": "line",
+   "evidence": "argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12",
+   "why": "'w1' is the only drawable value in the witness",
+   "file": "hydrogen.sel"
+  },
+  {
+   "name": "h2plus",
+   "status": "ok",
+   "target": "bond",
+   "kind": "surface",
+   "evidence": "argmin bond: objective -0.602635 via newton, converged, violation 3.1e-11",
+   "why": "'v' is the selection's first unknown",
+   "file": "h2plus.sel"
+  },
+  {
+   "name": "qbounce",
+   "status": "ok",
+   "target": "n1",
+   "kind": "line",
+   "evidence": "argmin n1: objective 1.85576 via newton, converged, violation 1.3e-11",
+   "why": "'a1' is the only drawable value in the witness",
+   "file": "qbounce.sel"
   },
   {
    "name": "bell",

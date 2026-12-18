@@ -6,7 +6,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are paste-ready, no prompts to strip; a leading `:use` line binds the example's data through sellab's dataloader registry. Where the row draws, that paste is all it took.
 
-52 of 54 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+55 of 57 examples draw a default picture today. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -449,6 +449,165 @@ w1 = @[v1: R -> R]
   st int[x: -6..6] v1(x)^2 = 1,
      int[x: -6..6] v1(x) v0(x) = 0
 w1 via newton disc v1: cheb(48) start v1: sw1
+```
+
+</details>
+
+### hydrogen
+
+| sellab default | handcrafted ([hydrogen](https://github.com/tjamescouch/sel/blob/main/examples/hydrogen/README.md)) |
+|---|---|
+| <img src="images/hydrogen.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/hydrogen/hydrogen.png" width="420"> |
+
+*default chose `h1s` -- 'w1' is the only drawable value in the witness*  
+*argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12*
+
+```math
+E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Hydrogen, from the radial energy functional (atomic units).
+-- u(r) = r R(r); the envelope r (Rm - r) pins u at both ends and cancels the
+-- 1/r in the radial Laplacian.  It is divided by Rm^2/4 so it stays O(1):
+-- an O(Rm^2) envelope leaves the gradient norm stuck ~1e-5 at a ten-digit
+-- energy, and the witness (rightly) refuses to call that converged.
+--
+-- math: E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
+Rm = 30.0
+env(r) = r * (Rm - r) / 225.0
+rad(w)  = \r. env(r) * w(r)
+drad(w) = \r. '[r] rad(w)(r)
+sk1(r) = exp(-r)
+sk2(r) = (1.0 - r / 2.0) * exp(-r / 2.0)
+
+-- the ground state: -u(r)^2/r written as -(r (Rm-r)^2 / 225^2) w^2, no 1/r
+h1s = @[w1: R -> R] int[r: 0.0..Rm] (0.5 * drad(w1)(r)^2 - (r * (Rm - r)^2 / 50625.0) * w1(r)^2)
+  st int[r: 0.0..Rm] rad(w1)(r)^2 = 1
+h1s via newton disc w1: cheb(56) quad 96 start w1: sk1
+
+-- the 2s state: the same energy, orthogonal to the ground state
+h2s = @[w2: R -> R] int[r: 0.0..Rm] (0.5 * drad(w2)(r)^2 - (r * (Rm - r)^2 / 50625.0) * w2(r)^2)
+  st int[r: 0.0..Rm] rad(w2)(r)^2 = 1,
+     int[r: 0.0..Rm] rad(w2)(r) * rad(w1)(r) = 0
+h2s via newton disc w2: cheb(56) quad 96 start w2: sk2
+
+-- Static polarizability: the second-order energy in a unit field is itself a
+-- minimum (Dalgarno-Lewis).  psi1 = cos(theta) f(r) / r with f = pf(g), so
+-- no perturbation ladder: one more selection, chained on the solved w1.
+-- The envelope r^2 (Rm - r) is divided by 4000 (its maximum) for the same
+-- O(1) reason as above.
+--
+-- math: E2 = min_f (4pi/3) [ int ( f'^2/2 + f^2/r^2 - f^2/r + f^2/2 ) dr
+--                            + 2/sqrt(4pi) int f r u1s ],  alpha = -2 E2
+pf(g)  = \r. r^2 * (Rm - r) * g(r) / 4000.0
+dpf(g) = \r. '[r] pf(g)(r)
+stark = @[g: R -> R] (4.0 * pi / 3.0) * ((int[r: 0.0..Rm] (0.5 * dpf(g)(r)^2 + (r * (Rm - r) * g(r) / 4000.0)^2 - r^3 * ((Rm - r) * g(r) / 4000.0)^2 + 0.5 * pf(g)(r)^2))
+        + (2.0 / sqrt(4.0 * pi)) * (int[r: 0.0..Rm] pf(g)(r) * r * rad(w1)(r)))
+stark via newton disc g: cheb(56) quad 96
+```
+
+</details>
+
+### h2plus
+
+| sellab default | handcrafted ([h2plus](https://github.com/tjamescouch/sel/blob/main/examples/h2plus/README.md)) |
+|---|---|
+| <img src="images/h2plus.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/h2plus/h2plus.png" width="420"> |
+
+*default chose `bond` -- 'v' is the selection's first unknown*  
+*argmin bond: objective -0.602635 via newton, converged, violation 3.1e-11*
+
+```math
+E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- The hydrogen molecular ion, in prolate spheroidal coordinates (x, e):
+-- x in [1, Xm] runs outward, e in [-1, 1] runs from one proton to the other.
+-- Minimising over the wavefunction AND the proton separation at once gives
+-- the equilibrium bond: one selection, no scan.
+--
+-- The ansatz peels off the exponential decay, psi = exp(-b (x - 1)) v, and
+-- the decay rate must track the molecule: b = 0.9 + 0.26 R (fitted once by
+-- making b an unknown and reading off its solved values; a fixed b = 0.7 R
+-- decays too fast at R = 4 and leaves the basis unresolved there).
+--
+-- math: E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
+--                 - (4/R) int x psi^2 + 1/R,
+--       st int (x^2 - e^2) psi^2 = 1,  minimised over v AND R
+Xm = 9.0
+psi(v, b)  = \x e. exp(-b * (x - 1.0)) * v(x, e)
+psx(v, b)  = \x e. '[x] psi(v, b)(x, e)
+pse(v, b)  = \x e. '[e] psi(v, b)(x, e)
+one(x, e)  = 1.0 + 0.0 * x
+U(v, b, Rb) = (2.0 / Rb^2) * (int[x: 1.0..Xm, e: -1.0..1.0] ((x^2 - 1.0) * psx(v, b)(x, e)^2 + (1.0 - e^2) * pse(v, b)(x, e)^2))
+         - (4.0 / Rb) * (int[x: 1.0..Xm, e: -1.0..1.0] x * psi(v, b)(x, e)^2)
+         + 1.0 / Rb
+
+bond = @[v: (R, R) -> R, Rb: R] U(v, 0.9 + 0.26 * Rb, Rb)
+  st int[x: 1.0..Xm, e: -1.0..1.0] (x^2 - e^2) * psi(v, 0.9 + 0.26 * Rb)(x, e)^2 = 1
+bond via newton disc v: cheb(14, 10) quad 40 start v: one start Rb: 2.5
+
+-- the same molecule with the protons clamped at R0 (data): the energy curve
+clamp = @[vc: (R, R) -> R] U(vc, 0.9 + 0.26 * R0, R0)
+  st int[x: 1.0..Xm, e: -1.0..1.0] (x^2 - e^2) * psi(vc, 0.9 + 0.26 * R0)(x, e)^2 = 1
+clamp via newton disc vc: cheb(14, 10) quad 40 start vc: one
+```
+
+</details>
+
+### qbounce
+
+| sellab default | handcrafted ([qbounce](https://github.com/tjamescouch/sel/blob/main/examples/qbounce/README.md)) |
+|---|---|
+| <img src="images/qbounce.png" width="420"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/qbounce/qbounce.png" width="420"> |
+
+*default chose `n1` -- 'a1' is the only drawable value in the witness*  
+*argmin n1: objective 1.85576 via newton, converged, violation 1.3e-11*
+
+```math
+E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- A neutron bouncing on a mirror under gravity: -u''/2 + z u, u(0) = 0.
+-- In these units the eigenvalues are the negated Airy zeros divided by 2^(1/3),
+-- and one unit of z is (hbar^2 / (m^2 g))^(1/3) = 7.40 micrometres: quantum
+-- mechanics at a scale you could almost see.
+--
+-- math: E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
+--       orthogonal to the states below; E_n = -a_n / 2^(1/3)
+--
+-- The envelope z (Zm - z) pins u at the mirror and the far wall; it is
+-- divided by Zm^2/4 so it stays O(1) and the gradient test is meaningful.
+Zm = 14.0
+bz(w)  = \z. z * (Zm - z) * w(z) / 49.0
+dbz(w) = \z. '[z] bz(w)(z)
+b1s(z) = exp(-(z - 1.5)^2)
+b2s(z) = (z - 2.5) * exp(-(z - 2.5)^2 / 2.0)
+b3s(z) = ((z - 3.5)^2 - 1.0) * exp(-(z - 3.5)^2 / 3.0)
+
+n1 = @[a1: R -> R] int[z: 0.0..Zm] (0.5 * dbz(a1)(z)^2 + z * bz(a1)(z)^2)
+  st int[z: 0.0..Zm] bz(a1)(z)^2 = 1
+n1 via newton disc a1: cheb(48) quad 80 start a1: b1s
+
+n2 = @[a2: R -> R] int[z: 0.0..Zm] (0.5 * dbz(a2)(z)^2 + z * bz(a2)(z)^2)
+  st int[z: 0.0..Zm] bz(a2)(z)^2 = 1,
+     int[z: 0.0..Zm] bz(a2)(z) * bz(a1)(z) = 0
+n2 via newton disc a2: cheb(48) quad 80 start a2: b2s
+
+n3 = @[a3: R -> R] int[z: 0.0..Zm] (0.5 * dbz(a3)(z)^2 + z * bz(a3)(z)^2)
+  st int[z: 0.0..Zm] bz(a3)(z)^2 = 1,
+     int[z: 0.0..Zm] bz(a3)(z) * bz(a1)(z) = 0,
+     int[z: 0.0..Zm] bz(a3)(z) * bz(a2)(z) = 0
+n3 via newton disc a3: cheb(48) quad 80 start a3: b3s
 ```
 
 </details>
