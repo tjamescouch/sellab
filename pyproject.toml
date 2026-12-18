@@ -4,14 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sellab"
-version = "0.0.1"
+version = "0.1.0"
 description = "A REPL for sel where the matplotlib figures show up with minimal effort"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
 dependencies = [
+    "selection-calculus>=1.1",
     "numpy",
     "matplotlib",
 ]
+
+[project.urls]
+Homepage = "https://github.com/tjamescouch/sellab"
+Gallery = "https://tjamescouch.github.io/sellab/examples/viewer/"
 
 [project.optional-dependencies]
 dev = ["pytest", "pandas"]  # pandas: sel's csv() table loader
