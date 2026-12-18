@@ -77,6 +77,7 @@ def enrich(rows: list[dict], repo: pathlib.Path) -> list[dict]:
     story = story_for(repo)
     for r in rows:
         r.update(story.get(r["name"], {}))
+        r["crafted"] = crafted_png(repo, r["name"])
     return rows
 
 

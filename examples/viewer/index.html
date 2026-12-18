@@ -51,18 +51,32 @@
   .mpr { display: flex; gap: 14px; flex-wrap: wrap; }
   .mpr figure { margin: 0; }
   .mpr figcaption { font-size: 11px; color: #8b93a0; margin-top: 4px; }
-  .sections { padding: 10px 22px 40px; max-width: 1100px; }
+  .sections { padding: 10px 22px 40px; max-width: 1480px; margin: 0 auto; }
   .sections h2 { font-size: 13px; color: #8fa6c0; font-weight: 600;
                  text-transform: uppercase; letter-spacing: .07em;
                  border-bottom: 1px solid #262a31; padding-bottom: 6px;
-                 margin: 26px 0 10px; }
-  .card { display: block; padding: 8px 10px; border-radius: 7px;
-          margin: 2px 0; }
-  .card:hover { background: #1c2027; text-decoration: none; }
+                 margin: 30px 0 14px; }
+  .jump { padding: 2px 0 0; font-size: 12px; color: #4a515e; }
+  .jump a { margin-right: 14px; }
+  .grid { display: grid; gap: 14px;
+          grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); }
+  .card { display: block; background: #191c22; border: 1px solid #22262e;
+          border-radius: 9px; overflow: hidden; }
+  .card:hover { border-color: #3a4556; text-decoration: none; }
+  .card img { width: 100%; height: 150px; object-fit: contain;
+              background: #fff; display: block; }
+  .card .pad { padding: 9px 11px 11px; }
   .card .nm { color: #7ab8e8; font-weight: 600; }
   .card .kd { color: #58606e; font-size: 11px; margin-left: 8px; }
-  .card .ds { color: #9aa2b0; font-size: 12.5px; display: block;
-              margin-top: 2px; }
+  .card .ds { color: #9aa2b0; font-size: 12px; display: -webkit-box;
+              -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+              overflow: hidden; margin-top: 3px; line-height: 1.4; }
+  .crafted { margin-top: 22px; max-width: 920px; }
+  .crafted h4 { font-size: 11px; font-weight: 600; color: #697180;
+                text-transform: uppercase; letter-spacing: .06em;
+                margin: 0 0 8px; }
+  .crafted img { max-width: 100%; border-radius: 6px; background: #fff; }
+  .crafted .note { margin-top: 6px; }
   .scalar { font-size: 20px; padding: 30px 10px; }
   .note { color: #8b93a0; font-size: 12px; margin-top: 14px; }
   details.program { margin-top: 20px; max-width: 920px; }
@@ -308,23 +322,37 @@ async function showIndex() {
     `<a href="${SEL}/README.md">sel's examples page</a>`;
   const box = document.createElement("div"); box.className = "sections";
   document.getElementById("app").appendChild(box);
-  let section = null;
-  for (const r of m.rows) {
-    if (r.status !== "ok" || !r.data) continue;
-    if (r.section !== section) {
-      section = r.section;
-      const h = document.createElement("h2"); h.textContent = section || "examples";
-      box.appendChild(h);
+  const rows = m.rows.filter(r => r.status === "ok" && r.data);
+  const sections = [];                       // keep sel's section order
+  for (const r of rows) {
+    let s = sections.find(x => x.name === r.section);
+    if (!s) { s = { name: r.section, rows: [] }; sections.push(s); }
+    s.rows.push(r);
+  }
+  const slug = (t) => (t || "examples").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const nav = document.createElement("div"); nav.className = "jump";
+  nav.innerHTML = sections.map(s =>
+    `<a href="#${slug(s.name)}">${s.name || "examples"}</a>`).join("");
+  $("#links").after(nav);
+  for (const sec of sections) {
+    sec.rows.sort((a, b) => a.name.localeCompare(b.name));
+    const h = document.createElement("h2");
+    h.textContent = sec.name || "examples"; h.id = slug(sec.name);
+    box.appendChild(h);
+    const grid = document.createElement("div"); grid.className = "grid";
+    box.appendChild(grid);
+    for (const r of sec.rows) {
+      const a = document.createElement("a");
+      a.className = "card"; a.href = `?ex=${r.name}`;
+      const d = r.description || "";
+      a.innerHTML =
+        `<img loading="lazy" src="../files/${r.name}/default.png" alt="">` +
+        `<div class="pad"><span class="nm">${r.name}</span>` +
+        `<span class="kd">${r.kind || ""}</span>` +
+        `<span class="ds prose"></span></div>`;
+      a.querySelector(".ds").textContent = d;
+      grid.appendChild(a);
     }
-    const a = document.createElement("a");
-    a.className = "card"; a.href = `?ex=${r.name}`;
-    const d = r.description || "";
-    const cut = d.length > 150 ? d.slice(0, d.lastIndexOf(" ", 150)) + " …" : d;
-    a.innerHTML = `<span class="nm">${r.name}</span>` +
-      `<span class="kd">${r.kind || ""}</span>` +
-      `<span class="ds prose"></span>`;
-    a.querySelector(".ds").textContent = cut;
-    box.appendChild(a);
   }
 }
 
@@ -384,6 +412,17 @@ async function showExample() {
       note.textContent = `${gloss(e, row)} — ${e.shape.join(" x ")}, range [${fmt(e.lo)}, ${fmt(e.hi)}]`
         + (e.dtype === "uint8" ? " (volume quantized to 8 bits for the page)" : "");
       body.appendChild(note);
+    }
+    // the author's own figure, embedded: the full story without a
+    // click-through -- what run.py draws next to what you are scrubbing
+    if (row.crafted && !main.querySelector(".crafted")) {
+      const cf = document.createElement("div"); cf.className = "crafted";
+      cf.innerHTML = `<h4>the handcrafted figure</h4>` +
+        `<img loading="lazy" src="${SEL_RAW}/${EX}/${row.crafted}" ` +
+        `alt="the example's handcrafted figure">` +
+        `<div class="note">what the example's own run.py draws -- the ` +
+        `canvases above are the same tensors, live</div>`;
+      main.appendChild(cf);
     }
     // the program itself, from sel's repo: the -- math: and -- xaxis:
     // comments are the captions the tensors lost
