@@ -197,6 +197,18 @@ def _ct():
     return dict(_mod("ct").make_data())
 
 
+@register("xray")
+def _xray():
+    """The committed seed-0 measurement set, plus the loose smoothing
+    weight run.py solves first; the stiff weight is one `lam = 1000.0`
+    edit away (the example's point is that both certify)."""
+    import numpy as np
+    z = np.load(example_dir("xray") / "xray.npz")
+    return {"Ev": z["E"], "kram": z["kram"], "lines": z["lines"],
+            "KA": z["KA"], "KC": z["KC"], "mA": z["m_al"], "mC": z["m_cu"],
+            "sg": float(z["sigma"]), "K": int(z["E"].size), "lam": 30.0}
+
+
 @register("video")
 def _video():
     r = _mod("video")

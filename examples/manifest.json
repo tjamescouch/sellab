@@ -1,5 +1,5 @@
 {
- "sel_commit": "3112e50",
+ "sel_commit": "903868e",
  "rows": [
   {
    "name": "vortex",
@@ -73,6 +73,15 @@
    "evidence": "argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12",
    "why": "'w1' is the only drawable value in the witness",
    "file": "hydrogen.sel"
+  },
+  {
+   "name": "aufbau",
+   "status": "ok",
+   "target": "c1s",
+   "kind": "line",
+   "evidence": "argmin c1s: objective -0.5 via newton, converged, violation 3.2e-13",
+   "why": "'u1' is the only drawable value in the witness",
+   "file": "aufbau.sel"
   },
   {
    "name": "h2plus",
@@ -163,6 +172,16 @@
    "kind": null,
    "evidence": null,
    "why": null
+  },
+  {
+   "name": "xray",
+   "status": "ok",
+   "target": "fit",
+   "kind": "line",
+   "evidence": "argmin fit: objective 2.03041 via lbfgs >> lbfgs >> newton >> newton, converged, violation 6.8e-13",
+   "why": "'p' is the selection's first unknown",
+   "file": "xray.sel",
+   "use": true
   },
   {
    "name": "denoise",
