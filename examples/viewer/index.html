@@ -11,20 +11,35 @@
          font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
   a { color: #7ab8e8; text-decoration: none; }
   a:hover { text-decoration: underline; }
-  header { padding: 14px 20px 10px; border-bottom: 1px solid #262a31; }
+  .prose { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+           Helvetica, Arial, sans-serif; line-height: 1.55; }
+  header { padding: 16px 22px 12px; border-bottom: 1px solid #262a31; }
   header h1 { margin: 0; font-size: 16px; font-weight: 600; }
-  header .evidence { color: #8b93a0; font-size: 12px; margin-top: 4px; }
-  #app { display: flex; min-height: calc(100vh - 60px); }
-  #side { width: 240px; padding: 12px; border-right: 1px solid #262a31;
+  header .desc { color: #b9c0cc; font-size: 13.5px; margin: 7px 0 0;
+                 max-width: 860px; }
+  header .evidence { color: #78808f; font-size: 12px; margin-top: 7px; }
+  header .links { font-size: 12px; margin-top: 7px; color: #4a515e; }
+  #app { display: flex; min-height: calc(100vh - 90px); }
+  #side { width: 250px; padding: 12px; border-right: 1px solid #262a31;
           flex-shrink: 0; }
-  #side .entry { padding: 5px 8px; border-radius: 5px; cursor: pointer;
-                 margin-bottom: 2px; white-space: nowrap; overflow: hidden;
-                 text-overflow: ellipsis; }
+  #side h3 { font-size: 11px; font-weight: 600; color: #697180;
+             text-transform: uppercase; letter-spacing: .06em;
+             margin: 6px 4px 8px; }
+  #side .entry { padding: 6px 9px; border-radius: 6px; cursor: pointer;
+                 margin-bottom: 3px; }
   #side .entry:hover { background: #20242b; }
   #side .entry.sel { background: #2a3140; color: #fff; }
-  #side .entry .org { color: #697180; font-size: 11px; }
-  #main { flex: 1; padding: 18px 22px; min-width: 0; }
+  #side .entry .k { white-space: nowrap; overflow: hidden;
+                    text-overflow: ellipsis; }
+  #side .entry .org { color: #697180; font-size: 11px; display: block;
+                      margin-top: 1px; }
+  #main { flex: 1; padding: 18px 24px 40px; min-width: 0; max-width: 1040px; }
   canvas { background: #1a1d23; border-radius: 6px; display: block; }
+  .checked { border-left: 3px solid #3d6a52; background: #191f1c;
+             border-radius: 0 6px 6px 0; padding: 10px 14px;
+             margin: 0 0 16px; font-size: 13px; color: #b5c4ba;
+             max-width: 920px; }
+  .checked b { color: #8fd0a9; font-weight: 600; }
   .controls { display: flex; gap: 18px; align-items: center; margin: 10px 0;
               flex-wrap: wrap; color: #9aa2b0; font-size: 12px; }
   .controls label { display: flex; gap: 7px; align-items: center; }
@@ -36,27 +51,49 @@
   .mpr { display: flex; gap: 14px; flex-wrap: wrap; }
   .mpr figure { margin: 0; }
   .mpr figcaption { font-size: 11px; color: #8b93a0; margin-top: 4px; }
-  ul.index { list-style: none; padding: 0 20px; column-width: 340px; }
-  ul.index li { margin: 4px 0; break-inside: avoid; }
-  ul.index .k { color: #697180; font-size: 11px; }
+  .sections { padding: 10px 22px 40px; max-width: 1100px; }
+  .sections h2 { font-size: 13px; color: #8fa6c0; font-weight: 600;
+                 text-transform: uppercase; letter-spacing: .07em;
+                 border-bottom: 1px solid #262a31; padding-bottom: 6px;
+                 margin: 26px 0 10px; }
+  .card { display: block; padding: 8px 10px; border-radius: 7px;
+          margin: 2px 0; }
+  .card:hover { background: #1c2027; text-decoration: none; }
+  .card .nm { color: #7ab8e8; font-weight: 600; }
+  .card .kd { color: #58606e; font-size: 11px; margin-left: 8px; }
+  .card .ds { color: #9aa2b0; font-size: 12.5px; display: block;
+              margin-top: 2px; }
   .scalar { font-size: 20px; padding: 30px 10px; }
   .note { color: #8b93a0; font-size: 12px; margin-top: 14px; }
+  details.program { margin-top: 20px; max-width: 920px; }
+  details.program summary { cursor: pointer; color: #9aa2b0; font-size: 12.5px; }
+  details.program pre { background: #1a1d23; border: 1px solid #262a31;
+      border-radius: 6px; padding: 12px 14px; overflow-x: auto;
+      font-size: 12.5px; line-height: 1.5; color: #c6cdd8; }
+  details.program pre .cm { color: #697180; }
 </style>
 </head>
 <body>
 <header><h1 id="title">sellab — interactive gallery</h1>
-<div class="evidence" id="evidence"></div></header>
+<p class="desc prose" id="desc"></p>
+<div class="evidence" id="evidence"></div>
+<div class="links" id="links"></div></header>
 <div id="app"><nav id="side"></nav><main id="main"></main></div>
 <script>
 "use strict";
-/* The gallery's tensors, drawn by hand: no plotting library, no build
-   step. Serve the examples/ directory (python -m http.server) and open
-   /viewer/.  Every page opens on the example's own `picture` -- the
-   checked thing -- never on whichever slice flatters the chooser. */
+/* The gallery's tensors with their story: what each example is (sel's
+   front page says it), what is checked (so a picture never claims more
+   than a test covers), the program itself, and the data -- drawn by
+   hand, no plotting library, no build step. Every page opens on the
+   example's own `picture`: the checked thing, never a flattering
+   slice. */
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const EX = params.get("ex");
+const SEL = "https://github.com/tjamescouch/sel/blob/main/examples";
+const SEL_RAW = "https://raw.githubusercontent.com/tjamescouch/sel/main/examples";
+const HERE = "https://github.com/tjamescouch/sellab/blob/main/examples";
 
 /* ---------------------------------------------------------- palettes */
 const VIRIDIS = [[68,1,84],[72,40,120],[62,74,137],[49,104,142],[38,130,142],
@@ -239,33 +276,70 @@ function drawVolume(parent, e, data, defaults) {
   ui.tell();
 }
 
+/* ------------------------------------------------------ the glosses */
+function gloss(e, row) {
+  if (e.role === "picture")
+    return "the program's own picture — the checked quantity";
+  const o = e.origin || "";
+  if (o.startsWith("solve")) {
+    const t = o.slice(6);
+    const part = e.key.includes(".") ? `\`${e.key.split(".").pop()}\`` : "it";
+    return `what solving \`${t}\` published: the unknown ${part}`;
+  }
+  if (o === "data") return "data the program binds";
+  return o;
+}
+const short = (o) => o === "data" ? "data"
+  : o && o.startsWith("solve") ? "solved" : (o || "");
+
 /* -------------------------------------------------------- the pages */
 async function showIndex() {
   const m = await getJSON("../manifest.json");
-  $("#side").remove();
+  $("#side").remove(); $("#main").remove();
+  $("#desc").textContent = "Every example from sel's gallery as live data: "
+    + "curves on their real axes, images with window/level, volumes you "
+    + "can scrub cut by cut. No plotting library — the tensors ship and "
+    + "the browser draws.";
+  $("#desc").classList.add("prose");
   $("#evidence").textContent =
-    `sel ${m.sel_commit} — tensors, drawn in the browser; every page opens on the example's own picture`;
-  const ul = document.createElement("ul"); ul.className = "index";
+    `built against sel ${m.sel_commit} — every page opens on the example's own picture, the quantity its tests check`;
+  $("#links").innerHTML =
+    `<a href="${HERE}/README.md">the gallery's README</a> · ` +
+    `<a href="${SEL}/README.md">sel's examples page</a>`;
+  const box = document.createElement("div"); box.className = "sections";
+  document.getElementById("app").appendChild(box);
+  let section = null;
   for (const r of m.rows) {
     if (r.status !== "ok" || !r.data) continue;
-    const li = document.createElement("li");
-    li.innerHTML = `<a href="?ex=${r.name}">${r.name}</a> <span class="k">${r.kind}</span>`;
-    ul.appendChild(li);
+    if (r.section !== section) {
+      section = r.section;
+      const h = document.createElement("h2"); h.textContent = section || "examples";
+      box.appendChild(h);
+    }
+    const a = document.createElement("a");
+    a.className = "card"; a.href = `?ex=${r.name}`;
+    const d = r.description || "";
+    const cut = d.length > 150 ? d.slice(0, d.lastIndexOf(" ", 150)) + " …" : d;
+    a.innerHTML = `<span class="nm">${r.name}</span>` +
+      `<span class="kd">${r.kind || ""}</span>` +
+      `<span class="ds prose"></span>`;
+    a.querySelector(".ds").textContent = cut;
+    box.appendChild(a);
   }
-  $("#main").appendChild(ul);
-  const n = document.createElement("div"); n.className = "note";
-  n.style.padding = "0 20px";
-  n.textContent = "static renders and the checks behind each row: see the gallery README.";
-  $("#main").appendChild(n);
 }
 
 async function showExample() {
   const idx = await getJSON(`../files/${EX}/data/index.json`);
-  let row = null;
-  try { row = (await getJSON("../manifest.json")).rows.find(r => r.name === EX); }
-  catch (err) { /* evidence line is a nicety, not a need */ }
+  let row = {};
+  try { row = (await getJSON("../manifest.json")).rows.find(r => r.name === EX) || {}; }
+  catch (err) { /* the story is a layer, not a need */ }
   $("#title").innerHTML = `<a href="./">sellab</a> / ${EX}`;
-  if (row) $("#evidence").textContent = row.evidence || row.why || "";
+  if (row.description) $("#desc").textContent = row.description;
+  $("#evidence").textContent = row.evidence || row.why || "";
+  $("#links").innerHTML =
+    `<a href="${SEL}/${EX}/README.md">the sel example</a> · ` +
+    `<a href="${HERE}/files/${EX}/README.md">this row in the gallery</a> · ` +
+    `<a href="./">all examples</a>`;
   const side = $("#side"), main = $("#main");
   const defaults = { cmap: idx.cmap || "viridis",
                      wl: idx.wl && idx.wl.length === 2 ? idx.wl : null };
@@ -274,40 +348,76 @@ async function showExample() {
     side.querySelectorAll(".entry").forEach(x => x.classList.remove("sel"));
     el.classList.add("sel");
     main.innerHTML = "";
-    if (e.error) { main.textContent = `cannot export: ${e.error}`; return; }
-    if ("value" in e) {
+    if (row.check) {
+      const cb = document.createElement("div"); cb.className = "checked prose";
+      cb.innerHTML = "<b>what is checked:</b> ";
+      cb.appendChild(document.createTextNode(row.check));
+      main.appendChild(cb);
+    }
+    const body = document.createElement("div");
+    main.appendChild(body);
+    if (e.error) { body.textContent = `cannot export: ${e.error}`; }
+    else if ("value" in e) {
       const d = document.createElement("div"); d.className = "scalar";
-      d.textContent = `${e.key} = ${e.value}`; main.appendChild(d); return;
-    }
-    const data = await getBin(`../files/${EX}/data/${e.file}`, e.dtype);
-    if (e.shape.length === 1) {
-      let x;
-      if (e.x) x = await getBin(`../files/${EX}/data/${e.x}`, "float32");
-      else if (e.axes) {
-        x = new Float32Array(e.shape[0]);
-        const { lo, hi } = e.axes[0];
-        for (let i = 0; i < x.length; i++) x[i] = lo + i * (hi - lo) / (x.length - 1 || 1);
-      } else x = Float32Array.from(data, (_, i) => i);
-      const xlabel = e.role === "picture" ? (idx.xlabel || (e.x && "picture_x"))
-                   : (e.axes ? e.axes[0].label : null);
-      drawCurve(main, x, data, xlabel);
-    } else if (e.shape.length === 2) {
-      drawImage2D(main, e, data, defaults);
-    } else if (e.shape.length === 3) {
-      drawVolume(main, e, data, defaults);
+      d.textContent = `${e.key} = ${e.value}`; body.appendChild(d);
     } else {
-      main.textContent = `rank ${e.shape.length}: not drawn yet`;
+      const data = await getBin(`../files/${EX}/data/${e.file}`, e.dtype);
+      if (e.shape.length === 1) {
+        let x;
+        if (e.x) x = await getBin(`../files/${EX}/data/${e.x}`, "float32");
+        else if (e.axes) {
+          x = new Float32Array(e.shape[0]);
+          const { lo, hi } = e.axes[0];
+          for (let i = 0; i < x.length; i++) x[i] = lo + i * (hi - lo) / (x.length - 1 || 1);
+        } else x = Float32Array.from(data, (_, i) => i);
+        const xlabel = e.role === "picture" ? (idx.xlabel || (e.x && "picture_x"))
+                     : (e.axes ? e.axes[0].label : null);
+        drawCurve(body, x, data, xlabel);
+      } else if (e.shape.length === 2) {
+        drawImage2D(body, e, data, defaults);
+      } else if (e.shape.length === 3) {
+        drawVolume(body, e, data, defaults);
+      } else {
+        body.textContent = `rank ${e.shape.length}: not drawn yet`;
+      }
+      const note = document.createElement("div"); note.className = "note";
+      note.textContent = `${gloss(e, row)} — ${e.shape.join(" x ")}, range [${fmt(e.lo)}, ${fmt(e.hi)}]`
+        + (e.dtype === "uint8" ? " (volume quantized to 8 bits for the page)" : "");
+      body.appendChild(note);
     }
-    const note = document.createElement("div"); note.className = "note";
-    note.textContent = `${e.key}  [${e.origin}]  ${e.shape.join(" x ")}  range [${fmt(e.lo)}, ${fmt(e.hi)}]`
-      + (e.dtype === "uint8" ? "  (volume quantized to 8 bits for the page)" : "");
-    main.appendChild(note);
+    // the program itself, from sel's repo: the -- math: and -- xaxis:
+    // comments are the captions the tensors lost
+    if (row.file && !main.querySelector("details.program")) {
+      const det = document.createElement("details"); det.className = "program";
+      det.innerHTML = `<summary>the program (${row.file} — paste it into sellab)</summary><pre>loading…</pre>`;
+      main.appendChild(det);
+      det.ontoggle = async () => {
+        if (!det.open || det.dataset.done) return;
+        det.dataset.done = "1";
+        try {
+          const r = await fetch(`${SEL_RAW}/${EX}/${row.file}`);
+          const txt = await r.text();
+          const pre = det.querySelector("pre"); pre.textContent = "";
+          for (const ln of txt.split("\n")) {
+            const sp = document.createElement("span");
+            if (ln.trimStart().startsWith("--")) sp.className = "cm";
+            sp.textContent = ln + "\n";
+            pre.appendChild(sp);
+          }
+        } catch (err) {
+          det.querySelector("pre").textContent = `could not fetch: ${err.message}`;
+        }
+      };
+    }
   }
 
+  const h3 = document.createElement("h3");
+  h3.textContent = "the artifact walk";
+  side.appendChild(h3);
   let first = null, def = null, asked = null;
   for (const e of idx.entries) {
     const el = document.createElement("div"); el.className = "entry";
-    el.innerHTML = `${e.key}<br><span class="org">${e.origin || ""} ${e.shape ? e.shape.join("x") : ""}</span>`;
+    el.innerHTML = `<span class="k">${e.key}</span><span class="org">${short(e.origin)}${e.shape && e.shape.length ? " · " + e.shape.join("x") : ""}</span>`;
     el.onclick = () => { open(e, el);
       history.replaceState(null, "", `?ex=${EX}&k=${encodeURIComponent(e.key)}`); };
     side.appendChild(el);
@@ -317,7 +427,7 @@ async function showExample() {
   }
   if (idx.truncated) {
     const el = document.createElement("div"); el.className = "entry org";
-    el.textContent = `... ${idx.truncated} more (walk truncated)`;
+    el.textContent = `… ${idx.truncated} more (walk capped)`;
     side.appendChild(el);
   }
   const pick = asked || def || first;

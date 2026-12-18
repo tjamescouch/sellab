@@ -53,6 +53,33 @@ def gallery_order(repo: pathlib.Path) -> list[str]:
     return [n for _, n in sectioned_order(repo)]
 
 
+def story_for(repo: pathlib.Path) -> dict:
+    """Each example's front-page story, parsed from sel's README: the
+    one-line description and the Check sentence -- the information the
+    raw tensors do not carry."""
+    txt = (repo / "examples" / "README.md").read_text()
+    out = {}
+    for section, name in sectioned_order(repo):
+        m = re.search(r'<b><a href="' + name + r'/(?:README\.md)?">' + name
+                      + r"</a></b> — (.*?)</p>", txt, re.S)
+        if not m:
+            out[name] = {"section": section}
+            continue
+        body = m.group(1).strip()
+        desc, _, check = body.partition("<br>Check: ")
+        clean = lambda t: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip()
+        out[name] = {"section": section, "description": clean(desc),
+                     "check": clean(check)}
+    return out
+
+
+def enrich(rows: list[dict], repo: pathlib.Path) -> list[dict]:
+    story = story_for(repo)
+    for r in rows:
+        r.update(story.get(r["name"], {}))
+    return rows
+
+
 def sectioned_order(repo: pathlib.Path) -> list[tuple[str, str]]:
     """(section, name) pairs in sel's own front-page order."""
     txt = (repo / "examples" / "README.md").read_text()
@@ -316,6 +343,8 @@ def main():
 
     if args.md_only:
         manifest = json.loads((HERE / "manifest.json").read_text())
+        enrich(manifest["rows"], repo)
+        (HERE / "manifest.json").write_text(json.dumps(manifest, indent=1))
         (HERE / "README.md").write_text(build_md(manifest["rows"], repo))
         for r in manifest["rows"]:
             d = HERE / "files" / r["name"]
@@ -364,6 +393,7 @@ def main():
     else:
         rows = [rows_by[n] for n in order if n in rows_by]
 
+    enrich(rows, repo)
     head = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
                           capture_output=True, text=True).stdout.strip()
     (HERE / "manifest.json").write_text(json.dumps(
