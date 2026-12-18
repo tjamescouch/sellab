@@ -30,6 +30,16 @@ sellab -- type sel, see the picture
                          warm continuation: redefine a along the range,
                          re-solve fit from the previous solution, plot
                          the curve (objective, or expr) with verdicts
+                         and its minimum marked
+  :hold [on|off]         overlay the next curves on one axes (matlab's
+                         hold): :plot expr; v=a..b and :follow curves
+                         stack up with a legend until :hold off
+  :artifacts             list every tensor the session has produced
+  :step [name|i]         walk the artifact collection: scalars print,
+                         vectors draw as lines, matrices as heatmaps,
+                         volumes as a multiplanar reformat (CT-style)
+  :rotate                re-slice the current artifact (transpose a
+                         matrix, change a volume's through-plane axis)
   :defs                  list definitions
   :new                   fresh session (definitions, data, witnesses gone)
   :save [file.png]       save the last figure
@@ -52,9 +62,43 @@ class Repl:
         self.last_error = None
         self._buf: list[str] = []
         self._base = 0                  # indent of the open block's head
+        self.hold = False               # matlab's hold: overlay curves
+        self._hold_fig = None
+        self._hold_axis = None
+        self._step_idx = -1             # cursor into the artifact walk
 
     def say(self, *a):
         print(*a)
+
+    def _show_artifact(self, art, i, n):
+        from ._image import image
+        try:
+            fig, text = image(art)
+        except Exception as ex:
+            self.say(f"cannot image {art.name}: {self._err_text(ex)}")
+            return
+        self.say(f"[{i + 1}/{n}] {text}")
+        if fig is not None:
+            self.last_fig = fig
+            self._pop(fig)
+
+    def _hold_plot(self, label, xs, ys, xlabel=None):
+        """One more curve on the held axes, legend growing as they stack."""
+        import matplotlib.pyplot as plt
+        if self._hold_fig is None:
+            self._hold_fig, self._hold_axis = plt.subplots(
+                figsize=(7.6, 4.6), dpi=120)
+            self._hold_axis.grid(True, alpha=0.25)
+            self._hold_axis.set_title("hold: overlaid curves", fontsize=10)
+        ax = self._hold_axis
+        ax.plot(xs, ys, lw=1.6, label=label)
+        if xlabel:
+            ax.set_xlabel(xlabel)
+        ax.legend(fontsize=9)
+        self._hold_fig.tight_layout()
+        self.last_fig = self._hold_fig
+        self.last_error = None
+        self._pop(self._hold_fig)
 
     @staticmethod
     def _stamp_unconverged(fig):
@@ -103,6 +147,8 @@ class Repl:
             self._base = 0
             self.last_witness = self.last_name = None
             self.last_fig = self.last_error = None
+            self._hold_fig = self._hold_axis = None
+            self._step_idx = -1
             self.say("fresh session")
         elif cmd == "defs":
             for key in self.s.order:
@@ -172,6 +218,50 @@ class Repl:
             self.plot_command(arg)
         elif cmd == "follow":
             self.follow_command(arg)
+        elif cmd == "hold":
+            self.hold = arg != "off" if arg else not self.hold
+            if not self.hold:
+                self._hold_fig = self._hold_axis = None
+            self.say(f"hold {'on -- curves overlay until :hold off' if self.hold else 'off'}")
+        elif cmd == "artifacts":
+            if not self.s.artifacts:
+                self.say("no artifacts yet -- solve something, or bind data")
+                return
+            for i, (k, a) in enumerate(self.s.artifacts.items()):
+                cur = "->" if i == self._step_idx else "  "
+                self.say(f"{cur} {i}: {k}  -- {a.describe()}  [{a.origin}]")
+        elif cmd == "step":
+            arts = list(self.s.artifacts.values())
+            if not arts:
+                self.say("no artifacts yet -- solve something, or bind data")
+                return
+            if arg:
+                keys = list(self.s.artifacts)
+                if arg.isdigit() and int(arg) < len(arts):
+                    self._step_idx = int(arg)
+                else:
+                    hits = [i for i, k in enumerate(keys)
+                            if k == arg or k.endswith("." + arg)]
+                    if not hits:
+                        self.say(f"no artifact '{arg}' (:artifacts lists them)")
+                        return
+                    self._step_idx = hits[0]
+            else:
+                self._step_idx = (self._step_idx + 1) % len(arts)
+            self._show_artifact(arts[self._step_idx],
+                                self._step_idx, len(arts))
+        elif cmd == "rotate":
+            arts = list(self.s.artifacts.values())
+            if not arts or self._step_idx < 0:
+                self.say(":step to an artifact first, then :rotate re-slices it")
+                return
+            art = arts[self._step_idx % len(arts)]
+            nd = art.value.ndim
+            if nd < 2:
+                self.say(f"{art.name} is rank {nd}; nothing to rotate")
+                return
+            art.rot = (art.rot + 1) % nd
+            self._show_artifact(art, self._step_idx, len(arts))
         else:
             self.say(f"unknown command :{cmd} (:help lists them)")
 
@@ -214,6 +304,13 @@ class Repl:
                  f"{ok} converged, {bad} not, rest fixed-budget "
                  f"({time.time() - t0:.1f} s)")
         self.last_witness, self.last_name = r.witnesses[-1], target
+        if self.hold:
+            ys = ([float(np.asarray(e)) for e in r.evals]
+                  if r.expr else r.objectives)
+            self._hold_plot(f"{target} over {name}"
+                            + (f": {r.expr}" if r.expr else ""),
+                            r.values, ys, xlabel=name)
+            return
         self.last_fig = self._follow_fig(r)
         self.last_error = None
         self._pop(self.last_fig)
@@ -233,6 +330,13 @@ class Repl:
                         ms=7, zorder=3)
             else:
                 ax.plot([v], [y], "s", color="#8c8c8c", ms=4, zorder=2)
+        # the swept curve's minimum, marked: the number a researcher runs
+        # a sweep to find (the H2+ bond was exactly this point)
+        i = int(np.argmin(ys))
+        ax.plot([r.values[i]], [ys[i]], "*", color="#e07a1f", ms=14, zorder=4)
+        ax.annotate(f"min: {r.name} = {r.values[i]:g}, {ys[i]:.6g}",
+                    (r.values[i], ys[i]), textcoords="offset points",
+                    xytext=(10, 10), fontsize=9, color="#b35900")
         ax.set_xlabel(r.name)
         ax.set_ylabel(r.expr or f"objective of {r.target}")
         bad = sum(1 for c in r.converged if c is False)
@@ -292,6 +396,20 @@ class Repl:
                 var, _, rng = part.partition("=")
                 a, _, b = rng.partition("..")
                 kw[var.strip()] = (self._num(a), self._num(b))
+            if self.hold and len(kw) == 1:
+                import numpy as np
+                (var, (a, b)), = kw.items()
+                try:
+                    xs = np.linspace(a, b, 481)
+                    ys = self.s.sample(expr.strip(), **{var: xs})
+                    self._hold_plot(expr.strip(), xs, np.asarray(ys, float),
+                                    xlabel=var)
+                except Exception as ex:
+                    self.say(f"error: {self._err_text(ex)}")
+                    self.last_error = str(ex)
+                finally:
+                    self._drain_notes()
+                return
             from selplot._draw import draw
             from selplot._spec import expr_spec
             self.last_fig = draw(expr_spec(self.s.program, expr.strip(), kw))

@@ -305,3 +305,57 @@ def test_a_failed_start_is_said_at_the_next_solve():
         raise AssertionError("the bogus start should have raised")
     s.run("fit")
     assert any("DEFAULT start" in n for n in s.notes), s.notes
+
+
+def test_sample_evaluates_an_expression_on_a_grid():
+    import numpy as np
+    s = Session()
+    s.define("a = 1.0")
+    s.define("f(x) = (x - a)^2")
+    ys = s.sample("f(x)", x=np.linspace(-1.0, 1.0, 5))
+    assert ys.shape == (5,)
+    assert np.allclose(ys, [4.0, 2.25, 1.0, 0.25, 0.0])
+    Z = s.sample("x * y", x=np.linspace(0, 1, 3), y=np.linspace(0, 2, 4))
+    assert Z.shape == (3, 4)
+    assert abs(Z[2, 3] - 2.0) < 1e-12
+
+
+def test_sample_solves_what_the_expression_reads():
+    import numpy as np
+    s = Session()
+    s.define("fit = @[x: R] (x - 2)^2")
+    s.define("fit via newton")
+    ys = s.sample("x * t", t=np.array([0.0, 1.0, 2.0]))
+    assert np.allclose(ys, [0.0, 2.0, 4.0], atol=1e-6)
+
+
+def test_solves_and_data_join_the_artifact_collection():
+    import numpy as np
+    s = Session()
+    s.define("fit = @[x: R] (x - 2)^2")
+    s.define("fit via newton")
+    s.run("fit")
+    assert "fit.x" in s.artifacts
+    a = s.artifacts["fit.x"]
+    assert a.value.ndim == 0 and abs(float(a.value) - 2.0) < 1e-6
+    assert a.origin == "solve fit"
+    s.set_data("cube", np.zeros((3, 4, 5)))
+    assert "data.cube" in s.artifacts
+    assert s.artifacts["data.cube"].value.shape == (3, 4, 5)
+    # a scalar data bind is not worth stepping to
+    s.set_data("omega", 0.5)
+    assert "data.omega" not in s.artifacts
+
+
+def test_a_function_artifact_samples_itself_on_its_own_domain():
+    import numpy as np
+    s = Session()
+    s.define("u0(t) = 1.0 + 0.0 * t")
+    s.define("fit = @[u: R -> R] int[t: 0.0..2.0] (u(t) - t)^2")
+    s.define("fit via newton disc u: cheb(8) start u: u0")
+    s.run("fit")
+    a = s.artifacts["fit.u"]
+    v = a.value
+    assert v.shape == (601,)                       # sampled, not coefficients
+    assert a.axes == [("x0", 0.0, 2.0)]            # the function's own domain
+    assert abs(v[-1] - 2.0) < 1e-4                 # u(2) = 2

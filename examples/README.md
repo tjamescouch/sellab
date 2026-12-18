@@ -1170,7 +1170,7 @@ upsample via newton disc R: cheb(24) quad 40
 *argmin schwarz: objective 3.5216 via lbfgs(200), converged*
 
 ```math
-\min_{a\in\mathbb{R}^5}\ \operatorname{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}
+\min_{a\in\mathbb{R}^5}\ \mathrm{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}
 ```
 
 <details><summary>the program (paste it into sellab)</summary>
@@ -1187,7 +1187,7 @@ upsample via newton disc R: cheb(24) quad 40
 --
 -- Contributed from a live run (2026-12-17).
 
--- math: \min_{a\in\mathbb{R}^5}\ \operatorname{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}
+-- math: \min_{a\in\mathbb{R}^5}\ \mathrm{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}
 
 n  = 32
 a0 = [0.5, -0.3, 0.2, 0.1, -0.1]     -- this start finds Neovius; small values find Schwarz P

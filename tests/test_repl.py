@@ -428,3 +428,50 @@ def test_a_failed_start_is_loud_at_the_next_solve(capsys):
     r.feed("fit")
     out = capsys.readouterr().out
     assert "DEFAULT start" in out
+
+
+def test_step_walks_the_artifacts_and_rotate_reslices(capsys):
+    import numpy as np
+    r = Repl()
+    feed_block(r, "fit = @[x: R] (x - 2)^2\nfit via newton")
+    r.feed("fit")
+    r.s.set_data("cube", np.arange(60.0).reshape(3, 4, 5))
+    capsys.readouterr()
+    r.feed(":artifacts")
+    out = capsys.readouterr().out
+    assert "fit.x" in out and "data.cube" in out
+    r.feed(":step")                                 # the scalar prints
+    out = capsys.readouterr().out
+    assert "[1/2]" in out and "= 2" in out
+    r.feed(":step cube")                            # jump by name
+    out = capsys.readouterr().out
+    assert "MPR, 3x4x5" in out
+    assert r.last_fig is not None and len(r.last_fig.axes) >= 3
+    r.feed(":rotate")                               # a new through-plane axis
+    out = capsys.readouterr().out
+    assert "MPR, 4x5x3" in out
+
+
+def test_hold_overlays_curves_until_hold_off(capsys):
+    r = Repl()
+    feed_block(r, "a = 1.0\nf(x) = (x - a)^2")
+    r.feed(":hold on")
+    r.feed(":plot f(x) ; x=-1..1")
+    r.feed(":plot f(x) + 0.5 ; x=-1..1")
+    capsys.readouterr()
+    assert len(r._hold_axis.lines) == 2
+    labels = [ln.get_label() for ln in r._hold_axis.lines]
+    assert "f(x)" in labels
+    r.feed(":hold off")
+    assert r._hold_fig is None
+
+
+def test_follow_marks_the_minimum(capsys):
+    r = Repl()
+    feed_block(r, "a = 0.0\nfit = @[x: R] (x - a)^2 + (a - 1.0)^2\n"
+                  "fit via newton start x: 3.0")
+    r.feed(":follow fit a = 0 .. 2 (5)")
+    capsys.readouterr()
+    ax = r.last_fig.axes[0]
+    texts = [t.get_text() for t in ax.texts]
+    assert any(t.startswith("min:") and "a = 1" in t for t in texts), texts

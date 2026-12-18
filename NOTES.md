@@ -125,3 +125,31 @@ purpose: the gallery score (default picture vs handcrafted) optimises
 for demos; follow is the first feature aimed squarely at sellab as a
 research instrument. More of that axis: overlays of several follows,
 and a reference curve drawn into the follow plot itself.
+
+## artifacts, :step/:rotate, :hold, sample (2026-12-18, research review round 2)
+
+The round-2 review's verdict: good session layer, "I still don't use the
+pictures" (three sessions of hand-drawn matplotlib), sweeps cold, s.eval
+called 600 times for a curve. Built in response:
+
+- `Session.sample(expr, **axes)` -- grid evaluation in one call (vmap
+  under the hood), solving whatever the expression reads first.
+- `:hold on/off` -- matlab's hold; expr plots and follow curves overlay
+  with a legend. The reviewer's "states overlaid" figure is now two
+  `:plot` lines.
+- `:follow` marks the curve's minimum (the H2+ bond point was exactly
+  this); dogfood: the 14-point H2+ curve, 14/14 converged, 2.1 s/value
+  warm vs 14.2 cold (6.7x).
+- One artifact collection per session (`session.artifacts`): every
+  solved unknown (keyed label.unknown) and every non-scalar data bind.
+  `:artifacts` lists, `:step` walks, `:rotate` re-slices. Imaging is
+  polymorphic by rank (print / line / heatmap / MPR of the last three
+  axes at central leading indices). A solved function samples itself on
+  its own domain (ChebFn [a,b], ChebNFn domains) -- the graph, not the
+  coefficients; past rank 3 the coefficients are shown and labeled.
+
+Named next steps, not built: per-slice stepping INSIDE a volume (a true
+CT scroll), oblique MPR (actual rotation, not axis permutation),
+overlaying a reference curve in a follow plot, and deriving the witness
+boolean from the resolution notes (a sel-side change; the review is
+right that the notes outrank the flag).

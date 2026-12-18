@@ -85,9 +85,22 @@ the runtime per point and is about 100x slower.
   solution -- and draws the curve over the swept value, converged
   points filled, NOT-converged ones open red. `plot <expr>` at the
   end records any sel expression per step instead of the objective.
-  (`Session.follow(target, name, values, expr=None)` from Python;
-  `Session.run(name, start=...)` seeds a single solve explicitly.)
-- Commands: `:plot`, `:follow`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+  The curve's minimum is marked — the number a sweep is usually run
+  to find. (`Session.follow(target, name, values, expr=None)` from
+  Python; `Session.run(name, start=...)` seeds a single solve
+  explicitly; `Session.sample("f(x, y)", x=xs, y=ys)` evaluates any
+  expression on a grid in one call.)
+- **`:hold on`** overlays the next curves — `:plot expr ; v=a..b` and
+  `:follow` results stack on one axes with a legend, matlab-style —
+  until `:hold off`.
+- **Every tensor the session produces is an artifact** you can walk:
+  `:artifacts` lists them, `:step [name]` images the next (or named)
+  one — scalars print, vectors draw as lines, matrices as heatmaps,
+  rank-3 tensors as a CT-style multiplanar reformat (three orthogonal
+  central slices) — and `:rotate` re-slices the current one. A solved
+  function samples itself on its own domain, so what you step through
+  is the graph, not the coefficients.
+- Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - `:use <name>` binds a registered dataloader's dict -- the data an
   example's driver would have built. The built-in loaders cover sel's
   gallery (`:use` alone lists them; the file-backed ones want

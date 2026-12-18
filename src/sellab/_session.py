@@ -124,6 +124,9 @@ class Session:
         self.notes: list[str] = []                     # loud-failure lines; the
         # REPL drains these after each solve so a dropped or failed start
         # is said WHERE the default-start solve happens (sellab review)
+        self.artifacts: dict[str, object] = {}         # name -> Artifact; one
+        # ordered collection of every tensor the session has produced
+        # (solved unknowns, bound data), for the REPL's :step / :rotate
 
     # ------------------------------------------------------------- program
     @property
@@ -410,6 +413,11 @@ class Session:
     def set_data(self, name: str, value):
         self.data[name] = value
         self._invalidate(name)
+        import numpy as np
+        if np.ndim(value) > 0:         # scalars are not worth stepping to
+            from ._image import Artifact
+            self.artifacts[f"data.{name}"] = Artifact(
+                f"data.{name}", np.asarray(value), origin="data")
 
     def use(self, name: str):
         """Bind a registered dataloader's dict: plain keys as data, keys
@@ -656,6 +664,7 @@ class Session:
         finally:
             self._running.discard(name)
         self._witnesses[name] = w
+        self._record_artifacts(name, w)
         self._starts[name] = self._warm_start(w)
         if replaced:
             # a re-solve (a warm retry, a changed start) moves the
@@ -664,6 +673,58 @@ class Session:
                       if n != name and n in self._dependents(name)]:
                 del self._witnesses[n]
         return w
+
+    def _record_artifacts(self, label: str, w):
+        """Every tensor the solve produced joins the session's one
+        artifact collection, keyed label.unknown; re-solving replaces the
+        entry in place (same key, same position in the walk)."""
+        from ._image import Artifact
+        for uname, val in (getattr(w, "values", None) or {}).items():
+            key = f"{label}.{uname}"
+            art = Artifact(key, val, origin=f"solve {label}"
+                           + ("" if w.converged else ", NOT converged"))
+            self.artifacts[key] = art
+
+    def sample(self, expr: str, **axes):
+        """Evaluate an expression on a grid, in one call: the session-
+        level "sample this on a grid" a research session reached for 600
+        s.eval calls to get.
+
+            ys = s.sample("rad(w1)(r)", r=np.linspace(0, 30, 601))
+            Z  = s.sample("psi(vc, 2.0)(x, e)", x=xs, e=es)   # meshgrid, ij
+
+        Axes are taken in keyword order; the result's shape is the axes'
+        lengths.  Selections the expression depends on solve first, as
+        eval does."""
+        import jax
+        import jax.numpy as jnp
+
+        import sel.nodes  # noqa: F401  -- ensures sel is importable first
+        from sel.parser import parse_expr
+
+        if not axes:
+            raise ValueError("sample needs at least one axis, e.g. "
+                             "sample('f(x)', x=np.linspace(0, 1, 100))")
+        # solve anything the expression reads, exactly as eval would
+        mentioned = set(re.findall(r"[A-Za-z_]\w*", expr)) - set(axes)
+        for label in self.selections():
+            if label in self._witnesses:
+                continue
+            if mentioned & (self._published_names(label) | {label}):
+                self.run(label)
+        import numpy as np
+        p = self.program
+        names = list(axes)
+        node = parse_expr(f"\\{' '.join(names)}. ({expr})")
+        f = p.ev.eval(node, p.scope)
+        grids = [np.asarray(v, dtype=np.float64) for v in axes.values()]
+        mesh = np.meshgrid(*grids, indexing="ij")
+        shape = mesh[0].shape
+        flat = [jnp.asarray(m.ravel()) for m in mesh]
+        out = jax.vmap(
+            lambda *a: jnp.asarray(p.ev.value(f.call(p.ev, a))))(*flat)
+        out = np.asarray(out)
+        return out.reshape(shape + out.shape[1:])
 
     @staticmethod
     def _warm_start(w) -> dict:
