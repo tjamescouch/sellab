@@ -7,6 +7,12 @@ from ._spec import PlotSpec
 def draw(sp: PlotSpec, fig=None, cmap=None):
     import matplotlib.pyplot as plt
 
+    from ._draw_views import VIEWS, draw_view
+    if sp.kind in VIEWS:
+        fig = draw_view(sp, fig, cmap)
+        if sp.warn:
+            stamp(fig, sp.warn)
+        return fig
     if sp.kind == "surface":
         fig = fig or plt.figure(figsize=(7, 5))
         ax = fig.add_subplot(111, projection="3d")

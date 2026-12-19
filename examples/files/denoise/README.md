@@ -9,6 +9,26 @@
 *default chose `tikhonov` -- 'u' is the only drawable value in the witness*  
 *argmin tikhonov: objective 57.4271 via lbfgs, converged*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:resid tikhonov
+```
+
+u - y: 2304 values, median 0.012, middle half -0.0477 to 0.074, RMS 0.185, 78 outliers
+
+<img src="view-0.png" width="640">
+
+```sel
+:resid tv
+```
+
+u - y: 2304 values, median 0.00521, middle half -0.042 to 0.0522, RMS 0.126, 52 outliers
+
+<img src="view-1.png" width="640">
+
 ```math
 \min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|
 ```
@@ -102,4 +122,8 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`tikhonov.u`** -- tikhonov.u  [solve tikhonov]: 48x48
 
 <img src="artifact-0-tikhonov.u.png" width="560">
+
+**`tv.u`** -- tv.u  [solve tv]: 48x48
+
+<img src="artifact-1-tv.u.png" width="560">
 

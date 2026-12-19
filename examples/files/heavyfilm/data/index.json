@@ -1,0 +1,33 @@
+{
+ "default": "film.v",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "film.v",
+   "origin": "solve film",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": -5.130135664618331,
+   "hi": -2.1529847000975013,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    {
+     "label": "x1",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-film.v.bin"
+  }
+ ]
+}

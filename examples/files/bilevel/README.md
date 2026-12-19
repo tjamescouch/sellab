@@ -9,6 +9,18 @@
 *default chose `tune` -- 'l' is the only drawable value in the witness*  
 *argmin tune: objective 149.748 via lbfgs, converged*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:landscape tune
+```
+
+nothing lower than the answer in this window; 17% of it breaks a constraint or is undefined
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2
 ```

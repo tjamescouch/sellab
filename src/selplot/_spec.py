@@ -111,7 +111,14 @@ def spec(w, subject: str | None = None) -> PlotSpec:
     if s.kind == "matrix":
         return PlotSpec("heatmap", title, e.line(),
                         z=np.asarray(s.value, dtype=float), warn=warn)
-    if s.kind == "scalar":
+    if s.kind == "alone":
+        # one number has no shape to draw, but the objective around it does
+        from ._views import landscape_spec
+        try:
+            return landscape_spec(w)
+        except Exception:
+            pass
+    if s.kind in ("scalar", "alone"):
         return PlotSpec("text", title, e.line(),
                         text=f"{s.name} = {s.value:.8g}", warn=warn)
     # nothing selplot knows how to draw (3+ dimensional functions, deep
@@ -146,8 +153,9 @@ def sel_lambda(target, expr: str, *params: str):
         shape = np.broadcast_shapes(*(t.shape for t in ts))
         flat = [jnp.broadcast_to(t, shape).ravel() for t in ts]
         out = jax.vmap(one)(*flat)
-        return np.asarray(out).reshape(shape)
+        return np.asarray(out).reshape(shape + out.shape[1:])
 
+    call.point = one          # the traceable scalar form, for a gradient
     return call
 
 

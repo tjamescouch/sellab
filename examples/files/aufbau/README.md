@@ -9,6 +9,26 @@
 *solved `c1s`; the program's own `picture` definition drew it*  
 *argmin c1s: objective -0.5 via eigen, converged, violation 1.6e-15*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:spectrum c1s
+```
+
+the lowest 12 of 72 levels: -0.5, then -0.125 (gap 0.375)
+
+<img src="view-0.png" width="640">
+
+```sel
+:spectrum c2p
+```
+
+the lowest 12 of 72 levels: -0.125, then -0.0555556 (gap 0.0694)
+
+<img src="view-1.png" width="640">
+
 ```math
 E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
 ```
@@ -173,4 +193,8 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`c1s.u1`** -- c1s.u1  [solve c1s]: 601 points
 
 <img src="artifact-0-c1s.u1.png" width="560">
+
+**`c2p.p2`** -- c2p.p2  [solve c2p]: 601 points
+
+<img src="artifact-1-c2p.p2.png" width="560">
 

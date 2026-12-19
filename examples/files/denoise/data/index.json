@@ -16,6 +16,19 @@
    "hi": 0.8916229843575032,
    "dtype": "float32",
    "file": "0-tikhonov.u.bin"
+  },
+  {
+   "key": "tv.u",
+   "origin": "solve tv",
+   "role": "artifact",
+   "shape": [
+    48,
+    48
+   ],
+   "lo": 0.00422888691591715,
+   "hi": 0.8958930681526339,
+   "dtype": "float32",
+   "file": "1-tv.u.bin"
   }
  ]
 }

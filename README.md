@@ -120,12 +120,28 @@ the runtime per point and is about 100x slower.
   grey levels (the `:wl` window, or their joint range) beside their
   difference, and prints the largest and RMS difference. `a` and `b` are
   artifacts or sel expressions (`:compare recon ; truth`).
+- **Four closer looks at an answer**, each also printed in words:
+  - `:landscape fit` draws the objective around the solved point: a curve for
+    one unknown, contours for two, and the two weakest directions for more
+    (`along w[0], w[3]` picks coordinates, `; -1..2` the window). What breaks a
+    constraint is shaded, equality constraints are followed, and an allowed
+    point better than the answer is marked. "Converged" is a local claim; this
+    is where you see whether it was the right valley. A witness that is a
+    single number now draws this instead of printing it.
+  - `:contour f(x, y) ; x=a..b, y=c..d` draws labelled isolines, with
+    `arrows` for the gradient or `arrows [u, v]` for any vector field.
+  - `:spectrum fit` shows the levels of a `via eigen` solve, or the curvature
+    at any other answer, where a negative value is a saddle and the spread is
+    the conditioning. `:spectrum A` takes any matrix.
+  - `:resid fit` shows what a fit leaves over, as a distribution and in
+    order, with outliers and any bias, beside its constraints' slack.
+    `:hist expr` does the same for any values.
 - **A curve keeps its coordinate**: `:plot foo` pairs a 1-D tensor with
   a companion `foo_x` tensor when the program defines one, and a
   `-- xaxis: E (keV)` comment in the paste names the axis — so a
   `picture` definition shows the right curve on a real axis, not an
   index.
-- Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - **The gallery is interactive — [live on GitHub Pages](https://tjamescouch.github.io/sellab/examples/viewer/)**:
   `examples/viewer/` draws the gallery's exported tensors in the
   browser with no plotting library and no build step — re-window an
@@ -211,6 +227,9 @@ Every behavior this page claims has a test with its name on it:
   answers, no lost publications: `tests/test_review.py`;
 - equivalent sessions agree with one-shot `sel.Program` runs, and a
   typo never costs you your witnesses: `tests/test_session.py`;
+- the closer looks draw what they say: better points, followed constraints,
+  gradients, curvature signs, energy levels and outliers are each compared
+  with numbers worked out separately: `tests/test_views.py`;
 - fixed-budget solvers say "no convergence verdict", never "converged":
   `tests/test_review.py`.
 

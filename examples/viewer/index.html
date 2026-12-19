@@ -464,6 +464,29 @@ async function showExample() {
     if (e.key === idx.default) def = [e, el];
     if (e.key === params.get("k")) asked = [e, el];
   }
+  const views = (row.views || []).filter(v => v.png);
+  if (views.length) {
+    const h = document.createElement("h3"); h.textContent = "a closer look";
+    side.appendChild(h);
+    for (const v of views) {
+      const el = document.createElement("div"); el.className = "entry";
+      const k = document.createElement("span"); k.className = "k";
+      k.textContent = v.cmd.split(" ")[0]; el.appendChild(k);
+      el.onclick = () => {
+        side.querySelectorAll(".entry").forEach(x => x.classList.remove("sel"));
+        el.classList.add("sel"); main.innerHTML = "";
+        const pre = document.createElement("pre"); pre.textContent = v.cmd;
+        pre.style.whiteSpace = "pre-wrap";
+        const img = document.createElement("img");
+        img.src = `../files/${EX}/${v.png}`; img.alt = v.text;
+        img.style.maxWidth = "100%";
+        const note = document.createElement("div"); note.className = "note";
+        note.textContent = v.text;
+        main.append(pre, img, note);
+      };
+      side.appendChild(el);
+    }
+  }
   if (idx.truncated) {
     const el = document.createElement("div"); el.className = "entry org";
     el.textContent = `… ${idx.truncated} more (walk capped)`;
