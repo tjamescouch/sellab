@@ -19,6 +19,19 @@ def feed_block(r, text):
     r.flush()
 
 
+def sel_examples():
+    """sel's examples/files, from $SEL_REPO or beside an editable install."""
+    import os
+    import pathlib
+    roots = [pathlib.Path(sel.__file__).resolve().parents[2]]
+    if os.environ.get("SEL_REPO"):
+        roots.insert(0, pathlib.Path(os.environ["SEL_REPO"]).resolve())
+    for root in roots:
+        if (root / "examples" / "files").is_dir():
+            return root / "examples" / "files"
+    pytest.skip("sel examples not alongside the install")
+
+
 def test_pasted_multiline_block_does_not_land_early():
     # the first two lines parse alone; the st line must still join them
     r = Repl()
@@ -65,10 +78,7 @@ def test_pasting_a_whole_sel_file_equals_loading_it():
     # statements -- pasting a real .sel file, comments and all, must
     # build the same session that :load builds
     import pathlib
-    root = pathlib.Path(sel.__file__).resolve().parent.parent.parent / "examples"
-    path = root / "soapfilm" / "soapfilm.sel"
-    if not path.exists():
-        pytest.skip("sel examples not alongside the install")
+    path = sel_examples() / "soapfilm" / "soapfilm.sel"
     pasted = Repl()
     feed_block(pasted, path.read_text())
     loaded = Repl()
@@ -273,6 +283,51 @@ bad via lbfgs(5)
     assert r.last_witness.converged is False
     texts = [t.get_text() for t in r.last_fig.texts]
     assert any("NOT CONVERGED" in s for s in texts)
+
+
+def test_the_readme_soap_film_transcript_certifies_twice(tmp_path, monkeypatch):
+    # the README's own lines, so the transcript cannot drift from the code
+    import pathlib
+    import re
+    readme = (pathlib.Path(__file__).parent.parent / "README.md").read_text()
+    block = next(b for b in re.findall(r"^```\w*\n(.*?)^```", readme, re.S | re.M)
+                 if "soapfilm.sel" in b)
+    lines = [re.sub(r"\s+--.*$", "", ln.removeprefix("sel> "))
+             for ln in block.strip().splitlines()]
+    assert lines[1:] == ["area", "a = 0.6", "area", ":save film.png"]
+    film = sel_examples() / "soapfilm" / "soapfilm.sel"
+    monkeypatch.chdir(tmp_path)
+    r, areas = Repl(), []
+    for ln in lines:
+        r.feed(f":load {film}" if ln.startswith(":load") else ln)
+        r.flush()
+        if ln == "area":
+            w = r.last_witness
+            assert w.converged is True and w.certified, w.note
+            areas.append(float(w.objective))
+    assert areas == pytest.approx([1.162415, 1.283948], abs=1e-5)
+    assert (tmp_path / "film.png").stat().st_size > 10_000
+
+
+@pytest.mark.parametrize("domain", ["x: 0..1", "x: 0..1, y: 0..1"])
+def test_the_red_stamp_clears_every_axis(domain):
+    # on a 3D surface the stamp used to sit on the x tick labels, and the
+    # REPL's stamp on top of selplot's own
+    two = "y" in domain
+    r = Repl()
+    kind, at = ("(R, R) -> R", "(x, y)") if two else ("R -> R", "(x)")
+    r.feed(f"fit = @[v: {kind}] int[{domain}] (v{at} - exp(3 x))^2")
+    r.feed("fit via lbfgs(1) disc v: " + ("cheb(8, 8)" if two else "cheb(8)"))
+    r.feed("fit")
+    assert r.last_witness.converged is False
+    fig = r.last_fig
+    assert any(ax.name == "3d" for ax in fig.axes) == two
+    fig.canvas.draw()
+    stamp, = [t for t in fig.texts if "NOT CONVERGED" in t.get_text()]
+    top = stamp.get_window_extent().y1
+    for ax in fig.axes:
+        assert ax.get_tightbbox().y0 >= top
+        assert ax.get_position().y0 * fig.bbox.height > top
 
 
 def test_new_clears_the_session():
