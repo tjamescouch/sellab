@@ -1,0 +1,22 @@
+{
+ "default": null,
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "well.x",
+   "origin": "solve well",
+   "role": "artifact",
+   "shape": [],
+   "value": 1.082137476245619
+  },
+  {
+   "key": "well.y",
+   "origin": "solve well",
+   "role": "artifact",
+   "shape": [],
+   "value": 1.0999302182138506
+  }
+ ]
+}

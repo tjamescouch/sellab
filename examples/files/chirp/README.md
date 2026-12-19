@@ -1,0 +1,78 @@
+# chirp
+
+[&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/chirp/README.md)
+
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/chirp/chirp.png" width="440"> |
+
+*default chose `one` -- 'a' is the selection's first unknown*  
+*argmin one: objective 4.46772 via lbfgs >> newton, converged*
+
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:resid one
+```
+
+y[i] - mode(a, b, d, w)[i]: 160 values, median 0.00794, middle half -0.121 to 0.136, RMS 0.167, 0 outliers
+
+<img src="view-0.png" width="640">
+
+```sel
+:resid two
+```
+
+y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i]: 160 values, median 0.00229, middle half -0.0281 to 0.0268, RMS 0.0282, 0 outliers
+
+<img src="view-1.png" width="640">
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- chirp: a dying oscillation, fitted with one mode and then with two. The
+-- signal has a second, faster mode and a small ripple neither model knows of.
+
+t = linspace(0.0, 12.0, 160)
+y[i] = exp(-0.18 * t[i]) * cos(2.6 * t[i])
+     + 0.42 * exp(-0.12 * t[i]) * sin(5.1 * t[i])
+     + 0.04 * sin(17.0 * t[i])
+
+mode(a, b, d, w)[i] = exp(-d * t[i]) * (a * cos(w * t[i]) + b * sin(w * t[i]))
+
+one = @[a: R, b: R, d: R, w: R] +[i] (y[i] - mode(a, b, d, w)[i])^2
+one via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5
+
+two = @[a: R, b: R, d: R, w: R, p: R, q: R, e: R, z: R]
+        +[i] (y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i])^2
+two via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5, p: 0.0, q: 0.3, e: 0.15, z: 5.0
+```
+
+</details>
+
+**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=chirp)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+
+## the artifact walk
+
+Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
+
+**`one.a`** -- one.a  [solve one] = 1.176054153
+
+**`one.b`** -- one.b  [solve one] = 0.003434955407
+
+**`one.d`** -- one.d  [solve one] = 0.2160169677
+
+**`one.w`** -- one.w  [solve one] = 2.603812572
+
+**`two.a`** -- two.a  [solve two] = 1.002160954
+
+**`two.b`** -- two.b  [solve two] = 0.000317485151
+
+**`two.d`** -- two.d  [solve two] = 0.1802658356
+
+**`two.w`** -- two.w  [solve two] = 2.60010215
+
+**`... 4 more`** -- artifact walk truncated
+

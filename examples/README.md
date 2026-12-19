@@ -10,9 +10,34 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **And the tensors themselves ship alongside the pixels -- [the gallery is live](https://tjamescouch.github.io/sellab/examples/viewer/).** Each page's `data/` holds the walk as binaries plus an `index.json`, and [`viewer/`](https://tjamescouch.github.io/sellab/examples/viewer/) is a dependency-free page that draws them in the browser: re-window an image, scrub a volume's cuts, read a curve off its real axis. Every example opens on its own `picture` definition, the checked quantity, never a flattering slice. (Locally: `python -m http.server` in `examples/`, then `localhost:8000/viewer/`.)
 
-61 of 63 examples draw a default picture today -- and the honest number inside that: **16 of the 61 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 45 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+64 of 66 examples draw a default picture today -- and the honest number inside that: **16 of the 64 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 48 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
+
+### [ring](files/ring/README.md)
+
+*default chose `ground` as a line* — [the pictures](files/ring/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16*
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- ring: sixteen sites in a circle, each coupled to its neighbours, on a
+-- ground that rises and falls once around, plus a weak long-range term.
+-- The state of least energy, and with it every energy the ring has.
+
+n = 16
+idx = linspace(0, n - 1, n)
+K[i, j] = (2.0 + 0.6 * cos(2 * pi * idx[i] / n)) * (idx[i] = idx[j])
+        - (abs(idx[i] - idx[j]) = 1)
+        - 0.5 * (abs(idx[i] - idx[j]) = n - 1)
+        - 0.15 * cos(0.7 * (idx[i] + idx[j]))
+
+ground = @[v: [n]] v . (K v) st v . v = 1
+ground via eigen
+```
+
+</details>
 
 ### [vortex](files/vortex/README.md)
 
@@ -3402,6 +3427,58 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 </details>
 
 ## Solvers and machinery
+
+### [wells](files/wells/README.md)
+
+*default chose `well` as a text* — [the pictures](files/wells/README.md) (default, and the handcrafted figure)  
+*argmin well: objective -2.06734 via lbfgs >> newton, converged*
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- wells: three valleys and a ripple. A local solver answers with the valley
+-- it starts in, so "converged" alone does not say which one that is.
+
+V(x, y) = 0.08 * (x^2 + y^2)
+        + 0.45 * sin(2.1 * x) * cos(2.1 * y)
+        - 1.6 * exp(-((x - 1.2)^2 + (y - 0.9)^2))
+        - 1.4 * exp(-((x + 1.3)^2 + (y - 1.0)^2))
+        - 1.3 * exp(-((x - 0.2)^2 + (y + 1.4)^2))
+        + 0.55 * cos(1.7 * sqrt(x^2 + y^2 + 0.2))
+
+well = @[x: R, y: R] V(x, y)
+well via lbfgs >> newton start x: 1.0, y: 0.8
+```
+
+</details>
+
+### [chirp](files/chirp/README.md)
+
+*default chose `one` as a text* — [the pictures](files/chirp/README.md) (default, and the handcrafted figure)  
+*argmin one: objective 4.46772 via lbfgs >> newton, converged*
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- chirp: a dying oscillation, fitted with one mode and then with two. The
+-- signal has a second, faster mode and a small ripple neither model knows of.
+
+t = linspace(0.0, 12.0, 160)
+y[i] = exp(-0.18 * t[i]) * cos(2.6 * t[i])
+     + 0.42 * exp(-0.12 * t[i]) * sin(5.1 * t[i])
+     + 0.04 * sin(17.0 * t[i])
+
+mode(a, b, d, w)[i] = exp(-d * t[i]) * (a * cos(w * t[i]) + b * sin(w * t[i]))
+
+one = @[a: R, b: R, d: R, w: R] +[i] (y[i] - mode(a, b, d, w)[i])^2
+one via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5
+
+two = @[a: R, b: R, d: R, w: R, p: R, q: R, e: R, z: R]
+        +[i] (y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i])^2
+two via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5, p: 0.0, q: 0.3, e: 0.15, z: 5.0
+```
+
+</details>
 
 ### [optimizers](files/optimizers/README.md)
 

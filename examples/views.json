@@ -51,5 +51,16 @@
  ],
  "color": [
   ":resid upsample"
+ ],
+ "wells": [
+  ":landscape well ; -3..3, -3..3",
+  ":contour V(x, y) ; x=-3..3, y=-3..3 arrows"
+ ],
+ "ring": [
+  ":spectrum ground"
+ ],
+ "chirp": [
+  ":resid one",
+  ":resid two"
  ]
 }

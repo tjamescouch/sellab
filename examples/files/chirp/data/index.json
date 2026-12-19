@@ -1,0 +1,92 @@
+{
+ "default": null,
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "one.a",
+   "origin": "solve one",
+   "role": "artifact",
+   "shape": [],
+   "value": 1.1760541530041828
+  },
+  {
+   "key": "one.b",
+   "origin": "solve one",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.0034349554072069396
+  },
+  {
+   "key": "one.d",
+   "origin": "solve one",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.21601696769746753
+  },
+  {
+   "key": "one.w",
+   "origin": "solve one",
+   "role": "artifact",
+   "shape": [],
+   "value": 2.603812572492564
+  },
+  {
+   "key": "two.a",
+   "origin": "solve two",
+   "role": "artifact",
+   "shape": [],
+   "value": 1.0021609541705723
+  },
+  {
+   "key": "two.b",
+   "origin": "solve two",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.0003174851510417056
+  },
+  {
+   "key": "two.d",
+   "origin": "solve two",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.1802658356293994
+  },
+  {
+   "key": "two.w",
+   "origin": "solve two",
+   "role": "artifact",
+   "shape": [],
+   "value": 2.6001021500340458
+  },
+  {
+   "key": "two.p",
+   "origin": "solve two",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.002481493443274147
+  },
+  {
+   "key": "two.q",
+   "origin": "solve two",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.4199651620871259
+  },
+  {
+   "key": "two.e",
+   "origin": "solve two",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.12042173320162627
+  },
+  {
+   "key": "two.z",
+   "origin": "solve two",
+   "role": "artifact",
+   "shape": [],
+   "value": 5.0990047947973
+  }
+ ]
+}

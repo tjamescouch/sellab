@@ -1,0 +1,20 @@
+{
+ "default": "ground.v",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "ground.v",
+   "origin": "solve ground",
+   "role": "artifact",
+   "shape": [
+    16
+   ],
+   "lo": -0.2936093610994536,
+   "hi": 0.519965884135797,
+   "dtype": "float32",
+   "file": "0-ground.v.bin"
+  }
+ ]
+}
