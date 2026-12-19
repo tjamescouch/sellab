@@ -1,5 +1,5 @@
 {
- "sel_commit": "b2db0e8",
+ "sel_commit": "fd3b949",
  "rows": [
   {
    "name": "ring",
@@ -117,9 +117,10 @@
    "status": "ok",
    "target": "s1",
    "kind": "slice",
-   "evidence": "argmin s1: objective 1.50002 via newton, converged, violation 2.1e-13",
+   "evidence": "argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16",
    "why": "'us' is the only drawable value in the witness",
    "file": "orbitals.sel",
+   "views": [],
    "artifacts": [
     {
      "key": "s1.us",
@@ -130,7 +131,7 @@
    "data": true,
    "section": "Physics and PDEs",
    "description": "the s, p and d shells of an artificial atom, each a selection over a function of three variables.",
-   "check": "the energies match the closed forms to ~2e-5; the clouds are draws from each solved orbital's own |\u03c8|\u00b2.",
+   "check": "the energies match the closed forms to 5e-5; the clouds are draws from each solved orbital's own |\u03c8|\u00b2.",
    "crafted": "orbitals.png"
   },
   {
