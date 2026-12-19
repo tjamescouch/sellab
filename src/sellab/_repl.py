@@ -120,9 +120,8 @@ class Repl:
         """A diverged solve's picture must say so on its face: saved or
         pasted later, the warning travels with it (live-fire 4: 'wonky
         graph results' were a stalled iterate drawn like an answer)."""
-        fig.text(0.5, 0.012, "NOT CONVERGED -- a stalled iterate, not a solution",
-                 ha="center", va="bottom", fontsize=9, color="#d43d3d",
-                 fontweight="bold")
+        from selplot._draw import stamp
+        stamp(fig, "NOT CONVERGED -- a stalled iterate, not a solution")
 
     def show(self, w, subject=None):
         import selplot

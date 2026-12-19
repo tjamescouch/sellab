@@ -7,7 +7,7 @@ name = "sellab"
 version = "0.1.0"
 description = "A REPL for sel where the matplotlib figures show up with minimal effort"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 license = "MIT"
 dependencies = [
     "selection-calculus>=1.1",

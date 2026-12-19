@@ -55,8 +55,34 @@ def draw(sp: PlotSpec, fig=None, cmap=None):
     ax.set_title(title, fontsize=9)
     # a sel expression in a title may hold '$' ($int...): never TeX
     ax.title.set_parse_math(False)
-    if sp.warn:
-        fig.text(0.5, 0.01, sp.warn, ha="center", color="crimson",
-                 fontsize=11, fontweight="bold")
     fig.tight_layout()
+    if sp.warn:
+        stamp(fig, sp.warn)
     return fig
+
+
+def stamp(fig, text):
+    """A warning along the bottom of a figure, in a strip of its own: every
+    axes is squeezed upward until its tick labels clear the line. Call it
+    after tight_layout, which takes the strip back. A figure carries one
+    stamp; stamping again only restores the strip."""
+    mark = next((t for t in fig.texts if t.get_gid() == "selplot-stamp"), None)
+    if mark is None:
+        mark = fig.text(0.5, 0.01, text, ha="center", va="bottom", fontsize=9,
+                        color="crimson", fontweight="bold",
+                        gid="selplot-stamp")
+    fig.canvas.draw()
+    to_fig = fig.transFigure.inverted()
+    top = mark.get_window_extent().transformed(to_fig).y1 + 0.01
+    for _ in range(4):           # labels keep their size as the axes shrink
+        boxes = [ax.get_tightbbox() for ax in fig.axes]
+        low = min((b.transformed(to_fig).y0 for b in boxes if b is not None),
+                  default=1.0)
+        if low >= top:
+            break
+        lift = (top - low) / max(1.0 - low, 0.1)
+        for ax in fig.axes:
+            p = ax.get_position(original=True)
+            ax.set_position([p.x0, lift + p.y0 * (1.0 - lift),
+                             p.width, p.height * (1.0 - lift)])
+        fig.canvas.draw()
