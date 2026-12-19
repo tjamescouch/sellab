@@ -17,7 +17,7 @@ import re
 
 import numpy as np
 
-__all__ = ["Artifact", "image"]
+__all__ = ["Artifact", "compare", "image"]
 
 # sampling resolution per function arity (kept modest: inspection, not export)
 _FN_PTS = {1: 601, 2: 161, 3: 49}
@@ -181,3 +181,46 @@ def image(art: Artifact, cmap=None, wl=None):
     fig.suptitle(f"{head}  MPR of {shape_s}{extra}"
                  "  (:rotate re-slices, :slice scrolls)", fontsize=10)
     return fig, f"{head}: MPR, {shape_s}"
+
+
+def compare(a, b, names=("a", "b"), cmap=None, wl=None):
+    """Two matrices in one window, and their difference: (fig, said_text).
+
+    Both images use the same grey levels -- the :wl window, or else the
+    range of the two together -- so equal shades are equal values. The
+    difference a - b gets its own scale, symmetric about zero."""
+    import matplotlib.pyplot as plt
+
+    a, b = (np.asarray(v, dtype=np.float64) for v in (a, b))
+    for v, n in zip((a, b), names):
+        if v.ndim != 2:
+            raise ValueError(f"'{n}' is rank {v.ndim}; compare takes two matrices"
+                             + (f" (a volume's slice is {n}[k])" if v.ndim > 2 else ""))
+    if a.shape != b.shape:
+        raise ValueError(f"'{names[0]}' is {a.shape[0]}x{a.shape[1]} but "
+                         f"'{names[1]}' is {b.shape[0]}x{b.shape[1]}")
+    d = a - b
+    if not np.isfinite(d).any():
+        raise ValueError("the two images share no finite pixel")
+    if wl:
+        lo, hi = wl[0] - wl[1] / 2.0, wl[0] + wl[1] / 2.0
+    else:
+        lo = float(min(np.nanmin(a), np.nanmin(b)))
+        hi = float(max(np.nanmax(a), np.nanmax(b)))
+    worst = float(np.nanmax(np.abs(d)))
+    rms = float(np.sqrt(np.nanmean(d ** 2)))
+    fig, axs = plt.subplots(1, 3, figsize=(13.2, 4.2), dpi=120)
+    for ax, v, n in zip(axs, (a, b), names):
+        im = ax.imshow(v, origin="lower", aspect="equal", cmap=cmap or "viridis",
+                       vmin=lo, vmax=hi)
+        ax.set_title(n, fontsize=10)
+        fig.colorbar(im, ax=ax, shrink=0.8)
+    im = axs[2].imshow(d, origin="lower", aspect="equal", cmap="RdBu_r",
+                       vmin=-(worst or 1.0), vmax=worst or 1.0)
+    axs[2].set_title(f"{names[0]} - {names[1]}  (own scale)", fontsize=10)
+    fig.colorbar(im, ax=axs[2], shrink=0.8)
+    for ax in axs:
+        ax.title.set_parse_math(False)
+    fig.tight_layout()
+    return fig, (f"{names[0]} and {names[1]}, both shown over [{lo:g}, {hi:g}]: "
+                 f"largest difference {worst:.4g}, RMS {rms:.4g}")

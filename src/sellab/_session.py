@@ -87,13 +87,15 @@ def stmt_key(block: str) -> tuple[str, str]:
 class FollowResult:
     """What a warm continuation collected: one entry per value."""
 
-    def __init__(self, target: str, name: str, expr: str | None = None):
-        self.target, self.name, self.expr = target, name, expr
+    def __init__(self, target: str, name: str, expr: str | None = None,
+                 ref: str | None = None):
+        self.target, self.name, self.expr, self.ref = target, name, expr, ref
         self.values: list[float] = []
         self.witnesses: list = []
         self.objectives: list[float] = []
         self.converged: list = []
         self.evals: list = []
+        self.refs: list[float] = []
 
     def __repr__(self):
         ok = sum(1 for c in self.converged if c is True)
@@ -748,7 +750,8 @@ class Session:
                 start[name] = np.asarray(val)
         return start
 
-    def follow(self, target: str, name: str, values, expr: str | None = None):
+    def follow(self, target: str, name: str, values, expr: str | None = None,
+               ref: str | None = None):
         """Warm continuation along a parameter (sellab review, moved to
         the top of the build order): redefine `name` to each value in
         turn, re-solve `target` seeded from the previous step's
@@ -758,7 +761,9 @@ class Session:
         nothing is served stale. The session is left at the LAST value.
 
         Returns a FollowResult; `expr`, if given, is evaluated after
-        each solve (the reference-overlay hook)."""
+        each solve. `ref` is a second expression evaluated there too: the
+        curve the sweep is supposed to land on, usually a closed form in
+        `name`."""
         import numpy as np
         if name not in self.data and ("def", name) not in self.blocks:
             raise ValueError(
@@ -766,7 +771,7 @@ class Session:
                 f"'{name}' is neither (define it first: {name} = ...)")
         if target not in self.selections():
             raise ValueError(f"'{target}' is not a selection")
-        rows = FollowResult(target=target, name=name, expr=expr)
+        rows = FollowResult(target=target, name=name, expr=expr, ref=ref)
         seed = None
         prev = self._witnesses.get(target)
         if prev is not None:
@@ -786,6 +791,12 @@ class Session:
             if expr is not None:
                 rows.evals.append(
                     np.asarray(self.program.ev.value(self.eval(expr))))
+            if ref is not None:
+                at = np.asarray(self.program.ev.value(self.eval(ref)))
+                if at.ndim:
+                    raise ValueError(f"the reference '{ref}' has shape {at.shape}; "
+                                     "a reference curve needs one number per step")
+                rows.refs.append(float(at))
         return rows
 
     def eval(self, expr: str):
