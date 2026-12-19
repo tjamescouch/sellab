@@ -7,8 +7,10 @@ inspect (what is in the witness and which part is the subject), spec
 from ._draw import draw
 from ._inspect import Description, Evidence, Subject, describe, inspect
 from ._spec import PlotSpec, expr_spec, sel_lambda, spec
+from ._views import contour_spec, hist_spec, landscape_spec, resid_spec, spectrum_spec
 
 __all__ = ["describe", "inspect", "plot", "spec", "expr_spec", "sel_lambda", "draw",
+           "landscape_spec", "contour_spec", "spectrum_spec", "resid_spec", "hist_spec",
            "Description", "Evidence", "Subject", "PlotSpec"]
 
 

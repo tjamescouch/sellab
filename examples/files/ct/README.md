@@ -9,6 +9,18 @@
 *default chose `ridge` -- 'x' is the only drawable value in the witness*  
 *argmin ridge: objective 6.60092 via newton, converged*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:resid ridge
+```
+
+proj(x) - p: 2130 values, median -0.00562, middle half -0.0319 to 0.00783, RMS 0.0418, 13 outliers; the mean is off zero by 19.1 standard errors
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0
 ```

@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 @dataclass
 class Subject:
     name: str
-    kind: str                 # fun1 | fun2 | funN | array | matrix | scalar
+    kind: str                 # fun1 | fun2 | funN | array | matrix | scalar | alone
     source: str               # where | unknown
     domains: tuple = ()       # ((a, b), ...) for functions
     shape: tuple = ()         # for arrays
@@ -37,6 +37,7 @@ class Subject:
             "matrix": "heatmap",
             "paths": "paths",
             "scalar": "text",
+            "alone": "landscape",
         }.get(self.kind, "none")
 
 
@@ -148,7 +149,10 @@ def inspect(w) -> Description:
         else:
             v = np.asarray(val)
             if v.ndim == 0:
-                candidates.append(Subject(name, "scalar", "unknown", value=float(v)))
+                # one number is all there is: draw the objective around it
+                alone = len(w.values) == 1 and getattr(w, "problem", None) is not None
+                candidates.append(Subject(name, "alone" if alone else "scalar",
+                                          "unknown", value=float(v)))
             elif v.ndim == 2 and v.shape[1] == 2 and v.shape[0] >= 3:
                 # [M, 2]: points in the plane, drawn as the path through
                 # them (a tour, a trajectory), not as a 2-column heatmap

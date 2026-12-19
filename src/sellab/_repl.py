@@ -34,6 +34,20 @@ sellab -- type sel, see the picture
                          re-solve fit from the previous solution, plot
                          the curve (objective, or expr) with verdicts
                          and its minimum marked
+  :landscape [fit] [along w[0], w[1]] [; a..b, c..d]
+                         the objective around the answer: one unknown as
+                         a curve, two as a contour map, more along the two
+                         directions it holds most weakly. Marks what breaks
+                         a constraint, and any better point in view
+  :contour expr ; x=a..b, y=c..d [arrows [vector expr]]
+                         labelled isolines; arrows adds the gradient, or
+                         the two-component expression you give
+  :spectrum [fit | matrix expr]
+                         sorted eigenvalues: a via-eigen solve's levels,
+                         any other solve's curvature, or a matrix's own
+  :resid [fit]           what the fit leaves over: its distribution, the
+                         values in order, and the constraints' slack
+  :hist expr             the same picture of any expression's values
   :hold [on|off]         overlay the next curves on one axes (matlab's
                          hold): :plot expr; v=a..b and :follow curves
                          stack up with a legend until :hold off
@@ -256,6 +270,19 @@ class Repl:
             self.plot_command(arg)
         elif cmd == "follow":
             self.follow_command(arg)
+        elif cmd in ("landscape", "contour", "spectrum", "resid", "hist"):
+            try:
+                sp = getattr(self, f"_{cmd}_view")(arg)
+            except Exception as ex:
+                self.say(f"cannot draw that: {self._err_text(ex)}")
+                return
+            finally:
+                self._drain_notes()
+            from selplot._draw import draw
+            self.say(sp.extras["say"])
+            self.last_fig = draw(sp, cmap=self.cmap)
+            self.last_error = None
+            self._pop(self.last_fig)
         elif cmd == "hold":
             self.hold = arg != "off" if arg else not self.hold
             if not self.hold:
@@ -387,6 +414,107 @@ class Repl:
             if key == what or key.endswith("." + what):
                 return art.value
         return np.asarray(self.s.program.ev.value(self.s.eval(what)))
+
+    # ------------------------------------------------- the four views
+    def _solved(self, name: str):
+        """The witness a view is about: a selection by name (solved if it
+        has not been), or the last one."""
+        if not name:
+            if self.last_witness is None:
+                raise ValueError("nothing solved yet; name a selection")
+            return self.last_witness
+        if name not in self.s.selections():
+            known = ", ".join(self.s.selections()) or "none yet"
+            raise ValueError(f"'{name}' is not a selection; there are: {known}")
+        return self.s.run(name)
+
+    def _range(self, text: str):
+        a, dots, b = text.partition("..")
+        if not dots:
+            raise ValueError(f"'{text.strip()}' is not a range like -1..1")
+        a, b = self._num(a), self._num(b)
+        if not a < b:
+            raise ValueError(f"the range {a:g}..{b:g} is empty")
+        return a, b
+
+    def _landscape_view(self, arg: str):
+        from selplot import landscape_spec
+        head, _, ranges = arg.partition(";")
+        name, _, along = re.sub(r"(^|\s)along\s", r"\1;", head, count=1).partition(";")
+        # commas inside W[0, 1] belong to the name
+        names = [n.strip() for n in re.split(r",(?![^\[]*\])", along) if n.strip()]
+        names = [re.sub(r"\s*,\s*", ", ", n) for n in names]
+        window = [self._range(r) for r in ranges.split(",")] if ranges.strip() else None
+        return landscape_spec(self._solved(name.strip()), names or None, window)
+
+    def _contour_view(self, arg: str):
+        from selplot import contour_spec
+        m = re.match(r"(?P<e>.+);(?P<d>.+?)(?:\barrows\b(?P<a>.*))?$", arg, re.S)
+        if m is None or "=" not in m["d"]:
+            raise ValueError("usage: :contour expr ; x=a..b, y=c..d [arrows [vector expr]]")
+        doms = {}
+        for part in m["d"].split(","):
+            var, _, rng = part.partition("=")
+            doms[var.strip()] = self._range(rng)
+        expr = m["e"].strip()
+        arrows = None if m["a"] is None else (m["a"].strip() or True)
+        sp = contour_spec(self._scope_for(f"{expr} {arrows}", doms), expr, doms, arrows)
+        line, warn = self._evidence_for(f"{expr} {arrows}")
+        if line:
+            sp.title += f"\n{line}"
+            sp.warn = warn
+        return sp
+
+    def _spectrum_view(self, arg: str):
+        from selplot import spectrum_spec
+        if not arg or arg in self.s.selections():
+            return spectrum_spec(self._solved(arg))
+        return spectrum_spec(self._matrix(arg), arg)
+
+    def _resid_view(self, arg: str):
+        from selplot import resid_spec
+        return resid_spec(self._solved(arg))
+
+    def _hist_view(self, arg: str):
+        from selplot import hist_spec
+        if not arg:
+            raise ValueError("usage: :hist expr")
+        line, warn = self._evidence_for(arg)
+        return hist_spec(self._matrix(arg), arg, line, warn)
+
+    def _scope_for(self, expr: str, bound=()):
+        """Where an expression's names live: the program, or the last
+        witness when it names one of that selection's own where-helpers
+        (soapfilm's surface u)."""
+        w, p = self.last_witness, self.s.program
+        if getattr(w, "scope", None) is None:
+            return p
+        names = set(re.findall(r"[A-Za-z_]\w*", expr)) - set(bound)
+        local = {n for n in names if not p.scope.has(n) and w.scope[1].has(n)}
+        return w if local else p
+
+    def _evidence_for(self, expr: str):
+        """(evidence line, warning) when an expression reads the last
+        witness's solution, directly or through the session's definitions;
+        an unrelated one borrows no verdict."""
+        import selplot
+        from sellab._session import base_name
+        w = self.last_witness
+        if w is None:
+            return "", ""
+        defs = {base_name(k): src for (kind, k), src in self.s.blocks.items()
+                if kind == "def"}
+        mentioned, seen = set(re.findall(r"[A-Za-z_]\w*", expr)), set()
+        while mentioned - seen:
+            for n in list(mentioned - seen):
+                seen.add(n)
+                mentioned |= set(re.findall(r"[A-Za-z_]\w*", defs.get(n, "")))
+        local = self._scope_for(expr) is w
+        if not local and not mentioned & (set(w.values) | {w.label}):
+            return "", ""
+        return (selplot.describe(w).evidence.line(),
+                "NOT CONVERGED -- this picture is not a solution"
+                if w.converged is False else "")
 
     def follow_command(self, arg: str):
         """:follow fit a = -6 .. 4 (21) [plot expr] -- warm continuation
@@ -563,13 +691,14 @@ class Repl:
                 return
             from selplot._draw import draw
             from selplot._spec import expr_spec
-            self.last_fig = draw(expr_spec(self.s.program, expr.strip(), kw),
-                                 cmap=self.cmap)
+            where = self._scope_for(expr, kw)
+            self.last_fig = draw(expr_spec(where, expr.strip(), kw), cmap=self.cmap)
             self.last_error = None
             mentioned = set(re.findall(r"[A-Za-z_]\w*", expr))
             published = set(getattr(self.last_witness, "values", {}) or {})
             if self.last_witness is not None and self.last_fig is not None \
-                    and mentioned & (published | {self.last_name}):
+                    and (where is self.last_witness
+                         or mentioned & (published | {self.last_name})):
                 # the expression reads the last witness's values, so its
                 # picture carries that witness's evidence -- an unrelated
                 # sin(x) does not borrow a verdict

@@ -9,6 +9,18 @@
 *solved `tune`; the program's own `picture` definition drew it*  
 *argmin tune: objective 0.0399526 via lbfgs, converged*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:landscape tune ; 0.02..0.6, 0..0.02
+```
+
+nothing lower than the answer in this window
+
+<img src="view-0.png" width="640">
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel

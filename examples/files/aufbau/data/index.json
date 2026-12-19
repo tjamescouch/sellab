@@ -35,6 +35,25 @@
    ],
    "dtype": "float32",
    "file": "0-c1s.u1.bin"
+  },
+  {
+   "key": "c2p.p2",
+   "origin": "solve c2p",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -108.86620694195315,
+   "hi": -5.628955079828302e-10,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 60.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-c2p.p2.bin"
   }
  ]
 }

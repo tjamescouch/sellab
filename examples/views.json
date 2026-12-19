@@ -1,0 +1,55 @@
+{
+ "soapfilm": [
+  ":contour u(x, y) ; x=0..1, y=0..1 arrows",
+  ":landscape area"
+ ],
+ "heavyfilm": [
+  ":landscape",
+  ":spectrum"
+ ],
+ "bec": [
+  ":contour u(x, y)^2 + v(x, y)^2 ; x=-5..5, y=-5..5 arrows [u(x, y) * '[x] v(x, y) - v(x, y) * '[x] u(x, y), u(x, y) * '[y] v(x, y) - v(x, y) * '[y] u(x, y)]"
+ ],
+ "h2plus": [
+  ":contour psi(v, 0.9 + 0.26 * Rb)(x, e)^2 ; x=1..2.5, e=-1..1"
+ ],
+ "aufbau": [
+  ":spectrum c1s",
+  ":spectrum c2p"
+ ],
+ "stokes": [
+  ":spectrum stokes"
+ ],
+ "ct": [
+  ":resid ridge"
+ ],
+ "denoise": [
+  ":resid tikhonov",
+  ":resid tv"
+ ],
+ "elastica": [
+  ":landscape elastica",
+  ":spectrum elastica"
+ ],
+ "arbitrage": [
+  ":resid"
+ ],
+ "swarm": [
+  ":resid traj"
+ ],
+ "pll": [
+  ":landscape tune ; 0.02..0.6, 0..0.02"
+ ],
+ "bilevel": [
+  ":landscape tune"
+ ],
+ "lqr": [
+  ":spectrum lqr"
+ ],
+ "kan": [
+  ":resid kan"
+ ],
+ "color": [
+  ":resid upsample"
+ ]
+}

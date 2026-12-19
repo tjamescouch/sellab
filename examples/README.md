@@ -10,7 +10,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **And the tensors themselves ship alongside the pixels -- [the gallery is live](https://tjamescouch.github.io/sellab/examples/viewer/).** Each page's `data/` holds the walk as binaries plus an `index.json`, and [`viewer/`](https://tjamescouch.github.io/sellab/examples/viewer/) is a dependency-free page that draws them in the browser: re-window an image, scrub a volume's cuts, read a curve off its real axis. Every example opens on its own `picture` definition, the checked quantity, never a flattering slice. (Locally: `python -m http.server` in `examples/`, then `localhost:8000/viewer/`.)
 
-59 of 61 examples draw a default picture today -- and the honest number inside that: **16 of the 59 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 43 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+61 of 63 examples draw a default picture today -- and the honest number inside that: **16 of the 61 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 45 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -326,7 +326,7 @@ picture[m: 0..M-1, c: 0..1] =
 ### [soapfilm](files/soapfilm/README.md)
 
 *default chose `area` as a surface* — [the pictures](files/soapfilm/README.md) (default, 1 artifact renders, and the handcrafted figure)  
-*argmin area: objective 1.16242 via lbfgs, converged*
+*argmin area: objective 1.16242 via lbfgs(100) >> newton, converged*
 
 ```math
 \min_{v}\ \int_0^1\int_0^1 \sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)
@@ -351,7 +351,7 @@ g(x, y) = a sin(2 pi x) (1 - y)          -- the wire: wavy bottom edge, flat top
 
 area = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] sqrt(1 + dx(u)(x, y)^2 + dy(u)(x, y)^2)
   where u(x, y) = g(x, y) + x (1 - x) y (1 - y) v(x, y)
-area via lbfgs disc v: cheb(14, 12)
+area via lbfgs(100) >> newton disc v: cheb(14, 12)
 ```
 
 </details>
@@ -538,7 +538,7 @@ picture_x[i: 0..240] = Rm * i / 240
 
 ### [aufbau](files/aufbau/README.md)
 
-*solved `c1s`; the program's own `picture` definition drew it* — [the pictures](files/aufbau/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `c1s`; the program's own `picture` definition drew it* — [the pictures](files/aufbau/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin c1s: objective -0.5 via eigen, converged, violation 1.6e-15*
 
 ```math
@@ -1363,7 +1363,7 @@ picture_x[k: 0..K-1] = Ev[k]
 
 ### [denoise](files/denoise/README.md)
 
-*default chose `tikhonov` as a heatmap* — [the pictures](files/denoise/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `tikhonov` as a heatmap* — [the pictures](files/denoise/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin tikhonov: objective 57.4271 via lbfgs, converged*
 
 ```math
@@ -1728,6 +1728,87 @@ catenoid = @[v: R -> R]
         rp(t) = '[t] r(t)
 
 catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
+```
+
+</details>
+
+### [heavyfilm](files/heavyfilm/README.md)
+
+*default chose `film` as a surface* — [the pictures](files/heavyfilm/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin film: objective 0.956182 via newton, converged*
+
+```math
+\min_{v}\ \int_0^1\int_0^1 (1 + k\,u)\,\sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- A soap film heavy enough to sag, hung in a flat square frame. Surface
+-- tension pulls it toward least area and gravity pulls it down. A patch at
+-- height u costs its area times (1 + k u): one part tension, k parts weight.
+--
+-- k is the load, (density * g * thickness * frame side) / (2 * tension).
+-- At k = 0 this is soapfilm.sel with a flat wire. Past k = 1.992 the film
+-- cannot hold itself up: no minimum is left, and the solve is NOT converged.
+--
+-- The film hangs at a local minimum. Far enough below the frame the cost of
+-- more area turns negative, so nothing is lowest overall at any k > 0.
+
+-- math: \min_{v}\ \int_0^1\int_0^1 (1 + k\,u)\,\sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)
+
+k = 1.5
+g(x, y) = 0                              -- the frame: flat and level
+
+film = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] (1 + k u(x, y)) sqrt(1 + dx(u)(x, y)^2 + dy(u)(x, y)^2)
+  where u(x, y) = g(x, y) + x (1 - x) y (1 - y) v(x, y)
+film via newton disc v: cheb(12, 12)
+```
+
+</details>
+
+### [arbitrage](files/arbitrage/README.md)
+
+*default chose `trade` as a heatmap* — [the pictures](files/arbitrage/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*max trade: objective 0.00399736 via lbfgs, converged*
+
+```math
+\max_{0\le x\le 1}\ \sum_{ij}(G_{ij}-1)\,x_{ij}\ \ \text{s.t.}\ \ \sum_i G_{ij}x_{ij}\ge\sum_i x_{ji}\qquad=\qquad\min_{p\ge 1}\ \sum_{ij}\big(G_{ij}\,p_j-p_i\big)_+
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Is there free money in a table of currency quotes? Two selections, one
+-- question. `trade` looks for the best round trip. `fair` looks for prices
+-- that explain every quote. No trade can earn more than `fair` leaves
+-- unexplained, so when the two objectives meet, each proves the other.
+--
+-- Q[i, j] is how much j one unit of i buys, costs included. The quotes are
+-- invented; EUR -> GBP is 0.5% too generous.
+
+-- math: \max_{0\le x\le 1}\ \sum_{ij}(G_{ij}-1)\,x_{ij}\ \ \text{s.t.}\ \ \sum_i G_{ij}x_{ij}\ge\sum_i x_{ji}\qquad=\qquad\min_{p\ge 1}\ \sum_{ij}\big(G_{ij}\,p_j-p_i\big)_+
+
+--    USD         EUR         GBP        JPY
+Q = [[1.0,        0.908909,   0.787165,  149.194],     -- one USD buys
+     [1.09978,    1.0,        0.870037,  164.081],     -- one EUR buys
+     [1.26962,    1.14823,    1.0,       189.42],      -- one GBP buys
+     [0.00669732, 0.00608725, 0.0052719, 1.0]]         -- one JPY buys
+
+worth = [1, 1.10, 1.27, 0.0067]          -- rough dollar values, for units only
+G[i, j] = (1 - (i = j)) Q[i, j] worth[j] / worth[i]     -- value kept per dollar traded
+
+-- x[i, j]: dollars of i sold for j, at most one per pair. Nothing goes short.
+o = [1, 1, 1, 1]
+trade = ^[x: [4, 4]] +[i, j] (G[i, j] - 1) x[i, j]
+  st o (G * x) - x o >= 0, x >= 0, x <= 1
+trade via lbfgs
+
+-- p[i] corrects worth[i]; s[i, j] is what quote (i, j) still gives away.
+fair = @[p: [4], s: [4, 4]] +[i, j] s[i, j]
+  st s >= gap, s >= 0, p >= 1
+  where gap[i, j] = G[i, j] p[j] - p[i]
+fair via lbfgs
 ```
 
 </details>
@@ -3376,7 +3457,7 @@ ms[0] = [0.0, 0.0]
 
 ### [bilevel](files/bilevel/README.md)
 
-*default chose `tune` as a text* — [the pictures](files/bilevel/README.md) (default, 6 artifact renders, and the handcrafted figure)  
+*default chose `tune` as a landscape* — [the pictures](files/bilevel/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmin tune: objective 149.748 via lbfgs, converged*
 
 ```math

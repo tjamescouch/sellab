@@ -108,6 +108,26 @@ def render_artifacts(repl, out_dir, cap=8):
     return entries
 
 
+def render_views(repl, name, out_dir):
+    """The example's further views (views.json): each a command typed into
+    the same session, kept with the words the session answered."""
+    here = pathlib.Path(__file__).resolve().parent
+    for old in out_dir.glob("view-*.png"):
+        old.unlink()
+    out = []
+    for i, cmd in enumerate(json.loads((here / "views.json").read_text()).get(name, [])):
+        said, before = [], repl.last_fig
+        repl.say = lambda *a: said.append(" ".join(map(str, a)))
+        repl.feed(cmd)
+        repl.flush()
+        e = {"cmd": cmd, "png": None, "text": " ".join(said)}
+        if repl.last_fig is not before:
+            e["png"] = f"view-{i}.png"
+            repl.last_fig.savefig(out_dir / e["png"], dpi=110)
+        out.append(e)
+    return out
+
+
 def export_data(repl, out_dir):
     """The same walk as tensors, for the interactive viewer; a row that
     cannot export says so without failing the render."""
@@ -201,6 +221,7 @@ def main():
         else:
             row["kind"] = d.subject.plot_kind
             row["why"] = d.why
+        row["views"] = render_views(repl, name, out.parent)
         row["artifacts"] = render_artifacts(repl, out.parent)
         row["data"] = export_data(repl, out.parent)
     except Exception as e:

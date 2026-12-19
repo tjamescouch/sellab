@@ -9,6 +9,18 @@
 *default chose `upsample` -- 'R' is the only drawable value in the witness*  
 *argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:resid upsample
+```
+
+0 of 48 inequalities tight, 3 equalities held to 7.9e-10
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1
 ```

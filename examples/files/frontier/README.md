@@ -9,6 +9,18 @@
 *default chose `port` -- 'w' is the only drawable value in the witness*  
 *argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:resid port
+```
+
+2 equalities held to 5.6e-10
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{w}\ w^{ \top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{ \top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{ \top}\mu-r_f}{\sqrt{w^{ \top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1
 ```

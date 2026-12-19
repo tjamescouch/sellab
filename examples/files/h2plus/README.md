@@ -9,6 +9,18 @@
 *solved `bond`; the program's own `picture` definition drew it*  
 *argmin bond: objective -0.602635 via newton, converged, violation 3.8e-11*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:contour psi(v, 0.9 + 0.26 * Rb)(x, e)^2 ; x=1..2.5, e=-1..1
+```
+
+psi(v, 0.9 + 0.26 * Rb)(x, e)^2: from 0.010848 at (2.5, 0) to 1.3135 at (1, -1)
+
+<img src="view-0.png" width="640">
+
 ```math
 E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
 ```

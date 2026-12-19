@@ -284,6 +284,15 @@ def build_example_md(r: dict, repo: pathlib.Path) -> str:
         out.append("")
         out.append(f"| handcrafted |\n|---|\n| {right} |")
         out.append("")
+    views = [v for v in r.get("views") or [] if v.get("png")]
+    if views:
+        out += ["## a closer look", "",
+                "One more line each, typed into the same session. The text is what "
+                "sellab answered.", ""]
+        for v in views:
+            out += ["```sel", v["cmd"], "```", "",
+                    v["text"].replace("|", chr(92) + "|"), "",
+                    f'<img src="{v["png"]}" width="640">', ""]
     tex = math_for(repo, name, r.get("file"))
     if tex:
         out.append("```math\n" + tex + "\n```")
@@ -364,7 +373,9 @@ def main():
                 got = run_one(repo, n, pathlib.Path(td) / n)
                 w = want.get(n)
                 keys = ("status", "target", "kind")
-                if w is None or any(got.get(k) != w.get(k) for k in keys):
+                drew = lambda r: [(v["cmd"], bool(v["png"])) for v in r.get("views") or []]
+                if w is None or any(got.get(k) != w.get(k) for k in keys) \
+                        or drew(got) != drew(w):
                     bad += 1
                     print(f"DRIFT {n}: got "
                           f"{ {k: got.get(k) for k in keys} }, manifest "

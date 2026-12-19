@@ -9,6 +9,26 @@
 *default chose `elastica` -- 'thp' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:landscape elastica
+```
+
+nothing lower than the answer in this window
+
+<img src="view-0.png" width="640">
+
+```sel
+:spectrum elastica
+```
+
+19 curvatures from 0.4736 to 6784; all positive; condition number 1.43e+04
+
+<img src="view-1.png" width="640">
+
 ```math
 \min_{\theta}\ \int_0^1\Big(\tfrac12\,\theta'(s)^2 + \lambda\cos\theta(s)\Big)\,ds\qquad \text{s.t.}\ \int_0^1 \sin\theta(s)\,ds = 0
 ```

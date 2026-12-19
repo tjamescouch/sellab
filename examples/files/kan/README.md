@@ -9,6 +9,18 @@
 *default chose `kan` -- nothing drawable in the witness*  
 *argmin kan: objective 1.71974e-06 via lbfgs(8000), converged*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:resid kan
+```
+
+net(A, B, X) - y: 600 values, median 1.51e-05, middle half -0.000733 to 0.000823, RMS 0.00127, 1 outlier
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-9}\big(\lVert A\rVert^2+\lVert B\rVert^2\big),\qquad \mathrm{net} = \ell_B\circ\ell_A,\ \ \ell_C(x)_o = \textstyle\sum_{i,m} C_{oim}\,T_m(\tanh x_i)
 ```
