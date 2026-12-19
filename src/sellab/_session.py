@@ -799,6 +799,83 @@ class Session:
                 rows.refs.append(float(at))
         return rows
 
+    def refine(self, name: str, tol: float = 1e-4, levels: int = 2,
+               **ladders):
+        """Check basis and quadrature resolution by re-solving `name` on a
+        finer discretization ladder via `sel.Program.refine`.
+
+        When no explicit `ladders` are supplied, every Chebyshev-discretized
+        function unknown on `name` grows ~1.5x per step (rounded to even
+        counts, e.g. cheb(14, 12) -> cheb(22, 20)) and `quad` scales to at
+        least `2 * max_degree + 6` so quadrature never starves the finer
+        basis.
+        """
+        import sel.nodes as N
+
+        p = self.program
+        if name not in p.selections():
+            known = ", ".join(p.selections()) or "none yet"
+            raise ValueError(f"'{name}' is not a selection; there are: {known}")
+        if levels < 2:
+            raise ValueError("refine needs at least 2 levels")
+
+        if not ladders:
+            stmt = (p.strategies.get(name) or [None])[0]
+            disc_map: dict[str, tuple[int, ...]] = {}
+            cur_quad: int | None = None
+            if stmt is not None:
+                for opt in stmt.options:
+                    if opt.key == "disc" and opt.target:
+                        try:
+                            _, degs = self._disc_of(opt.target)
+                            disc_map[opt.target] = degs
+                        except Exception:
+                            pass
+                    elif opt.key == "quad":
+                        try:
+                            cur_quad = int(p.ev.value(p.ev.eval(opt.value, p.scope)))
+                        except Exception:
+                            pass
+            if not disc_map:
+                # Check for function unknowns using sel's default Chebyshev degrees
+                for b in p[name].node.binds:
+                    ty = getattr(b, "type", None)
+                    if isinstance(ty, N.TArrow):
+                        arity = (len(ty.dom.items)
+                                 if hasattr(ty.dom, "items") else 1)
+                        disc_map[b.name] = (16,) if arity == 1 else (12,) * arity
+            if not disc_map:
+                raise ValueError(
+                    f"'{name}' has no Chebyshev-discretized function unknowns "
+                    "to refine (pass an explicit data ladder from Python: "
+                    f"s.refine('{name}', N=[...]))")
+
+            def _grow(d: int) -> int:
+                step = max(4, ((d + 2) // 2 + 1) // 2 * 2)
+                return d + step
+
+            built: dict[str, list] = {u: [degs] for u, degs in disc_map.items()}
+            for _ in range(levels - 1):
+                for u in built:
+                    prev_d = built[u][-1]
+                    built[u].append(tuple(_grow(d) for d in prev_d))
+
+            quads = []
+            for lv in range(levels):
+                max_d = max(max(built[u][lv]) for u in built)
+                base_q = cur_quad if (lv == 0 and cur_quad is not None) else 0
+                if lv == 0 and cur_quad is None:
+                    base_q = max(24, 2 * max_d + 4)
+                quads.append(max(base_q, 2 * max_d + 6) if lv > 0 else base_q)
+            if cur_quad is not None or any(len(degs) >= 1 for degs in disc_map.values()):
+                built["quad"] = quads
+            ladders = {
+                k: ([d[0] if isinstance(d, tuple) and len(d) == 1 else d for d in v])
+                for k, v in built.items()
+            }
+
+        return p.refine(name, tol=tol, **ladders)
+
     def eval(self, expr: str):
         try:
             return self.program.eval(expr)

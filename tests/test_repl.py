@@ -728,3 +728,105 @@ def test_follow_reference_is_judged_against_the_plotted_expression(capsys):
     r.feed(":hold on")
     r.feed(":follow fit a = 0 .. 2 (5) ref a^2 / 2")
     assert [ln.get_linestyle() for ln in r._hold_axis.lines] == ["-", "--"]
+
+
+def test_cli_help_version_flags_and_bad_paths_never_traceback(tmp_path, capsys):
+    from sellab.__main__ import main
+
+    assert main(["--help"]) == 0
+    out, err = capsys.readouterr()
+    assert "usage: sellab" in out and err == ""
+
+    assert main(["-V"]) == 0
+    out, err = capsys.readouterr()
+    assert out.startswith("sellab ") and err == ""
+
+    assert main(["--not-a-flag"]) == 2
+    out, err = capsys.readouterr()
+    assert "unknown option '--not-a-flag'" in err and "Traceback" not in err
+
+    missing = tmp_path / "mistyped.sel"
+    assert main([str(missing)]) == 1
+    out, err = capsys.readouterr()
+    assert "no such file" in err and "Traceback" not in err
+
+    assert main([str(tmp_path)]) == 1
+    out, err = capsys.readouterr()
+    assert "is a directory" in err and "Traceback" not in err
+
+    bad = tmp_path / "broken.sel"
+    bad.write_text("x = = )\n")
+    assert main([str(bad)]) == 1
+    out, err = capsys.readouterr()
+    assert "broken.sel:" in err and "Traceback" not in err
+
+
+def test_csv_without_pandas_names_the_sellab_data_extra(tmp_path, monkeypatch, capsys):
+    import sys
+    (tmp_path / "t.csv").write_text("a,b\n1,2\n")
+    monkeypatch.setitem(sys.modules, "pandas", None)
+    r = Repl()
+    r.feed(f'T = csv("{tmp_path / "t.csv"}")')
+    r.flush()
+    r.feed("T")
+    r.flush()
+    out = capsys.readouterr().out
+    assert "pip install 'sellab[data]'" in out
+
+
+def test_the_readme_first_example_runs_from_pip_alone():
+    import pathlib
+    import re
+    readme = (pathlib.Path(__file__).parent.parent / "README.md").read_text()
+    first_sel_block = next(
+        b for b in re.findall(r"^```\w*\n(.*?)^```", readme, re.S | re.M)
+        if "sel>" in b
+    )
+    assert ":load" not in first_sel_block
+    r = Repl()
+    for ln in first_sel_block.strip().splitlines():
+        r.feed(ln)
+    r.flush()
+    assert r.last_witness is not None and r.last_witness.converged
+    assert float(r.last_witness.objective) == pytest.approx(1.162415, abs=1e-5)
+
+
+def test_follow_explains_why_a_step_failed_or_had_caveats(capsys):
+    r = Repl()
+    # Soap film swept to a = 0.8 under default quadrature triggers
+    # under-resolved quadrature; :follow must surface the quad N reason
+    feed_block(r, """
+a = 0.4
+g(x, y) = a sin(2 pi x) (1 - y)
+area = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] sqrt(1 + dx(u)(x, y)^2 + dy(u)(x, y)^2)
+  where u(x, y) = g(x, y) + x (1 - x) y (1 - y) v(x, y)
+area via lbfgs(100) >> newton disc v: cheb(14, 12)
+""")
+    r.feed(":follow area a = [0.4, 0.8]")
+    out = capsys.readouterr().out
+    assert "under-resolved" in out and "quad" in out
+
+
+def test_refine_flags_soapfilm_coarse_basis_and_certifies_finer_basis(capsys):
+    r = Repl()
+    feed_block(r, """
+a = 0.6
+g(x, y) = a sin(2 pi x) (1 - y)
+area = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] sqrt(1 + dx(u)(x, y)^2 + dy(u)(x, y)^2)
+  where u(x, y) = g(x, y) + x (1 - x) y (1 - y) v(x, y)
+area via lbfgs(100) >> newton disc v: cheb(14, 12)
+""")
+    r.feed("area")
+    capsys.readouterr()
+    r.feed(":refine")
+    out = capsys.readouterr().out
+    assert "NOT resolved" in out
+    assert "1.2834" in out
+
+    r.feed("area via lbfgs(100) >> newton disc v: cheb(22, 20) quad 48")
+    r.flush()
+    capsys.readouterr()
+    r.feed(":refine area")
+    out2 = capsys.readouterr().out
+    assert "resolved:" in out2
+

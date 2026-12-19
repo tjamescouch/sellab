@@ -27,6 +27,8 @@ sellab -- type sel, see the picture
   :use name              bind a registered dataloader's data (:use lists them)
   :start u = expr        starting iterate, as a sel expression
   :warm [on|off]         warm-start re-solves from the last witness
+  :refine [fit] [tol]    re-solve on a ~1.5x finer Chebyshev basis + quadrature
+                         and flag if the objective still moves (>= tol, 1e-4)
   :follow fit a=-6..4 (21) [plot expr] [ref expr]
                          ((17 log): log-spaced steps; ref draws the curve
                          the sweep should land on, dashed)
@@ -268,6 +270,8 @@ class Repl:
             self.say(f"{cmd} figures from here on")
         elif cmd == "plot":
             self.plot_command(arg)
+        elif cmd == "refine":
+            self.refine_command(arg)
         elif cmd == "follow":
             self.follow_command(arg)
         elif cmd in ("landscape", "contour", "spectrum", "resid", "hist"):
@@ -562,10 +566,15 @@ class Repl:
         ok = sum(1 for c in r.converged if c is True)
         bad = sum(1 for c in r.converged if c is False)
         rest = len(r.converged) - ok - bad
+        uncert = sum(1 for w, c in zip(r.witnesses, r.converged)
+                     if c is True and getattr(w, "caveats", None))
         self.say(f"followed {target} over {len(r.values)} values of {name}: "
-                 f"{ok} converged, {bad} not"
+                 f"{ok} converged"
+                 + (f" ({uncert} uncertified)" if uncert else "")
+                 + f", {bad} not"
                  + (f", {rest} fixed-budget" if rest else "")
                  + f" ({time.time() - t0:.1f} s)")
+        self._say_follow_issues(name, r)
         if r.ref:
             ys = [float(np.asarray(e)) for e in r.evals] if r.expr else r.objectives
             gaps = [abs(y - z) for y, z in zip(ys, r.refs)]
@@ -623,6 +632,88 @@ class Repl:
         if bad:
             title += f"\n{bad} open red points are NOT-converged solves, not solutions"
         ax.set_title(title, fontsize=10)
+        ax.grid(True, alpha=0.25)
+        fig.tight_layout()
+        return fig
+
+    @staticmethod
+    def _clean_witness_note(w) -> str:
+        raw = str(getattr(w, "note", "") or "").strip().lstrip(";").strip()
+        if raw:
+            return raw
+        if getattr(w, "caveats", None):
+            return "; ".join(w.caveats)
+        if getattr(w, "reason", None):
+            return f"stopped on {w.reason}"
+        return "solver did not converge"
+
+    def _say_follow_issues(self, pname: str, r) -> None:
+        failed: dict[str, list[float]] = {}
+        caveated: dict[str, list[float]] = {}
+        for v, w, c in zip(r.values, r.witnesses, r.converged):
+            if c is False:
+                why = self._clean_witness_note(w)
+                failed.setdefault(why, []).append(v)
+            elif c is True and getattr(w, "caveats", None):
+                why = self._clean_witness_note(w)
+                caveated.setdefault(why, []).append(v)
+
+        def _fmt_vals(vs: list[float]) -> str:
+            shown = ", ".join(f"{x:g}" for x in vs[:4])
+            if len(vs) > 4:
+                shown += f", ... ({len(vs)} values)"
+            return f"{pname} = {shown}"
+
+        for why, vs in failed.items():
+            self.say(f"!! not converged at {_fmt_vals(vs)}: {why}")
+        for why, vs in caveated.items():
+            self.say(f"!! converged but NOT certified at {_fmt_vals(vs)}: {why}")
+
+    def refine_command(self, arg: str):
+        """:refine [selection] [tol] -- re-solve on a finer Chebyshev basis
+        and quadrature to verify the discretization itself is converged."""
+        parts = arg.split() if arg else []
+        target = None
+        tol = 1e-4
+        for tok in parts:
+            try:
+                tol = float(tok)
+            except ValueError:
+                target = tok
+        if not target:
+            if not self.last_name:
+                self.say("nothing solved yet; usage: :refine <selection> [tol]")
+                return
+            target = self.last_name
+        try:
+            r = self.s.refine(target, tol=tol)
+        except Exception as ex:
+            self.say(f"cannot refine: {self._err_text(ex)}")
+            return
+        finally:
+            self._drain_notes()
+        self.say(str(r))
+        self.last_fig = self._refine_fig(r)
+        self.last_error = None
+        self._pop(self.last_fig)
+
+    @staticmethod
+    def _refine_fig(r):
+        import matplotlib.pyplot as plt
+        keys = list(r.ladders)
+        labels = [", ".join(f"{k}={r.ladders[k][i]}" for k in keys)
+                  for i in range(len(r.witnesses))]
+        xs = list(range(len(labels)))
+        ys = [float(y) for y in r.objectives]
+        fig, ax = plt.subplots(figsize=(7.2, 4.4), dpi=120)
+        ax.plot(xs, ys, "-o", color="#1f77b4", lw=1.6, ms=6)
+        ax.set_xticks(xs)
+        ax.set_xticklabels(labels, rotation=12 if len(labels) > 2 else 0,
+                           fontsize=9)
+        ax.set_ylabel(f"objective of {r.name}")
+        verdict = ("resolved" if r.resolved
+                   else f"NOT resolved (moved {r.moves[-1]:.1e} >= {r.tol:g})")
+        ax.set_title(f"refine {r.name}: {verdict}", fontsize=10)
         ax.grid(True, alpha=0.25)
         fig.tight_layout()
         return fig
@@ -821,10 +912,15 @@ class Repl:
     # ---------------------------------------------------------------- input
     @staticmethod
     def _err_text(e: Exception) -> str:
-        """The error, plus one hint when it is a missing-data name: a
-        pasted example's data usually lives in its run.py or sidecar."""
+        """The error, plus an actionable hint for missing data or optional
+        table/image dependencies."""
         msg = str(e)
-        if "unknown name" in msg:
+        mod_name = getattr(e, "name", None)
+        if "No module named 'pandas'" in msg or mod_name == "pandas":
+            msg += "  (csv() needs pandas; install it with: pip install 'sellab[data]')"
+        elif "No module named 'PIL'" in msg or mod_name == "PIL":
+            msg += "  (images() needs Pillow; install it with: pip install 'sellab[data]')"
+        elif "unknown name" in msg:
             msg += ("  (a pasted example's data lives in its run.py or "
                     "sidecar; define the missing name here, name = value, "
                     "and rerun)")

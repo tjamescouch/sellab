@@ -19,12 +19,25 @@ Two packages, one repo:
 sel's syntax stays untouched: sellab is a tool over the language, not an
 extension of it.
 
-A few lines at the prompt and a rotating Bose-Einstein condensate
-relaxes into its vortex lattice -- one core at the centre, seven in a
-ring. A vortex is a zero of psi with winding, and one at the centre
-plus seven on a ring of radius 2 is a single polynomial, z^8 - 2^7 z;
-seed its real and imaginary parts under the Gaussian and the first
-press lands in that basin on any machine:
+Paste four lines after a plain `pip install sellab` -- no `sel` checkout
+needed -- and a minimal-surface soap film relaxes across a wavy wire
+frame:
+
+```
+sel> a = 0.4
+sel> area = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] sqrt(1 + dx(u)(x, y)^2 + dy(u)(x, y)^2)
+  ...   where u(x, y) = a sin(2 pi x) (1 - y) + x (1 - x) y (1 - y) v(x, y)
+sel> area via lbfgs(100) >> newton disc v: cheb(14, 12)
+sel> area                      -- converged, 1.16242; 3D surface opens
+```
+
+Or load a larger physics model from `sel`'s examples:
+a rotating Bose-Einstein condensate relaxes into its vortex lattice --
+one core at the centre, seven in a ring. A vortex is a zero of psi with
+winding, and one at the centre plus seven on a ring of radius 2.3 is a
+single polynomial, `z^8 - 2.3^7 z`; seed its real and imaginary parts
+under the Gaussian and the first press lands in that basin on any
+machine:
 
 ```
 sel> :load path/to/sel/examples/files/bec/bec.sel
@@ -92,19 +105,25 @@ the runtime per point and is about 100x slower.
 - **Re-solves start cold**; `:warm` opts into warm starting (faster,
   but it can change which local minimum you reach — the choice is
   yours, stated).
+- **`:refine [fit] [tol]`** checks whether the Chebyshev basis itself is
+  fine enough: it re-solves on a ~1.5x finer basis (scaling `quad` to
+  match) via `sel.Program.refine`, prints the per-level objective and
+  solution move, and flags `NOT resolved` whenever the finer basis still
+  moves the answer by `>= tol` (default `1e-4`).
 - **`:follow fit a = -6 .. 4 (21)`** sweeps a defined constant with
   warm continuation -- each step re-solves from the previous step's
   solution -- and draws the curve over the swept value, converged
-  points filled, NOT-converged ones open red. `plot <expr>` at the
+  points filled, NOT-converged ones open red, printing the solver/quadrature
+  reason for any failed or uncertified step. `plot <expr>` at the
   end records any sel expression per step instead of the objective.
   Add `ref <expr>` for the curve the sweep should land on: it is drawn
   dashed and the largest gap is printed
   (`:follow fit a = 0 .. 2 (5) ref a^2 / 2`).
   The curve's minimum is marked — the number a sweep is usually run
-  to find. (`Session.follow(target, name, values, expr=None, ref=None)` from
-  Python; `Session.run(name, start=...)` seeds a single solve
-  explicitly; `Session.sample("f(x, y)", x=xs, y=ys)` evaluates any
-  expression on a grid in one call.)
+  to find. (`Session.follow(target, name, values, expr=None, ref=None)` and
+  `Session.refine(target, tol=1e-4)` from Python; `Session.run(name, start=...)`
+  seeds a single solve explicitly; `Session.sample("f(x, y)", x=xs, y=ys)`
+  evaluates any expression on a grid in one call.)
 - **`:hold on`** overlays the next curves — `:plot expr ; v=a..b` and
   `:follow` results stack on one axes with a legend, matlab-style —
   until `:hold off`.
@@ -149,7 +168,7 @@ the runtime per point and is about 100x slower.
   `-- xaxis: E (keV)` comment in the paste names the axis — so a
   `picture` definition shows the right curve on a real axis, not an
   index.
-- Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- Commands: `:plot`, `:refine`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - **The gallery is interactive — [live on GitHub Pages](https://tjamescouch.github.io/sellab/examples/viewer/)**:
   `examples/viewer/` draws the gallery's exported tensors in the
   browser with no plotting library and no build step — re-window an
@@ -186,10 +205,15 @@ the runtime per point and is about 100x slower.
 
 ```sh
 pip install sellab                  # from PyPI, sel comes with it
-python -m sellab                    # or: sellab
+pip install 'sellab[data]'          # optional: pandas + Pillow for csv() and images()
+sellab                              # or: python -m sellab  (--help, --version)
 ```
 
-or from a checkout:
+Paste the four-line soap film at the top of this page directly into
+`sel>`, then redefine `a = 0.6`, type `area` to re-solve, and run
+`:refine` to check basis resolution (`cheb(14, 12)` vs. `cheb(22, 20)`).
+
+Or from a checkout alongside `sel`:
 
 ```sh
 python -m venv .venv

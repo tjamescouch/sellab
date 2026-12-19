@@ -20,7 +20,8 @@ Homepage = "https://github.com/tjamescouch/sellab"
 Gallery = "https://tjamescouch.github.io/sellab/examples/viewer/"
 
 [project.optional-dependencies]
-dev = ["pytest", "pandas"]  # pandas: sel's csv() table loader
+data = ["pandas", "pillow"]        # sel's csv() and images() loaders
+dev = ["pytest", "pandas", "pillow"]
 
 [project.scripts]
 sellab = "sellab.__main__:main"

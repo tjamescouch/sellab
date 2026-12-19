@@ -22,10 +22,25 @@ try:
 except OSError:
     pass
 
+from importlib.metadata import PackageNotFoundError as _PkgNotFound
+from importlib.metadata import version as _pkg_version
+
 from ._data import load as load_data
 from ._data import names as loader_names
 from ._data import register as register_loader
 from ._repl import Repl
 from ._session import Session
 
-__all__ = ["Session", "Repl", "register_loader", "loader_names", "load_data"]
+try:
+    __version__ = _pkg_version("sellab")
+except _PkgNotFound:
+    __version__ = "0.2.0"
+
+__all__ = [
+    "__version__",
+    "Session",
+    "Repl",
+    "register_loader",
+    "loader_names",
+    "load_data",
+]

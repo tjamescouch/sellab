@@ -148,6 +148,14 @@ def test_bad_load_is_rolled_back(tmp_path):
 
 
 def test_failed_load_does_not_capture_the_base_dir(tmp_path):
+    (tmp_path / "t.txt").write_text("abcabc")
+    (tmp_path / "ok.sel").write_text('C = text("t.txt")\nV = vocab(C)\n')
+    r = drive(f":load /nope/x.sel\n:load {tmp_path}/ok.sel")
+    assert np.isclose(val(r, "V"), 3)              # looks beside ok.sel, not /nope
+
+
+def test_failed_load_does_not_capture_the_base_dir_csv(tmp_path):
+    pytest.importorskip("pandas")
     (tmp_path / "t.csv").write_text("a,b\n1,2\n3,4\n")
     (tmp_path / "ok.sel").write_text('T = csv("t.csv")\n')
     r = drive(f":load /nope/x.sel\n:load {tmp_path}/ok.sel")
@@ -194,6 +202,7 @@ def test_name_starting_with_where():
 
 
 def test_comment_marker_inside_a_string(tmp_path):
+    pytest.importorskip("pandas")
     (tmp_path / "my--file.csv").write_text("a,b\n1,2\n3,4\n")
     r = drive(f's = csv("{tmp_path}/my--file.csv")\n')
     assert val(r, "s").shape == (2, 2)
