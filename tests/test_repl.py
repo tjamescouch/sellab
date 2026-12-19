@@ -661,3 +661,70 @@ def test_picture_x_gives_the_curve_a_real_axis(capsys):
     # without a companion tensor the index remains, said as such
     r.feed(":plot picture_x")
     assert r.last_fig.axes[0].get_xlabel() == "i"
+
+
+def test_compare_shares_one_window_and_shows_the_difference(capsys):
+    r = Repl()
+    a = np.arange(12.0).reshape(3, 4)
+    b = a.copy()
+    b[1, 2] += 5.0
+    r.s.set_data("a", a)
+    r.s.set_data("b", b)
+    r.feed(":compare a ; b")
+    out = capsys.readouterr().out
+    assert "largest difference 5, RMS 1.443" in out
+    left, right, diff = (ax.images[0] for ax in r.last_fig.axes[:3])
+    assert left.get_clim() == right.get_clim() == (0.0, 11.0)
+    assert np.array_equal(diff.get_array(), a - b)
+    assert diff.get_clim() == (-5.0, 5.0)          # zero sits mid-scale
+    # :wl is the shared window when one is set; expressions work too
+    r.feed(":wl 6 4")
+    r.feed(":compare a ; 2 a")
+    ims = [ax.images[0] for ax in r.last_fig.axes[:3]]
+    assert ims[0].get_clim() == ims[1].get_clim() == (4.0, 8.0)
+    assert np.array_equal(ims[1].get_array(), 2 * a)
+    assert ims[2].get_clim() == (-11.0, 11.0)      # the window is not its scale
+
+
+def test_compare_refuses_what_it_cannot_line_up(capsys):
+    r = Repl()
+    r.s.set_data("a", np.zeros((3, 4)))
+    r.s.set_data("b", np.zeros((4, 3)))
+    r.s.set_data("cube", np.zeros((2, 3, 4)))
+    for line, why in ((":compare a ; b", "'a' is 3x4 but 'b' is 4x3"),
+                      (":compare a ; cube", "cube[k]"),
+                      (":compare a ; nothere", "cannot compare"),
+                      (":compare a", "usage")):
+        r.feed(line)
+        assert why in capsys.readouterr().out
+    r.feed(":compare a ; cube[1]")                 # the advice works
+    assert "largest difference 0" in capsys.readouterr().out
+
+
+FOLLOW = ("a = 0.0\nfit = @[x: R] (x - a)^2 + x^2\n"
+          "fit via newton start x: 3.0")           # minimum a^2 / 2 at a / 2
+
+
+def test_follow_draws_a_reference_curve(capsys):
+    r = Repl()
+    feed_block(r, FOLLOW)
+    r.feed(":follow fit a = 0 .. 2 (5) ref a^2 / 2")
+    out = capsys.readouterr().out
+    gap = float(out.split("largest gap to a^2 / 2: ")[1].split()[0])
+    assert gap < 1e-12
+    dashed, = [ln for ln in r.last_fig.axes[0].lines if ln.get_linestyle() == "--"]
+    assert np.allclose(dashed.get_ydata(), [0, 0.125, 0.5, 1.125, 2])
+    assert dashed.get_label() == "ref: a^2 / 2"
+
+
+def test_follow_reference_is_judged_against_the_plotted_expression(capsys):
+    r = Repl()
+    feed_block(r, FOLLOW)
+    # a wrong reference must show its gap, at the step where it is widest
+    r.feed(":follow fit a = 0 .. 2 (5) plot x ref a")
+    assert "largest gap to a: 1 at a = 2" in capsys.readouterr().out
+    r.feed(":follow fit a = 0 .. 2 (5) ref [a, a]")
+    assert "one number per step" in capsys.readouterr().out
+    r.feed(":hold on")
+    r.feed(":follow fit a = 0 .. 2 (5) ref a^2 / 2")
+    assert [ln.get_linestyle() for ln in r._hold_axis.lines] == ["-", "--"]

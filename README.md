@@ -89,8 +89,11 @@ the runtime per point and is about 100x slower.
   solution -- and draws the curve over the swept value, converged
   points filled, NOT-converged ones open red. `plot <expr>` at the
   end records any sel expression per step instead of the objective.
+  Add `ref <expr>` for the curve the sweep should land on: it is drawn
+  dashed and the largest gap is printed
+  (`:follow fit a = 0 .. 2 (5) ref a^2 / 2`).
   The curve's minimum is marked — the number a sweep is usually run
-  to find. (`Session.follow(target, name, values, expr=None)` from
+  to find. (`Session.follow(target, name, values, expr=None, ref=None)` from
   Python; `Session.run(name, start=...)` seeds a single solve
   explicitly; `Session.sample("f(x, y)", x=xs, y=ys)` evaluates any
   expression on a grid in one call.)
@@ -113,12 +116,16 @@ the runtime per point and is about 100x slower.
   An imaging dataset can carry its own defaults: a loader registered
   with `display={"cmap": "gray"}` makes `:use ct` come up grey without
   being asked (an explicit `:cmap` of yours always wins).
+- **Two images, one window**: `:compare a ; b` draws both in the same
+  grey levels (the `:wl` window, or their joint range) beside their
+  difference, and prints the largest and RMS difference. `a` and `b` are
+  artifacts or sel expressions (`:compare recon ; truth`).
 - **A curve keeps its coordinate**: `:plot foo` pairs a 1-D tensor with
   a companion `foo_x` tensor when the program defines one, and a
   `-- xaxis: E (keV)` comment in the paste names the axis — so a
   `picture` definition shows the right curve on a real axis, not an
   index.
-- Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- Commands: `:plot`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - **The gallery is interactive — [live on GitHub Pages](https://tjamescouch.github.io/sellab/examples/viewer/)**:
   `examples/viewer/` draws the gallery's exported tensors in the
   browser with no plotting library and no build step — re-window an

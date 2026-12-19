@@ -27,7 +27,9 @@ sellab -- type sel, see the picture
   :use name              bind a registered dataloader's data (:use lists them)
   :start u = expr        starting iterate, as a sel expression
   :warm [on|off]         warm-start re-solves from the last witness
-  :follow fit a=-6..4 (21) [plot expr]   (or (17 log): log-spaced steps)
+  :follow fit a=-6..4 (21) [plot expr] [ref expr]
+                         ((17 log): log-spaced steps; ref draws the curve
+                         the sweep should land on, dashed)
                          warm continuation: redefine a along the range,
                          re-solve fit from the previous solution, plot
                          the curve (objective, or expr) with verdicts
@@ -45,6 +47,8 @@ sellab -- type sel, see the picture
                          (off returns to the three-plane MPR)
   :wl center width       imaging window (window/level): greys clip
                          outside it, so two images compare; :wl off
+  :compare a ; b         two images in one window, and their difference
+                         (artifact names or sel expressions)
   :cmap name             heatmap colormap (gray for a CT slice,
                          viridis is the default); :cmap default
   :defs                  list definitions
@@ -97,7 +101,7 @@ class Repl:
         `-- xaxis: <label>` comment the paste carried."""
         return self._xaxis
 
-    def _hold_plot(self, label, xs, ys, xlabel=None):
+    def _hold_plot(self, label, xs, ys, xlabel=None, style="-"):
         """One more curve on the held axes, legend growing as they stack."""
         import matplotlib.pyplot as plt
         if self._hold_fig is None:
@@ -106,7 +110,7 @@ class Repl:
             self._hold_axis.grid(True, alpha=0.25)
             self._hold_axis.set_title("hold: overlaid curves", fontsize=10)
         ax = self._hold_axis
-        ax.plot(xs, ys, lw=1.6, label=label)
+        ax.plot(xs, ys, style, lw=1.6, label=label)
         if xlabel:
             ax.set_xlabel(xlabel)
         ax.legend(fontsize=9)
@@ -338,6 +342,24 @@ class Repl:
                 arts = list(self.s.artifacts.values())
                 self._show_artifact(arts[self._step_idx % len(arts)],
                                     self._step_idx, len(arts))
+        elif cmd == "compare":
+            from ._image import compare
+            parts = [p.strip() for p in arg.split(";")]
+            if len(parts) != 2 or not all(parts):
+                self.say("usage: :compare a ; b")
+                return
+            try:
+                fig, text = compare(*(self._matrix(p) for p in parts),
+                                    names=parts, cmap=self.cmap, wl=self.wl)
+            except Exception as ex:
+                self.say(f"cannot compare: {self._err_text(ex)}")
+                return
+            finally:
+                self._drain_notes()
+            self.say(text)
+            self.last_fig = fig
+            self.last_error = None
+            self._pop(fig)
         elif cmd == "cmap":
             if arg in ("", "default"):
                 self.cmap = None
@@ -358,6 +380,14 @@ class Repl:
         else:
             self.say(f"unknown command :{cmd} (:help lists them)")
 
+    def _matrix(self, what: str):
+        """An artifact by name (as :step finds it), else a sel expression."""
+        import numpy as np
+        for key, art in self.s.artifacts.items():
+            if key == what or key.endswith("." + what):
+                return art.value
+        return np.asarray(self.s.program.ev.value(self.s.eval(what)))
+
     def follow_command(self, arg: str):
         """:follow fit a = -6 .. 4 (21) [plot expr] -- warm continuation
         along a parameter, with its own plot: the curve over the swept
@@ -365,10 +395,13 @@ class Repl:
         import numpy as np
         m = re.match(r"\s*(\w+)\s+(\w+)\s*=\s*(.+?)\s*$", arg or "")
         if not m:
-            self.say("usage: :follow <selection> <name> = a .. b (n) [plot <expr>]")
+            self.say("usage: :follow <selection> <name> = a .. b (n) [plot <expr>] [ref <expr>]")
             return
         target, name, rest = m.group(1), m.group(2), m.group(3)
-        expr = None
+        expr = ref = None
+        rm = re.search(r"\sref\s+(.+)$", rest)
+        if rm:
+            ref, rest = rm.group(1).strip(), rest[:rm.start()].strip()
         pm = re.search(r"\bplot\s+(.+)$", rest)
         if pm:
             expr, rest = pm.group(1).strip(), rest[:pm.start()].strip()
@@ -392,7 +425,7 @@ class Repl:
         import time
         t0 = time.time()
         try:
-            r = self.s.follow(target, name, values, expr=expr)
+            r = self.s.follow(target, name, values, expr=expr, ref=ref)
         except Exception as ex:
             self.say(f"error: {self._err_text(ex)}")
             return
@@ -405,6 +438,11 @@ class Repl:
                  f"{ok} converged, {bad} not"
                  + (f", {rest} fixed-budget" if rest else "")
                  + f" ({time.time() - t0:.1f} s)")
+        if r.ref:
+            ys = [float(np.asarray(e)) for e in r.evals] if r.expr else r.objectives
+            gaps = [abs(y - z) for y, z in zip(ys, r.refs)]
+            k = int(np.argmax(gaps))
+            self.say(f"largest gap to {r.ref}: {gaps[k]:.3g} at {name} = {r.values[k]:g}")
         self.last_witness, self.last_name = r.witnesses[-1], target
         if self.hold:
             ys = ([float(np.asarray(e)) for e in r.evals]
@@ -412,6 +450,9 @@ class Repl:
             self._hold_plot(f"{target} over {name}"
                             + (f": {r.expr}" if r.expr else ""),
                             r.values, ys, xlabel=name)
+            if r.ref:
+                self._hold_plot(f"ref: {r.ref}", r.values, r.refs, xlabel=name,
+                                style="--")
             return
         self.last_fig = self._follow_fig(r)
         self.last_error = None
@@ -424,6 +465,11 @@ class Repl:
               if r.expr else r.objectives)
         fig, ax = plt.subplots(figsize=(7.6, 4.6), dpi=120)
         ax.plot(r.values, ys, "-", color="#1f77b4", lw=1.4, zorder=1)
+        if r.ref:
+            ax.plot(r.values, r.refs, "--", color="#5a5a5a", lw=1.4, zorder=1.5,
+                    label=f"ref: {r.ref}")
+            for t in ax.legend(fontsize=9).get_texts():
+                t.set_parse_math(False)
         for v, y, c in zip(r.values, ys, r.converged):
             if c is True:
                 ax.plot([v], [y], "o", color="#1f77b4", ms=5, zorder=2)
