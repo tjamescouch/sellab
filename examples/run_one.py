@@ -200,8 +200,15 @@ def main():
         print(json.dumps(row))
         return
     if w is None:
-        row["status"] = "needs-driver"
-        row["why"] = f"no selection solves alone: {err}"
+        if err and any(k in err.lower() for k in (
+            "could not download", "incompleteread", "urlerror",
+            "connection reset", "timed out", "http error",
+        )):
+            row["status"] = "fetch-error"
+            row["why"] = f"data fetch failed: {err}"
+        else:
+            row["status"] = "needs-driver"
+            row["why"] = f"no selection solves alone: {err}"
         print(json.dumps(row))
         return
     row["target"] = target

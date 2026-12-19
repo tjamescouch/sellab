@@ -34,7 +34,7 @@ from ._session import Session
 try:
     __version__ = _pkg_version("sellab")
 except _PkgNotFound:
-    __version__ = "0.2.0"
+    __version__ = "0.2.1"
 
 __all__ = [
     "__version__",
