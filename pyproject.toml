@@ -30,3 +30,5 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]  # this checkout, whatever else is installed
+filterwarnings = ["error:More than 20 figures:RuntimeWarning"]
