@@ -42,6 +42,14 @@ unit-norm constraint's violation. Every claim in this picture is pinned
 by `tests/test_hero.py`, which drives these exact lines through the
 REPL, re-measures the norm by trapezoid, and asserts the vortex cores.
 
+In the dark (`:dark`, then `:cmap magma` or any other), one command each,
+no matplotlib code; the recipes are in [examples/dark.py](examples/dark.py):
+
+| | |
+| --- | --- |
+| <img src="docs/dark/landscape.png" alt="Three wells; the answer sits in the deepest, and nothing in the window is lower"> `:landscape well ; -3..3, -3..3` | <img src="docs/dark/contour.png" alt="Isolines of the same potential with gradient arrows"> `:contour V(x, y) ; x=-3..3, y=-3..3 arrows` |
+| <img src="docs/dark/spectrum.png" alt="Sixteen eigenvalues of a coupled ring, two of them negative"> `:spectrum K` | <img src="docs/dark/resid.png" alt="Residuals of a one-mode fit to a two-mode chirp, in order and as a histogram"> `:resid chirp` |
+
 ## selplot
 
 ```python

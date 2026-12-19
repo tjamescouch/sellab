@@ -332,7 +332,7 @@ def resid_spec(w, which: str | None = None) -> PlotSpec:
             sp.extras["say"] += "; also here: " + ", ".join(others) + " (:hist draws any)"
         return sp
     if con is None:
-        raise ValueError("the objective has no squared difference and there are no "
-                         "constraints; :hist <expr> draws any expression's values")
+        raise ValueError("no squared difference could be read out of the objective, and "
+                         "there are no constraints; :hist <expr> draws any expression's values")
     return PlotSpec("resid", f"{ev}\n{con['say']}", ev, warn=warn,
                     extras={"say": con["say"], "constraints": con, "residual": True})
