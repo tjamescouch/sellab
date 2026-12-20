@@ -26,5 +26,6 @@
  "circuit": "v is the voltage at every node.",
  "tline": "f is the potential between the conductors of the cable.",
  "overdrive": "vout is the output of the circuit.",
- "bilevel": "l is the tuned penalty, drawn on the landscape it was tuned on."
+ "bilevel": "l is the tuned penalty, drawn on the landscape it was tuned on.",
+ "dicom": "x is the reconstructed slice."
 }

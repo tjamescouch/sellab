@@ -292,3 +292,25 @@ def _stories():
     return {"Str": ids[:-hold], "V": len(vocab),
             "Xte": np.stack([te[k:k + L] for k in ks]),
             "Yte": np.stack([te[k + 1:k + L + 1] for k in ks])}
+
+
+@register("dicom", display={"cmap": "gray"})
+def _dicom():
+    """A real CT slice, scanned again as the example's run.py does it; the
+    program to paste is ct.sel. Reads pydicom's bundled CT_small.dcm."""
+    try:
+        from pydicom.data import get_testdata_file
+    except ImportError:
+        raise LookupError("this loader reads a DICOM file; "
+                          "pip install pydicom") from None
+    here = str(example_dir("dicom"))
+    before = sys.modules.pop("reference", None)
+    sys.path.insert(0, here)             # run.py says `import reference`
+    try:
+        run = _mod("dicom", "run.py")
+    finally:
+        sys.path.remove(here)
+        sys.modules.pop("reference", None)
+        if before is not None:
+            sys.modules["reference"] = before
+    return run.setup(get_testdata_file("CT_small.dcm"), 64, 90, 2e4)[0]

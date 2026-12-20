@@ -59,3 +59,15 @@ def test_raytrace_and_teapot_load_what_their_programs_read():
     assert len(ray["dx"]) == len(ray["red"]) == 32 * 32
     assert len(pot["dx"]) == pot["rows"] * pot["cols"]
     assert "stories" in sellab.loader_names()
+
+
+def test_dicom_loads_a_real_slice_for_the_ct_program():
+    pytest.importorskip("pydicom")
+    from sellab import _data
+    try:
+        _data.sel_repo()
+    except LookupError:
+        pytest.skip("needs a sel checkout")
+    d = _data.load("dicom")
+    assert d["m"] == 64 and d["I"].shape == (90, len(d["s"]))
+    assert _data.display_hints("dicom") == {"cmap": "gray"}

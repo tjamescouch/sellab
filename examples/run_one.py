@@ -176,6 +176,8 @@ def main():
     main_sel = ex / f"{name}.sel"
     if main_sel.exists():
         sel_files = [main_sel] + [f for f in sel_files if f != main_sel]
+    if name == "dicom":          # the ct example's program, on a real slice
+        sel_files = [ex.parent / "ct" / "ct.sel"]
     if not sel_files:
         row["status"] = "no-sel-file"
         print(json.dumps(row))
@@ -185,7 +187,7 @@ def main():
 
     os.chdir(ex)                 # programs read their data relative to home
     src = sel_files[0].read_text()
-    row["file"] = sel_files[0].name
+    row["file"] = os.path.relpath(sel_files[0], ex)
     # first as a bare paste; if nothing certifies, again behind :use
     repl = None
     try:

@@ -1073,16 +1073,67 @@
   },
   {
    "name": "dicom",
-   "status": "no-sel-file",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": null,
+   "status": "ok",
+   "target": "ridge",
+   "kind": "heatmap",
+   "evidence": "argmin ridge: objective 14.6476 via newton, converged",
+   "why": "'x' is the only drawable value in the witness",
+   "file": "../ct/ct.sel",
+   "use": true,
+   "views": [],
+   "artifacts": [
+    {
+     "key": "ridge.x",
+     "png": "artifact-0-ridge.x.png",
+     "text": "ridge.x  [solve ridge]: 64x64"
+    },
+    {
+     "key": "data.I",
+     "png": "artifact-1-data.I.png",
+     "text": "data.I  [data]: 90x95"
+    },
+    {
+     "key": "data.I0",
+     "png": null,
+     "text": "data.I0  [data] = 20000"
+    },
+    {
+     "key": "data.th",
+     "png": "artifact-3-data.th.png",
+     "text": "data.th  [data]: 90 points"
+    },
+    {
+     "key": "data.s",
+     "png": "artifact-4-data.s.png",
+     "text": "data.s  [data]: 95 points"
+    },
+    {
+     "key": "data.c",
+     "png": "artifact-5-data.c.png",
+     "text": "data.c  [data]: 64 points"
+    },
+    {
+     "key": "data.m",
+     "png": null,
+     "text": "data.m  [data] = 64"
+    },
+    {
+     "key": "data.V",
+     "png": null,
+     "text": "data.V  [data] = 90"
+    },
+    {
+     "key": "... 3 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ],
+   "data": true,
    "section": "Imaging",
    "description": "the ct program, byte for byte, on a real DICOM slice, virtually re-scanned with Poisson noise (research demo, not clinical).",
    "check": "FBP and ridge match the references to 1e-10, TV matches scipy and reads 36 HU against FBP's 61.",
    "crafted": "dicom.png",
-   "face": null
+   "face": "default.png"
   },
   {
    "name": "xray",

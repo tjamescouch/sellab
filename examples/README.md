@@ -12,7 +12,7 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **And the tensors themselves ship alongside the pixels -- [the gallery is live](https://tjamescouch.github.io/sellab/examples/viewer/).** Each page's `data/` holds the walk as binaries plus an `index.json`, and [`viewer/`](https://tjamescouch.github.io/sellab/examples/viewer/) is a dependency-free page that draws them in the browser: re-window an image, scrub a volume's cuts, read a curve off its real axis. Every example opens on its own `picture` definition, the checked quantity, never a flattering slice. (Locally: `python -m http.server` in `examples/`, then `localhost:8000/viewer/`.)
 
-69 of 70 examples draw a default picture. **41 of the 69 draw the program's own `picture` definition.** In the other 28 the selection's first unknown is already the answer, and each row says what it is. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+70 of 70 examples draw a default picture. **41 of the 70 draw the program's own `picture` definition.** In the other 29 the selection's first unknown is already the answer, and each row says what it is. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -1448,11 +1448,44 @@ ridge
 
 ### [dicom](files/dicom/README.md)
 
-**no-sel-file** --  ([the row](files/dicom/README.md))
+*default chose `ridge` as a heatmap: x is the reconstructed slice* — [the pictures](files/dicom/README.md) (default, 5 artifact renders, and the handcrafted figure)  
+*argmin ridge: objective 14.6476 via newton, converged*
 
-| sel, by hand |
-|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/dicom/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dicom/dicom.png" width="440" alt="dicom, drawn by its sel example"></a> |
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/dicom/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dicom/dicom.png" width="440" alt="dicom, drawn by its sel example"></a> | <a href="files/dicom/README.md"><img src="files/dicom/default.png" width="440" alt="dicom, drawn by sellab"></a> |
+
+```math
+\min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+:use dicom
+p       = -log(I / I0)
+
+A[v, t, i, j] = max(0, 1 - abs(c[j] cos(th[v]) + c[i] sin(th[v]) - s[t]))
+proj(x)[v, t] = A[v, t, i, j] x[i, j]
+back(q)[i, j] = (pi / V) A[v, t, i, j] q[v, t]
+
+H[t, r] = h(abs(s[t] - s[r]))
+h(n)    = (n = 0) * 0.25 - (sin(pi n / 2) / (pi max(n, 1)))^2
+blur    = back(p)
+fbp     = back(p H)
+
+fid(x)  = 0.5 sum(I / I0 * (proj(x) - p)^2)
+tv(x)   = +[i: 0..m-2, j: 0..m-2]
+          sqrt((x[i+1, j] - x[i, j])^2 + (x[i, j+1] - x[i, j])^2 + eps)
+
+ridge   = @[x: [m, m]]      fid(x) + 0.5 l2 sum(x^2)
+tvct    = @[x: [m, m] >= 0] fid(x) + ltv tv(x)
+
+ridge via newton
+tvct  via lbfgs
+```
+
+</details>
 
 ### [xray](files/xray/README.md)
 
