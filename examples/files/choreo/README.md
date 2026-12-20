@@ -76,7 +76,7 @@ picture[m: 0..M-1, c: 0..1] =
   select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M),
             +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))
 
--- the picture
+-- plotting code follows
 orbit
 :panel three bodies, one curve ; x ; y ; equal
 :add path picture

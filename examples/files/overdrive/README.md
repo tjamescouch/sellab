@@ -80,7 +80,7 @@ overdrive = @[u: R -> R]
 -- resolution to match the ODE steady state to ~2e-5 (same cost)
 overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 
--- the picture
+-- plotting code follows
 :dark
 :panel the clipped output ; cycle ; volts
 :add curve vin(t) ; t=0..1 ; dashed, color=gray, as input

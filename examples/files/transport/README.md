@@ -53,7 +53,7 @@ plan via lbfgs
 P[i, j] = a[i] b[j] exp((f[i] + g[j] - cost[i, j]) / eps)
 ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
 
--- the picture
+-- plotting code follows
 plan
 to[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])
 :panel t = 0 ; ; ; bare, equal

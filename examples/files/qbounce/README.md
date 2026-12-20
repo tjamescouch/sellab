@@ -65,7 +65,7 @@ picture[i: 0..240] = bz(a1)(zi)^2
   where zi = Zm * i / 240
 picture_x[i: 0..240] = Zm * i / 240
 
--- the picture
+-- plotting code follows
 n3
 au = 5.87
 :panel a neutron bouncing on a mirror ; energy, as a height (um) ; height above the mirror (um)

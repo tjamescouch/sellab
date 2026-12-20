@@ -61,7 +61,7 @@ fit via lbfgs start th: th0
 -- the picture: the pattern the scan ends on
 picture = V[T]
 
--- the picture
+-- plotting code follows
 :dark
 :panel after 500 steps ; ; ; bare
 :add image V[500]

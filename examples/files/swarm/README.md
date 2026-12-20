@@ -57,7 +57,7 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
      p[T, i, d] = P1[i, d],
      +[d] (p[t, i, d] - p[t, j, d])^2 >= dmin2[i, j]
 
--- the picture
+-- plotting code follows
 traj
 :panel 24 agents cross without touching ; ; ; equal
 trail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]

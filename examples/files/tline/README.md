@@ -52,7 +52,7 @@ lw = @[f: R -> R] int[r: a..b] pi * r * (('[r] f(r))^2)
   st f(a) = 1, f(b) = 0
 lw via lbfgs >> newton disc f: cheb(16) quad 48
 
--- the picture
+-- plotting code follows
 :panel potential inside the coax ; ; ; bare
 cw
 coaxial(x, y) = select(q > b, 0, select(q < a, 1, f(min(max(q, a), b)))) where q = sqrt(x^2 + y^2)

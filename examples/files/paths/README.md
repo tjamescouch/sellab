@@ -78,7 +78,7 @@ field = @+[u: [n, n]] mean(v)
 -- geometry.
 field via lbfgs
 
--- the picture
+-- plotting code follows
 field
 :panel the cost of each cell ; ; ; bare
 :add image c ; origin=upper, cmap=magma_r, range=0..6

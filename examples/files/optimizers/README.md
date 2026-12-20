@@ -63,7 +63,7 @@ ms[k: 0..500] = 0.9 ms[k-1] + g(xs[k-1])
 xs[0] = p0
 ms[0] = [0.0, 0.0]
 
--- the picture
+-- plotting code follows
 fit
 :panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3
 :add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray

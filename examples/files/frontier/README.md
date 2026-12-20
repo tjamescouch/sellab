@@ -54,7 +54,7 @@ sharpe = @+[w: [N]] (w . mu - rf) / sqrt(w . (S w))
   st +[i] w[i] = 1
 sharpe via lbfgs
 
--- the picture
+-- plotting code follows
 :panel every point is its own argmin ; volatility (% a year) ; expected return (% a year)
 :add follow port rt=0..0.36 (19) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as efficient frontier
 :add follow long rt=0..0.11 (12) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as long-only

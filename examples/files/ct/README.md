@@ -69,7 +69,7 @@ tvct    = @[x: [m, m] >= 0] fid(x) + ltv tv(x)
 ridge via newton
 tvct  via lbfgs
 
--- the picture
+-- plotting code follows
 tvct
 :panel backprojection, no ramp ; ; ; bare
 :add image blur ; cmap=gray, origin=upper

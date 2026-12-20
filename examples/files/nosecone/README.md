@@ -55,7 +55,7 @@ cone = @[q: R -> R, c: R]
 
 cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 
--- the picture
+-- plotting code follows
 :dark
 cone
 :panel the body of least drag ; ; ; bare, equal, view=14/-60, zoom=1.2

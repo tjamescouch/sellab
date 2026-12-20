@@ -74,7 +74,7 @@ nls3d via newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: 
 nls3d_far = @[f: R -> R, g: R -> R, A: R, b: R] obj(f, g, A, b)
 nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: b0
 
--- the picture
+-- plotting code follows
 nls3d
 Qr(r) = A / (1 + d * r^2 / 4) + (r / L)^2 * f(r)
 Qi(r) = (r / L)^2 * g(r)

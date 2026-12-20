@@ -57,7 +57,7 @@ hjb = @[h: (R, R) -> R, pc: (R, R) -> R, qc: (R, R) -> R]
         d2(t, x)  = -2 h(t, x) + 3 hx(t, x) - hxx(t, x)
 hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(6, 6) quad 20
 
--- the picture
+-- plotting code follows
 hjb
 :panel fraction in the risky asset ; t ; ; ylim=0..0.7
 :add curve pc(t, 0.0) ; t=0..1 ; color=#c1121f, as HJB

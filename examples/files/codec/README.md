@@ -58,7 +58,7 @@ elbo = @ E[(x, e) ~ Dtr] (sum((g(z) - x)^2) / (2 s2)
         z = mu + sd * e
 elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
 
--- the picture
+-- plotting code follows
 elbo
 :data e1=elbo.enc0.W1
 :data e2=elbo.enc0.b1

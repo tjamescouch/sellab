@@ -81,7 +81,7 @@ fit via lbfgs >> lbfgs >> newton >> newton start p: p0, b: 0.1
 picture[k: 0..K-1] = kram[k] * p[k]^2 + b^2 * lines[k]
 picture_x[k: 0..K-1] = Ev[k]
 
--- the picture
+-- plotting code follows
 fit
 :panel both spectra fit the readings ; energy (keV) ; spectrum, for equal energy
 :add curve picture / 2000 vs Ev ; color=#c1121f, as smoothing 30

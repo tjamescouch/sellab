@@ -65,7 +65,7 @@ fair = @[p: [4], s: [4, 4]] +[i, j] s[i, j]
   where gap[i, j] = G[i, j] p[j] - p[i]
 fair via lbfgs
 
--- the picture
+-- plotting code follows
 trade
 at[i: 0..3, d: 0..1] = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]][i, d]
 leg[e: 0..15, s: 0..1, d: 0..1] = at[floor(e / 4), d] + s * x[floor(e / 4), mod(e, 4)] * (at[mod(e, 4), d] - at[floor(e / 4), d])

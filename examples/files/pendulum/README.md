@@ -45,7 +45,7 @@ swing = @[th: R -> R] int[t: 0..20] (th''(t) + c th'(t) + sin(th(t)))^2
           st  th(0) = th0,  th'(0) = 0
 swing via lsq disc th: cheb(48)
 
--- the picture
+-- plotting code follows
 :panel every swing spirals into rest ; angle ; angular velocity ; xlim=-3.5..3.5, ylim=-2.9..2.9
 :add stream [a, 0 - c a - sin(h)] ; h=-3.5..3.5, a=-2.9..2.9 ; plain, color=lightgray
 th0 = 0.8

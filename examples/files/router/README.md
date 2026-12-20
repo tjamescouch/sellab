@@ -129,7 +129,7 @@ lossd = E[(x, y) ~ Dte] +[i] xent(netd(x)[i], y[i]) / L
 -- routed branch can first reach the t-10 lag
 picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 
--- the picture
+-- plotting code follows
 fit
 :data tE=fit.embed0.Em
 :data tP=fit.posenc0.P

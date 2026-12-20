@@ -70,7 +70,7 @@ m3 = @[v3: R -> R] int[x: 0..1] 0.5 * du(bubble(v3))(x)^2
      int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v2)(x) = 0
 m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 
--- the picture
+-- plotting code follows
 :dark
 m3
 :panel where the mass is ; x ; density

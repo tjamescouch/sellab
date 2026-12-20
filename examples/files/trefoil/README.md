@@ -57,7 +57,7 @@ field = @[w: (R, R, R) -> R]
   where u(x, y, z) = x (1 - x) y (1 - y) z (1 - z) w(x, y, z)
 field via newton disc w: cheb(12, 12, 12) quad 32
 
--- the picture
+-- plotting code follows
 field
 :panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
 :add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma

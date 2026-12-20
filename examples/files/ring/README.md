@@ -44,7 +44,7 @@ K[i, j] = (2.0 + 0.6 * cos(2 * pi * idx[i] / n)) * (idx[i] = idx[j])
 ground = @[v: [n]] v . (K v) st v . v = 1
 ground via eigen
 
--- the picture
+-- plotting code follows
 :dark
 ground
 pos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))

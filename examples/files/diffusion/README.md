@@ -51,7 +51,7 @@ net = lin(Din, 128) >> res(128) >> res(128) >> lin(128, Dout)
 fit = @ E[(x, y) ~ Dtr] sum((net(x) - y)^2) / Dout
 fit via adam(0.003, 2000) batch 128
 
--- the picture
+-- plotting code follows
 :dark
 fit
 bt[t: 0..39] = 0.0001 + 0.2499 * t / 39

@@ -64,7 +64,7 @@ picture[i: 0..200] = ri + (1 - ri) v(ri)
   where ri = 0.02 + 0.98 i / 200
 picture_x[i: 0..200] = 0.02 + 0.98 i / 200
 
--- the picture
+-- plotting code follows
 :dark
 swirl(v, r) = r + (1 - r) v(r)
 :panel speed of the swirl ; r ; u_theta

@@ -78,7 +78,7 @@ d3 = @[ud: (R, R, R) -> R]
      int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) y up(x, y, z) = 0
 d3 via eigen disc ud: cheb(16, 16, 16) quad 20
 
--- the picture
+-- plotting code follows
 :dark
 :cloud s1, p2, d3
 ```

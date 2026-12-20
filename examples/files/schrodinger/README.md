@@ -86,7 +86,7 @@ w1 = @[v1: R -> R]
      int[x: -6..6] v1(x) v0(x) = 0
 w1 via newton disc v1: cheb(48) start v1: sw1
 
--- the picture
+-- plotting code follows
 h2
 w1
 :panel harmonic well ; x ; energy ; ylim=0..4

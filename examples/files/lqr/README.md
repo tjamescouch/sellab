@@ -74,7 +74,7 @@ lqr via newton
 picture[t: 0..H] = A picture[t-1] + B u[t-1]
 picture[0] = x0
 
--- the picture
+-- plotting code follows
 lqr
 :panel the trajectory ; step ; state
 :add curve picture ; as position, velocity

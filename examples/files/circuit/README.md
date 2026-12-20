@@ -52,7 +52,7 @@ bridge = @[v: [nf]] 0.5 * sum(gr * (Br v + sr)^2)
 
 bridge via lbfgs >> newton
 
--- the picture
+-- plotting code follows
 bridge
 :panel the bridge's node voltages ; ; volts
 :add bars v ; each, as n1, n2, n3

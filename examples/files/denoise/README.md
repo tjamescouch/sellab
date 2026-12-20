@@ -116,7 +116,7 @@ tv        via lbfgs start u: y
 huber_tv  via lbfgs start u: y
 l1_tv     via lbfgs start u: y
 
--- the picture
+-- plotting code follows
 :panel clean ; ; ; bare
 :add image clean ; origin=upper, cmap=viridis, range=0..1
 :panel noisy ; ; ; bare

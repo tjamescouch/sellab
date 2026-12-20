@@ -82,7 +82,7 @@ picture[i: 0..240] = (exp(-(0.9 + 0.26 * Rb) * (xo - 1.0)) * v(xo, eo))^2
         eo = select(az > Rb / 2.0, select(zi >= 0.0, 1.0, 0.0 - 1.0), 2.0 * zi / Rb)
 picture_x[i: 0..240] = 0.0 - 4.0 + 8.0 * i / 240
 
--- the picture
+-- plotting code follows
 R0 = 1.0
 :panel the molecular bond ; proton separation R (Bohr radii) ; total energy (Hartree)
 :add follow clamp R0=[1, 1.25, 1.5, 1.75, 2, 2.3, 3, 4, 5, 6]

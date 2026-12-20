@@ -47,5 +47,5 @@ def test_each_example_has_one_block_to_paste():
         assert len(blocks) <= 1, name
         figure = [v["cmd"] for v in rows[name].get("views") or [] if v.get("figure")]
         if figure:
-            assert blocks[0].endswith("\n-- the picture\n" + figure[0]), name
+            assert blocks[0].endswith("\n-- plotting code follows\n" + figure[0]), name
             assert blocks[0].startswith(f":use {name}\n") == bool(rows[name].get("use")), name

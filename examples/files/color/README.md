@@ -68,7 +68,7 @@ upsample = @[R: R -> R]
 
 upsample via newton disc R: cheb(24) quad 40
 
--- the picture
+-- plotting code follows
 :panel the three colour-matching lobes ; t (400 to 700 nm)
 :add curve cmf_x(t) ; t=0..1 ; color=#c1121f, as x
 :add curve cmf_y(t) ; t=0..1 ; color=#4b8b5a, as y

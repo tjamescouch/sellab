@@ -187,7 +187,7 @@ picture[i: 0..240] = (e0(ri) * u1(ri))^2
   where ri = Rm * i / 240
 picture_x[i: 0..240] = Rm * i / 240
 
--- the picture
+-- plotting code follows
 :dark
 c3s
 c3d

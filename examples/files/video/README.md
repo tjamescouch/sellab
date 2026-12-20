@@ -47,7 +47,7 @@ flow = @[u: [n, n], v: [n, n]]
 
 flow via lbfgs
 
--- the picture
+-- plotting code follows
 flow
 :panel the change from frame to frame ; ; ; bare
 :add image abs(It) ; origin=upper, cmap=magma

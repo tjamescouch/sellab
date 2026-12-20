@@ -57,7 +57,7 @@ curve[k]  = score(th[k])
 -- the picture: expected reward along the ladder (0..iterations)
 picture[k: 0..40] = curve[k]
 
--- the picture
+-- plotting code follows
 :panel expected reward, from the exact score ; policy iteration k ; expected reward ; ylim=0..1
 :add curve curve
 :panel the final policy ; answer a ; prompt c

@@ -51,7 +51,7 @@ V(x, y) = 0.08 * (x^2 + y^2)
 well = @[x: R, y: R] V(x, y)
 well via lbfgs >> newton start x: 1.0, y: 0.8
 
--- the picture
+-- plotting code follows
 :dark
 :panel the deepest of three valleys ; x ; y
 :add image V(x, y) ; x=-3..3, y=-3..3 ; cmap=magma, bar

@@ -68,7 +68,7 @@ weave_sns = @[h: R -> R]
         yp(x) = '[x] y(x)
 weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 
--- the picture
+-- plotting code follows
 :dark
 :panel four starts, three stable routes ; x ; y ; xlim=0..1, ylim=-0.6..0.6
 :add image V(x, q) ; x=0..1, q=-0.6..0.6 ; cmap=inferno, aspect=auto

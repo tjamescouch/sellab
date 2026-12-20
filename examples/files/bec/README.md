@@ -85,7 +85,7 @@ bec via lbfgs >> lbfgs >> lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 50
 picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
   where xi = -6 + 12 i / 120, yj = -6 + 12 j / 120
 
--- the picture
+-- plotting code follows
 :dark
 bec
 dens(x, y) = u(x, y)^2 + v(x, y)^2

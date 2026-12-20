@@ -61,7 +61,7 @@ well = @[u: (R, R) -> R]
 
 well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
 
--- the picture
+-- plotting code follows
 ac
 :panel the bridge between two walls ; x ; y
 :add image u(x, y) ; x=-1..1, y=-1..1 ; bar

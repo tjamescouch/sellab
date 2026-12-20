@@ -192,7 +192,7 @@ def paste_block(r: dict, src: str) -> list[str]:
         out.append(f":use {r['name']}")
     out.append(src)
     if figure:
-        out += ["", "-- the picture", figure]
+        out += ["", "-- plotting code follows", figure]
     return out + ["```", "", "</details>", ""]
 
 

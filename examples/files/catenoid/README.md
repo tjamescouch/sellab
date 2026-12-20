@@ -53,7 +53,7 @@ catenoid = @[v: R -> R]
 
 catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
 
--- the picture
+-- plotting code follows
 :panel the film necks as the rings part ; r ; z ; equal
 H = 0.6
 catenoid

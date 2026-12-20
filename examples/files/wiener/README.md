@@ -55,7 +55,7 @@ hedge = @[h: (R, R) -> R, c: R] E[z ~ N(zs, 1)]
 -- run.py pins the VALUES (premium, delta) against the formula
 hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) samples 2048
 
--- the picture
+-- plotting code follows
 hedge
 bs(t, s) = (1 + erf((log(s) + 0.5 sig^2 (1 - t)) / (sig sqrt(1 - t)) / sqrt(2))) / 2
 hg(t, s) = h(t, (log(s) + 1) / 2)

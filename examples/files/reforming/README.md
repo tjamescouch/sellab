@@ -61,7 +61,7 @@ eq = @[n: [5]] +[i] n[i] (mu[i] + log(P n[i] / (+[j] n[j])))
   st A n = b, n >= 1e-12
 eq via lbfgs start [0.5, 2.3, 0.3, 0.2, 1.5]
 
--- the picture
+-- plotting code follows
 :panel 1 atm ; temperature (K) ; moles at equilibrium
 :add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
 P = 20.0

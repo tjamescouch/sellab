@@ -69,7 +69,7 @@ fit via adam(0.01, 500) batch 32
 
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
--- the picture
+-- plotting code follows
 fit
 :data tE=fit.embed0.Em
 :data tP=fit.posenc0.P

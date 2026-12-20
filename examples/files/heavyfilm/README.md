@@ -62,7 +62,7 @@ film = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] (1 + k u(x, y)) sqrt(1 + dx(u)(x,
   where u(x, y) = g(x, y) + x (1 - x) y (1 - y) v(x, y)
 film via newton disc v: cheb(12, 12)
 
--- the picture
+-- plotting code follows
 :panel k = 1.9, near the heaviest film ; ; ; view=22/-60
 k = 1.9
 film

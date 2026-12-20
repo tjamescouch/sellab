@@ -73,7 +73,7 @@ schmitt = @[h: R -> R] gate_res(h, beta_s)
 plain   via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 
--- the picture
+-- plotting code follows
 :dark
 vg(h, t) = Vdd + t h(t)
 plain

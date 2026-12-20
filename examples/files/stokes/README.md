@@ -68,7 +68,7 @@ stokes = @[v: (R, R) -> R[2]]
     u(x, y) = [u1(x, y), u2(x, y)]
 stokes via newton disc v: cheb(14, 12)
 
--- the picture
+-- plotting code follows
 stokes
 :panel two counter-rotating vortices, coloured by speed ; x ; y
 :add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6

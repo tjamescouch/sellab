@@ -73,7 +73,7 @@ skyrmion = @[q: R -> R] (1 / (3 pi)) * ((int[r: 0.0..Xs] (r^2 dF(r)^2 + 2 sin(F(
         dF(r) = ('[r] F(r))
 skyrmion via lbfgs(400) >> newton disc q: cheb(60) quad 200
 
--- the picture
+-- plotting code follows
 :panel kink ; x ; field
 kink
 :add curve select(x < 0, 0 - 1, 1) * phi(abs(x)) ; x=-6..6

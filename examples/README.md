@@ -42,7 +42,7 @@ K[i, j] = (2.0 + 0.6 * cos(2 * pi * idx[i] / n)) * (idx[i] = idx[j])
 ground = @[v: [n]] v . (K v) st v . v = 1
 ground via eigen
 
--- the picture
+-- plotting code follows
 :dark
 ground
 pos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))
@@ -110,7 +110,7 @@ picture[i: 0..200] = ri + (1 - ri) v(ri)
   where ri = 0.02 + 0.98 i / 200
 picture_x[i: 0..200] = 0.02 + 0.98 i / 200
 
--- the picture
+-- plotting code follows
 :dark
 swirl(v, r) = r + (1 - r) v(r)
 :panel speed of the swirl ; r ; u_theta
@@ -186,7 +186,7 @@ fit via lbfgs start th: th0
 -- the picture: the pattern the scan ends on
 picture = V[T]
 
--- the picture
+-- plotting code follows
 :dark
 :panel after 500 steps ; ; ; bare
 :add image V[500]
@@ -252,7 +252,7 @@ eq = @[n: [5]] +[i] n[i] (mu[i] + log(P n[i] / (+[j] n[j])))
   st A n = b, n >= 1e-12
 eq via lbfgs start [0.5, 2.3, 0.3, 0.2, 1.5]
 
--- the picture
+-- plotting code follows
 :panel 1 atm ; temperature (K) ; moles at equilibrium
 :add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
 P = 20.0
@@ -331,7 +331,7 @@ d3 = @[ud: (R, R, R) -> R]
      int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) y up(x, y, z) = 0
 d3 via eigen disc ud: cheb(16, 16, 16) quad 20
 
--- the picture
+-- plotting code follows
 :dark
 :cloud s1, p2, d3
 ```
@@ -420,7 +420,7 @@ em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12,
 -- the picture: the magnetic field B = -F_12 at the final time
 picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 
--- the picture
+-- plotting code follows
 :panel the light cone, found and not imposed ; y ; t
 em
 :add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto
@@ -500,7 +500,7 @@ picture[m: 0..M-1, c: 0..1] =
   select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M),
             +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))
 
--- the picture
+-- plotting code follows
 orbit
 :panel three bodies, one curve ; x ; y ; equal
 :add path picture
@@ -623,7 +623,7 @@ w1 = @[v1: R -> R]
      int[x: -6..6] v1(x) v0(x) = 0
 w1 via newton disc v1: cheb(48) start v1: sw1
 
--- the picture
+-- plotting code follows
 h2
 w1
 :panel harmonic well ; x ; energy ; ylim=0..4
@@ -685,7 +685,7 @@ split = v0(0.0) * dpsi(v1)(0.0) / (2 * int[x: 0.0..6.0] v0(x) v1(x))
 parity0 = int[x: -6..6] v0(x) v0(0 - x)
 parity1 = int[x: -6..6] v1(x) v1(0 - x)
 
--- the picture
+-- plotting code follows
 :panel the splitting, read off the two states ; well half-separation a ; E1 - E0 ; logy
 :add follow w1 a=1..4 (9) plot abs(split)
 :figure
@@ -755,7 +755,7 @@ picture[i: 0..240] = rad(w1)(ri)^2
   where ri = Rm * i / 240
 picture_x[i: 0..240] = Rm * i / 240
 
--- the picture
+-- plotting code follows
 h2s
 stark
 :panel radial density ; r (Bohr radii) ; probability ; xlim=0..16
@@ -931,7 +931,7 @@ picture[i: 0..240] = (e0(ri) * u1(ri))^2
   where ri = Rm * i / 240
 picture_x[i: 0..240] = Rm * i / 240
 
--- the picture
+-- plotting code follows
 :dark
 c3s
 c3d
@@ -1055,7 +1055,7 @@ picture[i: 0..240] = psi(v, al)(0.0, 2.0 * ri, 0.0)^2
   where ri = 5.0 * i / 240
 picture_x[i: 0..240] = 5.0 * i / 240
 
--- the picture
+-- plotting code follows
 atom
 noee
 anion
@@ -1138,7 +1138,7 @@ picture[i: 0..240] = (exp(-(0.9 + 0.26 * Rb) * (xo - 1.0)) * v(xo, eo))^2
         eo = select(az > Rb / 2.0, select(zi >= 0.0, 1.0, 0.0 - 1.0), 2.0 * zi / Rb)
 picture_x[i: 0..240] = 0.0 - 4.0 + 8.0 * i / 240
 
--- the picture
+-- plotting code follows
 R0 = 1.0
 :panel the molecular bond ; proton separation R (Bohr radii) ; total energy (Hartree)
 :add follow clamp R0=[1, 1.25, 1.5, 1.75, 2, 2.3, 3, 4, 5, 6]
@@ -1204,7 +1204,7 @@ picture[i: 0..240] = bz(a1)(zi)^2
   where zi = Zm * i / 240
 picture_x[i: 0..240] = Zm * i / 240
 
--- the picture
+-- plotting code follows
 n3
 au = 5.87
 :panel a neutron bouncing on a mirror ; energy, as a height (um) ; height above the mirror (um)
@@ -1280,7 +1280,7 @@ skyrmion = @[q: R -> R] (1 / (3 pi)) * ((int[r: 0.0..Xs] (r^2 dF(r)^2 + 2 sin(F(
         dF(r) = ('[r] F(r))
 skyrmion via lbfgs(400) >> newton disc q: cheb(60) quad 200
 
--- the picture
+-- plotting code follows
 :panel kink ; x ; field
 kink
 :add curve select(x < 0, 0 - 1, 1) * phi(abs(x)) ; x=-6..6
@@ -1360,7 +1360,7 @@ m3 = @[v3: R -> R] int[x: 0..1] 0.5 * du(bubble(v3))(x)^2
      int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v2)(x) = 0
 m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 
--- the picture
+-- plotting code follows
 :dark
 m3
 :panel where the mass is ; x ; density
@@ -1448,7 +1448,7 @@ picture[i: 0..240] = (1.0 - (yi / L)^2) * (A + yi^2 * v(yi))
   where yi = L * i / 240
 picture_x[i: 0..240] = L * i / 240
 
--- the picture
+-- plotting code follows
 Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))
 :panel self-similar profiles ; y ; F(y)
 mode0
@@ -1534,7 +1534,7 @@ nls3d via newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: 
 nls3d_far = @[f: R -> R, g: R -> R, A: R, b: R] obj(f, g, A, b)
 nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: b0
 
--- the picture
+-- plotting code follows
 nls3d
 Qr(r) = A / (1 + d * r^2 / 4) + (r / L)^2 * f(r)
 Qi(r) = (r / L)^2 * g(r)
@@ -1600,7 +1600,7 @@ stokes = @[v: (R, R) -> R[2]]
     u(x, y) = [u1(x, y), u2(x, y)]
 stokes via newton disc v: cheb(14, 12)
 
--- the picture
+-- plotting code follows
 stokes
 :panel two counter-rotating vortices, coloured by speed ; x ; y
 :add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6
@@ -1656,7 +1656,7 @@ field = @[w: (R, R, R) -> R]
   where u(x, y, z) = x (1 - x) y (1 - y) z (1 - z) w(x, y, z)
 field via newton disc w: cheb(12, 12, 12) quad 32
 
--- the picture
+-- plotting code follows
 field
 :panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
 :add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma
@@ -1702,7 +1702,7 @@ swing = @[th: R -> R] int[t: 0..20] (th''(t) + c th'(t) + sin(th(t)))^2
           st  th(0) = th0,  th'(0) = 0
 swing via lsq disc th: cheb(48)
 
--- the picture
+-- plotting code follows
 :panel every swing spirals into rest ; angle ; angular velocity ; xlim=-3.5..3.5, ylim=-2.9..2.9
 :add stream [a, 0 - c a - sin(h)] ; h=-3.5..3.5, a=-2.9..2.9 ; plain, color=lightgray
 th0 = 0.8
@@ -1831,7 +1831,7 @@ tvct    = @[x: [m, m] >= 0] fid(x) + ltv tv(x)
 ridge via newton
 tvct  via lbfgs
 
--- the picture
+-- plotting code follows
 tvct
 :panel backprojection, no ramp ; ; ; bare
 :add image blur ; cmap=gray, origin=upper
@@ -1926,7 +1926,7 @@ fit via lbfgs >> lbfgs >> newton >> newton start p: p0, b: 0.1
 picture[k: 0..K-1] = kram[k] * p[k]^2 + b^2 * lines[k]
 picture_x[k: 0..K-1] = Ev[k]
 
--- the picture
+-- plotting code follows
 fit
 :panel both spectra fit the readings ; energy (keV) ; spectrum, for equal energy
 :add curve picture / 2000 vs Ev ; color=#c1121f, as smoothing 30
@@ -2035,7 +2035,7 @@ tv        via lbfgs start u: y
 huber_tv  via lbfgs start u: y
 l1_tv     via lbfgs start u: y
 
--- the picture
+-- plotting code follows
 :panel clean ; ; ; bare
 :add image clean ; origin=upper, cmap=viridis, range=0..1
 :panel noisy ; ; ; bare
@@ -2107,7 +2107,7 @@ upsample = @[R: R -> R]
 
 upsample via newton disc R: cheb(24) quad 40
 
--- the picture
+-- plotting code follows
 :panel the three colour-matching lobes ; t (400 to 700 nm)
 :add curve cmf_x(t) ; t=0..1 ; color=#c1121f, as x
 :add curve cmf_y(t) ; t=0..1 ; color=#4b8b5a, as y
@@ -2354,7 +2354,7 @@ FP(a) = sym(1,0,0) + a[0] * sym(1,1,1) + a[1] * sym(2,1,0) + a[2] * sym(3,0,0) +
 schwarz = @[a: [5]] area(FP(a))
 schwarz via lbfgs(200) start a: a0
 
--- the picture
+-- plotting code follows
 lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2
 a0 = [0.0, 0.0, 0.0, 0.0, 0.0]
 schwarz
@@ -2420,7 +2420,7 @@ surface = @[v: [n, n, n, 3]] sum(hit * (r - q)^2) + 0.001 * sum(v^2)
   where r[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = +[d: 0..2] W[i,j,k,e,d] * v[i,j,k,d]
 surface via lbfgs(300)
 
--- the picture
+-- plotting code follows
 surface
 at[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)
 used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
@@ -2474,7 +2474,7 @@ plan via lbfgs
 P[i, j] = a[i] b[j] exp((f[i] + g[j] - cost[i, j]) / eps)
 ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
 
--- the picture
+-- plotting code follows
 plan
 to[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])
 :panel t = 0 ; ; ; bare, equal
@@ -2530,7 +2530,7 @@ elastica = @[th: R -> R]
 
 elastica via newton disc th: cheb(20) quad 48
 
--- the picture
+-- plotting code follows
 elastica
 rod(s) = [int[q: 0..1] s cos(th(s q)), int[q: 0..1] s sin(th(s q)) * sign(th(0.0))]
 :panel the rod, bending as the load grows ; x ; y ; equal
@@ -2596,7 +2596,7 @@ catenoid = @[v: R -> R]
 
 catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
 
--- the picture
+-- plotting code follows
 :panel the film necks as the rings part ; r ; z ; equal
 H = 0.6
 catenoid
@@ -2654,7 +2654,7 @@ film = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] (1 + k u(x, y)) sqrt(1 + dx(u)(x,
   where u(x, y) = g(x, y) + x (1 - x) y (1 - y) v(x, y)
 film via newton disc v: cheb(12, 12)
 
--- the picture
+-- plotting code follows
 :panel k = 1.9, near the heaviest film ; ; ; view=22/-60
 k = 1.9
 film
@@ -2714,7 +2714,7 @@ fair = @[p: [4], s: [4, 4]] +[i, j] s[i, j]
   where gap[i, j] = G[i, j] p[j] - p[i]
 fair via lbfgs
 
--- the picture
+-- plotting code follows
 trade
 at[i: 0..3, d: 0..1] = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]][i, d]
 leg[e: 0..15, s: 0..1, d: 0..1] = at[floor(e / 4), d] + s * x[floor(e / 4), mod(e, 4)] * (at[mod(e, 4), d] - at[floor(e / 4), d])
@@ -2779,7 +2779,7 @@ well = @[u: (R, R) -> R]
 
 well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
 
--- the picture
+-- plotting code follows
 ac
 :panel the bridge between two walls ; x ; y
 :add image u(x, y) ; x=-1..1, y=-1..1 ; bar
@@ -2850,7 +2850,7 @@ weave_sns = @[h: R -> R]
         yp(x) = '[x] y(x)
 weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 
--- the picture
+-- plotting code follows
 :dark
 :panel four starts, three stable routes ; x ; y ; xlim=0..1, ylim=-0.6..0.6
 :add image V(x, q) ; x=0..1, q=-0.6..0.6 ; cmap=inferno, aspect=auto
@@ -2922,7 +2922,7 @@ geo = @[p: [K, T1, 2]] +[k] +[t] +[a] +[b] g(mid[k, t])[a, b] v[k, t, a] v[k, t,
                 [hx(u[0], u[1]) hy(u[0], u[1]), 1 + hy(u[0], u[1])^2]]
 geo via lbfgs start p: p0
 
--- the picture
+-- plotting code follows
 :dark
 geo
 over[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,1], 0.02 + h(p[k,t,0], p[k,t,1])))
@@ -3005,7 +3005,7 @@ field = @+[u: [n, n]] mean(v)
 -- geometry.
 field via lbfgs
 
--- the picture
+-- plotting code follows
 field
 :panel the cost of each cell ; ; ; bare
 :add image c ; origin=upper, cmap=magma_r, range=0..6
@@ -3072,7 +3072,7 @@ net = @[y: [M, 2]] b * mean(seg) - a * mean(att)
         seg[j: 0..M-1] = (y[mod(j + 1, M), 0] - y[j, 0])^2 + (y[mod(j + 1, M), 1] - y[j, 1])^2
 net via lbfgs start y: y0
 
--- the picture
+-- plotting code follows
 k = 0.2
 net
 :follow net k = 0.2 .. 0.004 (14 log)
@@ -3118,7 +3118,7 @@ time = @[v: R -> R] int[x: 0..1] sqrt((1 + yp(x)^2) / (2 * g * y(x)))
         yp(x) = (depth - y0) + (1 - 2 * x) * v(x) + x * (1 - x) * v'(x)
 time via newton disc v: cheb(12) quad 64
 
--- the picture
+-- plotting code follows
 time
 :panel the fastest slide, below its destination and back up ; x ; depth ; down, equal
 :add path [x, y(x)] ; x=0..1 ; as solved
@@ -3173,7 +3173,7 @@ cone = @[q: R -> R, c: R]
 
 cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 
--- the picture
+-- plotting code follows
 :dark
 cone
 :panel the body of least drag ; ; ; bare, equal, view=14/-60, zoom=1.2
@@ -3228,7 +3228,7 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
      p[T, i, d] = P1[i, d],
      +[d] (p[t, i, d] - p[t, j, d])^2 >= dmin2[i, j]
 
--- the picture
+-- plotting code follows
 traj
 :panel 24 agents cross without touching ; ; ; equal
 trail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]
@@ -3293,7 +3293,7 @@ hjb = @[h: (R, R) -> R, pc: (R, R) -> R, qc: (R, R) -> R]
         d2(t, x)  = -2 h(t, x) + 3 hx(t, x) - hxx(t, x)
 hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(6, 6) quad 20
 
--- the picture
+-- plotting code follows
 hjb
 :panel fraction in the risky asset ; t ; ; ylim=0..0.7
 :add curve pc(t, 0.0) ; t=0..1 ; color=#c1121f, as HJB
@@ -3352,7 +3352,7 @@ hedge = @[h: (R, R) -> R, c: R] E[z ~ N(zs, 1)]
 -- run.py pins the VALUES (premium, delta) against the formula
 hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) samples 2048
 
--- the picture
+-- plotting code follows
 hedge
 bs(t, s) = (1 + erf((log(s) + 0.5 sig^2 (1 - t)) / (sig sqrt(1 - t)) / sqrt(2))) / 2
 hg(t, s) = h(t, (log(s) + 1) / 2)
@@ -3412,7 +3412,7 @@ sharpe = @+[w: [N]] (w . mu - rf) / sqrt(w . (S w))
   st +[i] w[i] = 1
 sharpe via lbfgs
 
--- the picture
+-- plotting code follows
 :panel every point is its own argmin ; volatility (% a year) ; expected return (% a year)
 :add follow port rt=0..0.36 (19) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as efficient frontier
 :add follow long rt=0..0.11 (12) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as long-only
@@ -3471,7 +3471,7 @@ B0[o: 0..0, i: 0..0, m: 0..K-1] = 0.3 * cos(3 * m + 1) / (1 + m)
 kan = @[A: [1, 2, K], B: [1, 1, K]] mean((net(A, B, X) - y)^2) + 1e-9 * (sum(A^2) + sum(B^2))
 kan via lbfgs(8000) start A: A0, B: B0
 
--- the picture
+-- plotting code follows
 kan
 edge(D, s) = +[m: 0..K-1] D[m] cheb(m, tanh(s))
 gs[q: 0..100] = 2 * q / 100 - 1
@@ -3533,7 +3533,7 @@ net = lin(Din, 128) >> res(128) >> res(128) >> lin(128, Dout)
 fit = @ E[(x, y) ~ Dtr] sum((net(x) - y)^2) / Dout
 fit via adam(0.003, 2000) batch 128
 
--- the picture
+-- plotting code follows
 :dark
 fit
 bt[t: 0..39] = 0.0001 + 0.2499 * t / 39
@@ -3671,7 +3671,7 @@ fit via adam(0.01, 500) batch 32
 
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
--- the picture
+-- plotting code follows
 fit
 :data tE=fit.modern0.Em
 :data qA=fit.modern0.Wqa
@@ -3733,7 +3733,7 @@ flow = @[u: [n, n], v: [n, n]]
 
 flow via lbfgs
 
--- the picture
+-- plotting code follows
 flow
 :panel the change from frame to frame ; ; ; bare
 :add image abs(It) ; origin=upper, cmap=magma
@@ -3788,7 +3788,7 @@ bridge = @[v: [nf]] 0.5 * sum(gr * (Br v + sr)^2)
 
 bridge via lbfgs >> newton
 
--- the picture
+-- plotting code follows
 bridge
 :panel the bridge's node voltages ; ; volts
 :add bars v ; each, as n1, n2, n3
@@ -3842,7 +3842,7 @@ lw = @[f: R -> R] int[r: a..b] pi * r * (('[r] f(r))^2)
   st f(a) = 1, f(b) = 0
 lw via lbfgs >> newton disc f: cheb(16) quad 48
 
--- the picture
+-- plotting code follows
 :panel potential inside the coax ; ; ; bare
 cw
 coaxial(x, y) = select(q > b, 0, select(q < a, 1, f(min(max(q, a), b)))) where q = sqrt(x^2 + y^2)
@@ -3925,7 +3925,7 @@ overdrive = @[u: R -> R]
 -- resolution to match the ODE steady state to ~2e-5 (same cost)
 overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 
--- the picture
+-- plotting code follows
 :dark
 :panel the clipped output ; cycle ; volts
 :add curve vin(t) ; t=0..1 ; dashed, color=gray, as input
@@ -4004,7 +4004,7 @@ schmitt = @[h: R -> R] gate_res(h, beta_s)
 plain   via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 
--- the picture
+-- plotting code follows
 :dark
 vg(h, t) = Vdd + t h(t)
 plain
@@ -4121,7 +4121,7 @@ lqr via newton
 picture[t: 0..H] = A picture[t-1] + B u[t-1]
 picture[0] = x0
 
--- the picture
+-- plotting code follows
 lqr
 :panel the trajectory ; step ; state
 :add curve picture ; as position, velocity
@@ -4199,7 +4199,7 @@ bec via lbfgs >> lbfgs >> lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 50
 picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
   where xi = -6 + 12 i / 120, yj = -6 + 12 j / 120
 
--- the picture
+-- plotting code follows
 :dark
 bec
 dens(x, y) = u(x, y)^2 + v(x, y)^2
@@ -4263,7 +4263,7 @@ elbo = @ E[(x, e) ~ Dtr] (sum((g(z) - x)^2) / (2 s2)
         z = mu + sd * e
 elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
 
--- the picture
+-- plotting code follows
 elbo
 :data e1=elbo.enc0.W1
 :data e2=elbo.enc0.b1
@@ -4347,7 +4347,7 @@ fit via adam(0.01, 500) batch 32
 
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
--- the picture
+-- plotting code follows
 fit
 :data tE=fit.embed0.Em
 :data tP=fit.posenc0.P
@@ -4482,7 +4482,7 @@ lossd = E[(x, y) ~ Dte] +[i] xent(netd(x)[i], y[i]) / L
 -- routed branch can first reach the t-10 lag
 picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 
--- the picture
+-- plotting code follows
 fit
 :data tE=fit.embed0.Em
 :data tP=fit.posenc0.P
@@ -4627,7 +4627,7 @@ curve[k]  = score(th[k])
 -- the picture: expected reward along the ladder (0..iterations)
 picture[k: 0..40] = curve[k]
 
--- the picture
+-- plotting code follows
 :panel expected reward, from the exact score ; policy iteration k ; expected reward ; ylim=0..1
 :add curve curve
 :panel the final policy ; answer a ; prompt c
@@ -4761,7 +4761,7 @@ fit   via adam(0.05, 3000) batch 1024
 
 loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per character
 
--- the picture
+-- plotting code follows
 fit
 :data tW=fit.bigram0.Wt
 lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
@@ -4799,7 +4799,7 @@ V(x, y) = 0.08 * (x^2 + y^2)
 well = @[x: R, y: R] V(x, y)
 well via lbfgs >> newton start x: 1.0, y: 0.8
 
--- the picture
+-- plotting code follows
 :dark
 :panel the deepest of three valleys ; x ; y
 :add image V(x, y) ; x=-3..3, y=-3..3 ; cmap=magma, bar
@@ -4841,7 +4841,7 @@ two = @[a: R, b: R, d: R, w: R, p: R, q: R, e: R, z: R]
         +[i] (y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i])^2
 two via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5, p: 0.0, q: 0.3, e: 0.15, z: 5.0
 
--- the picture
+-- plotting code follows
 :dark
 one
 :panel one mode: the fit ; t ; y
@@ -4913,7 +4913,7 @@ ms[k: 0..500] = 0.9 ms[k-1] + g(xs[k-1])
 xs[0] = p0
 ms[0] = [0.0, 0.0]
 
--- the picture
+-- plotting code follows
 fit
 :panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3
 :add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray
@@ -4961,7 +4961,7 @@ R via newton
 tune = @[l >= 0] ||yva - Xva R(l)||^2
 tune via lbfgs
 
--- the picture
+-- plotting code follows
 tune
 :panel the outer loss, through the inner solve ; ridge penalty ; validation loss ; logx
 :add curve ||yva - Xva R(q)||^2 ; q=0.001..3000, log, n=61

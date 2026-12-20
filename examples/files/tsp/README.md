@@ -65,7 +65,7 @@ net = @[y: [M, 2]] b * mean(seg) - a * mean(att)
         seg[j: 0..M-1] = (y[mod(j + 1, M), 0] - y[j, 0])^2 + (y[mod(j + 1, M), 1] - y[j, 1])^2
 net via lbfgs start y: y0
 
--- the picture
+-- plotting code follows
 k = 0.2
 net
 :follow net k = 0.2 .. 0.004 (14 log)

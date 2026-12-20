@@ -53,7 +53,7 @@ R via newton
 tune = @[l >= 0] ||yva - Xva R(l)||^2
 tune via lbfgs
 
--- the picture
+-- plotting code follows
 tune
 :panel the outer loss, through the inner solve ; ridge penalty ; validation loss ; logx
 :add curve ||yva - Xva R(q)||^2 ; q=0.001..3000, log, n=61

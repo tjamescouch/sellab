@@ -43,7 +43,7 @@ time = @[v: R -> R] int[x: 0..1] sqrt((1 + yp(x)^2) / (2 * g * y(x)))
         yp(x) = (depth - y0) + (1 - 2 * x) * v(x) + x * (1 - x) * v'(x)
 time via newton disc v: cheb(12) quad 64
 
--- the picture
+-- plotting code follows
 time
 :panel the fastest slide, below its destination and back up ; x ; depth ; down, equal
 :add path [x, y(x)] ; x=0..1 ; as solved

@@ -55,7 +55,7 @@ split = v0(0.0) * dpsi(v1)(0.0) / (2 * int[x: 0.0..6.0] v0(x) v1(x))
 parity0 = int[x: -6..6] v0(x) v0(0 - x)
 parity1 = int[x: -6..6] v1(x) v1(0 - x)
 
--- the picture
+-- plotting code follows
 :panel the splitting, read off the two states ; well half-separation a ; E1 - E0 ; logy
 :add follow w1 a=1..4 (9) plot abs(split)
 :figure

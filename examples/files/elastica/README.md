@@ -64,7 +64,7 @@ elastica = @[th: R -> R]
 
 elastica via newton disc th: cheb(20) quad 48
 
--- the picture
+-- plotting code follows
 elastica
 rod(s) = [int[q: 0..1] s cos(th(s q)), int[q: 0..1] s sin(th(s q)) * sign(th(0.0))]
 :panel the rod, bending as the load grows ; x ; y ; equal

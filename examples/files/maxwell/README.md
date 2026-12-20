@@ -92,7 +92,7 @@ em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12,
 -- the picture: the magnetic field B = -F_12 at the final time
 picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 
--- the picture
+-- plotting code follows
 :panel the light cone, found and not imposed ; y ; t
 em
 :add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto

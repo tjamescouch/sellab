@@ -58,7 +58,7 @@ B0[o: 0..0, i: 0..0, m: 0..K-1] = 0.3 * cos(3 * m + 1) / (1 + m)
 kan = @[A: [1, 2, K], B: [1, 1, K]] mean((net(A, B, X) - y)^2) + 1e-9 * (sum(A^2) + sum(B^2))
 kan via lbfgs(8000) start A: A0, B: B0
 
--- the picture
+-- plotting code follows
 kan
 edge(D, s) = +[m: 0..K-1] D[m] cheb(m, tanh(s))
 gs[q: 0..100] = 2 * q / 100 - 1
