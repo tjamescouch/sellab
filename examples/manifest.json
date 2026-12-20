@@ -1,5 +1,5 @@
 {
- "sel_commit": "79d5ec1",
+ "sel_commit": "4a490b6",
  "rows": [
   {
    "name": "ring",
@@ -526,7 +526,7 @@
    "file": "helium.sel",
    "views": [
     {
-     "cmd": "atom\nnoee\nanion\npair(v, alq, a, b) = int[s: -1.0..1.0] 4.0 * a b u m psi(v, alq)(b - a + u, a - b + u, a + b - u)^2 where m = min(a, b), u = abs(a - b) + m (s + 1)\n:panel both electrons at once ; r1 (Bohr radii) ; r2\n:add image pair(v, al, a, b) ; a=0.01..4, b=0.01..4, n=41 ; cmap=magma\n:panel one electron's density ; r (Bohr radii) ; probability\none1(v, alq, a, R) = (int[s: 0.0..1.0] a * pair(v, alq, a, a * s)) + (int[s: 0.0..1.0] (R - a) * pair(v, alq, a, a + (R - a) * s))\n:add curve one1(v, al, a, 6.0) ; a=0.01..4, n=41 ; as helium\n:add curve one1(w, al, a, 6.0) ; a=0.01..4, n=41 ; as no repulsion\n:panel the anion's halo ; r (Bohr radii) ; probability\n:add curve one1(va, alb, a, 14.0) ; a=0.01..11, n=41 ; as H-\n:add curve one1(v, al, a, 6.0) ; a=0.01..11, n=41 ; as helium\n:figure",
+     "cmd": ":dark\natom\nnoee\nanion\npair(v, alq, a, b) = int[s: -1.0..1.0] 4.0 * a b u m psi(v, alq)(b - a + u, a - b + u, a + b - u)^2 where m = min(a, b), u = abs(a - b) + m (s + 1)\n:panel both electrons at once ; r1 (Bohr radii) ; r2\n:add image pair(v, al, a, b) ; a=0.01..4, b=0.01..4, n=41 ; cmap=magma\n:panel one electron's density ; r (Bohr radii) ; probability\none1(v, alq, a, R) = (int[s: 0.0..1.0] a * pair(v, alq, a, a * s)) + (int[s: 0.0..1.0] (R - a) * pair(v, alq, a, a + (R - a) * s))\n:add curve one1(v, al, a, 6.0) ; a=0.01..4, n=41 ; as helium\n:add curve one1(w, al, a, 6.0) ; a=0.01..4, n=41 ; as no repulsion\n:panel the anion's halo ; r (Bohr radii) ; probability\n:add curve one1(va, alb, a, 14.0) ; a=0.01..11, n=41 ; as H-\n:add curve one1(v, al, a, 6.0) ; a=0.01..11, n=41 ; as helium\n:figure",
      "png": "view-0.png",
      "text": "argmin anion: objective -0.527644 via lbfgs >> newton, converged, violation 4.4e-16",
      "figure": true

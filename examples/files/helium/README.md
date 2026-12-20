@@ -78,6 +78,7 @@ picture[i: 0..240] = psi(v, al)(0.0, 2.0 * ri, 0.0)^2
 picture_x[i: 0..240] = 5.0 * i / 240
 
 -- plotting code follows
+:dark
 atom
 noee
 anion

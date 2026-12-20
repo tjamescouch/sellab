@@ -129,6 +129,7 @@ fz(x, z) = (r3(f4)(q) / q * (5 (z / q)^3 - 3 z / q))^2 where q = sqrt(x^2 + z^2)
 :figure
 
 ## helium
+:dark
 atom
 noee
 anion
