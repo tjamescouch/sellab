@@ -256,3 +256,61 @@ def _slowrl():
         for b in adm:
             pi[i, b] = 1.0 / len(adm)
     return {"PI": pi}
+
+
+@register("raytrace")
+def _raytrace():
+    r = _mod("raytrace")
+    d = r.rays(32)
+    out = dict(zip(("dx", "dy", "dz"), d.T))
+    out |= dict(zip(("red", "green", "blue"), r.picture(r.TRUE, d).T))
+    out |= dict(zip(("lx", "ly", "lz"), map(float, r.LIGHT)))
+    return out
+
+
+@register("teapot", display={"cmap": "gray"})
+def _teapot():
+    cols, rows = 320, 240
+    dx, dy, dz = _mod("teapot").rays(cols, rows).T
+    return {"dx": dx, "dy": dy, "dz": dz, "rows": rows, "cols": cols}
+
+
+@register("stories")
+def _stories():
+    """TinyStories, split and held out as run.py does; sel downloads the
+    text the first time."""
+    import numpy as np
+    from sel import data as seldata
+    text = _mod("stories").normalize(
+        open(seldata.fetch("tinystories"), encoding="utf-8").read())
+    vocab = sorted(set(text))
+    index = {c: i for i, c in enumerate(vocab)}
+    ids = np.array([index[c] for c in text], dtype=np.int32)
+    L, hold = 128, 262144
+    te = ids[-hold:]
+    ks = np.arange(256) * ((hold - L - 1) // 256)
+    return {"Str": ids[:-hold], "V": len(vocab),
+            "Xte": np.stack([te[k:k + L] for k in ks]),
+            "Yte": np.stack([te[k + 1:k + L + 1] for k in ks])}
+
+
+@register("dicom", display={"cmap": "gray"})
+def _dicom():
+    """A real CT slice, scanned again as the example's run.py does it; the
+    program to paste is ct.sel. Reads pydicom's bundled CT_small.dcm."""
+    try:
+        from pydicom.data import get_testdata_file
+    except ImportError:
+        raise LookupError("this loader reads a DICOM file; "
+                          "pip install pydicom") from None
+    here = str(example_dir("dicom"))
+    before = sys.modules.pop("reference", None)
+    sys.path.insert(0, here)             # run.py says `import reference`
+    try:
+        run = _mod("dicom", "run.py")
+    finally:
+        sys.path.remove(here)
+        sys.modules.pop("reference", None)
+        if before is not None:
+            sys.modules["reference"] = before
+    return run.setup(get_testdata_file("CT_small.dcm"), 64, 90, 2e4)[0]

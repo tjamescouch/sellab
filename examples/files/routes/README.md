@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/routes/routes.png" width="440"> |
 
-*default chose `north` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `north`: y is the route over the first side of the hills.*  
 *argmin north: objective 0.572109 via lbfgs(400) >> newton, converged*
 
 ## a closer look

@@ -67,5 +67,6 @@
  "wells": "\\min_{x,y}\\ V(x,y),\\qquad V = 0.08\\,(x^2+y^2) + 0.45 \\sin 2.1x\\,\\cos 2.1y - \\sum_k a_k\\,e^{-\\lVert (x,y)-c_k\\rVert^2} + 0.55\\cos\\!\\big(1.7\\sqrt{x^2+y^2+0.2}\\big)",
  "chirp": "\\min_{a,b,d,\\omega}\\ \\sum_i \\Big(y_i - e^{-d\\,t_i}\\big(a\\cos\\omega t_i + b\\sin\\omega t_i\\big)\\Big)^2",
  "pll": "\\min_{k\\ge0}\\ \\frac1T\\sum_t(\\theta_t-\\phi_t)^2,\\qquad \\phi_{t+1}=\\phi_t+\\omega_t+k_0\\sin(\\theta_t+n_t-\\phi_t),\\quad \\omega_{t+1}=\\omega_t+k_1\\sin(\\theta_t+n_t-\\phi_t)",
- "tunneling": "E_j=\\min_{\\psi_j}\\int\\tfrac12\\psi_j'^2+\\tfrac18(x^2-a^2)^2\\psi_j^2\\ \\ \\text{st}\\ \\int\\psi_j^2=1,\\ \\int\\psi_1\\psi_0=0,\\qquad E_1-E_0=\\frac{\\psi_0(0)\\,\\psi_1'(0)}{2\\int_0^\\infty\\psi_0\\psi_1}"
+ "tunneling": "E_j=\\min_{\\psi_j}\\int\\tfrac12\\psi_j'^2+\\tfrac18(x^2-a^2)^2\\psi_j^2\\ \\ \\text{st}\\ \\int\\psi_j^2=1,\\ \\int\\psi_1\\psi_0=0,\\qquad E_1-E_0=\\frac{\\psi_0(0)\\,\\psi_1'(0)}{2\\int_0^\\infty\\psi_0\\psi_1}",
+ "dicom": "\\min_{x}\\ \\tfrac12\\sum_{\\text{rays}}w\\,(Ax-p)^2+\\tfrac{\\lambda_2}{2}\\|x\\|^2\\qquad\\min_{x\\ge 0}\\ \\tfrac12\\sum_{\\text{rays}}w\\,(Ax-p)^2+\\lambda_{\\mathrm{TV}}\\mathrm{TV}_\\epsilon(x),\\qquad p=-\\log(I/I_0),\\ \\ w=I/I_0"
 }

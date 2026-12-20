@@ -1,9 +1,22 @@
 {
- "default": "oracle.W",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    16,
+    16
+   ],
+   "dtype": "float32",
+   "lo": 0.00012587975652422756,
+   "hi": 0.9958571195602417,
+   "file": "picture.bin"
+  },
   {
    "key": "oracle.W",
    "origin": "solve oracle, NOT converged",

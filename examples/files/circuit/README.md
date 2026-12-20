@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/circuit/circuit.png" width="440"> |
 
-*default chose `bridge` -- 'v' is the only drawable value in the witness*  
+*default chose `bridge`: v is the voltage at every node.*  
 *argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
 
 ## a closer look

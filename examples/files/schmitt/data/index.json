@@ -1,9 +1,22 @@
 {
- "default": "plain.h",
+ "default": "picture",
  "cmap": null,
  "wl": null,
- "xlabel": null,
+ "xlabel": "cycle t",
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    601
+   ],
+   "dtype": "float32",
+   "lo": -0.0007813184638507664,
+   "hi": 3.3003792762756348,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
   {
    "key": "plain.h",
    "origin": "solve plain",

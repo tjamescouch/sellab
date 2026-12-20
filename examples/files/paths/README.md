@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/paths/paths.png" width="440"> |
 
-*default chose `field` -- 'u' is the only drawable value in the witness*  
+*default chose `field`: u is the cost to the goal from every cell.*  
 *argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07*
 
 ## a closer look

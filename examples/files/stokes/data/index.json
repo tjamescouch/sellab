@@ -1,9 +1,22 @@
 {
- "default": "stokes.v",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    61,
+    61
+   ],
+   "dtype": "float32",
+   "lo": 0.0,
+   "hi": 0.02454368956387043,
+   "file": "picture.bin"
+  },
   {
    "key": "stokes.v",
    "origin": "solve stokes",

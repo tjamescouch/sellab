@@ -1,9 +1,21 @@
 {
- "default": "fit.modern0.Em",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    12
+   ],
+   "dtype": "float32",
+   "lo": 0.34614238142967224,
+   "hi": 1.4253329038619995,
+   "file": "picture.bin"
+  },
   {
    "key": "fit.modern0.Em",
    "origin": "solve fit, NOT converged",

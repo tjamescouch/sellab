@@ -1,0 +1,422 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    128
+   ],
+   "dtype": "float32",
+   "lo": 1.3751442432403564,
+   "hi": 2.6017189025878906,
+   "file": "picture.bin"
+  },
+  {
+   "key": "fit.embed0.Em",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    75,
+    192
+   ],
+   "lo": -0.3262259494421925,
+   "hi": 0.31615186620184615,
+   "dtype": "float32",
+   "file": "0-fit.embed0.Em.bin"
+  },
+  {
+   "key": "fit.posenc0.P",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    128,
+    192
+   ],
+   "lo": -0.2856013834881908,
+   "hi": 0.26337868498701905,
+   "dtype": "float32",
+   "file": "1-fit.posenc0.P.bin"
+  },
+  {
+   "key": "fit.attn0.Wo",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    64,
+    48
+   ],
+   "lo": -0.5877899338359991,
+   "hi": 0.5721028974337938,
+   "dtype": "uint8",
+   "file": "2-fit.attn0.Wo.bin"
+  },
+  {
+   "key": "fit.attn0.Wq",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    48,
+    64
+   ],
+   "lo": -0.30035926973472366,
+   "hi": 0.2656054199881312,
+   "dtype": "uint8",
+   "file": "3-fit.attn0.Wq.bin"
+  },
+  {
+   "key": "fit.attn0.Wk",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    48,
+    64
+   ],
+   "lo": -0.27348873990240263,
+   "hi": 0.26944565047806307,
+   "dtype": "uint8",
+   "file": "4-fit.attn0.Wk.bin"
+  },
+  {
+   "key": "fit.attn0.Wv",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    48,
+    64
+   ],
+   "lo": -0.31844852318574257,
+   "hi": 0.25439463348712027,
+   "dtype": "uint8",
+   "file": "5-fit.attn0.Wv.bin"
+  },
+  {
+   "key": "fit.ffn0.W2",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    192,
+    384
+   ],
+   "lo": -0.1771138263647323,
+   "hi": 0.1901698844449117,
+   "dtype": "float32",
+   "file": "6-fit.ffn0.W2.bin"
+  },
+  {
+   "key": "fit.ffn0.W1",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    384,
+    192
+   ],
+   "lo": -0.3344886214168482,
+   "hi": 0.3385847599946366,
+   "dtype": "float32",
+   "file": "7-fit.ffn0.W1.bin"
+  },
+  {
+   "key": "fit.ffn0.b1",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    768
+   ],
+   "lo": -0.038790694507925445,
+   "hi": 0.022860839531425623,
+   "dtype": "float32",
+   "file": "8-fit.ffn0.b1.bin"
+  },
+  {
+   "key": "fit.ffn0.b2",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    192
+   ],
+   "lo": -0.010530834885751135,
+   "hi": 0.009149432656470563,
+   "dtype": "float32",
+   "file": "9-fit.ffn0.b2.bin"
+  },
+  {
+   "key": "fit.attn1.Wo",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    64,
+    48
+   ],
+   "lo": -0.5803825250768879,
+   "hi": 0.5251204421686566,
+   "dtype": "uint8",
+   "file": "10-fit.attn1.Wo.bin"
+  },
+  {
+   "key": "fit.attn1.Wq",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    48,
+    64
+   ],
+   "lo": -0.3216826299636206,
+   "hi": 0.2810208127610648,
+   "dtype": "uint8",
+   "file": "11-fit.attn1.Wq.bin"
+  },
+  {
+   "key": "fit.attn1.Wk",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    48,
+    64
+   ],
+   "lo": -0.3352617601885523,
+   "hi": 0.27507248346926233,
+   "dtype": "uint8",
+   "file": "12-fit.attn1.Wk.bin"
+  },
+  {
+   "key": "fit.attn1.Wv",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    48,
+    64
+   ],
+   "lo": -0.258857987331437,
+   "hi": 0.27701337874629717,
+   "dtype": "uint8",
+   "file": "13-fit.attn1.Wv.bin"
+  },
+  {
+   "key": "fit.ffn1.W2",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    192,
+    384
+   ],
+   "lo": -0.2199498860382966,
+   "hi": 0.20177713012800874,
+   "dtype": "float32",
+   "file": "14-fit.ffn1.W2.bin"
+  },
+  {
+   "key": "fit.ffn1.W1",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    384,
+    192
+   ],
+   "lo": -0.32214803422293964,
+   "hi": 0.33059940313148345,
+   "dtype": "float32",
+   "file": "15-fit.ffn1.W1.bin"
+  },
+  {
+   "key": "fit.ffn1.b1",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    768
+   ],
+   "lo": -0.05427910674940516,
+   "hi": 0.020552819783313046,
+   "dtype": "float32",
+   "file": "16-fit.ffn1.b1.bin"
+  },
+  {
+   "key": "fit.ffn1.b2",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    192
+   ],
+   "lo": -0.008615156096104408,
+   "hi": 0.008874728023337901,
+   "dtype": "float32",
+   "file": "17-fit.ffn1.b2.bin"
+  },
+  {
+   "key": "fit.attn2.Wo",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    64,
+    48
+   ],
+   "lo": -0.5681083810634489,
+   "hi": 0.5916447162616205,
+   "dtype": "uint8",
+   "file": "18-fit.attn2.Wo.bin"
+  },
+  {
+   "key": "fit.attn2.Wq",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    48,
+    64
+   ],
+   "lo": -0.28004674871815594,
+   "hi": 0.27991021968126945,
+   "dtype": "uint8",
+   "file": "19-fit.attn2.Wq.bin"
+  },
+  {
+   "key": "fit.attn2.Wk",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    48,
+    64
+   ],
+   "lo": -0.3788007983392145,
+   "hi": 0.30387468082474445,
+   "dtype": "uint8",
+   "file": "20-fit.attn2.Wk.bin"
+  },
+  {
+   "key": "fit.attn2.Wv",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    4,
+    48,
+    64
+   ],
+   "lo": -0.2819595801717342,
+   "hi": 0.2666993636434451,
+   "dtype": "uint8",
+   "file": "21-fit.attn2.Wv.bin"
+  },
+  {
+   "key": "fit.ffn2.W2",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    192,
+    384
+   ],
+   "lo": -0.22466900163703893,
+   "hi": 0.23350791092668613,
+   "dtype": "float32",
+   "file": "22-fit.ffn2.W2.bin"
+  },
+  {
+   "key": "fit.ffn2.W1",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    384,
+    192
+   ],
+   "lo": -0.3989983085285659,
+   "hi": 0.3879776140437954,
+   "dtype": "float32",
+   "file": "23-fit.ffn2.W1.bin"
+  },
+  {
+   "key": "fit.ffn2.b1",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    768
+   ],
+   "lo": -0.060832164143887764,
+   "hi": 0.022812499004825456,
+   "dtype": "float32",
+   "file": "24-fit.ffn2.b1.bin"
+  },
+  {
+   "key": "fit.ffn2.b2",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    192
+   ],
+   "lo": -0.008548271757492079,
+   "hi": 0.008460246525802443,
+   "dtype": "float32",
+   "file": "25-fit.ffn2.b2.bin"
+  },
+  {
+   "key": "fit.out0.Wo",
+   "origin": "solve fit, NOT converged",
+   "role": "artifact",
+   "shape": [
+    75,
+    192
+   ],
+   "lo": -0.3057293164437387,
+   "hi": 0.31229787585646357,
+   "dtype": "float32",
+   "file": "26-fit.out0.Wo.bin"
+  },
+  {
+   "key": "data.Str",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    4096
+   ],
+   "lo": 0.0,
+   "hi": 73.0,
+   "dtype": "float32",
+   "file": "27-data.Str.bin"
+  },
+  {
+   "key": "data.V",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 75.0
+  },
+  {
+   "key": "data.Xte",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    256,
+    128
+   ],
+   "lo": 0.0,
+   "hi": 74.0,
+   "dtype": "float32",
+   "file": "29-data.Xte.bin"
+  },
+  {
+   "key": "data.Yte",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    256,
+    128
+   ],
+   "lo": 0.0,
+   "hi": 74.0,
+   "dtype": "float32",
+   "file": "30-data.Yte.bin"
+  }
+ ]
+}

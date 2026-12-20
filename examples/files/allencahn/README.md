@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/allencahn/allencahn.png" width="440"> |
 
-*default chose `ac` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `ac`: u is the phase field over space and time.*  
 *argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*
 
 ## a closer look

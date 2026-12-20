@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/zoo/zoo.png" width="440"> |
 
-*default chose `oracle` -- 'W' is the only drawable value in the witness*  
+*solved `oracle`; the program's own `picture` definition drew it*  
 *argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)*
 
 ```math
@@ -71,6 +71,8 @@ curveDR[k] = score(thDR[k])
 
 oracle = @+[W: [zoo_C, zoo_K]] E[c ~ prompts] (E[a ~ pi(W, c)] zoo_r[c, a]) - bkl kl(W, c)
 oracle via adam(0.1, 120)
+
+picture[c: 0..zoo_C-1] = softmax(oracle[c])
 ```
 
 </details>

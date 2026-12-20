@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/chirp/chirp.png" width="440"> |
 
-*default chose `one` -- 'a' is the selection's first unknown*  
+*solved `one`; the program's own `picture` definition drew it*  
 *argmin one: objective 4.46772 via lbfgs >> newton, converged*
 
 ## a closer look
@@ -55,6 +55,10 @@ one via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5
 two = @[a: R, b: R, d: R, w: R, p: R, q: R, e: R, z: R]
         +[i] (y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i])^2
 two via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5, p: 0.0, q: 0.3, e: 0.15, z: 5.0
+
+-- xaxis: t
+picture[i: 0..159] = mode(a, b, d, w)[i]
+picture_x[i: 0..159] = t[i]
 
 -- plotting code follows
 :dark

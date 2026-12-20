@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/optimizers/optimizers.png" width="440"> |
 
-*default chose `fit` -- 'p' is the only drawable value in the witness*  
+*solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
 
 ## a closer look
@@ -50,6 +50,8 @@ xs[k: 0..500] = xs[k-1] - 0.01 sign(0.9 ms[k-1] + g(xs[k-1]))
 ms[k: 0..500] = 0.9 ms[k-1] + g(xs[k-1])
 xs[0] = p0
 ms[0] = [0.0, 0.0]
+
+picture = xm
 
 -- plotting code follows
 fit

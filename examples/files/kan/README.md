@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/kan/kan.png" width="440"> |
 
-*default chose `kan` -- nothing drawable in the witness*  
+*solved `kan`; the program's own `picture` definition drew it*  
 *argmin kan: objective 1.71974e-06 via lbfgs(8000), converged*
 
 ## a closer look
@@ -48,6 +48,10 @@ A0[o: 0..0, i: 0..1, m: 0..K-1] = 0.3 * cos(2 * m + 3 * i + 1) / (1 + m)
 B0[o: 0..0, i: 0..0, m: 0..K-1] = 0.3 * cos(3 * m + 1) / (1 + m)
 kan = @[A: [1, 2, K], B: [1, 1, K]] mean((net(A, B, X) - y)^2) + 1e-9 * (sum(A^2) + sum(B^2))
 kan via lbfgs(8000) start A: A0, B: B0
+
+-- xaxis: x
+picture[i: 0..240] = +[m: 0..K-1] A[0, 0, m] cheb(m, tanh(i / 120 - 1))
+picture_x[i: 0..240] = i / 120 - 1
 
 -- plotting code follows
 kan

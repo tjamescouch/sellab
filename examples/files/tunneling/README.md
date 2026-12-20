@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tunneling/tunneling.png" width="440"> |
 
-*default chose `w0` -- 'v0' is the only drawable value in the witness*  
+*default chose `w0`: v0 is the ground state, spread over both wells.*  
 *argmin w0: objective 0.900407 via newton, converged, violation 3.6e-13*
 
 ## a closer look

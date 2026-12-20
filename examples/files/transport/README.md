@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transport/transport.png" width="440"> |
 
-*default chose `plan` -- 'f' is the selection's first unknown*  
+*solved `plan`; the program's own `picture` definition drew it*  
 *argmax plan: objective 0.128304 via lbfgs, converged*
 
 ## a closer look
@@ -35,6 +35,9 @@ plan via lbfgs
 
 P[i, j] = a[i] b[j] exp((f[i] + g[j] - cost[i, j]) / eps)
 ot      = +[i] +[j] P[i, j] cost[i, j]
+
+halfway[i] = 0.5 X[i] + 0.5 (+[j] P[i, j] Y[j]) / (+[j] P[i, j])
+picture[r: 0..80, c: 0..80] = +[i] a[i] exp(-((halfway[i, 0] - (c / 40 - 1))^2 + (halfway[i, 1] - (r / 40 - 1))^2) / 0.0008)
 
 -- plotting code follows
 :dark

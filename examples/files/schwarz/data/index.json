@@ -1,9 +1,22 @@
 {
- "default": "schwarz.a",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    32,
+    32
+   ],
+   "dtype": "float32",
+   "lo": -1.0485395193099976,
+   "hi": 2.53438663482666,
+   "file": "picture.bin"
+  },
   {
    "key": "schwarz.a",
    "origin": "solve schwarz",

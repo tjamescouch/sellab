@@ -1,0 +1,71 @@
+{
+ "default": "picture",
+ "cmap": "gray",
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    240,
+    320
+   ],
+   "dtype": "float32",
+   "lo": 0.14110402762889862,
+   "hi": 0.72817063331604,
+   "file": "picture.bin"
+  },
+  {
+   "key": "data.dx",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    4043
+   ],
+   "lo": -0.4999916905234621,
+   "hi": 0.48766883483601675,
+   "dtype": "float32",
+   "file": "0-data.dx.bin"
+  },
+  {
+   "key": "data.dy",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    4043
+   ],
+   "lo": -0.5488272606071998,
+   "hi": 0.2216088189003738,
+   "dtype": "float32",
+   "file": "1-data.dy.bin"
+  },
+  {
+   "key": "data.dz",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    4043
+   ],
+   "lo": -0.9999692294382011,
+   "hi": -0.7444853864385631,
+   "dtype": "float32",
+   "file": "2-data.dz.bin"
+  },
+  {
+   "key": "data.rows",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 240.0
+  },
+  {
+   "key": "data.cols",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 320.0
+  }
+ ]
+}

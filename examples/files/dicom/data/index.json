@@ -1,0 +1,112 @@
+{
+ "default": "ridge.x",
+ "cmap": "gray",
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "ridge.x",
+   "origin": "solve ridge",
+   "role": "artifact",
+   "shape": [
+    64,
+    64
+   ],
+   "lo": 0.001483238255185927,
+   "hi": 0.04704703607487346,
+   "dtype": "float32",
+   "file": "0-ridge.x.bin"
+  },
+  {
+   "key": "data.I",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    90,
+    95
+   ],
+   "lo": 1814.0,
+   "hi": 20450.0,
+   "dtype": "float32",
+   "file": "1-data.I.bin"
+  },
+  {
+   "key": "data.I0",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 20000.0
+  },
+  {
+   "key": "data.th",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    90
+   ],
+   "lo": 0.0,
+   "hi": 3.106686068549907,
+   "dtype": "float32",
+   "file": "3-data.th.bin"
+  },
+  {
+   "key": "data.s",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    95
+   ],
+   "lo": -47.0,
+   "hi": 47.0,
+   "dtype": "float32",
+   "file": "4-data.s.bin"
+  },
+  {
+   "key": "data.c",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    64
+   ],
+   "lo": -31.5,
+   "hi": 31.5,
+   "dtype": "float32",
+   "file": "5-data.c.bin"
+  },
+  {
+   "key": "data.m",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 64.0
+  },
+  {
+   "key": "data.V",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 90.0
+  },
+  {
+   "key": "data.l2",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 12.0
+  },
+  {
+   "key": "data.ltv",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.024
+  },
+  {
+   "key": "data.eps",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 1e-08
+  }
+ ]
+}

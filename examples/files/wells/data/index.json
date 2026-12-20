@@ -1,9 +1,22 @@
 {
- "default": null,
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    121,
+    121
+   ],
+   "dtype": "float32",
+   "lo": -2.0666120052337646,
+   "hi": 2.134758234024048,
+   "file": "picture.bin"
+  },
   {
    "key": "well.x",
    "origin": "solve well",

@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tsp/tsp.png" width="440"> |
 
-*default chose `net` -- 'y' is the only drawable value in the witness*  
+*default chose `net`: y is the tour.*  
 *argmin net: objective -1.35332 via lbfgs, converged*
 
 ## a closer look

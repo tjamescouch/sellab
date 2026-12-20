@@ -1,9 +1,22 @@
 {
- "default": "elbo.enc0.W2",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    576,
+    512
+   ],
+   "dtype": "float32",
+   "lo": -0.9958274960517883,
+   "hi": 0.9969454407691956,
+   "file": "picture.bin"
+  },
   {
    "key": "elbo.enc0.W2",
    "origin": "solve elbo, NOT converged",

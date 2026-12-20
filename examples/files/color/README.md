@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/color/color.png" width="440"> |
 
-*default chose `upsample` -- 'R' is the only drawable value in the witness*  
+*default chose `upsample`: R is the recovered spectrum.*  
 *argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10*
 
 ## a closer look

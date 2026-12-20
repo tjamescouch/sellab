@@ -1,9 +1,22 @@
 {
- "default": "hjb.h",
+ "default": "picture",
  "cmap": null,
  "wl": null,
- "xlabel": null,
+ "xlabel": "time t",
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    241
+   ],
+   "dtype": "float32",
+   "lo": 0.5183457732200623,
+   "hi": 1.0005942583084106,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
   {
    "key": "hjb.h",
    "origin": "solve hjb, NOT converged",

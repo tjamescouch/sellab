@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/codec/codec.png" width="440"> |
 
-*default chose `elbo` -- 'enc0.W2' is the selection's first unknown*  
+*solved `elbo`; the program's own `picture` definition drew it*  
 *argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
 
 ## a closer look
@@ -43,6 +43,9 @@ elbo = @ E[(x, e) ~ Dtr] (sum((g(z) - x)^2) / (2 s2)
         sd = exp(u[K..2 K - 1] / 2)
         z = mu + sd * e
 elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
+
+coded[p] = g(f(X[p])[0..K-1])
+picture[r: 0..575, c: 0..511] = coded[62 * floor((575 - r) / 32) + 2 * floor(c / 32), 32 * mod(575 - r, 32) + mod(c, 32)]
 
 -- plotting code follows
 elbo

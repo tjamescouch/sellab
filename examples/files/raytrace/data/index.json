@@ -1,0 +1,163 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    32,
+    32
+   ],
+   "dtype": "float32",
+   "lo": 0.05286041647195816,
+   "hi": 1.3559705018997192,
+   "file": "picture.bin"
+  },
+  {
+   "key": "fit.cx",
+   "origin": "solve fit",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.3800000001183612
+  },
+  {
+   "key": "fit.cy",
+   "origin": "solve fit",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.219999999955188
+  },
+  {
+   "key": "fit.cz",
+   "origin": "solve fit",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.15000000073392422
+  },
+  {
+   "key": "fit.r",
+   "origin": "solve fit",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.6800000002411124
+  },
+  {
+   "key": "fit.cr",
+   "origin": "solve fit",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.9500000000814744
+  },
+  {
+   "key": "fit.cg",
+   "origin": "solve fit",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.4199999996472628
+  },
+  {
+   "key": "fit.cb",
+   "origin": "solve fit",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.18000000003978747
+  },
+  {
+   "key": "data.dx",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    1024
+   ],
+   "lo": -0.48558334879105614,
+   "hi": 0.48558334879105614,
+   "dtype": "float32",
+   "file": "7-data.dx.bin"
+  },
+  {
+   "key": "data.dy",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    1024
+   ],
+   "lo": -0.48558334879105614,
+   "hi": 0.48558334879105614,
+   "dtype": "float32",
+   "file": "8-data.dy.bin"
+  },
+  {
+   "key": "data.dz",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    1024
+   ],
+   "lo": 0.7863336509949341,
+   "hi": 0.9996789871319535,
+   "dtype": "float32",
+   "file": "9-data.dz.bin"
+  },
+  {
+   "key": "data.red",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    1024
+   ],
+   "lo": 0.05286041628022361,
+   "hi": 1.3559705514363247,
+   "dtype": "float32",
+   "file": "10-data.red.bin"
+  },
+  {
+   "key": "data.green",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    1024
+   ],
+   "lo": 0.06007877099934779,
+   "hi": 0.9280658529623191,
+   "dtype": "float32",
+   "file": "11-data.green.bin"
+  },
+  {
+   "key": "data.blue",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    1024
+   ],
+   "lo": 0.0287030395832217,
+   "hi": 0.7375988488577065,
+   "dtype": "float32",
+   "file": "12-data.blue.bin"
+  },
+  {
+   "key": "data.lx",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": -0.5507440069535275
+  },
+  {
+   "key": "data.ly",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.7209739727391632
+  },
+  {
+   "key": "data.lz",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [],
+   "value": -0.42056815076451187
+  }
+ ]
+}

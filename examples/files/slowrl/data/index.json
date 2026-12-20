@@ -1,9 +1,21 @@
 {
- "default": "fit.embed0.Em",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    24
+   ],
+   "dtype": "float32",
+   "lo": 1.3862004280090332,
+   "hi": 1.3911869525909424,
+   "file": "picture.bin"
+  },
   {
    "key": "fit.embed0.Em",
    "origin": "solve fit, NOT converged",

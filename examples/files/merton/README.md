@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/merton/merton.png" width="440"> |
 
-*default chose `hjb` -- 'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*solved `hjb`; the program's own `picture` definition drew it*  
 *argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03*
 
 ## a closer look
@@ -44,6 +44,10 @@ hjb = @[h: (R, R) -> R, pc: (R, R) -> R, qc: (R, R) -> R]
         g(t, x)   = h(t, x) - hx(t, x),
         d2(t, x)  = -2 h(t, x) + 3 hx(t, x) - hxx(t, x)
 hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(6, 6) quad 20
+
+-- xaxis: time t
+picture[i: 0..240] = exp(qc(i / 240, 0.0))
+picture_x[i: 0..240] = i / 240
 
 -- plotting code follows
 hjb

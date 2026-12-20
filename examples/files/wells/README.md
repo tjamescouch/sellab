@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wells/wells.png" width="440"> |
 
-*default chose `well` -- 'x' is the selection's first unknown*  
+*solved `well`; the program's own `picture` definition drew it*  
 *argmin well: objective -2.06734 via lbfgs >> newton, converged*
 
 ## a closer look
@@ -51,6 +51,8 @@ V(x, y) = 0.08 * (x^2 + y^2)
 
 well = @[x: R, y: R] V(x, y)
 well via lbfgs >> newton start x: 1.0, y: 0.8
+
+picture[j: 0..120, i: 0..120] = V(i / 20 - 3, j / 20 - 3)
 
 -- plotting code follows
 :dark
