@@ -71,6 +71,7 @@ em
 :figure
 
 ## choreo
+orbit
 :panel three bodies, one curve ; x ; y ; equal
 :add path picture
 :add points [picture[0], picture[32], picture[64]] ; size=90, color=#c1121f
@@ -224,11 +225,13 @@ amp(r, s) = sqrt(Qr(q)^2 + Qi(q)^2) / sqrt(2 b (1 - s)) where q = min(r / sqrt(2
 :figure
 
 ## stokes
+stokes
 :panel two counter-rotating vortices, coloured by speed ; x ; y
 :add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6
 :figure
 
 ## trefoil
+field
 :panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
 :add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma
 kn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))
@@ -337,6 +340,7 @@ to[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])
 :figure
 
 ## elastica
+elastica
 rod(s) = [int[q: 0..1] s cos(th(s q)), int[q: 0..1] s sin(th(s q)) * sign(th(0.0))]
 :panel the rod, bending as the load grows ; x ; y ; equal
 :add path rod(s) ; s=0..1, n=121 ; as load 10.5
@@ -410,6 +414,7 @@ weave_nsn
 
 ## geodesic
 :dark
+geo
 over[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,1], 0.02 + h(p[k,t,0], p[k,t,1])))
 :panel straight lines on a curved hill ; ; ; bare, equal, view=48/-75, zoom=1.35
 :add surface h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno
@@ -420,6 +425,7 @@ over[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,
 :figure
 
 ## paths
+field
 :panel the cost of each cell ; ; ; bare
 :add image c ; origin=upper, cmap=magma_r, range=0..6
 :panel the cost to the goal, from the argmax ; ; ; bare
@@ -438,6 +444,7 @@ ring[j: 0..M, d: 0..1] = y[mod(j, M), d]
 :figure
 
 ## curves
+time
 :panel the fastest slide, below its destination and back up ; x ; depth ; down, equal
 :add path [x, y(x)] ; x=0..1 ; as solved
 :add points [[0.0, y0], [1.0, depth]] ; size=60, color=black
@@ -445,6 +452,7 @@ ring[j: 0..M, d: 0..1] = y[mod(j, M), d]
 
 ## nosecone
 :dark
+cone
 :panel the body of least drag ; ; ; bare, equal, view=14/-60, zoom=1.2
 :add surface [(r0 + (1 - r0) s) cos(a), (r0 + (1 - r0) s) sin(a), y(s)] ; s=0..1, a=0..2*pi ; cmap=cividis
 :add surface [r0 s cos(a), r0 s sin(a), H] ; s=0..1, a=0..2*pi ; color=gold
@@ -456,6 +464,7 @@ ring[j: 0..M, d: 0..1] = y[mod(j, M), d]
 :figure
 
 ## swarm
+traj
 :panel 24 agents cross without touching ; ; ; equal
 trail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]
 :add path trail ; width=1.1
@@ -468,6 +477,7 @@ line[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[
 :figure
 
 ## circuit
+bridge
 :panel the bridge's node voltages ; ; volts
 :add bars v ; each, as n1, n2, n3
 drop = Br v
@@ -519,6 +529,7 @@ schmitt
 :figure
 
 ## lqr
+lqr
 :panel the trajectory ; step ; state
 :add curve picture ; as position, velocity
 :panel the control, one argmin ; step ; u
@@ -527,6 +538,7 @@ schmitt
 
 ## bec
 :dark
+bec
 dens(x, y) = u(x, y)^2 + v(x, y)^2
 :panel density: each vortex punches to zero ; ; ; bare, view=40/-60, zoom=1.15
 :add surface dens(x, y) ; x=-5..5, y=-5..5, n=121 ; cmap=inferno
@@ -538,6 +550,7 @@ dens(x, y) = u(x, y)^2 + v(x, y)^2
 :figure
 
 ## optimizers
+fit
 :panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3
 :add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray
 :add path xg ; color=#4fb3f0, as gradient descent

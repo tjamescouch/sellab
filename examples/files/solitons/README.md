@@ -13,25 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel kink ; x ; field
-kink
-:add curve select(x < 0, 0 - 1, 1) * phi(abs(x)) ; x=-6..6
-:panel Higgs vortex ; distance from the core
-vortex
-:add curve f(r) ; r=0..8 ; as Higgs field f
-:add curve da(r) / r ; r=0.02..8 ; as magnetic field B
-:panel BPS monopole ; distance from the centre
-monopole
-:add curve H(x) ; x=0..14 ; as Higgs field H
-:add curve K(x) ; x=0..14 ; as gauge field K
-:panel Skyrmion ; distance from the centre ; profile F
-skyrmion
-:add curve F(r) ; r=0..8
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 4 solves: all converged
 
@@ -41,7 +23,7 @@ skyrmion
 E = min_fields int (gradient energy + potential energy) dx, with the
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Four solitons of classical field theory, each the least-energy field in
@@ -90,6 +72,23 @@ skyrmion = @[q: R -> R] (1 / (3 pi)) * ((int[r: 0.0..Xs] (r^2 dF(r)^2 + 2 sin(F(
   where F(r) = pi / (1 + r^2) + r q(r),
         dF(r) = ('[r] F(r))
 skyrmion via lbfgs(400) >> newton disc q: cheb(60) quad 200
+
+-- the picture
+:panel kink ; x ; field
+kink
+:add curve select(x < 0, 0 - 1, 1) * phi(abs(x)) ; x=-6..6
+:panel Higgs vortex ; distance from the core
+vortex
+:add curve f(r) ; r=0..8 ; as Higgs field f
+:add curve da(r) / r ; r=0.02..8 ; as magnetic field B
+:panel BPS monopole ; distance from the centre
+monopole
+:add curve H(x) ; x=0..14 ; as Higgs field H
+:add curve K(x) ; x=0..14 ; as gauge field K
+:panel Skyrmion ; distance from the centre ; profile F
+skyrmion
+:add curve F(r) ; r=0..8
+:figure
 ```
 
 </details>

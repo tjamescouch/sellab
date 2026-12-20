@@ -13,27 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel the film necks as the rings part ; r ; z ; equal
-H = 0.6
-catenoid
-:add path [r(t), H t / 2] ; t=-1..1 ; color=#2a6f97, as H = 0.6
-:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#2a6f97
-H = 1.0
-catenoid
-:add path [r(t), H t / 2] ; t=-1..1 ; color=#d1603d, as H = 1
-:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#d1603d
-H = 1.25
-catenoid
-:add path [r(t), H t / 2] ; t=-1..1 ; color=#2a9d8f, as H = 1.25
-:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#2a9d8f
-H = 0.5
-:panel area, up to the last separation that holds a film ; ring separation H ; area
-:add follow catenoid H=0.5..1.3 (9)
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 4 solves: all converged
 
@@ -43,7 +23,7 @@ H = 0.5
 \min_{v}\ \int_{-1}^{1} 2\pi\,r\,\sqrt{(H/2)^2 + r'^2}\,dt,\qquad r = e^{-\mathrm{softplus}(v)\,(1-t^2)}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- The soap film between two parallel unit rings a distance H apart: the
@@ -72,6 +52,25 @@ catenoid = @[v: R -> R]
         rp(t) = '[t] r(t)
 
 catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
+
+-- the picture
+:panel the film necks as the rings part ; r ; z ; equal
+H = 0.6
+catenoid
+:add path [r(t), H t / 2] ; t=-1..1 ; color=#2a6f97, as H = 0.6
+:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#2a6f97
+H = 1.0
+catenoid
+:add path [r(t), H t / 2] ; t=-1..1 ; color=#d1603d, as H = 1
+:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#d1603d
+H = 1.25
+catenoid
+:add path [r(t), H t / 2] ; t=-1..1 ; color=#2a9d8f, as H = 1.25
+:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#2a9d8f
+H = 0.5
+:panel area, up to the last separation that holds a film ; ring separation H ; area
+:add follow catenoid H=0.5..1.3 (9)
+:figure
 ```
 
 </details>

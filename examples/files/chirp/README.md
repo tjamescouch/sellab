@@ -13,24 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-one
-:panel one mode: the fit ; t ; y
-:add curve y vs t ; color=gray, as signal
-:add curve mode(a, b, d, w) vs t ; color=#ff8a5c, as fit
-:panel what it leaves over ; t ; y - fit ; ylim=-0.45..0.45
-:add curve y - mode(a, b, d, w) vs t ; color=#ff8a5c
-two
-:panel two modes: the fit ; t ; y
-:add curve y vs t ; color=gray, as signal
-:add curve mode(a, b, d, w) + mode(p, q, e, z) vs t ; color=#4fb3f0, as fit
-:panel what they leave over ; t ; y - fit ; ylim=-0.45..0.45
-:add curve y - mode(a, b, d, w) - mode(p, q, e, z) vs t ; color=#4fb3f0
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin two: objective 0.127132 via lbfgs >> newton, converged
 
@@ -52,7 +35,7 @@ y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i]: 160 values, median 0.00229, mi
 
 <img src="view-2.png" width="640">
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- chirp: a dying oscillation, fitted with one mode and then with two. The
@@ -71,6 +54,22 @@ one via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5
 two = @[a: R, b: R, d: R, w: R, p: R, q: R, e: R, z: R]
         +[i] (y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i])^2
 two via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5, p: 0.0, q: 0.3, e: 0.15, z: 5.0
+
+-- the picture
+:dark
+one
+:panel one mode: the fit ; t ; y
+:add curve y vs t ; color=gray, as signal
+:add curve mode(a, b, d, w) vs t ; color=#ff8a5c, as fit
+:panel what it leaves over ; t ; y - fit ; ylim=-0.45..0.45
+:add curve y - mode(a, b, d, w) vs t ; color=#ff8a5c
+two
+:panel two modes: the fit ; t ; y
+:add curve y vs t ; color=gray, as signal
+:add curve mode(a, b, d, w) + mode(p, q, e, z) vs t ; color=#4fb3f0, as fit
+:panel what they leave over ; t ; y - fit ; ylim=-0.45..0.45
+:add curve y - mode(a, b, d, w) - mode(p, q, e, z) vs t ; color=#4fb3f0
+:figure
 ```
 
 </details>

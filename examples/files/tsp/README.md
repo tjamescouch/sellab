@@ -13,18 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-k = 0.2
-net
-:follow net k = 0.2 .. 0.004 (14 log)
-:panel the ring, after its temperature falls ; ; ; equal
-ring[j: 0..M, d: 0..1] = y[mod(j, M), d]
-:add path ring ; color=#c1121f
-:add points C ; size=26, color=black
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin net: objective -0.855569 via lbfgs, converged
 
@@ -34,7 +23,7 @@ argmin net: objective -0.855569 via lbfgs, converged
 \min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- The travelling salesman by elastic net (Durbin & Willshaw 1987): a
@@ -75,6 +64,16 @@ net = @[y: [M, 2]] b * mean(seg) - a * mean(att)
         att[i: 0..n-1] = logsumexp(-D[i, :] / (2 k^2))
         seg[j: 0..M-1] = (y[mod(j + 1, M), 0] - y[j, 0])^2 + (y[mod(j + 1, M), 1] - y[j, 1])^2
 net via lbfgs start y: y0
+
+-- the picture
+k = 0.2
+net
+:follow net k = 0.2 .. 0.004 (14 log)
+:panel the ring, after its temperature falls ; ; ; equal
+ring[j: 0..M, d: 0..1] = y[mod(j, M), d]
+:add path ring ; color=#c1121f
+:add points C ; size=26, color=black
+:figure
 ```
 
 </details>

@@ -13,23 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-m3
-:panel where the mass is ; x ; density
-:add fill rho(x) ; x=0..1 ; color=#ffcf4d
-:add curve rho(x) ; x=0..1 ; color=#ffcf4d
-:panel the three solved modes ; x ; shape
-:add curve bubble(v1)(x) ; x=0..1 ; as first
-:add curve bubble(v2)(x) ; x=0..1 ; as second
-:add curve bubble(v3)(x) ; x=0..1 ; as third
-en(v) = int[x: 0..1] 0.5 * du(bubble(v))(x)^2
-:panel pitch, with the first at 220 Hz ; ; Hz
-:add bars [220, 220 sqrt(en(v2) / en(v1)), 220 sqrt(en(v3) / en(v1))] ; each, as first, second, third
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin m3: objective 45.6371 via newton, converged, violation 2.1e-10
 
@@ -39,7 +23,7 @@ argmin m3: objective 45.6371 via newton, converged, violation 2.1e-10
 \min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- The bead-loaded string: turning a harmonic string into a metallic bell.
@@ -85,6 +69,21 @@ m3 = @[v3: R -> R] int[x: 0..1] 0.5 * du(bubble(v3))(x)^2
      int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v1)(x) = 0,
      int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v2)(x) = 0
 m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
+
+-- the picture
+:dark
+m3
+:panel where the mass is ; x ; density
+:add fill rho(x) ; x=0..1 ; color=#ffcf4d
+:add curve rho(x) ; x=0..1 ; color=#ffcf4d
+:panel the three solved modes ; x ; shape
+:add curve bubble(v1)(x) ; x=0..1 ; as first
+:add curve bubble(v2)(x) ; x=0..1 ; as second
+:add curve bubble(v3)(x) ; x=0..1 ; as third
+en(v) = int[x: 0..1] 0.5 * du(bubble(v))(x)^2
+:panel pitch, with the first at 220 Hz ; ; Hz
+:add bars [220, 220 sqrt(en(v2) / en(v1)), 220 sqrt(en(v3) / en(v1))] ; each, as first, second, third
+:figure
 ```
 
 </details>

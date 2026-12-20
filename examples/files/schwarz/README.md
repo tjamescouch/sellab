@@ -13,20 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2
-a0 = [0.0, 0.0, 0.0, 0.0, 0.0]
-schwarz
-:panel from a small start: Schwarz P ; ; ; bare, equal, zoom=1.2
-:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
-a0 = [0.5, -0.3, 0.2, 0.1, -0.1]
-schwarz
-:panel from this one: Neovius ; ; ; bare, equal, zoom=1.2
-:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin schwarz: objective 3.5216 via lbfgs(200), converged
 
@@ -36,7 +23,7 @@ argmin schwarz: objective 3.5216 via lbfgs(200), converged
 \min_{a\in\mathbb{R}^5}\ \mathrm{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Marching tetrahedra with no lookup table, inside an argmin.
@@ -83,6 +70,18 @@ sym(h, k, l)[i: 0..n-1, j: 0..n-1, q: 0..n-1] = (c(h,x[i]) c(k,x[j]) c(l,x[q]) +
 FP(a) = sym(1,0,0) + a[0] * sym(1,1,1) + a[1] * sym(2,1,0) + a[2] * sym(3,0,0) + a[3] * sym(2,2,1) + a[4] * sym(3,1,1)
 schwarz = @[a: [5]] area(FP(a))
 schwarz via lbfgs(200) start a: a0
+
+-- the picture
+lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2
+a0 = [0.0, 0.0, 0.0, 0.0, 0.0]
+schwarz
+:panel from a small start: Schwarz P ; ; ; bare, equal, zoom=1.2
+:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
+a0 = [0.5, -0.3, 0.2, 0.1, -0.1]
+schwarz
+:panel from this one: Neovius ; ; ; bare, equal, zoom=1.2
+:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
+:figure
 ```
 
 </details>

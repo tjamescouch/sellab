@@ -13,26 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-c3s
-c3d
-c4f
-:panel radial density, bare nucleus ; r (Bohr radii) ; probability ; xlim=0..30
-:add curve r0(u1)(r)^2 ; r=0..30 ; as 1s
-:add curve r0(u2)(r)^2 ; r=0..30 ; as 2s
-:add curve r0(u3)(r)^2 ; r=0..30 ; as 3s
-:add curve r2(dd3)(r)^2 ; r=0..30 ; as 3d
-dz(x, z) = (r2(dd3)(q) / q * (3 (z / q)^2 - 1))^2 where q = sqrt(x^2 + z^2) + 0.01
-fz(x, z) = (r3(f4)(q) / q * (5 (z / q)^3 - 3 z / q))^2 where q = sqrt(x^2 + z^2) + 0.01
-:panel 3d (m = 0) ; x (Bohr radii) ; z
-:add image dz(x, z) ; x=-26..26, z=-26..26, n=241
-:panel 4f (m = 0) ; x (Bohr radii) ; z
-:add image fz(x, z) ; x=-26..26, z=-26..26, n=241
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin c4f: objective -0.0312498 via newton, converged, violation 3.4e-13
 
@@ -58,7 +39,7 @@ the lowest 12 of 72 levels: -0.125, then -0.0555556 (gap 0.0694)
 E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- The shells of hydrogen, and why 4s fills before 3d.
@@ -205,6 +186,24 @@ z3d via newton disc x3: cheb(88) quad 150 start x3: y3d
 picture[i: 0..240] = (e0(ri) * u1(ri))^2
   where ri = Rm * i / 240
 picture_x[i: 0..240] = Rm * i / 240
+
+-- the picture
+:dark
+c3s
+c3d
+c4f
+:panel radial density, bare nucleus ; r (Bohr radii) ; probability ; xlim=0..30
+:add curve r0(u1)(r)^2 ; r=0..30 ; as 1s
+:add curve r0(u2)(r)^2 ; r=0..30 ; as 2s
+:add curve r0(u3)(r)^2 ; r=0..30 ; as 3s
+:add curve r2(dd3)(r)^2 ; r=0..30 ; as 3d
+dz(x, z) = (r2(dd3)(q) / q * (3 (z / q)^2 - 1))^2 where q = sqrt(x^2 + z^2) + 0.01
+fz(x, z) = (r3(f4)(q) / q * (5 (z / q)^3 - 3 z / q))^2 where q = sqrt(x^2 + z^2) + 0.01
+:panel 3d (m = 0) ; x (Bohr radii) ; z
+:add image dz(x, z) ; x=-26..26, z=-26..26, n=241
+:panel 4f (m = 0) ; x (Bohr radii) ; z
+:add image fz(x, z) ; x=-26..26, z=-26..26, n=241
+:figure
 ```
 
 </details>

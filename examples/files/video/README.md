@@ -13,18 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-flow
-:panel the change from frame to frame ; ; ; bare
-:add image abs(It) ; origin=upper, cmap=magma
-:panel what the flow leaves unexplained ; ; ; bare
-:add image abs(Ix * u + Iy * v - It) ; origin=upper, cmap=magma, range=0..0.5
-:panel how fast each pixel moves ; ; ; bare
-:add image sqrt(u^2 + v^2) ; origin=upper, bar
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin flow: objective 0.00388162 via lbfgs, converged
 
@@ -34,7 +23,7 @@ argmin flow: objective 0.00388162 via lbfgs, converged
 \min_{u,v}\ \overline{\big(I_x\,u+I_y\,v-I_t\big)^2}+\lambda\,\Big(\overline{|\nabla u|^2}+\overline{|\nabla v|^2}\Big)\qquad\text{(Horn--Schunck optical flow)}
 ```
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 :use video
@@ -57,6 +46,16 @@ flow = @[u: [n, n], v: [n, n]]
         dc(W)[i: 0..n-1, j: 0..n-1] = W[i, min(j + 1, n - 1)] - W[i, j]
 
 flow via lbfgs
+
+-- the picture
+flow
+:panel the change from frame to frame ; ; ; bare
+:add image abs(It) ; origin=upper, cmap=magma
+:panel what the flow leaves unexplained ; ; ; bare
+:add image abs(Ix * u + Iy * v - It) ; origin=upper, cmap=magma, range=0..0.5
+:panel how fast each pixel moves ; ; ; bare
+:add image sqrt(u^2 + v^2) ; origin=upper, bar
+:figure
 ```
 
 </details>

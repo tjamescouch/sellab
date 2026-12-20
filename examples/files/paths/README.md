@@ -13,16 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel the cost of each cell ; ; ; bare
-:add image c ; origin=upper, cmap=magma_r, range=0..6
-:panel the cost to the goal, from the argmax ; ; ; bare
-:add image u * M ; origin=upper
-:add lines u * M ; levels=14, color=white
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07
 
@@ -32,7 +23,7 @@ argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07
 V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c\ \ (j\sim i)
 ```
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 :use paths
@@ -86,6 +77,15 @@ field = @+[u: [n, n]] mean(v)
 -- the slack interior is unbounded. lbfgs is built for exactly this flat
 -- geometry.
 field via lbfgs
+
+-- the picture
+field
+:panel the cost of each cell ; ; ; bare
+:add image c ; origin=upper, cmap=magma_r, range=0..6
+:panel the cost to the goal, from the argmax ; ; ; bare
+:add image u * M ; origin=upper
+:add lines u * M ; levels=14, color=white
+:figure
 ```
 
 </details>

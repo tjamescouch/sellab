@@ -13,20 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-:panel the body of least drag ; ; ; bare, equal, view=14/-60, zoom=1.2
-:add surface [(r0 + (1 - r0) s) cos(a), (r0 + (1 - r0) s) sin(a), y(s)] ; s=0..1, a=0..2*pi ; cmap=cividis
-:add surface [r0 s cos(a), r0 s sin(a), H] ; s=0..1, a=0..2*pi ; color=gold
-:panel in section, against a sharp cone ; r ; height ; equal
-:add path [r0 + (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0, as solved
-:add path [0 - r0 - (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0
-:add path [r0 (2 s - 1), H] ; s=0..1 ; color=#ffcf4d, as the flat tip, found by the solve
-:add path [s, H (1 - abs(s))] ; s=-1..1 ; dashed, color=gray, as sharp cone
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged
 
@@ -36,7 +23,7 @@ argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged
 \min_{y,\,r_0}\ r_0^2+\int_0^1\frac{2\,r(s)\,(1-r_0)}{1+\big(y'(s)/(1-r_0)\big)^2}\,ds,\qquad r(s)=r_0+(1-r_0)\,s\quad\text{(Newton's least-resistance nose)}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Newton's minimal-resistance nose cone (1685). Contributed from a live
@@ -67,6 +54,19 @@ cone = @[q: R -> R, c: R]
         yp(s) = '[s] y(s)
 
 cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
+
+-- the picture
+:dark
+cone
+:panel the body of least drag ; ; ; bare, equal, view=14/-60, zoom=1.2
+:add surface [(r0 + (1 - r0) s) cos(a), (r0 + (1 - r0) s) sin(a), y(s)] ; s=0..1, a=0..2*pi ; cmap=cividis
+:add surface [r0 s cos(a), r0 s sin(a), H] ; s=0..1, a=0..2*pi ; color=gold
+:panel in section, against a sharp cone ; r ; height ; equal
+:add path [r0 + (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0, as solved
+:add path [0 - r0 - (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0
+:add path [r0 (2 s - 1), H] ; s=0..1 ; color=#ffcf4d, as the flat tip, found by the solve
+:add path [s, H (1 - abs(s))] ; s=-1..1 ; dashed, color=gray, as sharp cone
+:figure
 ```
 
 </details>

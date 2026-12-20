@@ -13,22 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel every swing spirals into rest ; angle ; angular velocity ; xlim=-3.5..3.5, ylim=-2.9..2.9
-:add stream [a, 0 - c a - sin(h)] ; h=-3.5..3.5, a=-2.9..2.9 ; plain, color=lightgray
-th0 = 0.8
-swing
-:add path [th(t), th'(t)] ; t=0..20 ; as from 0.8
-th0 = 1.6
-swing
-:add path [th(t), th'(t)] ; t=0..20 ; as from 1.6
-th0 = 2.4
-swing
-:add path [th(t), th'(t)] ; t=0..20 ; as from 2.4
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 3 solves: all converged
 
@@ -38,7 +23,7 @@ swing
 \min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- A damped nonlinear pendulum: choose the motion th: R -> R minimising the
@@ -59,6 +44,20 @@ th0 = 2.4
 swing = @[th: R -> R] int[t: 0..20] (th''(t) + c th'(t) + sin(th(t)))^2
           st  th(0) = th0,  th'(0) = 0
 swing via lsq disc th: cheb(48)
+
+-- the picture
+:panel every swing spirals into rest ; angle ; angular velocity ; xlim=-3.5..3.5, ylim=-2.9..2.9
+:add stream [a, 0 - c a - sin(h)] ; h=-3.5..3.5, a=-2.9..2.9 ; plain, color=lightgray
+th0 = 0.8
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 0.8
+th0 = 1.6
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 1.6
+th0 = 2.4
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 2.4
+:figure
 ```
 
 </details>

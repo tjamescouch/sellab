@@ -13,27 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))
-:panel self-similar profiles ; y ; F(y)
-mode0
-:add curve Fs(v, y) ; y=-3..3 ; as mode 0
-mode2
-:add curve Fs(v, y) ; y=-3..3 ; as mode 2
-mode1
-:add curve Fs(v, y) ; y=-3..3 ; as mode 1
-wave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 0 - L), L)) / sqrt(1 - s), 0)
-:panel mode 1 collapsing in finite time ; x ; u(x, t)
-:add curve wave(v, x, 0.0) ; x=-2.5..2.5 ; as t = 0
-:add curve wave(v, x, 0.8) ; x=-2.5..2.5 ; as t = 0.8
-:add curve wave(v, x, 0.95) ; x=-2.5..2.5 ; as t = 0.95
-:add curve wave(v, x, 0.99) ; x=-2.5..2.5 ; as t = 0.99
-:panel log(1 + |u|), closing on a point ; x ; t
-:add image log(1 + abs(wave(v, x, s))) ; x=-2.4..2.4, s=0..0.995 ; cmap=inferno, aspect=auto
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 3 solves: all converged
 
@@ -43,7 +23,7 @@ wave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 
 \min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Self-similar blow-up profiles F(y) and eigenvalues lam of a nonlinear
@@ -99,6 +79,25 @@ polish via newton disc vp: cheb(44) quad 60
 picture[i: 0..240] = (1.0 - (yi / L)^2) * (A + yi^2 * v(yi))
   where yi = L * i / 240
 picture_x[i: 0..240] = L * i / 240
+
+-- the picture
+Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))
+:panel self-similar profiles ; y ; F(y)
+mode0
+:add curve Fs(v, y) ; y=-3..3 ; as mode 0
+mode2
+:add curve Fs(v, y) ; y=-3..3 ; as mode 2
+mode1
+:add curve Fs(v, y) ; y=-3..3 ; as mode 1
+wave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 0 - L), L)) / sqrt(1 - s), 0)
+:panel mode 1 collapsing in finite time ; x ; u(x, t)
+:add curve wave(v, x, 0.0) ; x=-2.5..2.5 ; as t = 0
+:add curve wave(v, x, 0.8) ; x=-2.5..2.5 ; as t = 0.8
+:add curve wave(v, x, 0.95) ; x=-2.5..2.5 ; as t = 0.95
+:add curve wave(v, x, 0.99) ; x=-2.5..2.5 ; as t = 0.99
+:panel log(1 + |u|), closing on a point ; x ; t
+:add image log(1 + abs(wave(v, x, s))) ; x=-2.4..2.4, s=0..0.995 ; cmap=inferno, aspect=auto
+:figure
 ```
 
 </details>

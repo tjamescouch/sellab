@@ -13,15 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
-:add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma
-kn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))
-:add path kn
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin field: objective -2.49118e-06 via newton, converged
 
@@ -31,7 +23,7 @@ argmin field: objective -2.49118e-06 via newton, converged
 \min_{u}\ \int_{[0,1]^3}\Big(\tfrac12|\nabla u|^2-\rho\,u\Big),\quad u|_{\partial}=0,\qquad\rho=\tfrac1M\sum_k e^{-\|x-c_k\|^2/2s^2}\ \ \text{(}c_k\text{ on a trefoil knot)}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- The electrostatic potential of a charged trefoil knot.
@@ -64,6 +56,14 @@ field = @[w: (R, R, R) -> R]
      - rho(x, y, z) u(x, y, z))
   where u(x, y, z) = x (1 - x) y (1 - y) z (1 - z) w(x, y, z)
 field via newton disc w: cheb(12, 12, 12) quad 32
+
+-- the picture
+field
+:panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
+:add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma
+kn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))
+:add path kn
+:figure
 ```
 
 </details>

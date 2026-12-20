@@ -36,3 +36,16 @@ def test_the_composed_figure_is_the_one_shown():
         assert rows[name]["face"] == mine[0]["png"], name
         assert mine[0]["cmd"] == re.split(r"(?m)^## ", text.split(f"## {name}\n")[1])[0].strip(), \
             f"{name}: figures.txt changed since the page was built"
+
+
+def test_each_example_has_one_block_to_paste():
+    """Data, program and picture lines together, in that order."""
+    rows = {r["name"]: r for r in json.loads((EXAMPLES / "manifest.json").read_text())["rows"]}
+    parts = re.split(r"^### \[(\w+)\]", (EXAMPLES / "README.md").read_text(), flags=re.M)
+    for name, text in zip(parts[1::2], parts[2::2]):
+        blocks = re.findall(r"```sel\n(.*?)\n```", text, re.S)
+        assert len(blocks) <= 1, name
+        figure = [v["cmd"] for v in rows[name].get("views") or [] if v.get("figure")]
+        if figure:
+            assert blocks[0].endswith("\n-- the picture\n" + figure[0]), name
+            assert blocks[0].startswith(f":use {name}\n") == bool(rows[name].get("use")), name

@@ -13,18 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-n3
-au = 5.87
-:panel a neutron bouncing on a mirror ; energy, as a height (um) ; height above the mirror (um)
-:add path [13.7 + 4 bz(a1)(z), au z] ; z=0..10.5 ; as n = 1
-:add path [24.0 + 4 bz(a2)(z), au z] ; z=0..10.5 ; as n = 2
-:add path [32.4 - 4 bz(a3)(z), au z] ; z=0..10.5 ; as n = 3
-:add path [s, s] ; s=10..45 ; dashed, color=gray, as classical turning height
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin n3: objective 4.38167 via newton, converged, violation 9.3e-12
 
@@ -34,7 +23,7 @@ argmin n3: objective 4.38167 via newton, converged, violation 9.3e-12
 E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- A neutron bouncing on a mirror under gravity: -u''/2 + z u, u(0) = 0.
@@ -75,6 +64,16 @@ n3 via newton disc a3: cheb(48) quad 80 start a3: b3s
 picture[i: 0..240] = bz(a1)(zi)^2
   where zi = Zm * i / 240
 picture_x[i: 0..240] = Zm * i / 240
+
+-- the picture
+n3
+au = 5.87
+:panel a neutron bouncing on a mirror ; energy, as a height (um) ; height above the mirror (um)
+:add path [13.7 + 4 bz(a1)(z), au z] ; z=0..10.5 ; as n = 1
+:add path [24.0 + 4 bz(a2)(z), au z] ; z=0..10.5 ; as n = 2
+:add path [32.4 - 4 bz(a3)(z), au z] ; z=0..10.5 ; as n = 3
+:add path [s, s] ; s=10..45 ; dashed, color=gray, as classical turning height
+:figure
 ```
 
 </details>

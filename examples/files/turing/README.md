@@ -13,20 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-:panel after 500 steps ; ; ; bare
-:add image V[500]
-:panel 1500 ; ; ; bare
-:add image V[1500]
-:panel 2500 ; ; ; bare
-:add image V[2500]
-:panel 3500 ; ; ; bare
-:add image V[T]
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 4 panels
 
@@ -36,7 +23,7 @@ The picture on the gallery page:
 u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\ge0}\ \sum_{ij}\big(u^{f,k}-u\big)^2+\big(v^{f,k}-v\big)^2\ \ \text{at }t=T_0{+}W
 ```
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 :use turing
@@ -73,6 +60,18 @@ fit via lbfgs start th: th0
 
 -- the picture: the pattern the scan ends on
 picture = V[T]
+
+-- the picture
+:dark
+:panel after 500 steps ; ; ; bare
+:add image V[500]
+:panel 1500 ; ; ; bare
+:add image V[1500]
+:panel 2500 ; ; ; bare
+:add image V[2500]
+:panel 3500 ; ; ; bare
+:add image V[T]
+:figure
 ```
 
 </details>

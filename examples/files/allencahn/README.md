@@ -13,18 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-ac
-:panel the bridge between two walls ; x ; y
-:add image u(x, y) ; x=-1..1, y=-1..1 ; bar
-:add lines u(x, y) ; x=-1..1, y=-1..1 ; levels=3
-:panel across the wall ; y ; u(0, y)
-:add curve u(0.0, y) ; y=-1..1 ; as solved
-:add curve tanh((y + 0.8) / (eps sqrt(2))) ; y=-1..0 ; dashed, as one flat wall
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged
 
@@ -34,7 +23,7 @@ argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged
 \min_{v}\ \int_{-1}^{1}\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Allen-Cahn on the square, twice.
@@ -71,6 +60,16 @@ well = @[u: (R, R) -> R]
   )
 
 well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
+
+-- the picture
+ac
+:panel the bridge between two walls ; x ; y
+:add image u(x, y) ; x=-1..1, y=-1..1 ; bar
+:add lines u(x, y) ; x=-1..1, y=-1..1 ; levels=3
+:panel across the wall ; y ; u(0, y)
+:add curve u(0.0, y) ; y=-1..1 ; as solved
+:add curve tanh((y + 0.8) / (eps sqrt(2))) ; y=-1..0 ; dashed, as one flat wall
+:figure
 ```
 
 </details>

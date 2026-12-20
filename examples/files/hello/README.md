@@ -13,16 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-fit
-:data tW=fit.bigram0.Wt
-lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
-:panel what the bigram learned: log10 of P(next | this) ; next character ; this character ; equal
-:add image lp ; origin=upper, cmap=magma, range=-4..0, bar
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 1 panels
 
@@ -32,7 +23,7 @@ lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
 \min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Hello, world: a next-character model of Shakespeare.
@@ -53,6 +44,14 @@ fit   = @ E[(x, y) ~ Dtr] xent(model x, y)
 fit   via adam(0.05, 3000) batch 1024
 
 loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per character
+
+-- the picture
+fit
+:data tW=fit.bigram0.Wt
+lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
+:panel what the bigram learned: log10 of P(next | this) ; next character ; this character ; equal
+:add image lp ; origin=upper, cmap=magma, range=-4..0, bar
+:figure
 ```
 
 </details>

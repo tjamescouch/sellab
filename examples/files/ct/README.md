@@ -13,21 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-tvct
-:panel backprojection, no ramp ; ; ; bare
-:add image blur ; cmap=gray, origin=upper
-:panel filtered backprojection ; ; ; bare
-:add image fbp ; cmap=gray, origin=upper
-:panel argmin, total variation ; ; ; bare
-:add image x ; cmap=gray, origin=upper
-ridge
-:panel argmin, ridge ; ; ; bare
-:add image x ; cmap=gray, origin=upper
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin ridge: objective 6.60092 via newton, converged
 
@@ -45,7 +31,7 @@ proj(x) - p: 2130 values, median -0.00562, middle half -0.0319 to 0.00783, RMS 0
 \min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0
 ```
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 :use ct
@@ -82,6 +68,19 @@ tvct    = @[x: [m, m] >= 0] fid(x) + ltv tv(x)
 
 ridge via newton
 tvct  via lbfgs
+
+-- the picture
+tvct
+:panel backprojection, no ramp ; ; ; bare
+:add image blur ; cmap=gray, origin=upper
+:panel filtered backprojection ; ; ; bare
+:add image fbp ; cmap=gray, origin=upper
+:panel argmin, total variation ; ; ; bare
+:add image x ; cmap=gray, origin=upper
+ridge
+:panel argmin, ridge ; ; ; bare
+:add image x ; cmap=gray, origin=upper
+:figure
 ```
 
 </details>

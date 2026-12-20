@@ -13,24 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-fit
-:panel both spectra fit the readings ; energy (keV) ; spectrum, for equal energy
-:add curve picture / 2000 vs Ev ; color=#c1121f, as smoothing 30
-lam = 10000.0
-fit
-:add curve picture / 2000 vs Ev ; color=#2a6f97, as smoothing 10000
-:panel the readings, and the last fit ; reading ; detector signal ; logy
-ra = KA picture
-rc = KC picture
-:add points mA ; color=#a07d2f, as aluminium
-:add curve ra / ra[0] ; color=#a07d2f, as aluminium fit
-:add points mC ; color=#5c4d7d, as copper
-:add curve rc / rc[0] ; color=#5c4d7d, as copper fit
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin fit: objective 0.473325 via lbfgs >> lbfgs >> newton >> newton, converged, violation 3.7e-10
 
@@ -40,7 +23,7 @@ argmin fit: objective 0.473325 via lbfgs >> lbfgs >> newton >> newton, converged
 \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
 ```
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 :use xray
@@ -97,6 +80,22 @@ fit via lbfgs >> lbfgs >> newton >> newton start p: p0, b: 0.1
 -- xaxis: E  (keV)
 picture[k: 0..K-1] = kram[k] * p[k]^2 + b^2 * lines[k]
 picture_x[k: 0..K-1] = Ev[k]
+
+-- the picture
+fit
+:panel both spectra fit the readings ; energy (keV) ; spectrum, for equal energy
+:add curve picture / 2000 vs Ev ; color=#c1121f, as smoothing 30
+lam = 10000.0
+fit
+:add curve picture / 2000 vs Ev ; color=#2a6f97, as smoothing 10000
+:panel the readings, and the last fit ; reading ; detector signal ; logy
+ra = KA picture
+rc = KC picture
+:add points mA ; color=#a07d2f, as aluminium
+:add curve ra / ra[0] ; color=#a07d2f, as aluminium fit
+:add points mC ; color=#5c4d7d, as copper
+:add curve rc / rc[0] ; color=#5c4d7d, as copper fit
+:figure
 ```
 
 </details>

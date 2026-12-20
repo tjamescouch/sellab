@@ -13,14 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel three bodies, one curve ; x ; y ; equal
-:add path picture
-:add points [picture[0], picture[32], picture[64]] ; size=90, color=#c1121f
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin orbit: objective 3.87898 via lbfgs, converged
 
@@ -30,7 +23,7 @@ argmin orbit: objective 3.87898 via lbfgs, converged
 \min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Choreographies: n equal bodies under gravity, every one chasing the
@@ -82,6 +75,13 @@ orbit via lbfgs start A: a0, B: b0
 picture[m: 0..M-1, c: 0..1] =
   select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M),
             +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))
+
+-- the picture
+orbit
+:panel three bodies, one curve ; x ; y ; equal
+:add path picture
+:add points [picture[0], picture[32], picture[64]] ; size=90, color=#c1121f
+:figure
 ```
 
 </details>

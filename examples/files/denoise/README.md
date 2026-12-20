@@ -13,27 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel clean ; ; ; bare
-:add image clean ; origin=upper, cmap=viridis, range=0..1
-:panel noisy ; ; ; bare
-:add image y ; origin=upper, cmap=viridis, range=0..1
-:panel Tikhonov blurs edges ; ; ; bare
-tikhonov
-:add image u ; origin=upper, cmap=viridis, range=0..1
-:panel Laplacian rings ; ; ; bare
-laplacian
-:add image u ; origin=upper, cmap=viridis, range=0..1
-:panel total variation ; ; ; bare
-tv
-:add image u ; origin=upper, cmap=viridis, range=0..1
-:panel L1 total variation ; ; ; bare
-l1_tv
-:add image u ; origin=upper, cmap=viridis, range=0..1
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 4 solves: all converged
 
@@ -59,7 +39,7 @@ u - y: 2304 values, median 0.00521, middle half -0.042 to 0.0522, RMS 0.126, 52 
 \min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Five variational image denoisers, one line apart.
@@ -135,6 +115,25 @@ laplacian via lbfgs start u: y
 tv        via lbfgs start u: y
 huber_tv  via lbfgs start u: y
 l1_tv     via lbfgs start u: y
+
+-- the picture
+:panel clean ; ; ; bare
+:add image clean ; origin=upper, cmap=viridis, range=0..1
+:panel noisy ; ; ; bare
+:add image y ; origin=upper, cmap=viridis, range=0..1
+:panel Tikhonov blurs edges ; ; ; bare
+tikhonov
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:panel Laplacian rings ; ; ; bare
+laplacian
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:panel total variation ; ; ; bare
+tv
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:panel L1 total variation ; ; ; bare
+l1_tv
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:figure
 ```
 
 </details>

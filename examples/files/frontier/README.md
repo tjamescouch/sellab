@@ -13,22 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel every point is its own argmin ; volatility (% a year) ; expected return (% a year)
-:add follow port rt=0..0.36 (19) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as efficient frontier
-:add follow long rt=0..0.11 (12) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as long-only
-one[i: 0..N-1, c: 0..1] = 100 select(c, mu[i], sqrt(S[i, i]))
-:add points one ; size=26, color=gray, as single assets
-ev[i: 0..N-1] = 1 / N
-:start w = ev
-sharpe
-:add points [[100 sqrt(w . (S w)), 100 (w . mu)]] ; size=110, as best return for its risk
-:panel who is held, long-only ; target return ; weight
-:add follow long rt=0..0.11 (12) plot w ; as A0, A1, A2, A3, A4, A5, A6, A7
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 3 solves: all converged
 
@@ -38,7 +23,7 @@ sharpe
 \min_{w}\ w^{ \top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{ \top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{ \top}\mu-r_f}{\sqrt{w^{ \top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1
 ```
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 :use frontier
@@ -68,6 +53,20 @@ long via lbfgs
 sharpe = @+[w: [N]] (w . mu - rf) / sqrt(w . (S w))
   st +[i] w[i] = 1
 sharpe via lbfgs
+
+-- the picture
+:panel every point is its own argmin ; volatility (% a year) ; expected return (% a year)
+:add follow port rt=0..0.36 (19) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as efficient frontier
+:add follow long rt=0..0.11 (12) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as long-only
+one[i: 0..N-1, c: 0..1] = 100 select(c, mu[i], sqrt(S[i, i]))
+:add points one ; size=26, color=gray, as single assets
+ev[i: 0..N-1] = 1 / N
+:start w = ev
+sharpe
+:add points [[100 sqrt(w . (S w)), 100 (w . mu)]] ; size=110, as best return for its risk
+:panel who is held, long-only ; target return ; weight
+:add follow long rt=0..0.11 (12) plot w ; as A0, A1, A2, A3, A4, A5, A6, A7
+:figure
 ```
 
 </details>

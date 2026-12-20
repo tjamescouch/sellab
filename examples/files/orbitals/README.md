@@ -13,12 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-:cloud s1, p2, d3
-```
+The picture on the gallery page; its lines end the code below.
 
 us, up, ud: 16000 points each, drawn from the solved function squared; blue is positive, red negative
 
@@ -28,7 +23,7 @@ us, up, ud: 16000 points each, drawn from the solved function squared; blue is p
 \min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- The orbitals of an artificial atom.
@@ -82,6 +77,10 @@ d3 = @[ud: (R, R, R) -> R]
      int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) x up(x, y, z) = 0,
      int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) y up(x, y, z) = 0
 d3 via eigen disc ud: cheb(16, 16, 16) quad 20
+
+-- the picture
+:dark
+:cloud s1, p2, d3
 ```
 
 </details>

@@ -13,30 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-fit
-:data tE=fit.modern0.Em
-:data qA=fit.modern0.Wqa
-:data qB=fit.modern0.Wqb
-:data kA=fit.modern0.Wka
-:data kB=fit.modern0.Wkb
-hot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)
-ew(x, i) = rms(tE[x[i]])
-sc(x, g, r, i, j) = (rc[i] * (qA[g, r] ew(x, i)) - rs[i] * (qB[g, r] ew(x, i))) . (rc[j] * (kA[g] ew(x, j)) - rs[j] * (kB[g] ew(x, j))) + (rs[i] * (qA[g, r] ew(x, i)) + rc[i] * (qB[g, r] ew(x, i))) . (rs[j] * (kA[g] ew(x, j)) + rc[j] * (kB[g] ew(x, j)))
-at(x, g, r)[i: 0..L-1] = E[j ~ %[j; sqrt(DK)] (M[i, j] - sc(x, g, r, i, j))] hot[j]
-att(g, r) = E[(x, y) ~ Dte] at(x, g, r)
-:panel group 0, head 0 ; key j ; query i ; equal
-:add image att(0, 0) ; origin=upper, cmap=magma
-:panel group 0, head 1 ; key j ; query i ; equal
-:add image att(0, 1) ; origin=upper, cmap=magma
-:panel group 1, head 0 ; key j ; query i ; equal
-:add image att(1, 0) ; origin=upper, cmap=magma
-:panel group 1, head 1 ; key j ; query i ; equal
-:add image att(1, 1) ; origin=upper, cmap=magma
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 4 panels
 
@@ -46,7 +23,7 @@ att(g, r) = E[(x, y) ~ Dte] at(x, g, r)
 \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- math: \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
@@ -87,6 +64,28 @@ fit = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
 fit via adam(0.01, 500) batch 32
 
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+
+-- the picture
+fit
+:data tE=fit.modern0.Em
+:data qA=fit.modern0.Wqa
+:data qB=fit.modern0.Wqb
+:data kA=fit.modern0.Wka
+:data kB=fit.modern0.Wkb
+hot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)
+ew(x, i) = rms(tE[x[i]])
+sc(x, g, r, i, j) = (rc[i] * (qA[g, r] ew(x, i)) - rs[i] * (qB[g, r] ew(x, i))) . (rc[j] * (kA[g] ew(x, j)) - rs[j] * (kB[g] ew(x, j))) + (rs[i] * (qA[g, r] ew(x, i)) + rc[i] * (qB[g, r] ew(x, i))) . (rs[j] * (kA[g] ew(x, j)) + rc[j] * (kB[g] ew(x, j)))
+at(x, g, r)[i: 0..L-1] = E[j ~ %[j; sqrt(DK)] (M[i, j] - sc(x, g, r, i, j))] hot[j]
+att(g, r) = E[(x, y) ~ Dte] at(x, g, r)
+:panel group 0, head 0 ; key j ; query i ; equal
+:add image att(0, 0) ; origin=upper, cmap=magma
+:panel group 0, head 1 ; key j ; query i ; equal
+:add image att(0, 1) ; origin=upper, cmap=magma
+:panel group 1, head 0 ; key j ; query i ; equal
+:add image att(1, 0) ; origin=upper, cmap=magma
+:panel group 1, head 1 ; key j ; query i ; equal
+:add image att(1, 1) ; origin=upper, cmap=magma
+:figure
 ```
 
 </details>

@@ -13,19 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-trade
-at[i: 0..3, d: 0..1] = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]][i, d]
-leg[e: 0..15, s: 0..1, d: 0..1] = at[floor(e / 4), d] + s * x[floor(e / 4), mod(e, 4)] * (at[mod(e, 4), d] - at[floor(e / 4), d])
-:panel the trades that pay ; left: USD over JPY ; right: EUR over GBP ; equal
-:add path leg ; color=#c1121f, width=3
-:add points at ; size=500, color=#2a6f97
-:panel dollars moved from one currency to another ; to: USD, EUR, GBP, JPY ; from
-:add image x ; origin=upper, bar
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 max trade: objective 0.00399736 via lbfgs, converged
 
@@ -43,7 +31,7 @@ max trade: objective 0.00399736 via lbfgs, converged
 \max_{0\le x\le 1}\ \sum_{ij}(G_{ij}-1)\,x_{ij}\ \ \text{s.t.}\ \ \sum_i G_{ij}x_{ij}\ge\sum_i x_{ji}\qquad=\qquad\min_{p\ge 1}\ \sum_{ij}\big(G_{ij}\,p_j-p_i\big)_+
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Is there free money in a table of currency quotes? Two selections, one
@@ -76,6 +64,17 @@ fair = @[p: [4], s: [4, 4]] +[i, j] s[i, j]
   st s >= gap, s >= 0, p >= 1
   where gap[i, j] = G[i, j] p[j] - p[i]
 fair via lbfgs
+
+-- the picture
+trade
+at[i: 0..3, d: 0..1] = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]][i, d]
+leg[e: 0..15, s: 0..1, d: 0..1] = at[floor(e / 4), d] + s * x[floor(e / 4), mod(e, 4)] * (at[mod(e, 4), d] - at[floor(e / 4), d])
+:panel the trades that pay ; left: USD over JPY ; right: EUR over GBP ; equal
+:add path leg ; color=#c1121f, width=3
+:add points at ; size=500, color=#2a6f97
+:panel dollars moved from one currency to another ; to: USD, EUR, GBP, JPY ; from
+:add image x ; origin=upper, bar
+:figure
 ```
 
 </details>

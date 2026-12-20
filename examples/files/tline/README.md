@@ -13,18 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel potential inside the coax ; ; ; bare
-cw
-coaxial(x, y) = select(q > b, 0, select(q < a, 1, f(min(max(q, a), b)))) where q = sqrt(x^2 + y^2)
-:add image coaxial(x, y) ; x=-3.2..3.2, y=-3.2..3.2 ; cmap=viridis
-:panel along a radius ; r ; potential
-:add curve f(r) ; r=1..3 ; as solved
-:add curve 1 - log(r) / log(3) ; r=1..3 ; dashed, as exact: logarithm
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10
 
@@ -34,7 +23,7 @@ argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10
 \min_{f}\ \int_a^b\pi\,r\,f'(r)^2\,dr\quad\text{s.t.}\quad f(a)=1,\ f(b)=0\qquad\text{(the coax potential; }C\text{ and }L\text{ fall out of the minimum)}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- The coax cable's two per-unit-length constants, each its own argmin.
@@ -62,6 +51,16 @@ cw via lbfgs >> newton disc f: cheb(16) quad 48
 lw = @[f: R -> R] int[r: a..b] pi * r * (('[r] f(r))^2)
   st f(a) = 1, f(b) = 0
 lw via lbfgs >> newton disc f: cheb(16) quad 48
+
+-- the picture
+:panel potential inside the coax ; ; ; bare
+cw
+coaxial(x, y) = select(q > b, 0, select(q < a, 1, f(min(max(q, a), b)))) where q = sqrt(x^2 + y^2)
+:add image coaxial(x, y) ; x=-3.2..3.2, y=-3.2..3.2 ; cmap=viridis
+:panel along a radius ; r ; potential
+:add curve f(r) ; r=1..3 ; as solved
+:add curve 1 - log(r) / log(3) ; r=1..3 ; dashed, as exact: logarithm
+:figure
 ```
 
 </details>

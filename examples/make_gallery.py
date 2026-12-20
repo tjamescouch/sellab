@@ -105,18 +105,13 @@ def side_by_side(r: dict) -> list[str]:
             if r.get("crafted") else "*(no handcrafted figure)*")
     if not r.get("face"):
         return ["| sel, by hand |", "|---|", f"| {left} |", ""]
-    said, lines = "by default", []
+    said = "by default"
     if r["face"] != "default.png":
         cmd = next(v["cmd"] for v in r["views"] if v.get("png") == r["face"])
-        n = len(cmd.splitlines())
-        said = f"`{cmd}`".replace("|", "\\|") if n == 1 else f"{n} more lines"
-        if n > 1:
-            lines = ["<details><summary>the lines that drew sellab's picture"
-                     " (type them after the program)</summary>", "",
-                     "```sel", cmd, "```", "", "</details>", ""]
+        said = f"`{cmd}`".replace("|", "\\|") if "\n" not in cmd else "by the code below"
     right = (f'<a href="files/{name}/README.md"><img src="files/{name}/{r["face"]}" '
              f'width="440" alt="{name}, drawn by sellab"></a>')
-    return [f"| sel, by hand | sellab, {said} |", "|---|---|", f"| {left} | {right} |", ""] + lines
+    return [f"| sel, by hand | sellab, {said} |", "|---|---|", f"| {left} | {right} |", ""]
 
 
 def sectioned_order(repo: pathlib.Path) -> list[tuple[str, str]]:
@@ -182,6 +177,25 @@ def sel_source(repo: pathlib.Path, name: str, fname: str | None) -> str:
         return ""
 
 
+def paste_block(r: dict, src: str) -> list[str]:
+    """Everything to paste, in one fold: the :use line that binds the data,
+    the program, and the lines that draw the picture on the page."""
+    figure = next((v["cmd"] for v in r.get("views") or [] if v.get("figure") and v.get("png")), "")
+    if r["status"] != "ok":
+        summary = "the program (needs its driver's data today)"
+    elif figure:
+        summary = "the code for sellab's picture (paste all of it into sellab)"
+    else:
+        summary = "the program (paste it into sellab)"
+    out = ["<details><summary>" + summary + "</summary>", "", "```sel"]
+    if r.get("use"):
+        out.append(f":use {r['name']}")
+    out.append(src)
+    if figure:
+        out += ["", "-- the picture", figure]
+    return out + ["```", "", "</details>", ""]
+
+
 def build_md(rows: list[dict], repo: pathlib.Path) -> str:
     ok = sum(1 for r in rows if r["status"] == "ok")
     pic = sum(1 for r in rows if r["status"] == "ok" and r.get("kind") == "picture")
@@ -199,17 +213,13 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "cannot run without its driver says so in its row, and that "
         "distance is measured too, not hidden.",
         "",
-        "**Every row carries the program.** Open *the program* under an "
-        "example and paste it straight into a `sellab` session -- the "
-        "fences are paste-ready, no prompts to strip; a leading `:use` line "
-        "binds the example's data through sellab's dataloader registry. "
-        "Where the row draws, "
-        "that paste is all it took.",
+        "**Every row carries its code, in one block.** Open it and paste the "
+        "whole block into a `sellab` session: a `:use` line if the example "
+        "needs data, the program, then the lines that draw the picture.",
         "",
         "**The picture shown here is usually not the default one.** It is "
-        "drawn by a few more lines typed into the same session, and they are "
-        "under each picture. They use only sel and sellab: `:panel`, `:add` "
-        "and `:figure`. The default picture, which takes no lines at all, is "
+        "drawn by the lines at the end of the block, which use only sel and "
+        "sellab: `:panel`, `:add` and `:figure`. The default picture, which takes no lines at all, is "
         "on the example's own page.",
         "",
         "**More pictures live behind the click.** Each example's page "
@@ -278,21 +288,7 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
             out.append("")
         src_txt = sel_source(repo, name, r.get("file"))
         if src_txt:
-            used = r.get("use")
-            summary = (" (paste it into sellab -- the :use line fetches its data)"
-                       if used else
-                       " (paste it into sellab)" if r["status"] == "ok"
-                       else " (needs its driver's data today)")
-            out.append("<details><summary>the program" + summary + "</summary>")
-            out.append("")
-            out.append("```sel")
-            if used:
-                out.append(f":use {name}")
-            out.append(src_txt)
-            out.append("```")
-            out.append("")
-            out.append("</details>")
-            out.append("")
+            out += paste_block(r, src_txt)
     return "\n".join(out) + "\n"
 
 
@@ -333,8 +329,10 @@ def build_example_md(r: dict, repo: pathlib.Path) -> str:
                 "sellab answered.", ""]
         for v in views:
             if v.get("figure"):
-                out += ["The picture on the gallery page:", ""]
-            out += ["```sel", v["cmd"], "```", "",
+                out += ["The picture on the gallery page; its lines end the code below.", ""]
+            else:
+                out += ["```sel", v["cmd"], "```", ""]
+            out += [
                     v["text"].replace("|", chr(92) + "|"), "",
                     f'<img src="{v["png"]}" width="640">', ""]
     tex = math_for(repo, name, r.get("file"))
@@ -343,21 +341,7 @@ def build_example_md(r: dict, repo: pathlib.Path) -> str:
         out.append("")
     src_txt = sel_source(repo, name, r.get("file"))
     if src_txt:
-        used = r.get("use")
-        summary = (" (paste it into sellab -- the :use line fetches its data)"
-                   if used else
-                   " (paste it into sellab)" if r["status"] == "ok"
-                   else " (needs its driver's data today)")
-        out.append("<details><summary>the program" + summary + "</summary>")
-        out.append("")
-        out.append("```sel")
-        if used:
-            out.append(f":use {name}")
-        out.append(src_txt)
-        out.append("```")
-        out.append("")
-        out.append("</details>")
-        out.append("")
+        out += paste_block(r, src_txt)
     if r.get("data"):
         out.append(f"**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex={name})** "
                    "-- exported as data, not pixels: re-window, re-slice "

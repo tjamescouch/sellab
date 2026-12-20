@@ -21,7 +21,7 @@ nothing lower than the answer in this window
 
 <img src="view-0.png" width="640">
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 :use pll

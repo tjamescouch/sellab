@@ -13,21 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-:panel the clipped output ; cycle ; volts
-:add curve vin(t) ; t=0..1 ; dashed, color=gray, as input
-overdrive
-:add curve vout(t) ; t=0..1 ; color=#ffcf4d, as 0.25 V in
-:panel output against input, with the capacitor's lag ; input (V) ; output (V)
-:add path [vin(t), vout(t)] ; t=0..1 ; color=#ffcf4d, as 0.25 V in
-Vin = 0.5
-overdrive
-:add path [vin(t), vout(t)] ; t=0..1 ; color=#ff7eb0, as 0.5 V in
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin overdrive: objective 2.44137e-09 via lbfgs(600) >> newton, converged, violation 2.2e-16, equation RMS 4.9e-05
 
@@ -37,7 +23,7 @@ argmin overdrive: objective 2.44137e-09 via lbfgs(600) >> newton, converged, vio
 \min_{u}\ \int_0^1\Big(\tfrac{v_{\mathrm{in}}-v_-}{R_{\mathrm{in}}}+\tfrac{v_{\mathrm{out}}-v_-}{R_f}+i_D(v_{\mathrm{out}}-v_-)+C_f\tfrac{d}{dt}(v_{\mathrm{out}}-v_-)\Big)^2dt\ \ \text{s.t.}\ u(0)=u(1),\qquad v_-=\tfrac{u}{A},\ v_{\mathrm{out}}=-V_{\mathrm{rail}}\tanh\tfrac{u}{V_{\mathrm{rail}}}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- A Tube Screamer-style op-amp overdrive stage, solved whole.
@@ -93,6 +79,19 @@ overdrive = @[u: R -> R]
 -- cheb(128): the heavy-clip knee at Vin = 0.5 V needs the extra
 -- resolution to match the ODE steady state to ~2e-5 (same cost)
 overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
+
+-- the picture
+:dark
+:panel the clipped output ; cycle ; volts
+:add curve vin(t) ; t=0..1 ; dashed, color=gray, as input
+overdrive
+:add curve vout(t) ; t=0..1 ; color=#ffcf4d, as 0.25 V in
+:panel output against input, with the capacitor's lag ; input (V) ; output (V)
+:add path [vin(t), vout(t)] ; t=0..1 ; color=#ffcf4d, as 0.25 V in
+Vin = 0.5
+overdrive
+:add path [vin(t), vout(t)] ; t=0..1 ; color=#ff7eb0, as 0.5 V in
+:figure
 ```
 
 </details>

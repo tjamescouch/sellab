@@ -13,16 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel the bridge's node voltages ; ; volts
-:add bars v ; each, as n1, n2, n3
-drop = Br v
-:panel voltage across each diode ; ; volts
-:add bars Bd v + sd ; each, as D1, D2, D3, D4
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin bridge: objective 0.0083802 via lbfgs >> newton, converged
 
@@ -32,7 +23,7 @@ argmin bridge: objective 0.0083802 via lbfgs >> newton, converged
 \min_{v}\ \tfrac12\sum_e g_e\,(B^{\mathrm r}v+s^{\mathrm r})_e^2+\sum_d\Big(I_sV_T\big(e^{u_d/V_T}-1\big)-I_s\,u_d\Big),\qquad u=B^{\mathrm d}v+s^{\mathrm d}\quad\text{(the co-content; its stationarity is KCL)}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- DC operating point of a diode bridge. SPICE Newton-iterates Kirchhoff's
@@ -60,6 +51,15 @@ bridge = @[v: [nf]] 0.5 * sum(gr * (Br v + sr)^2)
        + sum(isat * vt * (exp((Bd v + sd) / vt) - 1) - isat * (Bd v + sd))
 
 bridge via lbfgs >> newton
+
+-- the picture
+bridge
+:panel the bridge's node voltages ; ; volts
+:add bars v ; each, as n1, n2, n3
+drop = Br v
+:panel voltage across each diode ; ; volts
+:add bars Bd v + sd ; each, as D1, D2, D3, D4
+:figure
 ```
 
 </details>

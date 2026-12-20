@@ -13,14 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel the fastest slide, below its destination and back up ; x ; depth ; down, equal
-:add path [x, y(x)] ; x=0..1 ; as solved
-:add points [[0.0, y0], [1.0, depth]] ; size=60, color=black
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin time: objective 0.530884 via newton, converged
 
@@ -30,7 +23,7 @@ argmin time: objective 0.530884 via newton, converged
 \min_{y}\ \int_0^1\sqrt{\frac{1+y'^2}{2\,g\,y}}\,dx\qquad\text{(the brachistochrone: fastest descent)}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- The curve of fastest descent. A bead is released at a lip and must
@@ -49,6 +42,13 @@ time = @[v: R -> R] int[x: 0..1] sqrt((1 + yp(x)^2) / (2 * g * y(x)))
   where y(x)  = y0 * (1 - x) + depth * x + x * (1 - x) * v(x)
         yp(x) = (depth - y0) + (1 - 2 * x) * v(x) + x * (1 - x) * v'(x)
 time via newton disc v: cheb(12) quad 64
+
+-- the picture
+time
+:panel the fastest slide, below its destination and back up ; x ; depth ; down, equal
+:add path [x, y(x)] ; x=0..1 ; as solved
+:add points [[0.0, y0], [1.0, depth]] ; size=60, color=black
+:figure
 ```
 
 </details>

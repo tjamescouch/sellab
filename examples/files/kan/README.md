@@ -13,26 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-kan
-edge(D, s) = +[m: 0..K-1] D[m] cheb(m, tanh(s))
-gs[q: 0..100] = 2 * q / 100 - 1
-sinfit = @[p: [2]] mean((edge(A[0, 0], gs) - p[0] sin(pi gs) - p[1])^2)
-sqfit = @[q: [2]] mean((edge(A[0, 1], gs) - q[0] gs^2 - q[1])^2)
-:panel inner edge of x ; x
-:add curve edge(A[0, 0], s) ; s=-1..1 ; as learned
-sinfit
-:add curve p[0] sin(pi s) + p[1] ; s=-1..1 ; dashed, as best a sin(pi x) + b
-:panel inner edge of y ; y
-:add curve edge(A[0, 1], s) ; s=-1..1 ; as learned
-sqfit
-:add curve q[0] s^2 + q[1] ; s=-1..1 ; dashed, as best a y^2 + b
-:panel outer edge, an exponential ; sum of the inner edges
-:add curve edge(B[0, 0], s) ; s=1..2.6 ; as learned
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 3 solves: all converged
 
@@ -50,7 +31,7 @@ net(A, B, X) - y: 600 values, median 1.51e-05, middle half -0.000733 to 0.000823
 \min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-9}\big(\lVert A\rVert^2+\lVert B\rVert^2\big),\qquad \mathrm{net} = \ell_B\circ\ell_A,\ \ \ell_C(x)_o = \textstyle\sum_{i,m} C_{oim}\,T_m(\tanh x_i)
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- A Kolmogorov-Arnold network: every edge is its own learnable function
@@ -76,6 +57,24 @@ A0[o: 0..0, i: 0..1, m: 0..K-1] = 0.3 * cos(2 * m + 3 * i + 1) / (1 + m)
 B0[o: 0..0, i: 0..0, m: 0..K-1] = 0.3 * cos(3 * m + 1) / (1 + m)
 kan = @[A: [1, 2, K], B: [1, 1, K]] mean((net(A, B, X) - y)^2) + 1e-9 * (sum(A^2) + sum(B^2))
 kan via lbfgs(8000) start A: A0, B: B0
+
+-- the picture
+kan
+edge(D, s) = +[m: 0..K-1] D[m] cheb(m, tanh(s))
+gs[q: 0..100] = 2 * q / 100 - 1
+sinfit = @[p: [2]] mean((edge(A[0, 0], gs) - p[0] sin(pi gs) - p[1])^2)
+sqfit = @[q: [2]] mean((edge(A[0, 1], gs) - q[0] gs^2 - q[1])^2)
+:panel inner edge of x ; x
+:add curve edge(A[0, 0], s) ; s=-1..1 ; as learned
+sinfit
+:add curve p[0] sin(pi s) + p[1] ; s=-1..1 ; dashed, as best a sin(pi x) + b
+:panel inner edge of y ; y
+:add curve edge(A[0, 1], s) ; s=-1..1 ; as learned
+sqfit
+:add curve q[0] s^2 + q[1] ; s=-1..1 ; dashed, as best a y^2 + b
+:panel outer edge, an exponential ; sum of the inner edges
+:add curve edge(B[0, 0], s) ; s=1..2.6 ; as learned
+:figure
 ```
 
 </details>

@@ -13,28 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-vg(h, t) = Vdd + t h(t)
-plain
-:start h = h(t)
-plain
-schmitt
-:panel one slow noisy edge, two gates ; cycle ; volts
-:add curve vin(t) ; t=0..1, n=1001 ; color=gray, as input
-plain
-:add curve vg(h, t) ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate
-schmitt
-:add curve vg(h, t) ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger
-:panel feedback opens the loop ; input (V) ; output (V)
-plain
-:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate
-schmitt
-:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin schmitt: objective 2.58988e-05 via lbfgs(1500) >> newton, converged, equation RMS 5.1e-03 (NOT satisfied)
 
@@ -44,7 +23,7 @@ argmin schmitt: objective 2.58988e-05 via lbfgs(1500) >> newton, converged, equa
 \min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- A plain inverting gate vs an inverting Schmitt trigger, on one slow
@@ -93,6 +72,26 @@ schmitt = @[h: R -> R] gate_res(h, beta_s)
 -- the residual -- accuracy, not convergence, is the reason for 256
 plain   via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
+
+-- the picture
+:dark
+vg(h, t) = Vdd + t h(t)
+plain
+:start h = h(t)
+plain
+schmitt
+:panel one slow noisy edge, two gates ; cycle ; volts
+:add curve vin(t) ; t=0..1, n=1001 ; color=gray, as input
+plain
+:add curve vg(h, t) ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate
+schmitt
+:add curve vg(h, t) ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger
+:panel feedback opens the loop ; input (V) ; output (V)
+plain
+:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate
+schmitt
+:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger
+:figure
 ```
 
 </details>

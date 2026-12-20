@@ -182,7 +182,7 @@ the runtime per point and is about 100x slower.
   when it is added, so two solves of one model can share a panel. The figure
   carries the evidence of every solve it used, and says so in red if one did
   not converge. Every picture on the [examples page](examples/README.md) has
-  its lines under it.
+  its whole code under it, in one block to paste.
 - **Trained weights by name**: `:data Wq=fit.attn0.Wq` gives a layer's tensor
   a plain name, so what a model does with it can be written in sel.
 - **A curve keeps its coordinate**: `:plot foo` pairs a 1-D tensor with

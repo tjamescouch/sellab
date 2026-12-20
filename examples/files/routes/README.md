@@ -13,22 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-:panel four starts, three stable routes ; x ; y ; xlim=0..1, ylim=-0.6..0.6
-:add image V(x, q) ; x=0..1, q=-0.6..0.6 ; cmap=inferno, aspect=auto
-north
-:add path [x, y(x)] ; x=0..1 ; color=#4fd0e8, as north
-south
-:add path [x, y(x)] ; x=0..1 ; color=#ffcf4d, as south
-weave_sns
-:add path [x, y(x)] ; x=0..1 ; color=#45d66a, as weave S-N-S
-weave_nsn
-:add path [x, y(x)] ; x=0..1 ; color=#ff7eb0, dashed, as N-S-N, slid out of its class
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 4 solves: all converged
 
@@ -38,7 +23,7 @@ weave_nsn
 \min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Four ways around three hills. A path y(x) from (0,0) to (1,0) pays its
@@ -82,6 +67,20 @@ weave_sns = @[h: R -> R]
   where y(x)  = (0.0 - 2.4 * sin(3.0 * pi * x) + h(x)) * x * (1.0 - x)
         yp(x) = '[x] y(x)
 weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
+
+-- the picture
+:dark
+:panel four starts, three stable routes ; x ; y ; xlim=0..1, ylim=-0.6..0.6
+:add image V(x, q) ; x=0..1, q=-0.6..0.6 ; cmap=inferno, aspect=auto
+north
+:add path [x, y(x)] ; x=0..1 ; color=#4fd0e8, as north
+south
+:add path [x, y(x)] ; x=0..1 ; color=#ffcf4d, as south
+weave_sns
+:add path [x, y(x)] ; x=0..1 ; color=#45d66a, as weave S-N-S
+weave_nsn
+:add path [x, y(x)] ; x=0..1 ; color=#ff7eb0, dashed, as N-S-N, slid out of its class
+:figure
 ```
 
 </details>

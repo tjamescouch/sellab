@@ -13,16 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel expected reward, from the exact score ; policy iteration k ; expected reward ; ylim=0..1
-:add curve curve
-:panel the final policy ; answer a ; prompt c
-fin[c: 0..31, a: 0..15] = exp(logp(th[40], c, a))
-:add image fin ; origin=upper, cmap=magma, aspect=auto, bar
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 2 panels
 
@@ -32,7 +23,7 @@ fin[c: 0..31, a: 0..15] = exp(logp(th[40], c, a))
 \theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
 ```
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 :use grpo
@@ -65,6 +56,14 @@ curve[k]  = score(th[k])
 
 -- the picture: expected reward along the ladder (0..iterations)
 picture[k: 0..40] = curve[k]
+
+-- the picture
+:panel expected reward, from the exact score ; policy iteration k ; expected reward ; ylim=0..1
+:add curve curve
+:panel the final policy ; answer a ; prompt c
+fin[c: 0..31, a: 0..15] = exp(logp(th[40], c, a))
+:add image fin ; origin=upper, cmap=magma, aspect=auto, bar
+:figure
 ```
 
 </details>

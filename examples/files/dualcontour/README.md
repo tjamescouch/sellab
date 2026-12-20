@@ -13,16 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-surface
-at[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)
-used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
-:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; equal
-:add points at where used ; size=7
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin surface: objective 14.0737 via lbfgs(300), converged
 
@@ -32,7 +23,7 @@ argmin surface: objective 14.0737 via lbfgs(300), converged
 \min_{v}\ \sum_{\text{cells}}\sum_{e\,\in\,\text{hit edges}}\big(\nabla f(p_e)\cdot(v_c - p_e)\big)^2 + 10^{-3}\lVert v\rVert^2
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- An isosurface as an argmin (dual contouring). Every grid cell chooses one
@@ -69,6 +60,14 @@ q[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = +[d: 0..2] W[i,j,k,e,d] * P[i,j,k
 surface = @[v: [n, n, n, 3]] sum(hit * (r - q)^2) + 0.001 * sum(v^2)
   where r[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = +[d: 0..2] W[i,j,k,e,d] * v[i,j,k,d]
 surface via lbfgs(300)
+
+-- the picture
+surface
+at[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)
+used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
+:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; equal
+:add points at where used ; size=7
+:figure
 ```
 
 </details>

@@ -13,13 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel two counter-rotating vortices, coloured by speed ; x ; y
-:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14
 
@@ -37,7 +31,7 @@ argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14
 \min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Stokes flow: minimise the viscous dissipation of a velocity field under
@@ -73,6 +67,12 @@ stokes = @[v: (R, R) -> R[2]]
     u2(x, y) = xi(x) xi(y) v(x, y)[1]
     u(x, y) = [u1(x, y), u2(x, y)]
 stokes via newton disc v: cheb(14, 12)
+
+-- the picture
+stokes
+:panel two counter-rotating vortices, coloured by speed ; x ; y
+:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6
+:figure
 ```
 
 </details>

@@ -13,16 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel 1 atm ; temperature (K) ; moles at equilibrium
-:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
-P = 20.0
-:panel 20 atm ; temperature (K)
-:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 eq over T: 13 of 13 converged
 
@@ -32,7 +23,7 @@ eq over T: 13 of 13 converged
 min_n sum_i n_i (mu_i(T)/RT + ln(P n_i / N)),  N = sum_j n_j,
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Steam reforming, the main industrial route to hydrogen: 1 CH4 + 3 H2O in,
@@ -69,6 +60,14 @@ b = [1, 10, 3]
 eq = @[n: [5]] +[i] n[i] (mu[i] + log(P n[i] / (+[j] n[j])))
   st A n = b, n >= 1e-12
 eq via lbfgs start [0.5, 2.3, 0.3, 0.2, 1.5]
+
+-- the picture
+:panel 1 atm ; temperature (K) ; moles at equilibrium
+:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
+P = 20.0
+:panel 20 atm ; temperature (K)
+:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
+:figure
 ```
 
 </details>

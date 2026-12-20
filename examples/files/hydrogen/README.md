@@ -13,20 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-h2s
-stark
-:panel radial density ; r (Bohr radii) ; probability ; xlim=0..16
-:add curve rad(w1)(r)^2 ; r=0..16 ; as 1s
-:add curve rad(w2)(r)^2 ; r=0..16 ; as 2s
-tilt(x, z) = rad(w1)(q) pf(g)(q) z / q^3 where q = sqrt(x^2 + z^2) + 0.02
-:panel the charge shifts against the field ; x ; z
-:add image tilt(x, z) ; x=-6..6, z=-6..6
-:add lines tilt(x, z) ; x=-6..6, z=-6..6
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin stark: objective -2.25 via newton, converged
 
@@ -36,7 +23,7 @@ argmin stark: objective -2.25 via newton, converged
 E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Hydrogen, from the radial energy functional (atomic units).
@@ -84,6 +71,18 @@ stark via newton disc g: cheb(56) quad 96
 picture[i: 0..240] = rad(w1)(ri)^2
   where ri = Rm * i / 240
 picture_x[i: 0..240] = Rm * i / 240
+
+-- the picture
+h2s
+stark
+:panel radial density ; r (Bohr radii) ; probability ; xlim=0..16
+:add curve rad(w1)(r)^2 ; r=0..16 ; as 1s
+:add curve rad(w2)(r)^2 ; r=0..16 ; as 2s
+tilt(x, z) = rad(w1)(q) pf(g)(q) z / q^3 where q = sqrt(x^2 + z^2) + 0.02
+:panel the charge shifts against the field ; x ; z
+:add image tilt(x, z) ; x=-6..6, z=-6..6
+:add lines tilt(x, z) ; x=-6..6, z=-6..6
+:figure
 ```
 
 </details>

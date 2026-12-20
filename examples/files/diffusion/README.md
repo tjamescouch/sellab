@@ -13,27 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-fit
-bt[t: 0..39] = 0.0001 + 0.2499 * t / 39
-ab[t: 0..39] = exp(+[s: 0..39] select(s <= t, log(1 - bt[s]), 0.0))
-hs(a, b, c) = mod(abs(sin(12.9898 * a + 78.233 * b + 37.719 * c + 1) * 43758.5453), 1)
-nz(c, n)[i: 0..63] = sqrt(0 - 2 * log(hs(i, n, c) * 0.999998 + 0.000001)) * cos(2 * pi * hs(i, n, c + 10))
-inp(x, t, c)[i: 0..71] = select(i < 64, x[min(i, 63)], select(i < 65, t / 39, select(i < 66, sin(pi * t / 39), select(i < 67, cos(pi * t / 39), select(i < 68, sin(2 * pi * t / 39), select(abs(i - 68 - c) < 0.5, 1.0, 0.0))))))
-back(x, t, c, n) = (x - bt[t] / sqrt(1 - ab[t]) * net(inp(x, t, c))) / sqrt(1 - bt[t]) + select(t > 0, sqrt(bt[t]), 0.0) * nz(c, n)
-each(X, n)[c: 0..3] = back(X[c], min(39, 40 - n), c, n)
-start[c: 0..3] = nz(c, 0)
-gen[n: 0..40] = each(gen[n-1], n)
-gen[0] = start
-seen[k: 0..5] = min(40, floor(8.2 * k))
-sheet[i: 0..35, j: 0..53] = select((mod(i, 9) < 8) * (mod(j, 9) < 8) > 0, gen[seen[floor(j / 9)], floor(i / 9), min(mod(i, 9), 7) * 8 + min(mod(j, 9), 7)], 0.0 - 1.2)
-:panel from noise to a plus, a cross, a box and a ring, one row each ; denoising, left to right ; ; bare
-:add image sheet ; origin=upper, cmap=magma, range=-1.2..1.2
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 1 panels
 
@@ -43,7 +23,7 @@ sheet[i: 0..35, j: 0..53] = select((mod(i, 9) < 8) * (mod(j, 9) < 8) > 0, gen[se
 \min_{\theta}\ \mathbb E_{(x_t,\,t),\,\varepsilon}\ \tfrac{1}{D}\big\|\varepsilon_\theta(x_t,t)-\varepsilon\big\|^2
 ```
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 :use diffusion
@@ -70,6 +50,25 @@ net = lin(Din, 128) >> res(128) >> res(128) >> lin(128, Dout)
 
 fit = @ E[(x, y) ~ Dtr] sum((net(x) - y)^2) / Dout
 fit via adam(0.003, 2000) batch 128
+
+-- the picture
+:dark
+fit
+bt[t: 0..39] = 0.0001 + 0.2499 * t / 39
+ab[t: 0..39] = exp(+[s: 0..39] select(s <= t, log(1 - bt[s]), 0.0))
+hs(a, b, c) = mod(abs(sin(12.9898 * a + 78.233 * b + 37.719 * c + 1) * 43758.5453), 1)
+nz(c, n)[i: 0..63] = sqrt(0 - 2 * log(hs(i, n, c) * 0.999998 + 0.000001)) * cos(2 * pi * hs(i, n, c + 10))
+inp(x, t, c)[i: 0..71] = select(i < 64, x[min(i, 63)], select(i < 65, t / 39, select(i < 66, sin(pi * t / 39), select(i < 67, cos(pi * t / 39), select(i < 68, sin(2 * pi * t / 39), select(abs(i - 68 - c) < 0.5, 1.0, 0.0))))))
+back(x, t, c, n) = (x - bt[t] / sqrt(1 - ab[t]) * net(inp(x, t, c))) / sqrt(1 - bt[t]) + select(t > 0, sqrt(bt[t]), 0.0) * nz(c, n)
+each(X, n)[c: 0..3] = back(X[c], min(39, 40 - n), c, n)
+start[c: 0..3] = nz(c, 0)
+gen[n: 0..40] = each(gen[n-1], n)
+gen[0] = start
+seen[k: 0..5] = min(40, floor(8.2 * k))
+sheet[i: 0..35, j: 0..53] = select((mod(i, 9) < 8) * (mod(j, 9) < 8) > 0, gen[seen[floor(j / 9)], floor(i / 9), min(mod(i, 9), 7) * 8 + min(mod(j, 9), 7)], 0.0 - 1.2)
+:panel from noise to a plus, a cross, a box and a ring, one row each ; denoising, left to right ; ; bare
+:add image sheet ; origin=upper, cmap=magma, range=-1.2..1.2
+:figure
 ```
 
 </details>

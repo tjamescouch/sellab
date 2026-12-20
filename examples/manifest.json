@@ -267,7 +267,7 @@
    "file": "choreo.sel",
    "views": [
     {
-     "cmd": ":panel three bodies, one curve ; x ; y ; equal\n:add path picture\n:add points [picture[0], picture[32], picture[64]] ; size=90, color=#c1121f\n:figure",
+     "cmd": "orbit\n:panel three bodies, one curve ; x ; y ; equal\n:add path picture\n:add points [picture[0], picture[32], picture[64]] ; size=90, color=#c1121f\n:figure",
      "png": "view-0.png",
      "text": "argmin orbit: objective 3.87898 via lbfgs, converged",
      "figure": true
@@ -846,7 +846,7 @@
    "file": "stokes.sel",
    "views": [
     {
-     "cmd": ":panel two counter-rotating vortices, coloured by speed ; x ; y\n:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6\n:figure",
+     "cmd": "stokes\n:panel two counter-rotating vortices, coloured by speed ; x ; y\n:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6\n:figure",
      "png": "view-0.png",
      "text": "argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14",
      "figure": true
@@ -881,7 +881,7 @@
    "file": "trefoil.sel",
    "views": [
     {
-     "cmd": ":panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1\n:add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma\nkn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))\n:add path kn\n:figure",
+     "cmd": "field\n:panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1\n:add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma\nkn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))\n:add path kn\n:figure",
      "png": "view-0.png",
      "text": "argmin field: objective -2.49118e-06 via newton, converged",
      "figure": true
@@ -1350,7 +1350,7 @@
    "file": "elastica.sel",
    "views": [
     {
-     "cmd": "rod(s) = [int[q: 0..1] s cos(th(s q)), int[q: 0..1] s sin(th(s q)) * sign(th(0.0))]\n:panel the rod, bending as the load grows ; x ; y ; equal\n:add path rod(s) ; s=0..1, n=121 ; as load 10.5\nlam = 13.0\nelastica\n:add path rod(s) ; s=0..1, n=121 ; as load 13\nlam = 16.0\nelastica\n:add path rod(s) ; s=0..1, n=121 ; as load 16\nlam = 20.0\nelastica\n:add path rod(s) ; s=0..1, n=121 ; as load 20\n:panel how far it bends ; load ; steepest angle (degrees)\nlam = 10.5\nelastica\n:add follow elastica lam=10.5..20 (10) plot abs(th(0.0)) * 180 / pi\n:figure",
+     "cmd": "elastica\nrod(s) = [int[q: 0..1] s cos(th(s q)), int[q: 0..1] s sin(th(s q)) * sign(th(0.0))]\n:panel the rod, bending as the load grows ; x ; y ; equal\n:add path rod(s) ; s=0..1, n=121 ; as load 10.5\nlam = 13.0\nelastica\n:add path rod(s) ; s=0..1, n=121 ; as load 13\nlam = 16.0\nelastica\n:add path rod(s) ; s=0..1, n=121 ; as load 16\nlam = 20.0\nelastica\n:add path rod(s) ; s=0..1, n=121 ; as load 20\n:panel how far it bends ; load ; steepest angle (degrees)\nlam = 10.5\nelastica\n:add follow elastica lam=10.5..20 (10) plot abs(th(0.0)) * 180 / pi\n:figure",
      "png": "view-0.png",
      "text": "5 solves: all converged",
      "figure": true
@@ -1575,7 +1575,7 @@
    "file": "bump.sel",
    "views": [
     {
-     "cmd": ":dark\nover[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,1], 0.02 + h(p[k,t,0], p[k,t,1])))\n:panel straight lines on a curved hill ; ; ; bare, equal, view=48/-75, zoom=1.35\n:add surface h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno\n:add path over ; color=white, width=0.9\n:panel the same rays from above ; x ; y\n:add image h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno\n:add path p ; color=white, width=0.9\n:figure",
+     "cmd": ":dark\ngeo\nover[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,1], 0.02 + h(p[k,t,0], p[k,t,1])))\n:panel straight lines on a curved hill ; ; ; bare, equal, view=48/-75, zoom=1.35\n:add surface h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno\n:add path over ; color=white, width=0.9\n:panel the same rays from above ; x ; y\n:add image h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno\n:add path p ; color=white, width=0.9\n:figure",
      "png": "view-0.png",
      "text": "argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09",
      "figure": true
@@ -1606,7 +1606,7 @@
    "use": true,
    "views": [
     {
-     "cmd": ":panel the cost of each cell ; ; ; bare\n:add image c ; origin=upper, cmap=magma_r, range=0..6\n:panel the cost to the goal, from the argmax ; ; ; bare\n:add image u * M ; origin=upper\n:add lines u * M ; levels=14, color=white\n:figure",
+     "cmd": "field\n:panel the cost of each cell ; ; ; bare\n:add image c ; origin=upper, cmap=magma_r, range=0..6\n:panel the cost to the goal, from the argmax ; ; ; bare\n:add image u * M ; origin=upper\n:add lines u * M ; levels=14, color=white\n:figure",
      "png": "view-0.png",
      "text": "argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07",
      "figure": true
@@ -1701,7 +1701,7 @@
    "file": "brachistochrone.sel",
    "views": [
     {
-     "cmd": ":panel the fastest slide, below its destination and back up ; x ; depth ; down, equal\n:add path [x, y(x)] ; x=0..1 ; as solved\n:add points [[0.0, y0], [1.0, depth]] ; size=60, color=black\n:figure",
+     "cmd": "time\n:panel the fastest slide, below its destination and back up ; x ; depth ; down, equal\n:add path [x, y(x)] ; x=0..1 ; as solved\n:add points [[0.0, y0], [1.0, depth]] ; size=60, color=black\n:figure",
      "png": "view-0.png",
      "text": "argmin time: objective 0.530884 via newton, converged",
      "figure": true
@@ -1731,7 +1731,7 @@
    "file": "nosecone.sel",
    "views": [
     {
-     "cmd": ":dark\n:panel the body of least drag ; ; ; bare, equal, view=14/-60, zoom=1.2\n:add surface [(r0 + (1 - r0) s) cos(a), (r0 + (1 - r0) s) sin(a), y(s)] ; s=0..1, a=0..2*pi ; cmap=cividis\n:add surface [r0 s cos(a), r0 s sin(a), H] ; s=0..1, a=0..2*pi ; color=gold\n:panel in section, against a sharp cone ; r ; height ; equal\n:add path [r0 + (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0, as solved\n:add path [0 - r0 - (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0\n:add path [r0 (2 s - 1), H] ; s=0..1 ; color=#ffcf4d, as the flat tip, found by the solve\n:add path [s, H (1 - abs(s))] ; s=-1..1 ; dashed, color=gray, as sharp cone\n:figure",
+     "cmd": ":dark\ncone\n:panel the body of least drag ; ; ; bare, equal, view=14/-60, zoom=1.2\n:add surface [(r0 + (1 - r0) s) cos(a), (r0 + (1 - r0) s) sin(a), y(s)] ; s=0..1, a=0..2*pi ; cmap=cividis\n:add surface [r0 s cos(a), r0 s sin(a), H] ; s=0..1, a=0..2*pi ; color=gold\n:panel in section, against a sharp cone ; r ; height ; equal\n:add path [r0 + (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0, as solved\n:add path [0 - r0 - (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0\n:add path [r0 (2 s - 1), H] ; s=0..1 ; color=#ffcf4d, as the flat tip, found by the solve\n:add path [s, H (1 - abs(s))] ; s=-1..1 ; dashed, color=gray, as sharp cone\n:figure",
      "png": "view-0.png",
      "text": "argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged",
      "figure": true
@@ -1767,7 +1767,7 @@
    "use": true,
    "views": [
     {
-     "cmd": ":panel 24 agents cross without touching ; ; ; equal\ntrail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]\n:add path trail ; width=1.1\n:add points P1 ; size=22, color=black\ngapx[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] (p[t, i, d] - p[t, j, d])^2))\nline[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[i, d] - P0[j, d]) (1 - t / T) + (P1[i, d] - P1[j, d]) t / T)^2))\n:panel the closest pair, held at the limit ; step ; distance\n:add curve gapx ; as solved\n:add curve line ; dashed, color=gray, as straight lines, which collide\n:figure",
+     "cmd": "traj\n:panel 24 agents cross without touching ; ; ; equal\ntrail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]\n:add path trail ; width=1.1\n:add points P1 ; size=22, color=black\ngapx[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] (p[t, i, d] - p[t, j, d])^2))\nline[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[i, d] - P0[j, d]) (1 - t / T) + (P1[i, d] - P1[j, d]) t / T)^2))\n:panel the closest pair, held at the limit ; step ; distance\n:add curve gapx ; as solved\n:add curve line ; dashed, color=gray, as straight lines, which collide\n:figure",
      "png": "view-0.png",
      "text": "argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08",
      "figure": true
@@ -2244,7 +2244,7 @@
    "file": "bridge.sel",
    "views": [
     {
-     "cmd": ":panel the bridge's node voltages ; ; volts\n:add bars v ; each, as n1, n2, n3\ndrop = Br v\n:panel voltage across each diode ; ; volts\n:add bars Bd v + sd ; each, as D1, D2, D3, D4\n:figure",
+     "cmd": "bridge\n:panel the bridge's node voltages ; ; volts\n:add bars v ; each, as n1, n2, n3\ndrop = Br v\n:panel voltage across each diode ; ; volts\n:add bars Bd v + sd ; each, as D1, D2, D3, D4\n:figure",
      "png": "view-0.png",
      "text": "argmin bridge: objective 0.0083802 via lbfgs >> newton, converged",
      "figure": true
@@ -2409,7 +2409,7 @@
    "file": "lqr.sel",
    "views": [
     {
-     "cmd": ":panel the trajectory ; step ; state\n:add curve picture ; as position, velocity\n:panel the control, one argmin ; step ; u\n:add curve u[:, 0]\n:figure",
+     "cmd": "lqr\n:panel the trajectory ; step ; state\n:add curve picture ; as position, velocity\n:panel the control, one argmin ; step ; u\n:add curve u[:, 0]\n:figure",
      "png": "view-0.png",
      "text": "argmin lqr: objective 69.2179 via newton, converged",
      "figure": true
@@ -2444,7 +2444,7 @@
    "file": "bec.sel",
    "views": [
     {
-     "cmd": ":dark\ndens(x, y) = u(x, y)^2 + v(x, y)^2\n:panel density: each vortex punches to zero ; ; ; bare, view=40/-60, zoom=1.15\n:add surface dens(x, y) ; x=-5..5, y=-5..5, n=121 ; cmap=inferno\n:panel the current, eight vortices turning ; x ; y\n:add image dens(x, y) ; x=-5..5, y=-5..5, n=201 ; cmap=inferno\n:add stream [u(x, y) ('[x] v(x, y)) - v(x, y) ('[x] u(x, y)), u(x, y) ('[y] v(x, y)) - v(x, y) ('[y] u(x, y))] ; x=-5..5, y=-5..5 ; plain, color=#8fd3ff\n:panel the phase: a full turn around every core ; x ; y\n:add image atan2(v(x, y), u(x, y)) ; x=-5..5, y=-5..5, n=301 ; cmap=twilight\n:figure",
+     "cmd": ":dark\nbec\ndens(x, y) = u(x, y)^2 + v(x, y)^2\n:panel density: each vortex punches to zero ; ; ; bare, view=40/-60, zoom=1.15\n:add surface dens(x, y) ; x=-5..5, y=-5..5, n=121 ; cmap=inferno\n:panel the current, eight vortices turning ; x ; y\n:add image dens(x, y) ; x=-5..5, y=-5..5, n=201 ; cmap=inferno\n:add stream [u(x, y) ('[x] v(x, y)) - v(x, y) ('[x] u(x, y)), u(x, y) ('[y] v(x, y)) - v(x, y) ('[y] u(x, y))] ; x=-5..5, y=-5..5 ; plain, color=#8fd3ff\n:panel the phase: a full turn around every core ; x ; y\n:add image atan2(v(x, y), u(x, y)) ; x=-5..5, y=-5..5, n=301 ; cmap=twilight\n:figure",
      "png": "view-0.png",
      "text": "argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10",
      "figure": true
@@ -3005,7 +3005,7 @@
    "file": "optimizers.sel",
    "views": [
     {
-     "cmd": ":panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3\n:add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray\n:add path xg ; color=#4fb3f0, as gradient descent\n:add path xm ; color=#e63946, as momentum\n:add path xs ; color=#ffb03b, as sign-momentum\n:add points [[1.0, 1.0]] ; size=120, color=white\n:figure",
+     "cmd": "fit\n:panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3\n:add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray\n:add path xg ; color=#4fb3f0, as gradient descent\n:add path xm ; color=#e63946, as momentum\n:add path xs ; color=#ffb03b, as sign-momentum\n:add points [[1.0, 1.0]] ; size=120, color=white\n:figure",
      "png": "view-0.png",
      "text": "argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)",
      "figure": true

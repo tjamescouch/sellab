@@ -13,30 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-elbo
-:data e1=elbo.enc0.W1
-:data e2=elbo.enc0.b1
-:data e3=elbo.enc0.W2
-:data e4=elbo.enc0.b2
-:data d1=elbo.dec0.V1
-:data d2=elbo.dec0.c1
-:data d3=elbo.dec0.V2
-:data d4=elbo.dec0.c2
-cd(x) = (e3 tanh(e1 x + e2) + e4)[0..K-1]
-rb(x) = d3 tanh(d1 cd(x) + d2) + d4
-pt[a: 0..17, b: 0..15] = X[2 * a * 31 + 2 * b]
-rp[a: 0..17, b: 0..15] = rb(pt[a, b])
-was[i: 0..575, j: 0..511] = pt[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + mod(j, 32)]
-now[i: 0..575, j: 0..511] = rp[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + mod(j, 32)]
-:panel the image, each patch less its mean ; ; ; bare
-:add image was ; origin=upper, cmap=gray, range=-0.4..0.4
-:panel rebuilt from 16 numbers a patch ; ; ; bare
-:add image now ; origin=upper, cmap=gray, range=-0.4..0.4
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 2 panels
 
@@ -46,7 +23,7 @@ now[i: 0..575, j: 0..511] = rp[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + m
 \min_{\theta,\phi}\ \mathbb E_{x,\,\varepsilon}\Big[\tfrac{1}{2\sigma^2}\big\|g_\theta(z)-x\big\|^2+\sum_i\mathrm{KL}\big(\mathcal N(\mu_i,\sigma_i)\,\big\|\,\mathcal N(0,1)\big)\Big],\qquad z=\mu_\phi(x)+\sigma_\phi(x)\,\varepsilon
 ```
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 :use codec
@@ -80,6 +57,28 @@ elbo = @ E[(x, e) ~ Dtr] (sum((g(z) - x)^2) / (2 s2)
         sd = exp(u[K..2 K - 1] / 2)
         z = mu + sd * e
 elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
+
+-- the picture
+elbo
+:data e1=elbo.enc0.W1
+:data e2=elbo.enc0.b1
+:data e3=elbo.enc0.W2
+:data e4=elbo.enc0.b2
+:data d1=elbo.dec0.V1
+:data d2=elbo.dec0.c1
+:data d3=elbo.dec0.V2
+:data d4=elbo.dec0.c2
+cd(x) = (e3 tanh(e1 x + e2) + e4)[0..K-1]
+rb(x) = d3 tanh(d1 cd(x) + d2) + d4
+pt[a: 0..17, b: 0..15] = X[2 * a * 31 + 2 * b]
+rp[a: 0..17, b: 0..15] = rb(pt[a, b])
+was[i: 0..575, j: 0..511] = pt[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + mod(j, 32)]
+now[i: 0..575, j: 0..511] = rp[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + mod(j, 32)]
+:panel the image, each patch less its mean ; ; ; bare
+:add image was ; origin=upper, cmap=gray, range=-0.4..0.4
+:panel rebuilt from 16 numbers a patch ; ; ; bare
+:add image now ; origin=upper, cmap=gray, range=-0.4..0.4
+:figure
 ```
 
 </details>

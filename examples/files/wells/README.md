@@ -13,18 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-:panel the deepest of three valleys ; x ; y
-:add image V(x, y) ; x=-3..3, y=-3..3 ; cmap=magma, bar
-:add lines V(x, y) ; x=-3..3, y=-3..3 ; levels=18
-:add points [[1.0, 0.8]] ; size=40, color=#8fd3ff, as start
-well
-:add points [[x, y]] ; size=110, color=white, as the answer
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin well: objective -2.06734 via lbfgs >> newton, converged
 
@@ -46,7 +35,7 @@ V(x, y): from -2.0666 at (1.1, 1.1) to 2.1348 at (-2.35, -3)
 
 <img src="view-2.png" width="640">
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- wells: three valleys and a ripple. A local solver answers with the valley
@@ -61,6 +50,16 @@ V(x, y) = 0.08 * (x^2 + y^2)
 
 well = @[x: R, y: R] V(x, y)
 well via lbfgs >> newton start x: 1.0, y: 0.8
+
+-- the picture
+:dark
+:panel the deepest of three valleys ; x ; y
+:add image V(x, y) ; x=-3..3, y=-3..3 ; cmap=magma, bar
+:add lines V(x, y) ; x=-3..3, y=-3..3 ; levels=18
+:add points [[1.0, 0.8]] ; size=40, color=#8fd3ff, as start
+well
+:add points [[x, y]] ; size=110, color=white, as the answer
+:figure
 ```
 
 </details>

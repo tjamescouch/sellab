@@ -13,15 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-tune
-:panel the outer loss, through the inner solve ; ridge penalty ; validation loss ; logx
-:add curve ||yva - Xva R(q)||^2 ; q=0.001..3000, log, n=61
-:add points [[l, ||yva - Xva R(l)||^2]] ; size=90, color=#c1121f, as found by gradient
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin tune: objective 149.748 via lbfgs, converged
 
@@ -39,7 +31,7 @@ nothing lower than the answer in this window; 17% of it breaks a constraint or i
 \min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2
 ```
 
-<details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 :use bilevel
@@ -60,6 +52,13 @@ R via newton
 
 tune = @[l >= 0] ||yva - Xva R(l)||^2
 tune via lbfgs
+
+-- the picture
+tune
+:panel the outer loss, through the inner solve ; ridge penalty ; validation loss ; logx
+:add curve ||yva - Xva R(q)||^2 ; q=0.001..3000, log, n=61
+:add points [[l, ||yva - Xva R(l)||^2]] ; size=90, color=#c1121f, as found by gradient
+:figure
 ```
 
 </details>

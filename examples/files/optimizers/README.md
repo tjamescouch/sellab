@@ -13,17 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3
-:add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray
-:add path xg ; color=#4fb3f0, as gradient descent
-:add path xm ; color=#e63946, as momentum
-:add path xs ; color=#ffb03b, as sign-momentum
-:add points [[1.0, 1.0]] ; size=120, color=white
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)
 
@@ -33,7 +23,7 @@ argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed b
 \min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Three optimizers written in SEL, raced down the Rosenbrock valley.
@@ -72,6 +62,16 @@ xs[k: 0..500] = xs[k-1] - 0.01 sign(0.9 ms[k-1] + g(xs[k-1]))
 ms[k: 0..500] = 0.9 ms[k-1] + g(xs[k-1])
 xs[0] = p0
 ms[0] = [0.0, 0.0]
+
+-- the picture
+fit
+:panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3
+:add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray
+:add path xg ; color=#4fb3f0, as gradient descent
+:add path xm ; color=#e63946, as momentum
+:add path xs ; color=#ffb03b, as sign-momentum
+:add points [[1.0, 1.0]] ; size=120, color=white
+:figure
 ```
 
 </details>

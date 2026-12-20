@@ -13,19 +13,13 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel the splitting, read off the two states ; well half-separation a ; E1 - E0 ; logy
-:add follow w1 a=1..4 (9) plot abs(split)
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 w1 over a: 9 of 9 converged
 
 <img src="view-0.png" width="640">
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- quantum tunnelling in a double well: V = (x^2 - a^2)^2 / 8, two wells
@@ -60,6 +54,11 @@ split = v0(0.0) * dpsi(v1)(0.0) / (2 * int[x: 0.0..6.0] v0(x) v1(x))
 -- state, -1 for a pure odd one
 parity0 = int[x: -6..6] v0(x) v0(0 - x)
 parity1 = int[x: -6..6] v1(x) v1(0 - x)
+
+-- the picture
+:panel the splitting, read off the two states ; well half-separation a ; E1 - E0 ; logy
+:add follow w1 a=1..4 (9) plot abs(split)
+:figure
 ```
 
 </details>

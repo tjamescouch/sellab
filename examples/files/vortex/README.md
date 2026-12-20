@@ -13,30 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:dark
-swirl(v, r) = r + (1 - r) v(r)
-:panel speed of the swirl ; r ; u_theta
-viscous
-:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.25
-balanced
-:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.06
-stretched
-:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.02
-whirl(v, x, y) = [0 - gam x / 2 - y swirl(v, q) / q, 0 - gam y / 2 + x swirl(v, q) / q] where q = min(max(sqrt(x^2 + y^2), 0.02), 1.0)
-viscous
-:panel nu = 0.25, seen from above ; x ; y
-:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
-balanced
-:panel nu = 0.06 ; x ; y
-:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
-stretched
-:panel nu = 0.02, a tight fast core ; x ; y
-:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 3 solves: all converged
 
@@ -46,7 +23,7 @@ stretched
 \min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Steady axisymmetric 3D Navier-Stokes vortex (the Burgers-Rott family).
@@ -86,6 +63,28 @@ stretched via newton disc v: cheb(16) quad 32
 picture[i: 0..200] = ri + (1 - ri) v(ri)
   where ri = 0.02 + 0.98 i / 200
 picture_x[i: 0..200] = 0.02 + 0.98 i / 200
+
+-- the picture
+:dark
+swirl(v, r) = r + (1 - r) v(r)
+:panel speed of the swirl ; r ; u_theta
+viscous
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.25
+balanced
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.06
+stretched
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.02
+whirl(v, x, y) = [0 - gam x / 2 - y swirl(v, q) / q, 0 - gam y / 2 + x swirl(v, q) / q] where q = min(max(sqrt(x^2 + y^2), 0.02), 1.0)
+viscous
+:panel nu = 0.25, seen from above ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+balanced
+:panel nu = 0.06 ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+stretched
+:panel nu = 0.02, a tight fast core ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+:figure
 ```
 
 </details>

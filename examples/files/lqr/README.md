@@ -13,15 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-:panel the trajectory ; step ; state
-:add curve picture ; as position, velocity
-:panel the control, one argmin ; step ; u
-:add curve u[:, 0]
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin lqr: objective 69.2179 via newton, converged
 
@@ -39,7 +31,7 @@ argmin lqr: objective 69.2179 via newton, converged
 \min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{ \top}Q\,x_{t+1}+u_t^{ \top}R\,u_t\big)+x_H^{ \top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Finite-horizon LQR on a double integrator: position p, velocity v,
@@ -81,6 +73,14 @@ lqr via newton
 -- the picture: the closed-loop trajectory the solved controls produce
 picture[t: 0..H] = A picture[t-1] + B u[t-1]
 picture[0] = x0
+
+-- the picture
+lqr
+:panel the trajectory ; step ; state
+:add curve picture ; as position, velocity
+:panel the control, one argmin ; step ; u
+:add curve u[:, 0]
+:figure
 ```
 
 </details>

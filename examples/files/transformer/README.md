@@ -13,21 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-fit
-:data tE=fit.embed0.Em
-:data tP=fit.posenc0.P
-:data tQ=fit.attn0.Wq
-:data tK=fit.attn0.Wk
-hot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)
-at(x)[i: 0..L-1] = E[j ~ %[j; sqrt(8)] (M[i, j] - (tQ (tE[x[i]] + tP[i])) . (tK (tE[x[j]] + tP[j])))] hot[j]
-att = E[(x, y) ~ Dte] at(x)
-:panel where attention looks, mean over the held-out windows ; attended position j ; query position i ; equal
-:add image att ; origin=upper, cmap=viridis, bar
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 1 panels
 
@@ -37,7 +23,7 @@ att = E[(x, y) ~ Dte] at(x)
 \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- A small causal transformer language model.
@@ -82,6 +68,19 @@ fit = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
 fit via adam(0.01, 500) batch 32
 
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+
+-- the picture
+fit
+:data tE=fit.embed0.Em
+:data tP=fit.posenc0.P
+:data tQ=fit.attn0.Wq
+:data tK=fit.attn0.Wk
+hot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)
+at(x)[i: 0..L-1] = E[j ~ %[j; sqrt(8)] (M[i, j] - (tQ (tE[x[i]] + tP[i])) . (tK (tE[x[j]] + tP[j])))] hot[j]
+att = E[(x, y) ~ Dte] at(x)
+:panel where attention looks, mean over the held-out windows ; attended position j ; query position i ; equal
+:add image att ; origin=upper, cmap=viridis, bar
+:figure
 ```
 
 </details>

@@ -13,25 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-fit
-:data tE=fit.embed0.Em
-:data tP=fit.posenc0.P
-:data rQ=fit.route0.Wqr
-:data rK=fit.route0.Wkr
-:data rT=fit.route0.log_tc
-hot[b: 0..5, c: 0..5] = select(b = c, 1.0, 0.0)
-xr(x, i) = rms(tE[x[i]] + tP[i])
-bk(x, b) = rms((+[j: 0..L-1] in_b[b, j] xr(x, j)) / B)
-rt(x)[i: 0..L-1] = E[b ~ %[b; sqrt(8) * exp(rT[0])] (Mc[i, b] - (rQ xr(x, i)) . (rK bk(x, b)))] hot[b]
-send = E[(x, y) ~ Dte] rt(x)
-sendT[b: 0..5, i: 0..L-1] = send[i, b]
-:panel where the router sends each query, mean over the held-out windows ; query position i ; block b
-:add image sendT ; cmap=viridis, bar, aspect=auto
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 1 panels
 
@@ -41,7 +23,7 @@ sendT[b: 0..5, i: 0..L-1] = send[i, b]
 y_i = x_i + \mathrm{attn}_{j \in (i-W,\,i]}(x_i, x_j) + \sum_b \pi_b(i)\,\mathrm{attn}_{j \in \mathrm{block}\,b}(x_i, x_j),\qquad \pi(i)=\mathrm{softmax}_b\ q_r(x_i)\cdot k_r(\bar x_b)/\tau_c
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- Attention that routes: a pooled block summary decides WHERE to look,
@@ -146,6 +128,23 @@ lossd = E[(x, y) ~ Dte] +[i] xent(netd(x)[i], y[i]) / L
 -- the picture: held-out loss by position -- it steps DOWN where the
 -- routed branch can first reach the t-10 lag
 picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
+
+-- the picture
+fit
+:data tE=fit.embed0.Em
+:data tP=fit.posenc0.P
+:data rQ=fit.route0.Wqr
+:data rK=fit.route0.Wkr
+:data rT=fit.route0.log_tc
+hot[b: 0..5, c: 0..5] = select(b = c, 1.0, 0.0)
+xr(x, i) = rms(tE[x[i]] + tP[i])
+bk(x, b) = rms((+[j: 0..L-1] in_b[b, j] xr(x, j)) / B)
+rt(x)[i: 0..L-1] = E[b ~ %[b; sqrt(8) * exp(rT[0])] (Mc[i, b] - (rQ xr(x, i)) . (rK bk(x, b)))] hot[b]
+send = E[(x, y) ~ Dte] rt(x)
+sendT[b: 0..5, i: 0..L-1] = send[i, b]
+:panel where the router sends each query, mean over the held-out windows ; query position i ; block b
+:add image sendT ; cmap=viridis, bar, aspect=auto
+:figure
 ```
 
 </details>

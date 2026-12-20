@@ -13,22 +13,7 @@
 
 A few more lines each, typed into the same session. The text is what sellab answered.
 
-The picture on the gallery page:
-
-```sel
-h2
-w1
-:panel harmonic well ; x ; energy ; ylim=0..4
-:add fill Vh(x) ; x=-4.4..4.4 ; color=gray
-:add curve 0.5 + 0.6 u0(x) ; x=-4.4..4.4 ; as E = 0.5
-:add curve 1.5 + 0.6 u1(x) ; x=-4.4..4.4 ; as E = 1.5
-:add curve 2.5 + 0.6 u2(x) ; x=-4.4..4.4 ; as E = 2.5
-:panel double well: the pair split by tunnelling ; x ; energy ; ylim=0..3
-:add fill Vw(x) ; x=-4.4..4.4 ; color=gray
-:add curve 0.9 + 0.5 v0(x) ; x=-4.4..4.4 ; as symmetric
-:add curve 0.95 + 0.5 v1(x) ; x=-4.4..4.4 ; as antisymmetric
-:figure
-```
+The picture on the gallery page; its lines end the code below.
 
 argmin w1: objective 0.948253 via newton, converged, violation 2.7e-13
 
@@ -38,7 +23,7 @@ argmin w1: objective 0.948253 via newton, converged, violation 2.7e-13
 \min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1
 ```
 
-<details><summary>the program (paste it into sellab)</summary>
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
 -- The time-independent Schrodinger equation, solved as what it is: a
@@ -100,6 +85,20 @@ w1 = @[v1: R -> R]
   st int[x: -6..6] v1(x)^2 = 1,
      int[x: -6..6] v1(x) v0(x) = 0
 w1 via newton disc v1: cheb(48) start v1: sw1
+
+-- the picture
+h2
+w1
+:panel harmonic well ; x ; energy ; ylim=0..4
+:add fill Vh(x) ; x=-4.4..4.4 ; color=gray
+:add curve 0.5 + 0.6 u0(x) ; x=-4.4..4.4 ; as E = 0.5
+:add curve 1.5 + 0.6 u1(x) ; x=-4.4..4.4 ; as E = 1.5
+:add curve 2.5 + 0.6 u2(x) ; x=-4.4..4.4 ; as E = 2.5
+:panel double well: the pair split by tunnelling ; x ; energy ; ylim=0..3
+:add fill Vw(x) ; x=-4.4..4.4 ; color=gray
+:add curve 0.9 + 0.5 v0(x) ; x=-4.4..4.4 ; as symmetric
+:add curve 0.95 + 0.5 v1(x) ; x=-4.4..4.4 ; as antisymmetric
+:figure
 ```
 
 </details>
