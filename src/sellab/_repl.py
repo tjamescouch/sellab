@@ -1168,6 +1168,7 @@ class Repl:
 
     def loop(self):  # pragma: no cover -- interactive
         import sys
+        from ._prompt import drop_pending, live_windows
         tty = sys.stdin.isatty()
         if tty:
             try:
@@ -1206,7 +1207,8 @@ class Repl:
                 pass
             try:
                 if tty:
-                    line = input(shown)
+                    with live_windows():
+                        line = input(shown)
                 else:
                     line = input()
                     self.say(prompt + line)
@@ -1220,4 +1222,6 @@ class Repl:
                 # ^C mid-operation (usually a solve): cancel it, keep the
                 # session and its witnesses
                 self._buf = []
+                if tty:
+                    drop_pending()      # and what is left of a paste
                 self.say("^C -- interrupted")

@@ -17,7 +17,7 @@ options:
 inside the REPL:
   type a selection definition, then its name to solve and plot
   :help            list all REPL commands (:plot, :follow, :refine, :landscape, ...)
-  :quit            exit (or press Ctrl-D / Ctrl-C at the prompt)
+  :quit            exit (or press Ctrl-D / Ctrl-C at the prompt; Ctrl-C stops a solve)
 """
 
 
