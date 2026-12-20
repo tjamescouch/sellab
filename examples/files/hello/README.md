@@ -26,24 +26,19 @@ The picture on the gallery page; its lines end the code below.
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Hello, world: a next-character model of Shakespeare.
--- The corpus downloads once (to ~/.cache/sel) and is cached.
-
--- math: \min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)
-
-C     = corpus("tinyshakespeare")         -- 1.1M characters, 65 distinct
+C     = corpus("tinyshakespeare")
 V     = vocab(C)
-D     = windows(C, 1)                      -- (x, y): each character and the one after it
+D     = windows(C, 1)
 Dtr   = train(D, 0.9)
 Dte   = test(D, 0.9)
 
-bigram(v) ? Wt[v, v] = \c. Wt[c]          -- logits for the next character, given this one
+bigram(v) ? Wt[v, v] = \c. Wt[c]
 model = bigram(V)
 
 fit   = @ E[(x, y) ~ Dtr] xent(model x, y)
 fit   via adam(0.05, 3000) batch 1024
 
-loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per character
+loss  = E[(x, y) ~ Dte] xent(model x, y)
 
 -- plotting code follows
 fit

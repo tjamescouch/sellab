@@ -27,13 +27,13 @@ the lowest 12 of 16 levels: -0.879142, then -0.284415 (gap 0.595)
 
 <img src="view-1.png" width="640">
 
+```math
+\min_{v}\ v^\top K v\quad\text{s.t.}\quad v^\top v = 1
+```
+
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- ring: sixteen sites in a circle, each coupled to its neighbours, on a
--- ground that rises and falls once around, plus a weak long-range term.
--- The state of least energy, and with it every energy the ring has.
-
 n = 16
 idx = linspace(0, n - 1, n)
 K[i, j] = (2.0 + 0.6 * cos(2 * pi * idx[i] / n)) * (idx[i] = idx[j])

@@ -35,12 +35,13 @@ y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i]: 160 values, median 0.00229, mi
 
 <img src="view-2.png" width="640">
 
+```math
+\min_{a,b,d,\omega}\ \sum_i \Big(y_i - e^{-d\,t_i}\big(a\cos\omega t_i + b\sin\omega t_i\big)\Big)^2
+```
+
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- chirp: a dying oscillation, fitted with one mode and then with two. The
--- signal has a second, faster mode and a small ripple neither model knows of.
-
 t = linspace(0.0, 12.0, 160)
 y[i] = exp(-0.18 * t[i]) * cos(2.6 * t[i])
      + 0.42 * exp(-0.12 * t[i]) * sin(5.1 * t[i])

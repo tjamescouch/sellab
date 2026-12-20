@@ -35,12 +35,13 @@ V(x, y): from -2.0666 at (1.1, 1.1) to 2.1348 at (-2.35, -3)
 
 <img src="view-2.png" width="640">
 
+```math
+\min_{x,y}\ V(x,y),\qquad V = 0.08\,(x^2+y^2) + 0.45 \sin 2.1x\,\cos 2.1y - \sum_k a_k\,e^{-\lVert (x,y)-c_k\rVert^2} + 0.55\cos\!\big(1.7\sqrt{x^2+y^2+0.2}\big)
+```
+
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- wells: three valleys and a ripple. A local solver answers with the valley
--- it starts in, so "converged" alone does not say which one that is.
-
 V(x, y) = 0.08 * (x^2 + y^2)
         + 0.45 * sin(2.1 * x) * cos(2.1 * y)
         - 1.6 * exp(-((x - 1.2)^2 + (y - 0.9)^2))

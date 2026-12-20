@@ -424,8 +424,7 @@ async function showExample() {
         `canvases above are the same tensors, live</div>`;
       main.appendChild(cf);
     }
-    // the program itself, from sel's repo: the -- math: and -- xaxis:
-    // comments are the captions the tensors lost
+    // the program itself, from sel's repo
     if (row.file && !main.querySelector("details.program")) {
       const det = document.createElement("details"); det.className = "program";
       det.innerHTML = `<summary>the program (${row.file} — paste it into sellab)</summary><pre>loading…</pre>`;

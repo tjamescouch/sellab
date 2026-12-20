@@ -26,8 +26,6 @@ The picture on the gallery page; its lines end the code below.
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- math: \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
-
 C   = text("markov2.txt")
 V   = vocab(C)
 L   = 12

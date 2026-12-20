@@ -49,3 +49,9 @@ def test_each_example_has_one_block_to_paste():
         if figure:
             assert blocks[0].endswith("\n-- plotting code follows\n" + figure[0]), name
             assert blocks[0].startswith(f":use {name}\n") == bool(rows[name].get("use")), name
+
+
+def test_every_program_has_its_formula():
+    rows = json.loads((EXAMPLES / "manifest.json").read_text())["rows"]
+    math = json.loads((EXAMPLES / "math.json").read_text())
+    assert {r["name"] for r in rows if r.get("file")} <= set(math)

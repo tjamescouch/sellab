@@ -17,14 +17,6 @@
 
 ```sel
 :use zoo
--- The policy-gradient family on the same testbed. Each method is an
--- iterated selection: step k maximises a surrogate built from G answers
--- sampled from the previous iterate, minus a KL penalty to the reference --
--- and the methods differ ONLY in the advantage line. `oracle` maximises
--- the exact expected reward (no sampling): the ceiling.
-
--- math: \theta_k=\arg\max_{W}\ \mathbb E_c\,\mathrm{sur}(W,\theta_{k-1},c)-\beta\,\mathrm{KL}\big(\pi_W\,\|\,\pi_{W_0}\big),\qquad\mathrm{sur}\in\{\text{REINFORCE},\ \text{PPO-clip},\ \text{GRPO},\ \dots\}
-
 pi(W, c)      = %[a] -W[c, a]
 logp(W, c, a) = log pi(W, c) a
 
@@ -36,7 +28,6 @@ G   = 16
 e   = 0.2
 bkl = 0.03
 
--- REINFORCE: raw score-function surrogate, no baseline
 surRF(W, Wo, c) = +[g] logp(W, c, s[g]) R[g] / G
   where s    = draw(pi(Wo, c), G)
         R[g] = zoo_r[c, s[g]]
@@ -46,7 +37,6 @@ thRF[0] = zoo_W0
 thRF via adam(0.1, 4) iterations 15
 curveRF[k] = score(thRF[k])
 
--- RLOO: leave-one-out baseline
 surLO(W, Wo, c) = +[g] logp(W, c, s[g]) (R[g] - (tot - R[g]) / (G - 1)) / G
   where s    = draw(pi(Wo, c), G)
         R[g] = zoo_r[c, s[g]]
@@ -57,7 +47,6 @@ thLO[0] = zoo_W0
 thLO via adam(0.1, 4) iterations 15
 curveLO[k] = score(thLO[k])
 
--- GRPO: clipped ratio, group-normalised advantage
 surGR(W, Wo, c) = +[g] min(rho[g] A[g], clip(rho[g], 1 - e, 1 + e) A[g]) / G
   where s      = draw(pi(Wo, c), G)
         R[g]   = zoo_r[c, s[g]]
@@ -69,7 +58,6 @@ thGR[0] = zoo_W0
 thGR via adam(0.1, 4) iterations 15
 curveGR[k] = score(thGR[k])
 
--- Dr. GRPO: mean-centred advantage, no std division (the one-line edit)
 surDR(W, Wo, c) = +[g] min(rho[g] A[g], clip(rho[g], 1 - e, 1 + e) A[g]) / G
   where s      = draw(pi(Wo, c), G)
         R[g]   = zoo_r[c, s[g]]
@@ -81,7 +69,6 @@ thDR[0] = zoo_W0
 thDR via adam(0.1, 4) iterations 15
 curveDR[k] = score(thDR[k])
 
--- the exact-expectation ceiling: no sampling at all
 oracle = @+[W: [zoo_C, zoo_K]] E[c ~ prompts] (E[a ~ pi(W, c)] zoo_r[c, a]) - bkl kl(W, c)
 oracle via adam(0.1, 120)
 ```

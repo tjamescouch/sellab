@@ -154,17 +154,11 @@ def run_one(repo: pathlib.Path, name: str, out_dir: pathlib.Path) -> dict:
     return row
 
 
-def math_for(repo: pathlib.Path, name: str, fname: str | None) -> str:
-    """Hand-written TeX for an example's objective, inline in its .sel as
-    a `-- math:` comment. It restates what the program itself says -- a
-    caption in notation, never a claim beyond the code."""
-    p = repo / "examples" / "files" / name / (fname or f"{name}.sel")
-    if not p.exists():
-        return ""
-    for line in p.read_text().splitlines():
-        if line.lstrip().startswith("-- math:"):
-            return line.split("-- math:", 1)[1].strip()
-    return ""
+def math_for(name: str) -> str:
+    """An example's objective in TeX, from math.json. It restates what the
+    program itself says -- a caption in notation, never a claim beyond the
+    code."""
+    return json.loads((HERE / "math.json").read_text()).get(name, "")
 
 
 def sel_source(repo: pathlib.Path, name: str, fname: str | None) -> str:
@@ -282,7 +276,7 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
                        f"([the row](files/{name}/README.md))")
         out.append("")
         out += side_by_side(r)
-        tex = math_for(repo, name, r.get("file"))
+        tex = math_for(name)
         if tex:
             out.append("```math\n" + tex + "\n```")
             out.append("")
@@ -335,7 +329,7 @@ def build_example_md(r: dict, repo: pathlib.Path) -> str:
             out += [
                     v["text"].replace("|", chr(92) + "|"), "",
                     f'<img src="{v["png"]}" width="640">', ""]
-    tex = math_for(repo, name, r.get("file"))
+    tex = math_for(name)
     if tex:
         out.append("```math\n" + tex + "\n```")
         out.append("")

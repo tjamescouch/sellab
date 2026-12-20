@@ -25,13 +25,13 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 |---|---|
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/ring/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ring/ring.png" width="440" alt="ring, drawn by its sel example"></a> | <a href="files/ring/README.md"><img src="files/ring/view-0.png" width="440" alt="ring, drawn by sellab"></a> |
 
+```math
+\min_{v}\ v^\top K v\quad\text{s.t.}\quad v^\top v = 1
+```
+
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- ring: sixteen sites in a circle, each coupled to its neighbours, on a
--- ground that rises and falls once around, plus a weak long-range term.
--- The state of least energy, and with it every energy the ring has.
-
 n = 16
 idx = linspace(0, n - 1, n)
 K[i, j] = (2.0 + 0.6 * cos(2 * pi * idx[i] / n)) * (idx[i] = idx[j])
@@ -72,21 +72,7 @@ pos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Steady axisymmetric 3D Navier-Stokes vortex (the Burgers-Rott family).
---
--- Fluid spirals inward (u_r = -0.5 * gam * r) while stretching along the
--- axis (u_z = gam * z), upward above z = 0 and downward below it. As parcels
--- move inward they conserve angular momentum and spin faster, balanced by
--- viscosity nu in the azimuthal Navier-Stokes momentum equation:
---
---   -0.5 * gam * r * g'(r) = nu * (g''(r) - g'(r) / r),   g(0) = 0, g(1) = 1
---
--- where g(r) = r * u_theta(r) is the circulation profile. Lowering viscosity
--- concentrates the swirl into a tighter, faster core.
-
--- math: \min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}
-
-gam     = 2.0                  -- the strain rate of the axial stretching
+gam     = 2.0
 nu_low  = 0.25
 nu_mid  = 0.06
 nu_high = 0.02
@@ -104,7 +90,6 @@ viscous   via newton disc v: cheb(16) quad 32
 balanced  via newton disc v: cheb(16) quad 32
 stretched via newton disc v: cheb(16) quad 32
 
--- the picture: the recovered swirl profile u_theta(r) = g(r) / r
 -- xaxis: r
 picture[i: 0..200] = ri + (1 - ri) v(ri)
   where ri = 0.02 + 0.98 i / 200
@@ -152,22 +137,6 @@ u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\
 
 ```sel
 :use turing
--- Gray-Scott reaction-diffusion: Turing patterns from two coupled
--- recurrences, and the inverse problem solved through them.
---
--- Two chemicals on a periodic grid. U feeds in at rate f and is eaten by
--- V (the reaction U + 2V -> 3V); V decays at rate f + k. The whole
--- simulation is the two recurrences below -- the Laplacian is the matrix A
--- (the periodic second difference, built right here: mod wraps the
--- off-diagonals around the torus) applied on each side, and the T steps
--- run as one scan.
---
--- fit is the inverse problem: given the pattern at step T0 and the pattern
--- W steps later, recover the feed and kill rates by differentiating
--- straight through the W-step rollout.
-
--- math: u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\ge0}\ \sum_{ij}\big(u^{f,k}-u\big)^2+\big(v^{f,k}-v\big)^2\ \ \text{at }t=T_0{+}W
-
 A[i: 0..n-1, j: 0..n-1] = (j = mod(i + 1, n)) * 1.0 + (j = mod(i - 1, n)) - 2 (i = j)
 
 U[t: 0..T] = U[t-1] + dt (Du (A U[t-1] + U[t-1] A) - U[t-1] * V[t-1]^2 + f (1 - U[t-1]))
@@ -183,7 +152,6 @@ fit = @[th: [2] >= 0] +[i] +[j] ((Uf[W, i, j] - U[T0 + W, i, j])^2
         Vf[0] = V[T0]
 fit via lbfgs start th: th0
 
--- the picture: the pattern the scan ends on
 picture = V[T]
 
 -- plotting code follows
@@ -217,18 +185,9 @@ min_n sum_i n_i (mu_i(T)/RT + ln(P n_i / N)),  N = sum_j n_j,
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Steam reforming, the main industrial route to hydrogen: 1 CH4 + 3 H2O in,
--- and the gas settles at the composition with the least Gibbs energy. Only
--- the species and the atoms they hold are stated; no reaction is written.
---
--- math: min_n sum_i n_i (mu_i(T)/RT + ln(P n_i / N)),  N = sum_j n_j,
---       A n = b (atoms conserved), n >= 0
---
--- Ideal gas, and no solid carbon is allowed to form.
-T = 1000.0      -- kelvin
-P = 1.0         -- atm
+T = 1000.0
+P = 1.0
 
--- NASA polynomials from GRI-Mech 3.0, one row per species: CH4 H2O CO CO2 H2
 low  = [[5.14987613, -0.0136709788, 4.91800599e-05, -4.84743026e-08, 1.66693956e-11, -10246.6476, -4.64130376],
         [4.19864056, -0.0020364341, 6.52040211e-06, -5.48797062e-09, 1.77197817e-12, -30293.7267, -0.849032208],
         [3.57953347, -0.00061035368, 1.01681433e-06, 9.07005884e-10, -9.04424499e-13, -14344.086, 3.50840928],
@@ -240,11 +199,9 @@ high = [[0.074851495, 0.0133909467, -5.73285809e-06, 1.22292535e-09, -1.0181523e
         [3.85746029, 0.00441437026, -2.21481404e-06, 5.23490188e-10, -4.72084164e-14, -48759.166, 2.27163806],
         [3.3372792, -4.94024731e-05, 4.99456778e-07, -1.79566394e-10, 2.00255376e-14, -950.158922, -3.20502331]]
 
--- mu / RT at 1 atm, from those seven coefficients
 basis = [1 - log(T), -T / 2, -T^2 / 6, -T^3 / 12, -T^4 / 20, 1 / T, -1]
 mu[i] = ((T < 1000) * low[i, k] + (T >= 1000) * high[i, k]) basis[k]
 
--- atoms in each species, and in the feed: rows C, H, O
 A = [[1, 0, 1, 1, 0], [4, 2, 0, 0, 2], [0, 1, 1, 2, 0]]
 b = [1, 10, 3]
 
@@ -279,19 +236,7 @@ P = 20.0
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The orbitals of an artificial atom.
---
--- A quantum dot is an electron in a (roughly harmonic) trap: an atom built
--- inside a semiconductor, with s, p and d shells like any other atom. Each
--- orbital is a selection -- the lowest-energy normalised wavefunction
--- orthogonal to the states below it -- over a function of THREE variables:
--- 16^3 = 4,096 Chebyshev coefficients per orbital. The witness objective is the energy level, and the trap has
--- exact answers: E = 3/2, 5/2, 7/2 and Gaussian-times-polynomial orbitals.
-
--- math: \min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)
-
 V(x, y, z) = 0.5 (x^2 + y^2 + z^2)
-
 
 s1 = @[us: (R, R, R) -> R]
   int[x: -4..4, y: -4..4, z: -4..4]
@@ -300,8 +245,6 @@ s1 = @[us: (R, R, R) -> R]
   st int[x: -4..4, y: -4..4, z: -4..4] us(x, y, z)^2 = 1
 s1 via eigen disc us: cheb(16, 16, 16) quad 20
 
--- The p shell has three members of equal energy. In this trap the two that
--- point along x and y are x us and y us; ruling them out leaves the one along z.
 p2 = @[up: (R, R, R) -> R]
   int[x: -4..4, y: -4..4, z: -4..4]
     (0.5 (('[x] up(x, y, z))^2 + ('[y] up(x, y, z))^2 + ('[z] up(x, y, z))^2)
@@ -312,9 +255,6 @@ p2 = @[up: (R, R, R) -> R]
      int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z) y us(x, y, z) = 0
 p2 via eigen disc up: cheb(16, 16, 16) quad 20
 
--- The d shell lies above those: six states of equal energy, with the factors
--- x^2, y^2, z^2, x y, x z and y z. The same trick leaves x y (up is z us,
--- rescaled, so z up stands for z^2).
 d3 = @[ud: (R, R, R) -> R]
   int[x: -4..4, y: -4..4, z: -4..4]
     (0.5 (('[x] ud(x, y, z))^2 + ('[y] ud(x, y, z))^2 + ('[z] ud(x, y, z))^2)
@@ -354,39 +294,9 @@ d3 via eigen disc ud: cheb(16, 16, 16) quad 20
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Maxwell's equations in tensor form, solved for the field-strength
--- tensor itself.
---
--- In 2+1-dimensional spacetime (t, x, y) the electromagnetic field is the
--- antisymmetric tensor F_mn with three independent components,
---
---     F_01 = Ex,   F_02 = Ey,   F_12 = -B,
---
--- and ALL of electromagnetism is two tensor equations:
---
---     d_mu F^{mu nu} = J^nu          (Gauss + Ampere; indices raised
---                                     with eta = diag(-1, 1, 1))
---     d_mu Ftil^mu   = 0             (the Bianchi identity -- Faraday --
---                                     with Ftil^mu = 1/2 eps^{mu p q} F_pq)
---
--- The program selects the tensor field that satisfies both, least-squares
--- over spacetime: the residuals below are the nu = 0, 1, 2 components of
--- the first equation and the (dual of the) second, written out. The
--- factors t, y (1 - y), x (1 - x) make the initial condition F = 0 and the
--- conducting walls (tangential E = 0) exact by construction.
---
--- The source is an oscillating dipole: a current s(t) G(x, y) along x with
--- the compensating charge density that conserves charge, d_mu J^mu = 0.
--- F, Fup and Ftil at the end are the tensor itself, its raised form and
--- its dual, read from the solved field -- run.py checks these contractions
--- against explicit numpy einsums, and the whole field against an
--- independent FDTD (Yee) solve.
-
--- math: \min_{A_\mu}\ \int_0^{T}  \int_{[0,1]^2}\Big[\big(\nabla \cdot E-\rho\big)^2+\big(\partial_tE-\nabla \times B+j\big)^2+\big(\partial_tB+\nabla \times E\big)^2\Big]\,dA\,dt
-
-om   = 2 pi 2.0                -- the dipole rings twice per light-crossing
+om   = 2 pi 2.0
 sg   = 0.1
-Tend = 0.5                     -- half a light-crossing: no reflections yet
+Tend = 0.5
 eta  = [[-1, 0, 0], [0, 1, 0], [0, 0, 1]]
 eps  = [[[0, 0, 0], [0, 0, 1], [0, -1, 0]],
         [[0, 0, -1], [0, 0, 0], [1, 0, 0]],
@@ -403,9 +313,9 @@ em = @[p: (R, R, R) -> R, q: (R, R, R) -> R, r: (R, R, R) -> R]
     ((gauss(t, x, y) - rho(t, x, y))^2 + (ampx(t, x, y) - jx(t, x, y))^2
      + (ampy(t, x, y))^2 + (faraday(t, x, y))^2)
   where
-    f1(t, x, y) = t y (1 - y) p(t, x, y)             -- F_01 = Ex
-    f2(t, x, y) = t x (1 - x) q(t, x, y)             -- F_02 = Ey
-    f3(t, x, y) = t r(t, x, y)                       -- F_12 = -B
+    f1(t, x, y) = t y (1 - y) p(t, x, y)
+    f2(t, x, y) = t x (1 - x) q(t, x, y)
+    f3(t, x, y) = t r(t, x, y)
     gauss(t, x, y)   = ('[x] f1(t, x, y)) + ('[y] f2(t, x, y))
     ampx(t, x, y)    = 0 - ('[t] f1(t, x, y)) - ('[y] f3(t, x, y))
     ampy(t, x, y)    = 0 - ('[t] f2(t, x, y)) + ('[x] f3(t, x, y))
@@ -417,7 +327,6 @@ em = @[p: (R, R, R) -> R, q: (R, R, R) -> R, r: (R, R, R) -> R]
     Ftil(t, x, y)[m] = 0.5 eps[m, mu, nu] F(t, x, y)[mu, nu]
 em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12, 16, 16) quad 22
 
--- the picture: the magnetic field B = -F_12 at the final time
 picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 
 -- plotting code follows
@@ -450,38 +359,16 @@ em
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Choreographies: n equal bodies under gravity, every one chasing the
--- next around a single closed curve, one n-th of a period apart. The
--- whole problem is one selection over the curve's Fourier coefficients:
--- minimise the action of the least-action principle, and the orbit --
--- including the figure-eight of Chenciner and Montgomery -- comes out
--- as a strict local minimum selected by the seed. Nothing here names
--- an orbit; the shape is the answer the seed's valley holds.
---
--- The curve is x a cosine series, y a sine series. That symmetry
--- (x even in time, y odd) quotients out rotation, translation and
--- time-slide, and sharpens the minimum from flat to strict. It does
--- not exclude the circle (which fits the same basis, with lower
--- action): the Lissajous seed is what picks the eight's valley.
---
--- data: n (bodies), K (harmonics), M (time samples), soft (softening^2)
-
--- math: \min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
-
-n    = 3                      -- three bodies
-K    = 8                      -- Fourier modes per axis; run.py ladders this up
-M    = 96                     -- time samples; laddered with K
+n    = 3
+K    = 8
+M    = 96
 soft = 1e-12
 
--- the Lissajous seed: one cosine on x, one double-frequency sine on y
 a0[k: 0..K-1] = select(k, 0, 1.2)
 b0[k: 0..K-1] = select(k - 1, 0, 0.55)
 
 t[m: 0..M-1] = 2 pi m / M
 
--- action = kinetic + potential; gravity enters the action with +1/r.
--- The n bodies share one speed profile, and each unordered pair appears
--- once for each of the n time shifts, hence the n/2 factors.
 action(A, B) = (n / 2) * mean(dX^2 + dY^2)
              + (n / 2) * (+[d: 1..n-1] mean(gap(d)^(-1/2)))
   where dX[m: 0..M-1] = +[k: 0..K-1] -(k + 1) A[k] sin((k + 1) t[m])
@@ -495,7 +382,6 @@ orbit = @[A: [K], B: [K]] action(A, B)
 
 orbit via lbfgs start A: a0, B: b0
 
--- the picture: the orbit itself, the Fourier series sampled around once
 picture[m: 0..M-1, c: 0..1] =
   select(c, +[k: 0..K-1] B[k] sin((k + 1) 2 pi m / M),
             +[k: 0..K-1] A[k] cos((k + 1) 2 pi m / M))
@@ -526,19 +412,8 @@ orbit
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
--- A soap film: the surface of least area whose boundary is pinned to a wavy
--- wire frame. This is the minimal-surface equation -- a nonlinear PDE -- and
--- the whole problem is the three lines at the bottom of this file.
---
--- The unknown v: (R, R) -> R is a Chebyshev surface. The boundary condition
--- u = g on the edges of the square needs no constraints: the bubble factor
--- x (1 - x) y (1 - y) vanishes exactly on the boundary, so u = g there by
--- construction, whatever v does.
-
--- math: \min_{v}\ \int_0^1\int_0^1 \sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)
-
 a = 0.4
-g(x, y) = a sin(2 pi x) (1 - y)          -- the wire: wavy bottom edge, flat top
+g(x, y) = a sin(2 pi x) (1 - y)
 
 area = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] sqrt(1 + dx(u)(x, y)^2 + dy(u)(x, y)^2)
   where u(x, y) = g(x, y) + x (1 - x) y (1 - y) v(x, y)
@@ -563,36 +438,16 @@ area via lbfgs(100) >> newton disc v: cheb(14, 12)
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The time-independent Schrodinger equation, solved as what it is: a
--- selection. The ground state minimises the energy <psi| H |psi> over
--- normalised wavefunctions,
---
---     E[psi] = int ( 0.5 psi'(x)^2 + V(x) psi(x)^2 )   st   int psi^2 = 1,
---
--- and each excited state minimises the same energy orthogonally to the
--- states below it -- deflation is just one more constraint. The witness
--- objective IS the energy eigenvalue.
---
--- Two potentials: the harmonic oscillator (exact: E_n = n + 1/2, Hermite-
--- Gaussian states) and a double well, whose lowest pair splits only by
--- tunnelling through the barrier.
-
--- math: \min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1
-
 Vh(x) = 0.5 x^2
 Vw(x) = (x^2 - 4)^2 / 8
 dpsi(u) = \x. '[x] u(x)
 
--- the zero function is a symmetric saddle of every problem below (the
--- energy and all constraints have zero gradient there), so each solve
--- starts from a crude sketch of its state, projected onto the basis
 gs(x)   = exp(-x^2 / 2)
 sx(x)   = x gs(x)
 sxx(x)  = (2 x^2 - 1) gs(x)
 sw0(x)  = gs(x - 2) + gs(x + 2)
 sw1(x)  = gs(x - 2) - gs(x + 2)
 
--- the harmonic oscillator: ground state and two excited states
 h0 = @[u0: R -> R]
   int[x: -6..6] (0.5 dpsi(u0)(x)^2 + Vh(x) u0(x)^2)
   st int[x: -6..6] u0(x)^2 = 1
@@ -611,7 +466,6 @@ h2 = @[u2: R -> R]
      int[x: -6..6] u2(x) u1(x) = 0
 h2 via newton disc u2: cheb(48) start u2: sxx
 
--- the double well: the tunnelling pair
 w0 = @[v0: R -> R]
   int[x: -6..6] (0.5 dpsi(v0)(x)^2 + Vw(x) v0(x)^2)
   st int[x: -6..6] v0(x)^2 = 1
@@ -649,17 +503,17 @@ w1
 |---|---|
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tunneling/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tunneling/tunneling.png" width="440" alt="tunneling, drawn by its sel example"></a> | <a href="files/tunneling/README.md"><img src="files/tunneling/view-0.png" width="440" alt="tunneling, drawn by sellab"></a> |
 
+```math
+E_j=\min_{\psi_j}\int\tfrac12\psi_j'^2+\tfrac18(x^2-a^2)^2\psi_j^2\ \ \text{st}\ \int\psi_j^2=1,\ \int\psi_1\psi_0=0,\qquad E_1-E_0=\frac{\psi_0(0)\,\psi_1'(0)}{2\int_0^\infty\psi_0\psi_1}
+```
+
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- quantum tunnelling in a double well: V = (x^2 - a^2)^2 / 8, two wells
--- at +-a. The ground state w0 is even, the first excited state w1 odd;
--- their splitting E1 - E0 falls like exp(-2 a^3/3) as the wells separate.
 a = 2.0
 Vw(x) = (x^2 - a^2)^2 / 8
 dpsi(u) = \x. '[x] u(x)
 
--- parity-pure starting sketches: a Gaussian in each well, added / subtracted
 gs(x)  = exp(-a x^2 / 2)
 sw0(x) = gs(x - a) + gs(x + a)
 sw1(x) = gs(x - a) - gs(x + a)
@@ -675,13 +529,8 @@ w1 = @[v1: R -> R]
      int[x: -6..6] v1(x) v0(x) = 0
 w1 via newton disc v1: cheb(96) quad 128 start v1: sw1
 
--- Herring's boundary-flux formula, one expression over the two solved
--- states: the splitting read where the wavefunctions cross the barrier,
--- not by subtracting two energies that agree to fifteen digits
 split = v0(0.0) * dpsi(v1)(0.0) / (2 * int[x: 0.0..6.0] v0(x) v1(x))
 
--- the protection the formula leans on, measured: +1 for a pure even
--- state, -1 for a pure odd one
 parity0 = int[x: -6..6] v0(x) v0(0 - x)
 parity1 = int[x: -6..6] v1(x) v1(0 - x)
 
@@ -709,13 +558,6 @@ E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Hydrogen, from the radial energy functional (atomic units).
--- u(r) = r R(r); the envelope r (Rm - r) pins u at both ends and cancels the
--- 1/r in the radial Laplacian.  It is divided by Rm^2/4 so it stays O(1):
--- an O(Rm^2) envelope leaves the gradient norm stuck ~1e-5 at a ten-digit
--- energy, and the witness (rightly) refuses to call that converged.
---
--- math: E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
 Rm = 30.0
 env(r) = r * (Rm - r) / 225.0
 rad(w)  = \r. env(r) * w(r)
@@ -723,33 +565,21 @@ drad(w) = \r. '[r] rad(w)(r)
 sk1(r) = exp(-r)
 sk2(r) = (1.0 - r / 2.0) * exp(-r / 2.0)
 
--- the ground state: -u(r)^2/r written as -(r (Rm-r)^2 / 225^2) w^2, no 1/r
 h1s = @[w1: R -> R] int[r: 0.0..Rm] (0.5 * drad(w1)(r)^2 - (r * (Rm - r)^2 / 50625.0) * w1(r)^2)
   st int[r: 0.0..Rm] rad(w1)(r)^2 = 1
 h1s via newton disc w1: cheb(56) quad 96 start w1: sk1
 
--- the 2s state: the same energy, orthogonal to the ground state
 h2s = @[w2: R -> R] int[r: 0.0..Rm] (0.5 * drad(w2)(r)^2 - (r * (Rm - r)^2 / 50625.0) * w2(r)^2)
   st int[r: 0.0..Rm] rad(w2)(r)^2 = 1,
      int[r: 0.0..Rm] rad(w2)(r) * rad(w1)(r) = 0
 h2s via newton disc w2: cheb(56) quad 96 start w2: sk2
 
--- Static polarizability: the second-order energy in a unit field is itself a
--- minimum (Dalgarno-Lewis).  psi1 = cos(theta) f(r) / r with f = pf(g), so
--- no perturbation ladder: one more selection, chained on the solved w1.
--- The envelope r^2 (Rm - r) is divided by 4000 (its maximum) for the same
--- O(1) reason as above.
---
--- math: E2 = min_f (4pi/3) [ int ( f'^2/2 + f^2/r^2 - f^2/r + f^2/2 ) dr
---                            + 2/sqrt(4pi) int f r u1s ],  alpha = -2 E2
 pf(g)  = \r. r^2 * (Rm - r) * g(r) / 4000.0
 dpf(g) = \r. '[r] pf(g)(r)
 stark = @[g: R -> R] (4.0 * pi / 3.0) * ((int[r: 0.0..Rm] (0.5 * dpf(g)(r)^2 + (r * (Rm - r) * g(r) / 4000.0)^2 - r^3 * ((Rm - r) * g(r) / 4000.0)^2 + 0.5 * pf(g)(r)^2))
         + (2.0 / sqrt(4.0 * pi)) * (int[r: 0.0..Rm] pf(g)(r) * r * rad(w1)(r)))
 stark via newton disc g: cheb(56) quad 96
 
--- the picture: the ground state's radial probability density u(r)^2 --
--- the physical curve, not the envelope-divided helper w1
 -- xaxis: r  (Bohr radii)
 picture[i: 0..240] = rad(w1)(ri)^2
   where ri = Rm * i / 240
@@ -786,34 +616,6 @@ E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The shells of hydrogen, and why 4s fills before 3d.
---
--- Each orbital nl is a selection over the radial function u = r R(r):
--- minimise the radial energy at angular momentum l, orthogonal to the
--- same-l states below.  For the bare Coulomb potential every l at the
--- same n lands on E = -1/(2 n^2) -- the famous accidental degeneracy.
--- Screen the nucleus (scr below: charge Zc seen up close, 1 from far
--- away) and the shells split by penetration: s dives, d barely moves,
--- and 4s drops BELOW 3d -- the aufbau inversion that shapes the
--- periodic table's fourth row.
---
--- math: E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
---       int u^2 = 1,  u perp same-l states below;  Coulomb: E = -1/(2n^2)
---
--- The envelope r^(l+1) (Rm - r) carries the exact r^(l+1) origin
--- behaviour and pins the far wall; each is divided by its own maximum
--- so it stays O(1) (an O(Rm^2) envelope strands the gradient at 1e-5
--- and the witness rightly refuses to certify).
---
--- Every rung is quadratic with a unit norm and orthogonality to the
--- states below -- exactly a generalized eigenproblem -- so each is
--- solved via eigen: the global discrete optimum, no starting sketch.
--- Except where the eigen witness refuses to certify: the r^3 and r^4
--- envelopes of c3d, c4f and z3d leave the norm form with numerically
--- null directions, which eigen must drop (the caveat names them).
--- On z3d the drop restricts the subspace enough to raise the energy
--- by 2e-4, so those three rungs stay on newton -- the caveat is the
--- boundary of trust, and run.py pins the z3d gap as a check.
 Rm = 60.0
 Zc = 8.0
 sc = 1.0
@@ -836,19 +638,15 @@ d1(w) = \r. '[r] r1(w)(r)
 d2(w) = \r. '[r] r2(w)(r)
 d3(w) = \r. '[r] r3(w)(r)
 
--- u^2 / r^2 and u^2 / r with the envelope already squared: no 1/r anywhere
 q0(r) = (Rm - r)^2.0 / n0^2.0
 q1(r) = r^2.0 * (Rm - r)^2.0 / n1^2.0
 q2(r) = r^4.0 * (Rm - r)^2.0 / n2^2.0
 q3(r) = r^6.0 * (Rm - r)^2.0 / n3^2.0
 
--- the only starts left: the three iterative rungs below want a sketch
--- of where to begin; an eigensolve needs none
 g3d(r) = exp(-r / 3.0)
 g4f(r) = exp(-r / 4.0)
 y3d(r) = exp(-0.7 * r)
 
--- ----------------------------------------------------- bare Coulomb
 c1s = @[u1: R -> R] int[r: 0.0..Rm] (0.5 * d0(u1)(r)^2 - r * q0(r) * u1(r)^2)
   st int[r: 0.0..Rm] r0(u1)(r)^2 = 1
 c1s via eigen disc u1: cheb(72) quad 130
@@ -888,7 +686,6 @@ c4f = @[f4: R -> R] int[r: 0.0..Rm] (0.5 * d3(f4)(r)^2 + 6.0 * q3(r) * f4(r)^2 -
   st int[r: 0.0..Rm] r3(f4)(r)^2 = 1
 c4f via newton disc f4: cheb(72) quad 130 start f4: g4f
 
--- --------------------------------------------- the screened nucleus
 z1s = @[v1: R -> R] int[r: 0.0..Rm] (0.5 * d0(v1)(r)^2 - scr(r) * r * q0(r) * v1(r)^2)
   st int[r: 0.0..Rm] r0(v1)(r)^2 = 1
 z1s via eigen disc v1: cheb(88) quad 150
@@ -924,8 +721,6 @@ z3d = @[x3: R -> R] int[r: 0.0..Rm] (0.5 * d2(x3)(r)^2 + 3.0 * q2(r) * x3(r)^2 -
   st int[r: 0.0..Rm] r2(x3)(r)^2 = 1
 z3d via newton disc x3: cheb(88) quad 150 start x3: y3d
 
--- the picture: the 1s radial probability density u(r)^2, not the
--- envelope-divided helper
 -- xaxis: r  (Bohr radii)
 picture[i: 0..240] = (e0(ri) * u1(ri))^2
   where ri = Rm * i / 240
@@ -968,39 +763,16 @@ E=\min_\psi\int\Big(\tfrac12\big[r_1r_2r_{12}(\Psi_1^2+\Psi_2^2+2\Psi_u^2)+r_2(r
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Helium: two electrons, one nucleus -- the first system quantum
--- mechanics could not solve in closed form -- in PERIMETRIC coordinates:
--- x = -r1 + r2 + r12, y = r1 - r2 + r12, z = r1 + r2 - r12. The
--- triangle inequalities become x, y, z >= 0 independently, so the
--- domain is a box, and the volume element r1 r2 r12 dx dy dz kills
--- every Coulomb singularity: the integrand is smooth and polynomial-
--- weighted (Pekeris 1958). Exchange r1 <-> r2 is x <-> y.
---
--- r1 = (y + z)/2,  r2 = (x + z)/2,  r12 = (x + y)/2
---
--- One energy density den(v, alq, Zq, ee) serves three selections: the
--- atom, the repulsion-off yardstick (ee = 0, exactly -Z^2), and the
--- hydrogen NEGATIVE ion (Zq = 1) -- which only exists through
--- correlation, so binding it is the sharpest test on this page. The
--- box sizes matter: truncating the functional's domain can push the
--- energy BELOW the true value (no bound theorem applies to a cut-off
--- integral), so each selection gets a box its state actually fits --
--- the measured L = 12 dip of 1.1e-6 below Pekeris disappears at L = 16.
---
--- math: E=\min_\psi\int\Big(\tfrac12\big[r_1r_2r_{12}(\Psi_1^2+\Psi_2^2+2\Psi_u^2)+r_2(r_1^2-r_2^2+r_{12}^2)\Psi_1\Psi_u+r_1(r_2^2-r_1^2+r_{12}^2)\Psi_2\Psi_u\big]+\big(r_1r_2-Z\,r_{12}(r_1+r_2)\big)\psi^2\Big)\ \ \text{st}\ \int r_1r_2r_{12}\,\psi^2=1
-
 Z = 2.0
-al  = 1.7    -- atom envelope: between bare Z = 2 and screened 27/16
-alb = 0.5    -- anion envelope: H-'s outer electron decays ~ 0.24
+al  = 1.7
+alb = 0.5
 La = 16.0
-Lb = 24.0    -- the anion's halo needs the room
+Lb = 24.0
 
--- (x + y + 2 z)/2 = r1 + r2, so this is exp(-alq (r1 + r2))
 psi(v, alq) = \x y z. exp(-alq * (x + y + 2.0 * z) / 2.0) * v(x, y, z)
 px(v, alq) = \x y z. '[x] psi(v, alq)(x, y, z)
 py(v, alq) = \x y z. '[y] psi(v, alq)(x, y, z)
 pz(v, alq) = \x y z. '[z] psi(v, alq)(x, y, z)
--- derivatives along r1, r2, r12 by the chain rule
 f1(v, alq) = \x y z. py(v, alq)(x, y, z) + pz(v, alq)(x, y, z) - px(v, alq)(x, y, z)
 f2(v, alq) = \x y z. px(v, alq)(x, y, z) + pz(v, alq)(x, y, z) - py(v, alq)(x, y, z)
 fu(v, alq) = \x y z. px(v, alq)(x, y, z) + py(v, alq)(x, y, z) - pz(v, alq)(x, y, z)
@@ -1010,9 +782,6 @@ r1c(y, z) = (y + z) / 2.0
 r2c(x, z) = (x + z) / 2.0
 uc(x, y)  = (x + y) / 2.0
 
--- the Hylleraas energy density: kinetic quadratic form plus the
--- Coulomb terms, all weighted by the volume element r1 r2 r12; ee
--- switches the electron-electron repulsion
 den(v, alq, Zq, ee) = \x y z.
   0.5 * (r1c(y, z) * r2c(x, z) * uc(x, y) *
            (f1(v, alq)(x, y, z)^2 + f2(v, alq)(x, y, z)^2
@@ -1030,26 +799,16 @@ atom = @[v: (R, R, R) -> R]
   st int[x: 0.0..La, y: 0.0..La, z: 0.0..La] nrm(v, al)(x, y, z) = 1
 atom via lbfgs >> newton disc v: cheb(6, 6, 6) quad 20 start v: one
 
--- the yardstick: repulsion off is two independent hydrogenic
--- electrons, E = -Z^2 exactly -- validating the 3-D kinetic quadratic
--- form and the quadrature at once
 noee = @[w: (R, R, R) -> R]
   int[x: 0.0..La, y: 0.0..La, z: 0.0..La] den(w, al, Z, 0.0)(x, y, z)
   st int[x: 0.0..La, y: 0.0..La, z: 0.0..La] nrm(w, al)(x, y, z) = 1
 noee via lbfgs >> newton disc w: cheb(6, 6, 6) quad 20 start w: one
 
--- the hydrogen negative ion: same density, Zq = 1. Two independent
--- electrons around one proton do not bind (-0.5 with the second
--- electron at infinity); only correlation holds H- together, and the
--- selection finds it bound, variationally
 anion = @[va: (R, R, R) -> R]
   int[x: 0.0..Lb, y: 0.0..Lb, z: 0.0..Lb] den(va, alb, 1.0, 1.0)(x, y, z)
   st int[x: 0.0..Lb, y: 0.0..Lb, z: 0.0..Lb] nrm(va, alb)(x, y, z) = 1
 anion via lbfgs >> newton disc va: cheb(6, 6, 6) quad 20 start va: one
 
--- the picture: the amplitude with one electron AT the nucleus and the
--- other at r -- then r2 = 0 gives (x, y, z) = (0, 2r, 0), and the
--- nuclear cusp is the kink at r = 0
 -- xaxis: r  (Bohr radii)
 picture[i: 0..240] = psi(v, al)(0.0, 2.0 * ri, 0.0)^2
   where ri = 5.0 * i / 240
@@ -1090,22 +849,7 @@ E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The hydrogen molecular ion, in prolate spheroidal coordinates (x, e):
--- x in [1, Xm] runs outward, e in [-1, 1] runs from one proton to the other.
--- Minimising over the wavefunction AND the proton separation at once gives
--- the equilibrium bond: one selection, no scan.
---
--- The ansatz peels off the exponential decay, psi = exp(-b (x - 1)) v, and
--- the decay rate must track the molecule: b = 0.9 + 0.26 R (fitted once by
--- making b an unknown and reading off its solved values; a fixed b = 0.7 R
--- decays too fast at R = 4 and leaves the basis unresolved there).
---
--- math: E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
---                 - (4/R) int x psi^2 + 1/R,
---       st int (x^2 - e^2) psi^2 = 1,  minimised over v AND R
-Xm = 12.0  -- the box must hold the state: at Xm = 9 the energy dips
-           -- 3e-8 BELOW the exact bound (nothing pins psi at the wall,
-           -- so truncating the functional voids the bound theorem)
+Xm = 12.0
 psi(v, b)  = \x e. exp(-b * (x - 1.0)) * v(x, e)
 psx(v, b)  = \x e. '[x] psi(v, b)(x, e)
 pse(v, b)  = \x e. '[e] psi(v, b)(x, e)
@@ -1118,17 +862,10 @@ bond = @[v: (R, R) -> R, Rb: R] U(v, 0.9 + 0.26 * Rb, Rb)
   st int[x: 1.0..Xm, e: -1.0..1.0] (x^2 - e^2) * psi(v, 0.9 + 0.26 * Rb)(x, e)^2 = 1
 bond via newton disc v: cheb(20, 10) quad 56 start v: one start Rb: 2.5
 
--- the same molecule with the protons clamped at R0 (data): the energy curve
 clamp = @[vc: (R, R) -> R] U(vc, 0.9 + 0.26 * R0, R0)
   st int[x: 1.0..Xm, e: -1.0..1.0] (x^2 - e^2) * psi(vc, 0.9 + 0.26 * R0)(x, e)^2 = 1
 clamp via lbfgs(400) >> newton disc vc: cheb(20, 10) quad 56 start vc: one
 
--- the picture: the electron density along the molecular axis -- two
--- proton cusps and the bond between them, not the raw 2-D helper.
--- The unit-norm constraint leaves out the volume element's constant
--- 2 pi (R/2)^3, so the density divides it back in (F95).
--- On the axis, between the nuclei x = 1 and e runs with z; outside,
--- e = +/-1 and x runs with z.
 -- xaxis: z along the molecular axis  (Bohr radii)
 picture[i: 0..240] = (exp(-(0.9 + 0.26 * Rb) * (xo - 1.0)) * v(xo, eo))^2
                      / (2.0 * pi * (Rb / 2.0)^3)
@@ -1165,16 +902,6 @@ E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- A neutron bouncing on a mirror under gravity: -u''/2 + z u, u(0) = 0.
--- In these units the eigenvalues are the negated Airy zeros divided by 2^(1/3),
--- and one unit of z is (hbar^2 / (m^2 g))^(1/3) = 7.40 micrometres: quantum
--- mechanics at a scale you could almost see.
---
--- math: E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
---       orthogonal to the states below; E_n = -a_n / 2^(1/3)
---
--- The envelope z (Zm - z) pins u at the mirror and the far wall; it is
--- divided by Zm^2/4 so it stays O(1) and the gradient test is meaningful.
 Zm = 14.0
 bz(w)  = \z. z * (Zm - z) * w(z) / 49.0
 dbz(w) = \z. '[z] bz(w)(z)
@@ -1197,8 +924,6 @@ n3 = @[a3: R -> R] int[z: 0.0..Zm] (0.5 * dbz(a3)(z)^2 + z * bz(a3)(z)^2)
      int[z: 0.0..Zm] bz(a3)(z) * bz(a2)(z) = 0
 n3 via newton disc a3: cheb(48) quad 80 start a3: b3s
 
--- the picture: the ground state's density against height, micrometre-
--- scale quantum mechanics -- not the raw helper a1
 -- xaxis: height z  (units of 7.39 um)
 picture[i: 0..240] = bz(a1)(zi)^2
   where zi = Zm * i / 240
@@ -1233,25 +958,12 @@ E = min_fields int (gradient energy + potential energy) dx, with the
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Four solitons of classical field theory, each the least-energy field in
--- its topological sector. Three have exact energies (Bogomolny bounds).
---
--- math: E = min_fields int (gradient energy + potential energy) dx, with the
---       boundary values that fix the topology built into the ansatz
---
--- Each field is (a fixed part with the right boundary values) + (an envelope
--- that vanishes there) * (the unknown), so no constraint is needed.
-
--- 1. phi^4 kink: the wall between the vacua -1 and +1. It is odd, so half
--- the line is enough. Exact: phi = tanh(x / sqrt(2)), E = 2 sqrt(2) / 3.
 Xk = 10.0
 kink = @[v: R -> R] 2 * int[x: 0.0..Xk] (0.5 dphi(x)^2 + 0.25 (phi(x)^2 - 1)^2)
   where phi(x) = x / Xk + x (Xk - x) v(x),
         dphi(x) = ('[x] phi(x))
 kink via lbfgs(200) >> newton disc v: cheb(48) quad 128
 
--- 2. Abelian Higgs (Nielsen-Olesen) vortex, winding 1, critical coupling:
--- Higgs profile f, gauge profile a. Exact: E = pi per unit length.
 Xv = 14.0
 vortex = @[g: R -> R, h: R -> R] 2 pi * int[r: 0.0..Xv] (0.5 da(r)^2 / r + 0.5 r df(r)^2 + 0.5 f(r)^2 (1 - a(r))^2 / r + 0.125 r (f(r)^2 - 1)^2)
   where f(r) = r / Xv + r (Xv - r) g(r),
@@ -1260,9 +972,6 @@ vortex = @[g: R -> R, h: R -> R] 2 pi * int[r: 0.0..Xv] (0.5 da(r)^2 / r + 0.5 r
         da(r) = ('[r] a(r))
 vortex via lbfgs(400) >> newton disc g: cheb(48), h: cheb(48) quad 160
 
--- 3. 't Hooft-Polyakov monopole, BPS limit: Higgs H, gauge K. The massless
--- Higgs has a 1/x tail; the two terms after the integral are its energy and
--- the magnetic energy beyond Xm. Exact: E = 4 pi.
 Xm = 14.0
 monopole = @[p: R -> R, k: R -> R] 4 pi * ((int[x: 0.0..Xm] (dK(x)^2 + (K(x)^2 - 1)^2 / (2 x^2) + 0.5 x^2 dH(x)^2 + K(x)^2 H(x)^2)) + 0.5 Xm (1 - H(Xm))^2 + 1 / (2 Xm))
   where H(x) = x p(x),
@@ -1271,9 +980,6 @@ monopole = @[p: R -> R, k: R -> R] 4 pi * ((int[x: 0.0..Xm] (dK(x)^2 + (K(x)^2 -
         dK(x) = ('[x] K(x))
 monopole via lbfgs(400) >> newton disc p: cheb(40), k: cheb(40) quad 128
 
--- 4. Massless hedgehog Skyrmion, baryon number 1, in units of its bound
--- 12 pi^2. The last term is the energy of the 1/r^2 tail beyond Xs. No
--- closed form: reference.py solves its Euler-Lagrange equation instead.
 Xs = 20.0
 skyrmion = @[q: R -> R] (1 / (3 pi)) * ((int[r: 0.0..Xs] (r^2 dF(r)^2 + 2 sin(F(r))^2 (1 + dF(r)^2) + sin(F(r))^4 / r^2)) + 2 Xs F(Xs)^2)
   where F(r) = pi / (1 + r^2) + r q(r),
@@ -1316,31 +1022,12 @@ skyrmion
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The bead-loaded string: turning a harmonic string into a metallic bell.
--- Contributed from a live run (2026-12-17).
---
--- A string on [0, 1] pinned at both ends (bubble factor x (1 - x) v(x))
--- has standing-wave modes minimising the Rayleigh quotient: the witness
--- objective is 0.5 * omega_k^2, each higher mode held rho-orthogonal to
--- the ones below it -- the same deflation as schrodinger and orbitals.
---
--- With uniform density the partials are the harmonic series 1 : 2 : 3.
--- Loading the middle (rho = 1 - bead cos(2 pi x), heavy at the centre)
--- drags down the fundamental, whose antinode sits on the load, while the
--- second mode, with a node there, barely moves: the ratios stretch to
--- the inharmonic series of a bell, and you can hear it.
-
--- math: \min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0
-
-bead = 0.75                    -- the bead's mass ratio; 0 is the plain string
+bead = 0.75
 
 rho(x) = 1.0 - bead * cos(2.0 * pi * x)
 bubble(v) = \x. x * (1.0 - x) * v(x)
 du(f) = \x. '[x] f(x)
 
--- mode-k sketches: sin(k pi x) over the pinned-ends bubble (the zeros
--- cancel), so each solve starts in its own mode's valley, not at the
--- symmetric zero saddle
 seed1(x) = sqrt(2) sin(pi x) / max(x (1 - x), 1e-9)
 seed2(x) = sqrt(2) sin(2 pi x) / max(x (1 - x), 1e-9)
 seed3(x) = sqrt(2) sin(3 pi x) / max(x (1 - x), 1e-9)
@@ -1394,18 +1081,6 @@ en(v) = int[x: 0..1] 0.5 * du(bubble(v))(x)^2
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Self-similar blow-up profiles F(y) and eigenvalues lam of a nonlinear
--- reaction-diffusion PDE (u_t = u_xx + u^3) solved jointly in SEL:
---
---   F''(y) - 0.5 * y * F'(y) - lam * F(y) + F(y)^3 = 0
---
--- with F'(0) = 0, F(0) = A, F(L) = 0. Fixing the peak amplitude A leaves a
--- discrete ladder of self-similar modes (sign-changing, monotone bell, and
--- hollow-core peak), each at its own quantized eigenvalue lam_k.
-
--- the similarity scales live here; reference.py pins the same values
--- math: \min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}
-
 L = 3.0
 A = 1.2
 
@@ -1414,15 +1089,12 @@ res(v, lam) = int[y: 0.0..L] (Fpp(y) - 0.5 * y * Fp(y) - lam * F(y) + F(y)^3)^2
         Fp(y) = '[y] F(y)
         Fpp(y)= '[y] Fp(y)
 
--- 1. Zero-crossing mode (lam < 0)
 mode0 = @[v: R -> R, lam: R] res(v, lam)
   st (1.0 - (2.5 / L)^2) * (A + 2.5^2 * v(2.5)) <= -0.5
 
--- 2. Positive monotone bell (0.2 <= lam <= 1.6)
 mode1 = @[v: R -> R, lam: R] res(v, lam)
   st lam >= 0.2, lam <= 1.6
 
--- 3. Hollow-core mode with off-center peak (lam >= 1.8)
 mode2 = @[v: R -> R, lam: R] res(v, lam)
   st lam >= 1.8
 
@@ -1430,11 +1102,6 @@ mode0 via newton disc v: cheb(20) quad 40 start lam: -0.4
 mode1 via newton disc v: cheb(20) quad 40 start lam: 0.9
 mode2 via newton disc v: cheb(22) quad 44 start lam: 2.4
 
--- 4. The ladder (blow-up ladder report, 17 Dec 2026): hold lam fixed as
--- data and the mode hunt becomes a 1-D landscape -- min over v of
--- res(v, lam) dips to zero exactly at the eigenvalues. run.py sweeps
--- lam0 across the window, then polishes each dip with the joint
--- selection below, v and lam free together, seeded from the dip.
 lam0 = 0.0
 scan = @[vs: R -> R] res(vs, lam0)
 scan via newton disc vs: cheb(28) quad 40
@@ -1442,7 +1109,6 @@ scan via newton disc vs: cheb(28) quad 40
 polish = @[vp: R -> R, lamp: R] res(vp, lamp)
 polish via newton disc vp: cheb(44) quad 60
 
--- the picture: the blow-up profile F(y) itself, not the ansatz helper v
 -- xaxis: y  (similarity variable)
 picture[i: 0..240] = (1.0 - (yi / L)^2) * (A + yi^2 * v(yi))
   where yi = L * i / 240
@@ -1486,19 +1152,6 @@ wave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- 3D Supercritical Cubic Nonlinear Schrodinger (i psi_t + lap psi + |psi|^2 psi = 0)
--- Self-similar blow-up profile Q(y) = u(y) + i w(y) and unknown collapse rate b,
--- solved jointly for BOTH the complex spatial profile and the two nonlinear
--- eigenvalues (peak amplitude A and blow-up rate b) -- neither has a closed form:
---
---   Q'' + (2/y) Q' - Q + i b (Q + y Q') + |Q|^2 Q = 0
---
--- with Q'(0) = 0, Im Q(0) = 0, and outgoing radiation at y = L:
---   L Q'(L) + (1 + i/b) Q(L) = 0.
-
--- the ground branch's box and seed; run.py edits these per branch
--- math: \min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw
-
 L  = 10.0
 A0 = 1.88
 b0 = 0.92
@@ -1507,12 +1160,6 @@ d  = 1.0
 obj(f, g, A, b) =
   (int[y: 0.05..L] (ru(y)^2 + rw(y)^2))
   + 10.0 * ((L * up(L) + u(L) - w(L) / b)^2 + (L * wp(L) + w(L) + u(L) / b)^2)
-  -- the decay factor keeps u(0) = A but lets a branch start (f = 0) from a
-  -- decaying profile instead of a constant one: the first newton steps are
-  -- then tame on every platform, and the basin stops depending on the
-  -- machine's arithmetic. d is per-branch data, like the starts: 1 for the
-  -- low branches, 0 for the multi-oscillation branch whose basin needs the
-  -- flat start.
   where u(y)  = A / (1 + d * y^2 / 4) + (y / L)^2 * f(y)
         w(y)  = (y / L)^2 * g(y)
         up(y) = '[y] u(y)
@@ -1523,11 +1170,6 @@ obj(f, g, A, b) =
         ru(y) = y * upp(y) + 2.0 * up(y) - y * (u(y) + b * (w(y) + y * wp(y)) - r2(y) * u(y))
         rw(y) = y * wpp(y) + 2.0 * wp(y) - y * (w(y) - b * (u(y) + y * up(y)) - r2(y) * w(y))
 
--- The low branches sit in basins newton reaches directly from their tuned
--- starts. The multi-oscillation branch does not: from any nearby start,
--- newton's early steps on this residual are platform-sensitive enough to
--- fall into the ground state's basin on some machines. lbfgs first walks
--- the residual down stably on every platform; newton then certifies.
 nls3d = @[f: R -> R, g: R -> R, A: R, b: R] obj(f, g, A, b)
 nls3d via newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: b0
 
@@ -1566,22 +1208,6 @@ amp(r, s) = sqrt(Qr(q)^2 + Qi(q)^2) / sqrt(2 b (1 - s)) where q = min(r / sqrt(2
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Stokes flow: minimise the viscous dissipation of a velocity field under
--- the incompressibility constraint div(u) = 0, written as a constraint on a
--- vector-valued function unknown.
---
--- The problem is manufactured from an exact streamfunction
---
---     psi* = xi(x)^2 xi(y)^2 sin(2 pi x),    xi(t) = t (1 - t),
---
--- whose two lobes drive two counter-rotating vortices. u* = (psi*_y, -psi*_x)
--- is divergence-free and clamps on the boundary, and the body force
--- f = -lap u* is computed IN the program by differentiating psi* -- nothing
--- is derived by hand, and run.py checks the solved field against the same
--- closed form in numpy.
-
--- math: \min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0
-
 xi(t) = t (1 - t)
 psi(x, y) = xi(x)^2 xi(y)^2 sin(2 pi x)
 us1 = dy(psi)
@@ -1625,21 +1251,6 @@ stokes
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The electrostatic potential of a charged trefoil knot.
---
--- The charge density is a Gaussian tube along a trefoil curve (M sample
--- points cx, cy, cz with width s, from run.py), and the potential solves
--- -lap u = rho with u = 0 on the walls of the unit box -- stated, as
--- everywhere in SEL, as the energy minimisation
---
---     u = argmin int ( 0.5 |grad u|^2 - rho u ).
---
--- The unknown is a function of three variables; 12^3 = 1,728 Chebyshev
--- coefficients, so Newton runs matrix-free (CG on Hessian-vector products).
-
--- the charged trefoil, scaled into the unit box
--- math: \min_{u}\ \int_{[0,1]^3}\Big(\tfrac12|\nabla u|^2-\rho\,u\Big),\quad u|_{\partial}=0,\qquad\rho=\tfrac1M\sum_k e^{-\|x-c_k\|^2/2s^2}\ \ \text{(}c_k\text{ on a trefoil knot)}
-
 M  = 120
 s  = 0.08
 tt[i: 0..M-1] = 2 pi i / M
@@ -1683,18 +1294,6 @@ kn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)],
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- A damped nonlinear pendulum: choose the motion th: R -> R minimising the
--- squared ODE residual
---     th'' + c th' + sin(th) = 0,    th(0) = th0,  th'(0) = 0.
--- Solving an ODE as an argmin over a function is not a numerically gentle
--- method, yet the Chebyshev solution matches an RK45 integration to ~1e-5
--- even when launched near the inverted saddle (run.py checks, and draws the
--- phase portrait: trajectories spiralling through the vector field).
--- th0 below is a working default, so the program runs as pasted;
--- run.py replaces it (p.edit) to solve the whole family of starts.
-
--- math: \min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0
-
 c   = 0.25
 th0 = 2.4
 
@@ -1736,20 +1335,10 @@ swing
 <details><summary>the program (needs its driver's data today)</summary>
 
 ```sel
--- raytrace: which ball made this picture? The loss is a ray tracer (one
--- sphere, one distant light, a highlight, a dark sky), and the seven
--- unknowns are what the picture was made from: centre, radius, colour.
---
--- dx, dy, dz: one unit direction per pixel, from a camera at (0, 0, -3).
--- lx, ly, lz: the direction to the light. red, green, blue: the picture.
-
--- math: \min_{c,\,r,\,a}\ \sum_{\text{pixels}}\big\lVert \mathrm{picture} - \mathrm{shade}(c, r, a)\big\rVert^2
-
 eye = -3.0
 sig(s) = 1.0 / (1.0 + exp(-s))
-soft(a) = 0.5 * (a + sqrt(a^2 + 0.001))        -- max(a, 0) with a rounded corner
+soft(a) = 0.5 * (a + sqrt(a^2 + 0.001))
 
--- halfway between the light and the viewer, for the highlight
 hx = lx - dx
 hy = ly - dy
 hz = lz - dz
@@ -1760,7 +1349,7 @@ sky(low, rise) = low + rise * (0.5 + 0.5 * dy)
 shade(cx, cy, cz, r, colour, behind) = hit * (colour * diff + spec) + (1.0 - hit) * behind
   where b     = -dx * cx - dy * cy + dz * (eye - cz)
         disc  = b^2 - (cx^2 + cy^2 + (eye - cz)^2 - r^2)
-        hit   = sig(14.0 * disc)               -- a soft edge, so a miss still has a slope
+        hit   = sig(14.0 * disc)
         t     = -b - sqrt(soft(disc))
         nx    = (dx * t - cx) / r
         ny    = (dy * t - cy) / r
@@ -1797,31 +1386,18 @@ fit via lbfgs start cx: -0.05, cy: -0.08, cz: 0.40, r: 0.52, cr: 0.28, cg: 0.72,
 
 ```sel
 :use ct
--- Computed tomography: recover the attenuation map mu from photon counts.
---
--- Data: counts I [V, T] (view v, detector bin t), counts per ray I0, angles
--- th [V], detector offsets s [T], pixel centres c [m], penalties l2 and ltv.
-
--- Beer-Lambert: the log turns counts into line integrals
--- math: \min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0
-
 p       = -log(I / I0)
 
--- The Radon transform on a pixel grid. Pixel (i, j) lands on the detector at
--- c[j] cos(th) + c[i] sin(th) and is shared linearly between its two bins.
 A[v, t, i, j] = max(0, 1 - abs(c[j] cos(th[v]) + c[i] sin(th[v]) - s[t]))
-proj(x)[v, t] = A[v, t, i, j] x[i, j]               -- forward projection
-back(q)[i, j] = (pi / V) A[v, t, i, j] q[v, t]      -- backprojection (the adjoint)
+proj(x)[v, t] = A[v, t, i, j] x[i, j]
+back(q)[i, j] = (pi / V) A[v, t, i, j] q[v, t]
 
--- Filtered backprojection: no selection, just the closed form.
--- H is the ramp |w| as a convolution: 1/4 at lag 0, -1/(pi n)^2 at odd lags n.
 H[t, r] = h(abs(s[t] - s[r]))
 h(n)    = (n = 0) * 0.25 - (sin(pi n / 2) / (pi max(n, 1)))^2
-blur    = back(p)                                   -- without the ramp
-fbp     = back(p H)                                 -- with it
+blur    = back(p)
+fbp     = back(p H)
 
--- The same inversion as a selection; each line is one edit from the last
-fid(x)  = 0.5 sum(I / I0 * (proj(x) - p)^2)         -- a ray's weight is its count
+fid(x)  = 0.5 sum(I / I0 * (proj(x) - p)^2)
 tv(x)   = +[i: 0..m-2, j: 0..m-2]
           sqrt((x[i+1, j] - x[i, j])^2 + (x[i, j+1] - x[i, j])^2 + eps)
 
@@ -1872,23 +1448,6 @@ ridge
 
 ```sel
 :use xray
--- Recover a 120 kVp X-ray tube spectrum from attenuation measurements:
--- an energy-integrating detector read behind 13 aluminium and 10 copper
--- thicknesses, 0.3% noise OF EACH READING -- so each residual is
--- divided by its reading: thick filters transmit 1.5%, and an absolute
--- weight would let their misfit hide (F92). The model is semi-empirical: the filtered
--- Kramers continuum ramp and the tungsten K-line positions are given; a
--- free non-negative profile p^2 reshapes the continuum (it has to find
--- the anode self-filtration the ramp leaves out), b^2 scales the lines.
---
--- The point of the example is what the data does and does not pin down:
--- the half-value layers and mean energy are identifiable, the K-line
--- share is not -- see run.py, which solves at two smoothing weights lam
--- and checks that both fit below the noise while disagreeing about the
--- lines.
-
--- math: \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
-
 Ev : [K]
 kram : [K]
 lines : [K]
@@ -1899,16 +1458,9 @@ mC : [MC]
 sg : R
 lam : R
 
--- second differences of the profile, for the smoothing term
 eq(a, c) = 1.0 * (abs(a - c) < 0.5)
 D2[i: 0..K-3, j: 0..K-1] = eq(j, i) - 2.0 * eq(j, i + 1) + eq(j, i + 2)
 
--- the spectrum's scale is fixed by the constraint (the detector ratios
--- cannot see it), chosen so the profile p sits at O(1)
--- the objective is chi-square PER READING (23 of them): an O(1)
--- objective keeps the gradient test meaningful -- the same lesson as
--- the O(1) envelopes in the quantum examples; the scale gauge is
--- likewise stated in O(1) units (divided by its value, 2000)
 fit = @[p: [K], b: R]
   ((sum(((pa / pa[0] - mA) / mA)^2) + sum(((pc / pc[0] - mC) / mC)^2)) / sg^2
     + lam * sum((D2 p)^2)) / 23.0
@@ -1920,8 +1472,6 @@ fit = @[p: [K], b: R]
 p0[k: 0..K-1] = 1.0
 fit via lbfgs >> lbfgs >> newton >> newton start p: p0, b: 0.1
 
--- the picture: the recovered spectrum itself, continuum plus K lines --
--- not the profile helper p
 -- xaxis: E  (keV)
 picture[k: 0..K-1] = kram[k] * p[k]^2 + b^2 * lines[k]
 picture_x[k: 0..K-1] = Ev[k]
@@ -1961,15 +1511,6 @@ rc = KC picture
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Five variational image denoisers, one line apart.
---
--- Everything below is prepared IN the program -- paste it and solve: a
--- phantom (ramp, plateau, disk), Gaussian noise by Box-Muller on hash
--- noise, salt-and-pepper outliers, the forward difference D (DT = D'),
--- the Neumann Laplacian L, and the regularisation parameters.
-
--- math: \min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|
-
 N      = 48
 eps    = 1e-4
 delta  = 0.06
@@ -1978,8 +1519,6 @@ lam_h2 = 2.0
 lam_tv = 0.22
 lam_l1 = 0.70
 
--- the phantom: a linear ramp on the left half, a sharp plateau and a
--- sharp disk on the right (the three things denoisers disagree about)
 xs[i: 0..N-1] = i / (N - 1)
 onrmp(i, j) = 1.0 * (xs[j] < 0.5)
 onplt(i, j) = 1.0 * ((i >= 6) * (i <= 19) * (j >= 27) * (j <= 41))
@@ -1988,7 +1527,6 @@ clean[i: 0..N-1, j: 0..N-1] =
   select(ondsk(i, j) > 0, 0.95,
   select(onplt(i, j) > 0, 0.85, onrmp(i, j) * 0.70 * xs[i]))
 
--- deterministic noise: hash uniforms, Box-Muller gaussian, 2.5% impulses
 frac(s)   = s - floor(s)
 hsh(i, j, c) = frac(sin(12.9898 * i + 78.233 * j + c) * 43758.5453)
 gz(i, j)  = sqrt(0 - 2.0 * log(hsh(i, j, 1.0) * 0.999998 + 1e-6))
@@ -1998,7 +1536,6 @@ spv(i, j) = select(hsh(i, j, 4.0) < 0.5, 0.0 - 0.25, 1.25)
 y[i: 0..N-1, j: 0..N-1] =
   select(imp[i, j] > 0, spv(i, j), clean[i, j] + 0.055 * gz(i, j))
 
--- the operators
 eq(a, b) = 1.0 * (abs(a - b) < 0.5)
 D[i: 0..N-1, j: 0..N-1] = (i < N - 1) * (eq(j, i + 1) - eq(j, i))
 DT[i: 0..N-1, j: 0..N-1] = D[j, i]
@@ -2012,21 +1549,16 @@ uy(u)    = u DT
 g2(u)    = ux(u)^2 + uy(u)^2
 lapu(u)  = L u + u L
 
--- 1. Tikhonov (H1): smooths noise, blurs sharp edges
 tikhonov  = @[u: [N, N]] fid2(u) + lam_h1 * sum(g2(u))
 
--- 2. Biharmonic (H2): preserves linear ramps, rings at step edges
 laplacian = @[u: [N, N]] fid2(u) + lam_h2 * sum(lapu(u)^2)
 
--- 3. Isotropic Total Variation (ROF): sharp edges, staircases on ramps
 tv        = @[u: [N, N]] fid2(u) + lam_tv * sum(sqrt(g2(u) + eps))
 
--- 4. Huber-TV: sharp edges without staircasing on smooth ramps
 huber_tv  = @[u: [N, N]] fid2(u) + lam_tv * sum(h)
   where r = sqrt(g2(u) + eps)
         h = (r <= delta) * (r^2 / (2 delta)) + (r > delta) * (r - 0.5 delta)
 
--- 5. Robust L1-TV: TV with L1 data fidelity, immune to impulse outliers
 l1_tv     = @[u: [N, N]] fid1(u) + lam_l1 * sum(sqrt(g2(u) + eps))
 
 tikhonov  via lbfgs start u: y
@@ -2073,22 +1605,6 @@ l1_tv
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Spectral upsampling. A renderer is handed a target color as three
--- tristimulus integrals, and must choose a full reflectance spectrum
--- R(t) that produces it -- underdetermined, since infinitely many
--- metameric spectra match the same three numbers. The physically
--- sensible pick is the smoothest curve that stays a real reflectance,
--- between 0 (black) and 1 (perfect white), so the surface behaves
--- under lights the artist never tested.
---
--- t spans the visible band, 400nm (t = 0) to 700nm (t = 1). The
--- color-matching lobes are analytic stand-ins for the CIE curves.
---
--- Data: Xt, Yt, Zt, the target tristimulus integrals. The defaults
--- are the coral target; run.py re-solves with each target's values.
-
--- math: \min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1
-
 Xt = 0.18
 Yt = 0.11
 Zt = 0.04
@@ -2147,21 +1663,10 @@ upsample
 <details><summary>the program (needs its driver's data today)</summary>
 
 ```sel
--- teapot: a teapot made of formulas, and a renderer for it, all in sel.
--- Every part is a signed distance (negative inside, zero on the surface),
--- and a soft minimum welds the parts together. Light is marched along each
--- ray as a recurrence, and the normals are derivatives of the same formulas.
--- y is up; the pot is turned about 22 degrees so spout and handle both show.
---
--- dx, dy, dz: one unit direction per pixel (run.py makes them).
-
--- math: \mathrm{smin}_k(a,b)=\min(a,b)-\frac{\max(k-|a-b|,0)^2}{4k},\qquad t_{j}=t_{j-1}+0.9\,d(o+t_{j-1}r),\qquad n=\frac{\nabla d}{\lVert\nabla d\rVert}
-
 clamp(t, lo, hi) = max(lo, min(hi, t))
 smin(a, b, k) = min(a, b) - max(k - abs(a - b), 0.0)^2 / (4.0 * k)
 smax(a, b, k) = -smin(-a, -b, k)
 
--- the primitives
 sd_sphere(px, py, pz, r) = sqrt(px^2 + py^2 + pz^2) - r
 
 sd_ellipsoid(px, py, pz, rx, ry, rz) = k0 * (k0 - 1.0) / max(k1, 1e-6)
@@ -2195,7 +1700,6 @@ sd_tcap(px, py, pz, ax, ay, az, bx, by, bz, r1, r2) = sqrt(dx^2 + dy^2 + dz^2) -
         dy = pay - bay * h
         dz = paz - baz * h
 
--- the pot
 pot(wx, wy, wz) = smin(smin(body_all, spout, 0.08), handle, 0.03)
   where c = 0.92718385
         s = 0.37460659
@@ -2203,38 +1707,32 @@ pot(wx, wy, wz) = smin(smin(body_all, spout, 0.08), handle, 0.03)
         y = wy
         z = -s * wx + c * wz
 
-        -- belly (a squashed ellipsoid with a flat base), foot ring, collar
         belly_raw = sd_ellipsoid(x, y, z, 0.88, 0.62, 0.88)
         belly     = smax(belly_raw, -(y + 0.56), 0.04)
         foot      = sd_torus_xz(x, y + 0.55, z, 0.50, 0.06)
         collar    = sd_torus_xz(x, y - 0.52, z, 0.52, 0.045)
         body_mid  = smin(smin(belly, foot, 0.03), collar, 0.03)
 
-        -- lid, stem, knob
         lid_dome  = smax(sd_ellipsoid(x, y - 0.44, z, 0.58, 0.28, 0.58), -(y - 0.50), 0.02)
         knob_stem = sd_cap(x, y, z, 0.0, 0.68, 0.0, 0.0, 0.82, 0.0, 0.065)
         knob      = sd_sphere(x, y - 0.88, z, 0.13)
         body_all  = smin(smin(body_mid, lid_dome, 0.02), smin(knob_stem, knob, 0.025), 0.025)
 
-        -- tapered spout with a rounded lip
         sp1   = sd_tcap(x, y, z, 0.68, -0.18, 0.0, 1.08, -0.02, 0.0, 0.17, 0.12)
         sp2   = sd_tcap(x, y, z, 1.08, -0.02, 0.0, 1.38, 0.44, 0.0, 0.12, 0.085)
         lip   = sd_sphere(x - 1.41, y - 0.47, z, 0.088)
         spout = smin(smin(sp1, sp2, 0.06), lip, 0.03)
 
-        -- half a loop for the handle
         handle_raw = sd_torus_xy(x + 0.78, y - 0.04, z, 0.42, 0.075)
         handle     = smax(handle_raw, x + 0.42, 0.02)
 
 floor_y = -0.61
 scene(x, y, z) = min(pot(x, y, z), y - floor_y)
 
--- the normals: exact derivatives of the distance, one per pixel
 gx(x, y, z) = '[x] sum(scene(x, y, z))
 gy(x, y, z) = '[y] sum(scene(x, y, z))
 gz(x, y, z) = '[z] sum(scene(x, y, z))
 
--- walk every ray from the camera o toward the surface, 0.9 of the distance at a time
 o = [0.15, 0.85, 4.15]
 T[0] = 0.05 + 0.0 * dx
 T[k: 0..200] = T[k-1] + 0.9 * scene(o[0] + T[k-1] * dx, o[1] + T[k-1] * dy, o[2] + T[k-1] * dz)
@@ -2253,7 +1751,6 @@ nx = ux / un
 ny = uy / un
 nz = uz / un
 
--- how much of the key light arrives: the narrowest gap on the way to it
 unit(v) = v / sqrt(v . v)
 l1 = unit([-2.2, 3.0, 2.4])
 l2 = unit([2.6, 1.2, -1.5])
@@ -2264,11 +1761,9 @@ R[0] = 1.0 + 0.0 * dx
 R[k: 0..48] = min(R[k-1], 11.0 * toward(S[k-1]) / S[k-1])
 shadow = clamp(R[48], 0.0, 1.0)
 
--- corners are darker: how far short of open space five steps along the normal fall
 probe(h) = h - scene(px + h * nx, py + h * ny, pz + h * nz)
 ao = clamp(1.0 - 2.2 * (probe(0.11) + 0.65 * probe(0.20) + 0.65^2 * probe(0.29) + 0.65^3 * probe(0.38) + 0.65^4 * probe(0.47)), 0.0, 1.0)
 
--- key light, fill light, highlight, rim, haze
 onfloor = (py - floor_y < 0.003) * 1.0
 mix(a, b, s) = a * (1.0 - s) + b * s
 facing(v) = max(nx * v[0] + ny * v[1] + nz * v[2], 0.0)
@@ -2309,26 +1804,13 @@ blue  = tone(channel(0.24, 0.13, 0.62, 0.14, 0.27))
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Marching tetrahedra with no lookup table, inside an argmin.
--- Each grid cube splits into 6 tetrahedra, one per ordering of the axes; a
--- tetrahedron's corners are 000, then one step along each axis in turn. The
--- field is linear inside, so the area of its zero surface is a quadratic
--- B-spline of the sorted corner values -- a direct formula, differentiable,
--- no 256-entry table. The shape itself is the unknown: minimise the area of
--- the extracted surface over a field with cubic symmetry and triply periodic
--- minimal surfaces come out.
---
--- Contributed from a live run (2026-12-17).
-
--- math: \min_{a\in\mathbb{R}^5}\ \mathrm{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}
-
 n  = 32
-a0 = [0.5, -0.3, 0.2, 0.1, -0.1]     -- this start finds Neovius; small values find Schwarz P
+a0 = [0.5, -0.3, 0.2, 0.1, -0.1]
 
 x[i: 0..n-1] = 2 * pi * (i + 0.37) / n
 at(F, a, b, c)[i: 0..n-1, j: 0..n-1, k: 0..n-1] = F[mod(i + a, n), mod(j + b, n), mod(k + c, n)]
 
-cut(p, q, r, s) = 3 * select(p * s >= 0, 0, mid)            -- sorted p <= q <= r <= s
+cut(p, q, r, s) = 3 * select(p * s >= 0, 0, mid)
   where d(a, b) = select(b > a, b - a, 1)
         mid = select(q > 0, p^2 / (d(p, q) * d(p, r) * d(p, s)),
               select(r < 0, s^2 / (d(p, s) * d(q, s) * d(r, s)),
@@ -2340,13 +1822,11 @@ tets(a, b, c, e) = sum(cut(lo1, m1, m2, hi1) * sqrt((b - a)^2 + (c - b)^2 + (e -
         s1 = max(l1, l2), s2 = min(h1, h2)
         m1 = min(s1, s2), m2 = max(s1, s2)
 
--- area of {F = 0} in the unit cell
 area(F) = (tets(F, X, XY, Z3) + tets(F, X, XZ, Z3) + tets(F, Y, XY, Z3)
          + tets(F, Y, YZ, Z3) + tets(F, Z, XZ, Z3) + tets(F, Z, YZ, Z3)) / (6 * n^2)
   where X = at(F, 1, 0, 0), Y = at(F, 0, 1, 0), Z = at(F, 0, 0, 1)
         XY = at(F, 1, 1, 0), XZ = at(F, 1, 0, 1), YZ = at(F, 0, 1, 1), Z3 = at(F, 1, 1, 1)
 
--- a field with cubic symmetry; its coefficients are the unknown
 c(m, t) = cos(m * t)
 sym(h, k, l)[i: 0..n-1, j: 0..n-1, q: 0..n-1] = (c(h,x[i]) c(k,x[j]) c(l,x[q]) + c(k,x[i]) c(l,x[j]) c(h,x[q]) + c(l,x[i]) c(h,x[j]) c(k,x[q])
    + c(h,x[i]) c(l,x[j]) c(k,x[q]) + c(k,x[i]) c(h,x[j]) c(l,x[q]) + c(l,x[i]) c(k,x[j]) c(h,x[q])) / 2
@@ -2385,16 +1865,7 @@ schwarz
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- An isosurface as an argmin (dual contouring). Every grid cell chooses one
--- vertex: the point that best lies on all the tangent planes where the
--- surface crosses the cell's edges. Cells with no crossing stay at their
--- centre. No 256-entry lookup table anywhere.
---
--- Contributed from a live run (2026-12-17).
-
--- math: \min_{v}\ \sum_{\text{cells}}\sum_{e\,\in\,\text{hit edges}}\big(\nabla f(p_e)\cdot(v_c - p_e)\big)^2 + 10^{-3}\lVert v\rVert^2
-
-f(x, y, z) = max(max(max(abs(x), abs(y)), abs(z)) - 0.8, 0.95 - sqrt(x^2 + y^2 + z^2 + 1e-12))     -- cube minus ball
+f(x, y, z) = max(max(max(abs(x), abs(y)), abs(z)) - 0.8, 0.95 - sqrt(x^2 + y^2 + z^2 + 1e-12))
 n = 22
 L = 1.13
 ax[i: 0..n] = L * (2 * i / n - 1)
@@ -2405,14 +1876,12 @@ fx(x, y, z) = '[x] f(x, y, z)
 fy(x, y, z) = '[y] f(x, y, z)
 fz(x, y, z) = '[z] f(x, y, z)
 g(p) = [fx(p[0], p[1], p[2]), fy(p[0], p[1], p[2]), fz(p[0], p[1], p[2])]
--- the 12 edges of a cell: start corner S[e], direction E[e]
 S = [[0,0,0],[0,1,0],[0,0,1],[0,1,1],[0,0,0],[1,0,0],[0,0,1],[1,0,1],[0,0,0],[1,0,0],[0,1,0],[1,1,0]]
 E3 = [[1,0,0],[1,0,0],[1,0,0],[1,0,0],[0,1,0],[0,1,0],[0,1,0],[0,1,0],[0,0,1],[0,0,1],[0,0,1],[0,0,1]]
 a[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = F[i + S[e,0], j + S[e,1], k + S[e,2]]
 b[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = F[i + S[e,0] + E3[e,0], j + S[e,1] + E3[e,1], k + S[e,2] + E3[e,2]]
 hit = (a * b < 0) * 1.0
 t = hit * a / select(hit > 0, a - b, 1)
--- crossing points in cell units, relative to the cell centre
 P[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11, d: 0..2] = S[e,d] + t[i,j,k,e] * E3[e,d] - 0.5
 W[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = g([lo[i] + h * (P[i,j,k,e,0] + 0.5), lo[j] + h * (P[i,j,k,e,1] + 0.5), lo[k] + h * (P[i,j,k,e,2] + 0.5)])
 q[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = +[d: 0..2] W[i,j,k,e,d] * P[i,j,k,e,d]
@@ -2448,23 +1917,6 @@ used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
 
 ```sel
 :use transport
--- Entropic optimal transport, stated as the concave problem it is.
---
--- Two clouds of points with weights a and b (here: the glyphs "@" and
--- "lambda", the language's own argmin and lambda, n and m points from
--- run.py). The entropic plan is found through its dual: choose potentials
--- f and g to maximise
---
---     f . a + g . b - eps sum_ij a_i b_j exp((f_i + g_j - c_ij) / eps),
---
--- an unconstrained smooth concave problem over n + m numbers -- so L-BFGS
--- applies directly, where the primal (a distribution over n x m) would
--- need its simplex constraints. The plan P recovers from the solved duals,
--- and its row and column sums ARE the dual's gradient, so "gradient norm
--- 1e-9" in the witness literally means "the marginals match a and b".
-
--- math: \max_{f,\,g}\ f^{ \top}a+g^{ \top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}
-
 cost[i, j] = ||X[i] - Y[j]||^2
 
 plan = @+[f: [n], g: [m]] f . a + g . b
@@ -2472,7 +1924,7 @@ plan = @+[f: [n], g: [m]] f . a + g . b
 plan via lbfgs
 
 P[i, j] = a[i] b[j] exp((f[i] + g[j] - cost[i, j]) / eps)
-ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
+ot      = +[i] +[j] P[i, j] cost[i, j]
 
 -- plotting code follows
 plan
@@ -2508,19 +1960,6 @@ to[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Euler's elastica: a thin rod of unit length, compressed end to end by a
--- load lam. th(s) is the rod's angle; the energy is bending plus the work
--- of the load, and the constraint pins the two ends to one height.
---
--- The straight rod th = 0 satisfies the constraint and the first-order
--- conditions at EVERY load, but above the critical load lam_c = pi^2 it is
--- a constrained saddle: the rod buckles. The solver's tangent-space
--- curvature check sees that from a cold start and walks down to the
--- buckled branch -- no seed needed. Below pi^2 the straight rod really is
--- the minimum, and it stays.
-
--- math: \min_{\theta}\ \int_0^1\Big(\tfrac12\,\theta'(s)^2 + \lambda\cos\theta(s)\Big)\,ds\qquad \text{s.t.}\ \int_0^1 \sin\theta(s)\,ds = 0
-
 lam = 10.5
 
 elastica = @[th: R -> R]
@@ -2569,24 +2008,6 @@ elastica
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The soap film between two parallel unit rings a distance H apart: the
--- surface of revolution of least area. r(t) is the radius profile over
--- t in [-1, 1] (so z = t H/2), written as exp(-softplus(v) (1 - t^2)):
--- strictly positive everywhere, and exactly 1 on both rings, whatever v
--- does -- the boundary conditions cost nothing.
---
--- Below the existence limit H_c ~ 1.3255 the minimum is the catenoid,
--- r = c cosh(z / c), and the area matches the closed form. A cold start
--- converges up to about H = 1.30; the last sliver before H_c needs
--- continuation, each solve seeded from the one before, which is how
--- run.py's sweep reaches 1.31 (review F70). Past H_c no smooth film
--- exists: the true optimum is the Goldschmidt two-disk
--- solution, the optimizer squeezes boundary layers between the
--- quadrature nodes, and the witness says so -- not converged, with the
--- under-resolved-integral note naming the quadrature.
-
--- math: \min_{v}\ \int_{-1}^{1} 2\pi\,r\,\sqrt{(H/2)^2 + r'^2}\,dt,\qquad r = e^{-\mathrm{softplus}(v)\,(1-t^2)}
-
 H = 1.0
 
 catenoid = @[v: R -> R]
@@ -2634,21 +2055,8 @@ H = 0.5
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- A soap film heavy enough to sag, hung in a flat square frame. Surface
--- tension pulls it toward least area and gravity pulls it down. A patch at
--- height u costs its area times (1 + k u): one part tension, k parts weight.
---
--- k is the load, (density * g * thickness * frame side) / (2 * tension).
--- At k = 0 this is soapfilm.sel with a flat wire. Past k = 1.992 the film
--- cannot hold itself up: no minimum is left, and the solve is NOT converged.
---
--- The film hangs at a local minimum. Far enough below the frame the cost of
--- more area turns negative, so nothing is lowest overall at any k > 0.
-
--- math: \min_{v}\ \int_0^1\int_0^1 (1 + k\,u)\,\sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)
-
 k = 1.5
-g(x, y) = 0                              -- the frame: flat and level
+g(x, y) = 0
 
 film = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] (1 + k u(x, y)) sqrt(1 + dx(u)(x, y)^2 + dy(u)(x, y)^2)
   where u(x, y) = g(x, y) + x (1 - x) y (1 - y) v(x, y)
@@ -2683,32 +2091,19 @@ k = 0.0
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Is there free money in a table of currency quotes? Two selections, one
--- question. `trade` looks for the best round trip. `fair` looks for prices
--- that explain every quote. No trade can earn more than `fair` leaves
--- unexplained, so when the two objectives meet, each proves the other.
---
--- Q[i, j] is how much j one unit of i buys, costs included. The quotes are
--- invented; EUR -> GBP is 0.5% too generous.
+Q = [[1.0,        0.908909,   0.787165,  149.194],
+     [1.09978,    1.0,        0.870037,  164.081],
+     [1.26962,    1.14823,    1.0,       189.42],
+     [0.00669732, 0.00608725, 0.0052719, 1.0]]
 
--- math: \max_{0\le x\le 1}\ \sum_{ij}(G_{ij}-1)\,x_{ij}\ \ \text{s.t.}\ \ \sum_i G_{ij}x_{ij}\ge\sum_i x_{ji}\qquad=\qquad\min_{p\ge 1}\ \sum_{ij}\big(G_{ij}\,p_j-p_i\big)_+
+worth = [1, 1.10, 1.27, 0.0067]
+G[i, j] = (1 - (i = j)) Q[i, j] worth[j] / worth[i]
 
---    USD         EUR         GBP        JPY
-Q = [[1.0,        0.908909,   0.787165,  149.194],     -- one USD buys
-     [1.09978,    1.0,        0.870037,  164.081],     -- one EUR buys
-     [1.26962,    1.14823,    1.0,       189.42],      -- one GBP buys
-     [0.00669732, 0.00608725, 0.0052719, 1.0]]         -- one JPY buys
-
-worth = [1, 1.10, 1.27, 0.0067]          -- rough dollar values, for units only
-G[i, j] = (1 - (i = j)) Q[i, j] worth[j] / worth[i]     -- value kept per dollar traded
-
--- x[i, j]: dollars of i sold for j, at most one per pair. Nothing goes short.
 o = [1, 1, 1, 1]
 trade = ^[x: [4, 4]] +[i, j] (G[i, j] - 1) x[i, j]
   st o (G * x) - x o >= 0, x >= 0, x <= 1
 trade via lbfgs
 
--- p[i] corrects worth[i]; s[i, j] is what quote (i, j) still gives away.
 fair = @[p: [4], s: [4, 4]] +[i, j] s[i, j]
   st s >= gap, s >= 0, p >= 1
   where gap[i, j] = G[i, j] p[j] - p[i]
@@ -2744,22 +2139,6 @@ leg[e: 0..15, s: 0..1, d: 0..1] = at[floor(e / 4), d] + s * x[floor(e / 4), mod(
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Allen-Cahn on the square, twice.
---
--- 'ac' is frustrated: the boundary term x^2 - y^2 forces the +1 phase on
--- the left and right edges and the -1 phase on the top and bottom, so the
--- two phases must meet somewhere inside. The minimum is a bridge -- one
--- phase connects its two edges through the centre, the other is cut in
--- two -- and there are two of them, images of each other under a quarter
--- turn. A cold start lands on one, with a positive-definite Hessian.
---
--- 'well' is the bare double well. The uniform state u = 0 is a perfect
--- stationary point and a perfect saddle: from a cold start the solver
--- says so and refuses (the witness suggests seeds); with seeds it drops
--- into a pure phase at essentially zero energy.
-
--- math: \min_{v}\ \int_{-1}^{1}\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v
-
 eps = 0.14
 
 ac = @[v: (R, R) -> R]
@@ -2808,18 +2187,6 @@ ac
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Four ways around three hills. A path y(x) from (0,0) to (1,0) pays its
--- length, weighted by a terrain of three Gaussian hills. The functional
--- is the same in all four selections; what differs is the base path the
--- unknown bends: over all three hills, under all three, or weaving
--- between them. Each base path is a homotopy class's representative and
--- the cold start flows from it. In this basis three classes hold and give three
--- distinct local minima; the fourth (north-south-north) is not -- smooth
--- descent slides out of it in the cheb(28) basis -- the piecewise-linear
--- reference holds the class -- and run.py measures both instead of hiding them.
-
--- math: \min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)
-
 wl = 0.35
 
 V(x, y) = 2.6 * exp(-((x - 0.28)^2 + (y - 0.08)^2) / 0.018)
@@ -2883,23 +2250,6 @@ weave_nsn
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Geodesics through a metric tensor.
---
--- A fan of K paths, each pinned at both ends, all minimising the energy
---
---     E = sum_t  g_ab(midpoint) v^a v^b
---
--- in ONE selection. The metric is the one the surface z = h(x, y) induces
--- on the plane, g_ab = delta_ab + h_a h_b: walking uphill costs extra
--- length, so straight lines bend around the bump -- gravitational lensing
--- as an index expression. run.py checks every curve of the fan against
--- scipy's solve_bvp on the geodesic ODE, with the closed-form Christoffel
--- symbols of a graph metric.
-
--- the fan's geometry lives in the program: a 24-geodesic fan across a
--- Gaussian bump, endpoints on two vertical lines; run.py pins the same
--- math: \min_{p}\ \sum_{k,t}v_{k,t}^{ \top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{ \top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}
-
 K   = 24
 T   = 128
 T1  = T + 1
@@ -2954,21 +2304,6 @@ V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \
 
 ```sel
 :use paths
--- Shortest paths as selections: the distance-to-goal field is one argmax,
--- and Dijkstra, A* and value iteration are fast ways of reaching it.
---
--- The problem: walk the 4-neighbour grid paying c[i, j] for every cell you
--- stand on except the goal. V[i, j] is the cheapest total from (i, j), so
--- V[goal] = 0 and V = c + min over neighbours of V.
---
--- Data: costs c [n, n], the goal (gi, gj), V0 (0 at the goal, big
--- elsewhere), iteration budget K.
-
--- Route 1: Bellman value iteration, a pure recurrence -- no selection.
--- Clamped indices make the border cell its own neighbour, which is harmless
--- under min; the scan reaches the exact fixed point and stays there.
--- math: V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c\ \ (j\sim i)
-
 near(W)[i: 0..n-1, j: 0..n-1] =
   min(min(W[max(i - 1, 0), j], W[min(i + 1, n - 1), j]),
       min(W[i, max(j - 1, 0)], W[i, min(j + 1, n - 1)]))
@@ -2976,33 +2311,14 @@ V[k: 0..K] = min(V[k-1], c + near(V[k-1]))
 V[0] = V0
 bell = V[K]
 
--- Route 2: the same field as one argmax. Raise every value as far as the
--- slack allows: u <= c + u[neighbour] in each direction. This is the
--- linear-programming dual of shortest path, and like a transport potential
--- the field is defined up to a constant -- the objective measures it
--- relative to the goal, and the optimum equals the Bellman fixed point.
 up(W)[i: 0..n-1, j: 0..n-1] = W[max(i - 1, 0), j]
 dn(W)[i: 0..n-1, j: 0..n-1] = W[min(i + 1, n - 1), j]
 lf(W)[i: 0..n-1, j: 0..n-1] = W[i, max(j - 1, 0)]
 rt(W)[i: 0..n-1, j: 0..n-1] = W[i, min(j + 1, n - 1)]
--- The potential is defined only up to a constant: the objective and every
--- slack row are invariant under u + const, and that exact null direction
--- lets the iterates drift to any magnitude with zero gradient. The mask M
--- (1 everywhere, 0 at the goal) removes the gauge freedom by construction:
--- the field the problem sees is v = u * M, whose goal entry IS zero, so
--- there is no equality for the multipliers to chase -- an augmented-
--- Lagrangian equality here settles at ~2e-6 on some platforms, just
--- outside tolerance. With the goal zeroed the feasible set is compact:
--- the slack rows chain every cell to it, so no cell can exceed the cost
--- of its path there.
 field = @+[u: [n, n]] mean(v)
   st v - up(v) <= c, v - dn(v) <= c, v - lf(v) <= c, v - rt(v) <= c
   where v = u * M
 
--- The dual is piecewise linear: away from the optimum the objective has no
--- curvature for newton's quadratic model to see, and its first step from
--- the slack interior is unbounded. lbfgs is built for exactly this flat
--- geometry.
 field via lbfgs
 
 -- plotting code follows
@@ -3033,27 +2349,6 @@ field
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The travelling salesman by elastic net (Durbin & Willshaw 1987): a
--- continuous relaxation of a combinatorial problem, annealed.
---
--- A closed ring of M points y is pulled two ways: each city attracts the
--- ring through a soft minimum over ring points (the logsumexp is the log
--- partition of the softmin distribution %[j] over ring points), and the
--- ring's own segments want to be short. At large k a city feels the whole
--- ring; as k anneals toward zero the soft minimum hardens into "the
--- nearest ring point", and the ring snaps onto a tour.
---
--- The relaxation is NOT exact, and no gradient witness can certify a
--- discrete tour; run.py measures it against brute force where brute force
--- is affordable, and against 2-opt where it is not.
---
--- Data: cities C [n, 2], ring start y0 [M, 2], temperature k, weights a, b.
-
--- a full 40-city instance lives in the program (hash-noise cities, a
--- small ring to start, one mid-anneal temperature), so the paste solves
--- one honest stage; run.py replaces k, C, n, M per stage and instance
--- math: \min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}
-
 n = 40
 M = 100
 k = 0.05
@@ -3101,17 +2396,9 @@ ring[j: 0..M, d: 0..1] = y[mod(j, M), d]
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The curve of fastest descent. A bead is released at a lip and must
--- arrive one unit across, a chosen depth lower. The unknown is the
--- shape; the integral is the time. x (1 - x) pins both endpoints.
---
--- Data: depth, how far below the lip the destination lies.
-
--- math: \min_{y}\ \int_0^1\sqrt{\frac{1+y'^2}{2\,g\,y}}\,dx\qquad\text{(the brachistochrone: fastest descent)}
-
 g     = 9.81
 y0    = 0.02
-depth = 0.3   -- run.py pins the same value
+depth = 0.3
 
 time = @[v: R -> R] int[x: 0..1] sqrt((1 + yp(x)^2) / (2 * g * y(x)))
   where y(x)  = y0 * (1 - x) + depth * x + x * (1 - x) * v(x)
@@ -3144,25 +2431,7 @@ time
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Newton's minimal-resistance nose cone (1685). Contributed from a live
--- run (2026-12-17); the reformulation is ours. The contribution solved
--- for the whole profile y(r) as one function and fought the solution's
--- own shape: the optimum has a flat disk that meets the flank in a
--- sharp 45-degree shoulder, and a single global polynomial across that
--- kink needed regularizers and a monotonicity penalty, and still would
--- not certify. Here the shoulder radius r0 is a scalar unknown and the
--- flank y(s) lives on s in [0, 1] mapped to r in [r0, 1]: the kink is a
--- domain edge, not a feature the polynomial must bend around. The flat
--- disk's drag is r0^2 exactly; the flank integral is the rest.
---
---   D[y] = r0^2 + int 2 r / (1 + (dy/dr)^2) dr,   y(r0) = H, y(1) = 0
---
--- Nothing imposes Newton's famous conditions. The solve finds the flat
--- nose radius and the 45-degree shoulder slope on its own.
-
--- math: \min_{y,\,r_0}\ r_0^2+\int_0^1\frac{2\,r(s)\,(1-r_0)}{1+\big(y'(s)/(1-r_0)\big)^2}\,ds,\qquad r(s)=r_0+(1-r_0)\,s\quad\text{(Newton's least-resistance nose)}
-
-H = 1.5                        -- height; run.py edits this to sweep
+H = 1.5
 
 cone = @[q: R -> R, c: R]
   r0^2 + int[s: 0.0..1.0]
@@ -3206,22 +2475,6 @@ cone
 
 ```sel
 :use swarm
--- A swarm crossing itself: the shortest smooth trajectories for N agents
--- flying from a ring to the almost-opposite point of the ring, no two ever
--- closer than dmin.
---
--- The unknown is the whole flight plan p: every agent's position at every
--- time step. The objective is kinetic energy plus a little smoothness
--- (squared accelerations), per agent. The constraints say the story:
--- start here, end there, and keep apart -- the separation constraint has
--- three free indices (t, i, j), so it holds at every time for every pair:
--- (T+1) N^2 inequality constraints through the augmented Lagrangian.
---
--- Straight lines would all meet in the middle (the start run.py gives the
--- solver); the constraint turns the crossing into a vortex.
-
--- math: \min_{p}\ \tfrac1N\sum_{t,i}\Big(\|p_{t+1,i}-p_{t,i}\|^2+\lambda\,\|p_{t+1,i}-2p_{t,i}+p_{t-1,i}\|^2\Big)\ \ \text{s.t.}\ \ p_0=P_0,\ p_T=P_1,\ \|p_{t,i}-p_{t,j}\|^2\ge d_{\min}^2
-
 traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
          + lam (+[t] +[i] +[d] (p[t+1, i, d] - 2 p[t, i, d] + p[t-1, i, d])^2)) / N
   st p[0, i, d] = P0[i, d],
@@ -3262,18 +2515,6 @@ line[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The same problem by dynamic programming: the Hamilton-Jacobi-Bellman
--- equation as a least-squares system.
---
--- Scale-free variables: x = log W, and the value is V(t, W) = -h(t, x) e^(-x)
--- (fully general -- h is just -W V). The unknowns are the value surface h and
--- both controls, pc (allocation) and qc (log consumption rate); the residual
--- is the PDE under the controls, the two first-order optimality conditions,
--- and the terminal condition h(1, x) = e^(-rho) -- four facts, one argmin.
--- g = h - h_x plays V_W's role, d2 = -2h + 3h_x - h_xx plays V_WW's.
-
--- math: \min_{h,p,q}\ \int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx
-
 mu  = 0.08
 r   = 0.02
 sig = 0.3
@@ -3323,17 +2564,6 @@ hjb
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Hedging a call option, with no formula in sight. The unknown is a whole
--- trading strategy h(t, moneyness) plus a premium c; the objective is the
--- variance of the hedged book over the Wiener process: sell the option,
--- collect c, trade h, square what is left at expiry. The minimiser of
--- that variance is the Black-Scholes delta, and the premium is the
--- Black-Scholes price -- found here from sampled paths alone.
---
--- Data: T (rebalancing steps) and zs (a zero vector of length T).
-
--- math: \min_{h,\,c}\ \mathbb E\Big[\big((S_T-K)^+-\,c-\textstyle\sum_t h(t,S_t)\,(S_{t+1}-S_t)\big)^2\Big],\qquad S_{t+1}=S_t\,(1+\sigma\sqrt{\Delta t}\,z_t)
-
 T  = 32
 zs[t: 0..T-1] = 0
 
@@ -3346,10 +2576,6 @@ hedge = @[h: (R, R) -> R, c: R] E[z ~ N(zs, 1)]
   where S[t: 0..T] = S[t-1] * (1 + sig * sqrt(dt) * z[t-1]),
         S[0] = 1,
         m(s) = (log(s) + 1) / 2
--- a sampled variance offers no verdict: the payoff kink (max) defeats
--- the gradient test, so the schedule explores (adam), polishes the
--- fixed-noise objective (lbfgs), then holds under fresh noise -- and
--- run.py pins the VALUES (premium, delta) against the formula
 hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) samples 2048
 
 -- plotting code follows
@@ -3385,29 +2611,14 @@ hg(t, s) = h(t, (log(s) + 1) / 2)
 
 ```sel
 :use frontier
--- Markowitz portfolio selection: the efficient frontier as a family of
--- constrained argmins. The unknown is the weight vector w; the objective
--- is portfolio variance w' S w; the constraints say the mandate: fully
--- invested (+[i] w[i] = 1) and an expected return of rt (w . mu = rt).
---
--- rt is data, so run.py traces the whole frontier with one sweep. The
--- closed forms this program is checked against: the KKT linear system for
--- each portfolio, the two-fund theorem (variance is an exact quadratic in
--- rt along the frontier), and S^-1 (mu - rf) for the tangency portfolio.
-
--- math: \min_{w}\ w^{ \top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{ \top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{ \top}\mu-r_f}{\sqrt{w^{ \top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1
-
 port = @[w: [N]] w . (S w)
   st +[i] w[i] = 1, w . mu = rt
 port via lbfgs
 
--- the same mandate, long-only: w >= 0 is a bound, not a penalty, and the
--- reference check for this one is an independent scipy SLSQP solve
 long = @[w: [N] >= 0] w . (S w)
   st +[i] w[i] = 1, w . mu = rt
 long via lbfgs
 
--- the tangency portfolio: the fully-invested w with the best Sharpe ratio
 sharpe = @+[w: [N]] (w . mu - rf) / sqrt(w . (S w))
   st +[i] w[i] = 1
 sharpe via lbfgs
@@ -3447,20 +2658,11 @@ sharpe
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- A Kolmogorov-Arnold network: every edge is its own learnable function
--- (a Chebyshev series), and nodes only add. Trained on 600 samples of
--- exp(sin(pi x) + y^2) it recovers all three parts as readable curves.
---
--- Contributed from a live run (2026-12-17).
-
--- math: \min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-9}\big(\lVert A\rVert^2+\lVert B\rVert^2\big),\qquad \mathrm{net} = \ell_B\circ\ell_A,\ \ \ell_C(x)_o = \textstyle\sum_{i,m} C_{oim}\,T_m(\tanh x_i)
-
 cheb(m, s) = cos(m * acos1(s))
 acos1(s) = atan2(sqrt(max(1 - s^2, 1e-12)), s)
 layer(C, x)[b, o] = C[o, i, m] * T[b, i, m]
   where T[b: 0..len(x)-1, i: 0..len(C[0])-1, m: 0..len(C[0,0])-1] = cheb(m, tanh(x[b, i]))
 
--- learn exp(sin(pi x) + y^2) from 600 samples, without being told the parts
 K = 9
 X[r: 0..599, i: 0..1] = 2 * frac(sin(12.9898 * r + 78.233 * i + 1) * 43758.5453) - 1
 frac(s) = s - floor(s)
@@ -3509,18 +2711,6 @@ sqfit
 
 ```sel
 :use diffusion
--- Class-conditional denoising diffusion (DDPM) denoiser in pure SEL.
--- Input x = [noisy_signal (64), time_features (4), class_onehot (4)] (72 dims)
--- Target y = true Gaussian noise epsilon (64 dims)
---
--- Used for both:
---   1. 8x8 pixel-space sprite diffusion (+, x, box, ring)
---   2. 32x32 spectral-space (top 8x8 2D DCT coefficients) diffusion
---
--- Contributed from a live run (2026-12-17).
-
--- math: \min_{\theta}\ \mathbb E_{(x_t,\,t),\,\varepsilon}\ \tfrac{1}{D}\big\|\varepsilon_\theta(x_t,t)-\varepsilon\big\|^2
-
 Xin : [N, Din]
 Yeps : [N, Dout]
 Dtr = data(Xin, Yeps)
@@ -3570,28 +2760,12 @@ sheet[i: 0..35, j: 0..53] = select((mod(i, 9) < 8) * (mod(j, 9) < 8) > 0, gen[se
 <details><summary>the program (needs its driver's data today)</summary>
 
 ```sel
--- A causal transformer language model at TinyStories scale.
---
--- Attention is a soft selection: %[j; t] score weights position j by
--- exp(-score / t), so the causal mask is nothing but a large score on the
--- future, and one line of binder algebra is a full attention head. The
--- model -- embeddings, learned positions, three pre-norm attention +
--- feed-forward blocks, a normed softmax head, about 1.4M parameters -- is
--- the composition `net`; training is one line, the argmin of the expected
--- next-character cross-entropy over every window of the stream.
---
--- Str (training tokens), Xte / Yte (held-out windows cut from the tail of
--- the stream, so nothing leaks) and the vocabulary size V come from run.py,
--- which normalises the corpus to plain ASCII.
-
--- math: \min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
-
 L   = 128
 Dtr = windows(Str, L)
 Dte = data(Xte, Yte)
 
 pos = linspace(0, L - 1, L)
-M[i, j] = 1e9 ((pos[j] - pos[i]) > 0)          -- the causal mask is a score
+M[i, j] = 1e9 ((pos[j] - pos[i]) > 0)
 
 embed(v, d)  ? Em[v, d] = \x. Em[x]
 posenc(n, d) ? P[n, d]  = \xs. xs + P
@@ -3632,8 +2806,6 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- math: \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
-
 C   = text("markov2.txt")
 V   = vocab(C)
 L   = 12
@@ -3713,14 +2885,6 @@ att(g, r) = E[(x, y) ~ Dte] at(x, g, r)
 
 ```sel
 :use video
--- Optical flow as a selection: Horn and Schunck's 1981 energy, verbatim.
--- The data term wants the flow to explain the next frame's change
--- (Ix u + Iy v = It is the linearized brightness-constancy equation);
--- the smoothness term wants the field to vary slowly. Both are means,
--- so the objective is per-pixel and lam has units.
-
--- math: \min_{u,v}\ \overline{\big(I_x\,u+I_y\,v-I_t\big)^2}+\lambda\,\Big(\overline{|\nabla u|^2}+\overline{|\nabla v|^2}\Big)\qquad\text{(Horn--Schunck optical flow)}
-
 Ix : [n, n]
 Iy : [n, n]
 It : [n, n]
@@ -3762,16 +2926,6 @@ flow
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- DC operating point of a diode bridge. SPICE Newton-iterates Kirchhoff's
--- equations and famously needs rescue heuristics; for voltage-controlled
--- monotone elements the same point is the argmin of the circuit's
--- co-content (Millar 1951): each resistor contributes half g (dv)^2, each
--- diode the integral of Shockley's law -- and that sum is convex, so the
--- solve carries a certificate where SPICE has folklore.
-
--- the Graetz bridge: four diodes between a source and a load
--- math: \min_{v}\ \tfrac12\sum_e g_e\,(B^{\mathrm r}v+s^{\mathrm r})_e^2+\sum_d\Big(I_sV_T\big(e^{u_d/V_T}-1\big)-I_s\,u_d\Big),\qquad u=B^{\mathrm d}v+s^{\mathrm d}\quad\text{(the co-content; its stationarity is KCL)}
-
 Br   = [[-1, 0, 0], [0, 1, -1], [0, 1, 0], [0, 0, 1]]
 sr   = [5.0, 0, 0, 0]
 gr   = [0.01, 0.001, 1e-6, 1e-6]
@@ -3816,16 +2970,6 @@ drop = Br v
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- The coax cable's two per-unit-length constants, each its own argmin.
---
--- Capacitance is Dirichlet's principle: among all potentials with phi = 1
--- on the inner conductor (r = a) and 0 on the outer (r = b), the field
--- minimizes the stored electrostatic energy W = C V^2 / 2, so C = 2 W at
--- unit voltage (eps = 1, per unit length, the 2 pi r from the area
--- element):
--- inner and outer conductor radii; reference.py pins the same values
--- math: \min_{f}\ \int_a^b\pi\,r\,f'(r)^2\,dr\quad\text{s.t.}\quad f(a)=1,\ f(b)=0\qquad\text{(the coax potential; }C\text{ and }L\text{ fall out of the minimum)}
-
 a = 1.0
 b = 3.0
 
@@ -3833,11 +2977,6 @@ cw = @[f: R -> R] int[r: a..b] pi * r * (('[r] f(r))^2)
   st f(a) = 1, f(b) = 0
 cw via lbfgs >> newton disc f: cheb(16) quad 48
 
--- Inductance is the magnetostatic dual: the flux function A with unit
--- flux between the conductors minimizes W = Phi^2 / (2 L), so L = 1 / (2 W)
--- at unit flux (mu = 1). For a TEM cross-section this is the conjugate
--- Laplace problem -- for the symmetric coax, literally the same one --
--- and that coincidence is exactly why L C = mu eps for every TEM line.
 lw = @[f: R -> R] int[r: a..b] pi * r * (('[r] f(r))^2)
   st f(a) = 1, f(b) = 0
 lw via lbfgs >> newton disc f: cheb(16) quad 48
@@ -3871,32 +3010,6 @@ coaxial(x, y) = select(q > b, 0, select(q < a, 1, f(min(max(q, a), b)))) where q
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- A Tube Screamer-style op-amp overdrive stage, solved whole.
--- Contributed from a live run (2026-12-17); the periodicity constraint
--- u(0) = u(1) is ours -- without it the KCL residual is zero along a
--- whole family of transient trajectories (one per starting voltage),
--- and the solver returns whichever the start led to, not the steady
--- state the circuit actually plays.
---
--- Topology: inverting op-amp with finite open-loop gain A and soft
--- supply rails (+/- Vrail), input resistor Rin, and a parallel feedback
--- network of resistor Rf, capacitor Cf, and antiparallel Shockley
--- silicon diodes:
---
---   i_D(vd) = 2 * Is * sinh(vd / nVt)
---
--- Op-amp law (inverting, v+ = 0):  vout = -Vrail * tanh(A * vm / Vrail)
--- KCL at the inverting node vm, time normalised to one cycle:
---   (vin - vm)/Rin + (vout - vm)/Rf + i_D(vout - vm)
---     + Cf * d/dt (vout - vm) = 0
---
--- The unknown u(t) = A * vm(t) keeps the problem O(1); the tanh inside
--- i_diode is a smooth limiter so sinh cannot overflow under Newton.
-
--- the circuit's constants live in the program; run.py sweeps the input
--- level with p.edit(Vin=...) -- pasted bare, this solves the 0.25 V drive
--- math: \min_{u}\ \int_0^1\Big(\tfrac{v_{\mathrm{in}}-v_-}{R_{\mathrm{in}}}+\tfrac{v_{\mathrm{out}}-v_-}{R_f}+i_D(v_{\mathrm{out}}-v_-)+C_f\tfrac{d}{dt}(v_{\mathrm{out}}-v_-)\Big)^2dt\ \ \text{s.t.}\ u(0)=u(1),\qquad v_-=\tfrac{u}{A},\ v_{\mathrm{out}}=-V_{\mathrm{rail}}\tanh\tfrac{u}{V_{\mathrm{rail}}}
-
 Vin   = 0.25
 Rin   = 1.0
 Rf    = 10.0
@@ -3921,8 +3034,6 @@ overdrive = @[u: R -> R]
         vd(t)   = vout(t) - u(t) / A
         dvdf(t) = '[t] vd(t)
 
--- cheb(128): the heavy-clip knee at Vin = 0.5 V needs the extra
--- resolution to match the ODE steady state to ~2e-5 (same cost)
 overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 
 -- plotting code follows
@@ -3957,26 +3068,6 @@ overdrive
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- A plain inverting gate vs an inverting Schmitt trigger, on one slow
--- noisy ramp. Contributed from a live run (2026-12-17); the staged
--- solve (seed the bistable trigger with the plain gate's solution) is
--- ours -- from a cold start the trigger's least-squares landscape has
--- local minima with the wrong switch times, which is what the
--- contributed NOT-CONVERGED run had found.
---
--- Plain NOT gate (beta = 0): one threshold at Vref, so input noise
--- near the threshold makes the output bounce.
---   tau v' + v = Vdd/2 (1 + tanh(G (Vref - vin)))
---
--- Schmitt trigger (beta > 0): positive feedback moves the reference
--- with the output, splitting the threshold into VT+ and VT-:
---   v+ = (1 - beta) Vref + beta v
---   tau v' + v = Vdd/2 (1 + tanh(G (v+ - vin)))
---
--- v(t) = Vdd + t h(t) builds in the initial state v(0) = Vdd.
-
--- math: \min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
-
 Vdd    = 3.3
 Vref   = 1.65
 G      = 9.0
@@ -3997,10 +3088,6 @@ gate_res(h, beta) =
 plain   = @[h: R -> R] gate_res(h, 0.0)
 schmitt = @[h: R -> R] gate_res(h, beta_s)
 
--- cheb(256): the gate's tau = 0.014 edges sit mid-domain, where the
--- Chebyshev points are sparsest; 128 converges too (review F53) but its
--- waveform is 0.064 V from scipy, outside the 0.05 V check, with ~70x
--- the residual -- accuracy, not convergence, is the reason for 256
 plain   via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 
@@ -4036,16 +3123,14 @@ schmitt
 |---|---|
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/pll/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pll/pll.png" width="440" alt="pll, drawn by its sel example"></a> | <a href="files/pll/README.md"><img src="files/pll/default.png" width="440" alt="pll, drawn by sellab"></a> |
 
+```math
+\min_{k\ge0}\ \frac1T\sum_t(\theta_t-\phi_t)^2,\qquad \phi_{t+1}=\phi_t+\omega_t+k_0\sin(\theta_t+n_t-\phi_t),\quad \omega_{t+1}=\omega_t+k_1\sin(\theta_t+n_t-\phi_t)
+```
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 :use pll
--- A phase-locked loop: the oscillator phase ph chases a drifting input
--- phase through a noisy observation, om learning the frequency. The
--- detector sin(e) is the negative gradient of 1 - cos(e), so the
--- proportional path is online gradient descent on phase mismatch with
--- kp as the learning rate; tuning (kp, ki) differentiates through the
--- whole loop, lock-in included. nz (noise) and k0 (starts) are data.
 T = 400
 th[t: 0..T] = 0.8 + 0.05 * t
 
@@ -4059,7 +3144,6 @@ e(kp, ki) = err
 tune = @[k: [2] >= 0] (+[t] e(k[0], k[1])[t]^2) / T
 tune via lbfgs start k: k0
 
--- the picture: the phase error through lock-in, at the tuned gains
 picture = e(k[0], k[1])
 ```
 
@@ -4081,26 +3165,6 @@ picture = e(k[0], k[1])
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Finite-horizon LQR on a double integrator: position p, velocity v,
--- controllable acceleration u. Move to the origin, paying for state error
--- and control effort:
---
---   min over u[0..H-1] of  sum_t (x[t+1]' Q x[t+1] + u[t]' R u[t])
---                          + x[H]' Qf x[H]
---   with x[t+1] = A x[t] + B u[t], x[0] = x0.
---
--- The only decision variable is the control sequence: the trajectory is
--- the recurrence, so every candidate u is dynamically feasible by
--- construction (single shooting). The classic solution is the backward
--- Riccati recursion -- dynamic programming -- and reference.py runs it
--- independently; the argmin must land on the same controls.
---
--- The stage cost reads the successor state x[t+1] (the states the
--- controls can influence), which is also what lets the offsets infer
--- every index range from the data.
--- the double integrator, dt = 0.1, over H steps
--- math: \min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{ \top}Q\,x_{t+1}+u_t^{ \top}R\,u_t\big)+x_H^{ \top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}
-
 H  = 40
 A  = [[1, 0.1], [0, 1]]
 B  = [[0.005], [0.1]]
@@ -4113,11 +3177,8 @@ lqr = @[u: [H, 1]]
   (+[t] (x[t+1] . (Q x[t+1]) + u[t] . (R u[t]))) + x[H] . (Qf x[H])
   where x[t: 0..H] = A x[t-1] + B u[t-1], x[0] = x0
 
--- The objective is a strictly convex quadratic in u, so newton's first
--- step solves it: two iterations, the second to see the gradient vanish.
 lqr via newton
 
--- the picture: the closed-loop trajectory the solved controls produce
 picture[t: 0..H] = A picture[t-1] + B u[t-1]
 picture[0] = x0
 
@@ -4148,22 +3209,6 @@ lqr
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- A rotating Bose-Einstein condensate: the Abrikosov vortex lattice.
---
--- Minimise the Gross-Pitaevskii energy in the rotating frame over a complex
--- order parameter psi = u + i v -- kinetic energy, harmonic trap, repulsive
--- self-interaction, and the rotation term -omega psi* Lz psi -- subject to
--- unit L2 norm. Nothing in the objective names a vortex, but the count is
--- the seed's: the program's own start (below) imprints eight quantised
--- windings, and the minimiser relaxes them into the lattice (F46, F73).
---
--- The box must hold the whole cloud: at omega = 0.88 the Thomas-Fermi
--- radius is ~4.6, so the domain is [-6, 6]^2 and run.py checks the
--- density at the walls is ~0 -- a smaller box squeezes the lattice into
--- a square artifact (this example once shipped that way).
-
--- math: \min_{\psi=u+iv}\ \int_{[-6,6]^2}\Big(\tfrac12|\nabla\psi|^2+\tfrac12 r^2|\psi|^2+\tfrac{g}{2}|\psi|^4-\Omega\,\mathrm{Re}\,\psi^{*}L_z\psi\Big)\,dA\quad\text{s.t.}\quad\int|\psi|^2=1,\qquad L_z=-i(x\,\partial_y-y\,\partial_x)
-
 omega = 0.88
 g = 80.0
 
@@ -4177,11 +3222,6 @@ bec = @[u: (R, R) -> R, v: (R, R) -> R]
   )
   st int[x: -6..6, y: -6..6] (u(x, y)^2 + v(x, y)^2) = 1
 
--- the seed, in sel: one winding at the centre and a ring of seven at
--- radius 2.3. Over the 7th roots of unity the ring product telescopes,
--- prod_k (z - 2.3 w^k) = z^7 - 2.3^7, so the whole eight-winding seed
--- is z (z^7 - 2.3^7) = z^8 - 2.3^7 z under a Gaussian envelope --
--- plain polynomial arithmetic, no arctan needed (F73)
 re2(x, y) = x^2 - y^2
 im2(x, y) = 2 x y
 re4(x, y) = re2(x, y)^2 - im2(x, y)^2
@@ -4195,7 +3235,6 @@ sv(x, y) = env(x, y) (im8(x, y) - 2.3^7 y)
 bec via lbfgs >> lbfgs >> lbfgs disc u: cheb(34, 34), v: cheb(34, 34) quad 50
   start u: su, v: sv
 
--- the picture: the condensate density, vortex cores and all
 picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
   where xi = -6 + 12 i / 120, yj = -6 + 12 j / 120
 
@@ -4232,20 +3271,6 @@ dens(x, y) = u(x, y)^2 + v(x, y)^2
 
 ```sel
 :use codec
--- A tiny image codec: a VAE trained on the 32x32 patches of one image, so
--- the whole model is part of the compressed file, tuned to that image.
---
--- The ELBO is four lines. Each training row pairs a centred patch x with a
--- fixed noise vector e (the sample-average approximation the runtime uses
--- everywhere), so the reparameterised z = mu + sd * e is deterministic and
--- any solver applies; KL(N, N) is the closed form.
---
--- Data: patches X [R, D] (mean removed), noise Ns [R, K], observation
--- variance s2 (the rate-distortion knob: recon error is weighed 1/(2 s2)
--- against the KL).
-
--- math: \min_{\theta,\phi}\ \mathbb E_{x,\,\varepsilon}\Big[\tfrac{1}{2\sigma^2}\big\|g_\theta(z)-x\big\|^2+\sum_i\mathrm{KL}\big(\mathcal N(\mu_i,\sigma_i)\,\big\|\,\mathcal N(0,1)\big)\Big],\qquad z=\mu_\phi(x)+\sigma_\phi(x)\,\varepsilon
-
 X : [R, D]
 Ns : [R, K]
 Dtr = data(X, Ns)
@@ -4304,22 +3329,6 @@ now[i: 0..575, j: 0..511] = rp[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + m
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- A small causal transformer language model.
---
--- The corpus (make_data.py) is an order-2 Markov chain over "abcd": the next
--- character is decided (90%) by the character TWO positions back. One token
--- of context is then worthless -- the best any bigram model can do is ln 4 --
--- so the held-out loss is a proof about the architecture: beating the bigram
--- optimum means attention reaches back, and NOT beating the order-2 oracle
--- means the causal mask leaks nothing, because the targets sit inside the
--- input window.
---
--- The causal mask needs no special feature. A soft selection weights outcome
--- j by exp(-score/t), so adding 1e9 to every future position's score removes
--- it exactly.
-
--- math: \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
-
 C   = text("markov2.txt")
 V   = vocab(C)
 L   = 12
@@ -4328,7 +3337,7 @@ Dtr = train(D, 0.9)
 Dte = test(D, 0.9)
 
 pos = linspace(0, L - 1, L)
-M[i, j] = 1e9 ((pos[j] - pos[i]) > 0)     -- the causal mask
+M[i, j] = 1e9 ((pos[j] - pos[i]) > 0)
 
 embed(v, d)  ? Em[v, d] = \x. Em[x]
 posenc(n, d) ? P[n, d]  = \xs. xs + P
@@ -4379,27 +3388,6 @@ y_i = x_i + \mathrm{attn}_{j \in (i-W,\,i]}(x_i, x_j) + \sum_b \pi_b(i)\,\mathrm
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Attention that routes: a pooled block summary decides WHERE to look,
--- exact token attention does the reading.
---
--- The corpus (make_data.py) hides two lags: the next character is
--- (x[t-2] + x[t-10]) mod 4 with probability 0.9. Mod-4 addition makes
--- either lag alone worthless, so the held-out loss says which lags a
--- model retrieves. A fine window of 4 covers the t-2 lag; the t-10 lag
--- is out of reach unless the coarse machinery finds it.
---
--- Three one-layer models on the same trunk:
---   fit  (route): block summaries appear ONLY in routing scores; the
---                 values retrieved are raw token values inside the
---                 chosen block. Top-1 routing at inference reads
---                 W + K + B positions, not L.
---   fitp (pool):  the summary itself is retrieved (mean-pooled blocks,
---                 the bottleneck: averaging 4 tokens into one vector
---                 destroys the discrete value the mod-4 rule needs).
---   fitd (dense): full causal attention, the quadratic reference.
-
--- math: y_i = x_i + \mathrm{attn}_{j \in (i-W,\,i]}(x_i, x_j) + \sum_b \pi_b(i)\,\mathrm{attn}_{j \in \mathrm{block}\,b}(x_i, x_j),\qquad \pi(i)=\mathrm{softmax}_b\ q_r(x_i)\cdot k_r(\bar x_b)/\tau_c
-
 C   = text("duallag.txt")
 V   = vocab(C)
 L   = 24
@@ -4413,12 +3401,12 @@ pos  = linspace(0, L - 1, L)
 bend = linspace(B - 1, L - 1, 6)
 bidx = linspace(0, 5, 6)
 
-M[i, j]    = 1e9 ((pos[j] - pos[i]) > 0)                -- causal
+M[i, j]    = 1e9 ((pos[j] - pos[i]) > 0)
 Mf[i, j]   = 1e9 (((pos[j] - pos[i]) > 0) + ((pos[i] - pos[j]) >= W))
-Mc[i, b]   = 1e9 ((bend[b] - pos[i]) >= 0)              -- whole blocks only
+Mc[i, b]   = 1e9 ((bend[b] - pos[i]) >= 0)
 has_c[i]   = (pos[i] >= B)
 in_b[b, j] = ((pos[j] >= (bidx[b] * B)) * (pos[j] < ((bidx[b] + 1) * B)))
-Mw[b, j]   = 1e9 (1.0 - in_b[b, j])                     -- stay inside block b
+Mw[b, j]   = 1e9 (1.0 - in_b[b, j])
 
 rms(x) = x / sqrt(mean(x^2) + 1e-6)
 
@@ -4478,8 +3466,6 @@ loss  = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 lossp = E[(x, y) ~ Dte] +[i] xent(netp(x)[i], y[i]) / L
 lossd = E[(x, y) ~ Dte] +[i] xent(netd(x)[i], y[i]) / L
 
--- the picture: held-out loss by position -- it steps DOWN where the
--- routed branch can first reach the t-10 lag
 picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 
 -- plotting code follows
@@ -4519,20 +3505,6 @@ sendT[b: 0..5, i: 0..L-1] = send[i, b]
 
 ```sel
 :use slowrl
--- The fast half of a two-timescale learner.
---
--- Routing is DATA here: PI[i, b] -- how much each query position reads
--- each block -- comes from outside the program, and no gradient ever
--- flows through it. adam trains everything else (embed, attention,
--- ffn, head) under whatever routing it is handed.
---
--- The slow half lives in run.py: every round it samples whole routing
--- tables from a policy, scores each one by THIS model's own held-out
--- prediction loss (no labels, no critic, no external reward), and
--- moves the policy by the group-relative clipped surrogate (GRPO).
---
--- math: \theta_{k+1}=\theta_k+\eta\,\frac1G\sum_{g,i}\min\big(\rho\,A_g,\ \mathrm{clip}(\rho,1\pm\epsilon)A_g\big)\nabla_\theta\log\pi_\theta(b_{g,i}\,|\,i),\qquad A_g=\frac{R_g-\bar R}{\mathrm{std}\,R},\quad R_g=-\mathrm{loss}(\text{predictor}\,|\,\text{routing}_g)
-
 C   = text("duallag.txt")
 V   = vocab(C)
 L   = 24
@@ -4545,11 +3517,11 @@ Dte = test(D, 0.9)
 pos  = linspace(0, L - 1, L)
 bidx = linspace(0, 5, 6)
 
-M[i, j]    = 1e9 ((pos[j] - pos[i]) > 0)                -- causal
+M[i, j]    = 1e9 ((pos[j] - pos[i]) > 0)
 Mf[i, j]   = 1e9 (((pos[j] - pos[i]) > 0) + ((pos[i] - pos[j]) >= W))
 has_c[i]   = (pos[i] >= 2.0 * B)
 in_b[b, j] = ((pos[j] >= (bidx[b] * B)) * (pos[j] < ((bidx[b] + 1) * B)))
-Mw[b, j]   = 1e9 (1.0 - in_b[b, j])                     -- stay inside block b
+Mw[b, j]   = 1e9 (1.0 - in_b[b, j])
 
 rms(x) = x / sqrt(mean(x^2) + 1e-6)
 
@@ -4597,15 +3569,9 @@ ploss = E[(x, y) ~ Dte] posxent
 
 ```sel
 :use grpo
--- GRPO on a sparse-reward contextual bandit: each prompt c has one correct answer.
--- r[c, a] is 1 for the correct answer and 0 otherwise.
-
--- math: \theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
-
-pi(W, c)      = %[a] -W[c, a]                       -- the policy: a softmax over answers
+pi(W, c)      = %[a] -W[c, a]
 logp(W, c, a) = log pi(W, c) a
 
--- the clipped surrogate for one group of G answers to prompt c, sampled from the old policy Wo
 surrogate(W, Wo, c) = +[g] min(rho[g] A[g], clip(rho[g], 1 - e, 1 + e) A[g]) / G
   where s      = draw(pi(Wo, c), G)
         R[g]   = r[c, s[g]]
@@ -4614,17 +3580,14 @@ surrogate(W, Wo, c) = +[g] min(rho[g] A[g], clip(rho[g], 1 - e, 1 + e) A[g]) / G
 
 kl(W, c)  = E[a ~ pi(W, c)] (logp(W, c, a) - logp(W0, c, a))
 
--- the GRPO iteration: each policy maximises the surrogate built from the previous one
 prompts   = data(cs)
 th[k]     = @+[W: [C, K]] E[c ~ prompts] surrogate(W, th[k-1], c) - b kl(W, c)
 th[0]     = W0
 th via adam(0.05, 4) iterations 40
 
--- how well each iterate does: expected reward over prompts, computed exactly
 score(W)  = E[c ~ prompts] E[a ~ pi(W, c)] r[c, a]
 curve[k]  = score(th[k])
 
--- the picture: expected reward along the ladder (0..iterations)
 picture[k: 0..40] = curve[k]
 
 -- plotting code follows
@@ -4655,14 +3618,6 @@ fin[c: 0..31, a: 0..15] = exp(logp(th[40], c, a))
 
 ```sel
 :use zoo
--- The policy-gradient family on the same testbed. Each method is an
--- iterated selection: step k maximises a surrogate built from G answers
--- sampled from the previous iterate, minus a KL penalty to the reference --
--- and the methods differ ONLY in the advantage line. `oracle` maximises
--- the exact expected reward (no sampling): the ceiling.
-
--- math: \theta_k=\arg\max_{W}\ \mathbb E_c\,\mathrm{sur}(W,\theta_{k-1},c)-\beta\,\mathrm{KL}\big(\pi_W\,\|\,\pi_{W_0}\big),\qquad\mathrm{sur}\in\{\text{REINFORCE},\ \text{PPO-clip},\ \text{GRPO},\ \dots\}
-
 pi(W, c)      = %[a] -W[c, a]
 logp(W, c, a) = log pi(W, c) a
 
@@ -4674,7 +3629,6 @@ G   = 16
 e   = 0.2
 bkl = 0.03
 
--- REINFORCE: raw score-function surrogate, no baseline
 surRF(W, Wo, c) = +[g] logp(W, c, s[g]) R[g] / G
   where s    = draw(pi(Wo, c), G)
         R[g] = zoo_r[c, s[g]]
@@ -4684,7 +3638,6 @@ thRF[0] = zoo_W0
 thRF via adam(0.1, 4) iterations 15
 curveRF[k] = score(thRF[k])
 
--- RLOO: leave-one-out baseline
 surLO(W, Wo, c) = +[g] logp(W, c, s[g]) (R[g] - (tot - R[g]) / (G - 1)) / G
   where s    = draw(pi(Wo, c), G)
         R[g] = zoo_r[c, s[g]]
@@ -4695,7 +3648,6 @@ thLO[0] = zoo_W0
 thLO via adam(0.1, 4) iterations 15
 curveLO[k] = score(thLO[k])
 
--- GRPO: clipped ratio, group-normalised advantage
 surGR(W, Wo, c) = +[g] min(rho[g] A[g], clip(rho[g], 1 - e, 1 + e) A[g]) / G
   where s      = draw(pi(Wo, c), G)
         R[g]   = zoo_r[c, s[g]]
@@ -4707,7 +3659,6 @@ thGR[0] = zoo_W0
 thGR via adam(0.1, 4) iterations 15
 curveGR[k] = score(thGR[k])
 
--- Dr. GRPO: mean-centred advantage, no std division (the one-line edit)
 surDR(W, Wo, c) = +[g] min(rho[g] A[g], clip(rho[g], 1 - e, 1 + e) A[g]) / G
   where s      = draw(pi(Wo, c), G)
         R[g]   = zoo_r[c, s[g]]
@@ -4719,7 +3670,6 @@ thDR[0] = zoo_W0
 thDR via adam(0.1, 4) iterations 15
 curveDR[k] = score(thDR[k])
 
--- the exact-expectation ceiling: no sampling at all
 oracle = @+[W: [zoo_C, zoo_K]] E[c ~ prompts] (E[a ~ pi(W, c)] zoo_r[c, a]) - bkl kl(W, c)
 oracle via adam(0.1, 120)
 ```
@@ -4742,24 +3692,19 @@ oracle via adam(0.1, 120)
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Hello, world: a next-character model of Shakespeare.
--- The corpus downloads once (to ~/.cache/sel) and is cached.
-
--- math: \min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)
-
-C     = corpus("tinyshakespeare")         -- 1.1M characters, 65 distinct
+C     = corpus("tinyshakespeare")
 V     = vocab(C)
-D     = windows(C, 1)                      -- (x, y): each character and the one after it
+D     = windows(C, 1)
 Dtr   = train(D, 0.9)
 Dte   = test(D, 0.9)
 
-bigram(v) ? Wt[v, v] = \c. Wt[c]          -- logits for the next character, given this one
+bigram(v) ? Wt[v, v] = \c. Wt[c]
 model = bigram(V)
 
 fit   = @ E[(x, y) ~ Dtr] xent(model x, y)
 fit   via adam(0.05, 3000) batch 1024
 
-loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per character
+loss  = E[(x, y) ~ Dte] xent(model x, y)
 
 -- plotting code follows
 fit
@@ -4783,12 +3728,13 @@ lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
 |---|---|
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/wells/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wells/wells.png" width="440" alt="wells, drawn by its sel example"></a> | <a href="files/wells/README.md"><img src="files/wells/view-0.png" width="440" alt="wells, drawn by sellab"></a> |
 
+```math
+\min_{x,y}\ V(x,y),\qquad V = 0.08\,(x^2+y^2) + 0.45 \sin 2.1x\,\cos 2.1y - \sum_k a_k\,e^{-\lVert (x,y)-c_k\rVert^2} + 0.55\cos\!\big(1.7\sqrt{x^2+y^2+0.2}\big)
+```
+
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- wells: three valleys and a ripple. A local solver answers with the valley
--- it starts in, so "converged" alone does not say which one that is.
-
 V(x, y) = 0.08 * (x^2 + y^2)
         + 0.45 * sin(2.1 * x) * cos(2.1 * y)
         - 1.6 * exp(-((x - 1.2)^2 + (y - 0.9)^2))
@@ -4821,12 +3767,13 @@ well
 |---|---|
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/chirp/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/chirp/chirp.png" width="440" alt="chirp, drawn by its sel example"></a> | <a href="files/chirp/README.md"><img src="files/chirp/view-0.png" width="440" alt="chirp, drawn by sellab"></a> |
 
+```math
+\min_{a,b,d,\omega}\ \sum_i \Big(y_i - e^{-d\,t_i}\big(a\cos\omega t_i + b\sin\omega t_i\big)\Big)^2
+```
+
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- chirp: a dying oscillation, fitted with one mode and then with two. The
--- signal has a second, faster mode and a small ripple neither model knows of.
-
 t = linspace(0.0, 12.0, 160)
 y[i] = exp(-0.18 * t[i]) * cos(2.6 * t[i])
      + 0.42 * exp(-0.12 * t[i]) * sin(5.1 * t[i])
@@ -4876,18 +3823,7 @@ two
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
--- Three optimizers written in SEL, raced down the Rosenbrock valley.
---
--- A step rule is an ordinary function (x, g, state...) -> (x', state'...);
--- `via rule(mom) steps 500` hands it the optimizer's seat, and the runtime
--- keeps the gradient, the scan and the witness. The same updates written as
--- explicit-range recurrences give the full trajectories for the picture --
--- and a check: the rule machinery and the hand-written recurrence must land
--- on the same point exactly.
-
--- math: \min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
-
-p0 = [-1.5, 1.8]               -- the start, high on the valley wall
+p0 = [-1.5, 1.8]
 
 lo(p) = (1 - p[0])^2 + 100 (p[1] - p[0]^2)^2
 g(p)  = '[p] lo(p)
@@ -4899,7 +3835,6 @@ sgn(x, gr, m) = (x - 0.01 sign(0.9 m + gr), 0.9 m + gr)
 fit = @[p: [2]] lo(p)
 fit via rule(mom) steps 500 start p: p0
 
--- the same updates as recurrences: the trajectories
 xg[k: 0..500] = xg[k-1] - 0.0015 g(xg[k-1])
 xg[0] = p0
 
@@ -4943,18 +3878,6 @@ fit
 
 ```sel
 :use bilevel
--- A hyperparameter tuned through an inner solve.
---
--- The inner selection is ridge regression at penalty l; the outer selection
--- picks l to minimise validation error, differentiating through the inner
--- solution. The inner problem has a closed form,
---
---     w*(l) = (Xtr' Xtr + l I)^-1 Xtr' ytr,
---
--- so the whole pipeline can be cross-checked against plain linear algebra.
-
--- math: \min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2
-
 R(l) = @[w: [d]] ||ytr - Xtr w||^2 + l ||w||^2
 R via newton
 

@@ -21,16 +21,14 @@ nothing lower than the answer in this window
 
 <img src="view-0.png" width="640">
 
+```math
+\min_{k\ge0}\ \frac1T\sum_t(\theta_t-\phi_t)^2,\qquad \phi_{t+1}=\phi_t+\omega_t+k_0\sin(\theta_t+n_t-\phi_t),\quad \omega_{t+1}=\omega_t+k_1\sin(\theta_t+n_t-\phi_t)
+```
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
 :use pll
--- A phase-locked loop: the oscillator phase ph chases a drifting input
--- phase through a noisy observation, om learning the frequency. The
--- detector sin(e) is the negative gradient of 1 - cos(e), so the
--- proportional path is online gradient descent on phase mismatch with
--- kp as the learning rate; tuning (kp, ki) differentiates through the
--- whole loop, lock-in included. nz (noise) and k0 (starts) are data.
 T = 400
 th[t: 0..T] = 0.8 + 0.05 * t
 
@@ -44,7 +42,6 @@ e(kp, ki) = err
 tune = @[k: [2] >= 0] (+[t] e(k[0], k[1])[t]^2) / T
 tune via lbfgs start k: k0
 
--- the picture: the phase error through lock-in, at the tuned gains
 picture = e(k[0], k[1])
 ```
 
