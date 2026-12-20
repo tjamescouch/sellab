@@ -51,11 +51,12 @@ surface = @[v: [n, n, n, 3]] sum(hit * (r - q)^2) + 0.001 * sum(v^2)
 surface via lbfgs(300)
 
 -- plotting code follows
+:dark
 surface
 at[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)
 used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
-:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; equal
-:add points at where used ; size=7
+:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; bare, equal, zoom=1.2
+:add points at where used ; size=7, cmap=cool
 :figure
 ```
 

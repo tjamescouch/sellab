@@ -57,6 +57,7 @@ ridge via newton
 tvct  via lbfgs
 
 -- plotting code follows
+:dark
 tvct
 :panel backprojection, no ramp ; ; ; bare
 :add image blur ; cmap=gray, origin=upper

@@ -41,6 +41,7 @@ fit   via adam(0.05, 3000) batch 1024
 loss  = E[(x, y) ~ Dte] xent(model x, y)
 
 -- plotting code follows
+:dark
 fit
 :data tW=fit.bigram0.Wt
 lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)

@@ -42,11 +42,12 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
      +[d] (p[t, i, d] - p[t, j, d])^2 >= dmin2[i, j]
 
 -- plotting code follows
+:dark
 traj
 :panel 24 agents cross without touching ; ; ; equal
 trail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]
 :add path trail ; width=1.1
-:add points P1 ; size=22, color=black
+:add points P1 ; size=22, color=white
 gapx[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] (p[t, i, d] - p[t, j, d])^2))
 line[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[i, d] - P0[j, d]) (1 - t / T) + (P1[i, d] - P1[j, d]) t / T)^2))
 :panel the closest pair, held at the limit ; step ; distance

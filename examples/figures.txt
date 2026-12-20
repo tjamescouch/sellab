@@ -60,11 +60,12 @@ P = 20.0
 :figure
 
 ## maxwell
+:dark
 :panel the light cone, found and not imposed ; y ; t
 em
 :add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto
-:add path [0.5 + t, t] ; t=0..0.5 ; color=black, dashed
-:add path [0.5 - t, t] ; t=0..0.5 ; color=black, dashed
+:add path [0.5 + t, t] ; t=0..0.5 ; color=white, dashed
+:add path [0.5 - t, t] ; t=0..0.5 ; color=white, dashed
 :panel t = 1/2: magnetic field, electric field over it ; x ; y
 :add image 0 - Tend r(Tend, x, y) ; x=0..1, y=0..1
 :add arrows [Tend y (1 - y) p(Tend, x, y), Tend x (1 - x) q(Tend, x, y)] ; x=0..1, y=0..1
@@ -97,6 +98,7 @@ w1
 :figure
 
 ## hydrogen
+:dark
 h2s
 stark
 :panel radial density ; r (Bohr radii) ; probability ; xlim=0..16
@@ -193,6 +195,7 @@ en(v) = int[x: 0..1] 0.5 * du(bubble(v))(x)^2
 :figure
 
 ## blowup
+:dark
 Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))
 :panel self-similar profiles ; y ; F(y)
 mode0
@@ -225,12 +228,14 @@ amp(r, s) = sqrt(Qr(q)^2 + Qi(q)^2) / sqrt(2 b (1 - s)) where q = min(r / sqrt(2
 :figure
 
 ## stokes
+:dark
 stokes
 :panel two counter-rotating vortices, coloured by speed ; x ; y
-:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6
+:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6, cmap=cool
 :figure
 
 ## trefoil
+:dark
 field
 :panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
 :add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma
@@ -253,6 +258,7 @@ swing
 :figure
 
 ## ct
+:dark
 tvct
 :panel backprojection, no ramp ; ; ; bare
 :add image blur ; cmap=gray, origin=upper
@@ -305,26 +311,29 @@ upsample
 :figure
 
 ## schwarz
+:dark
 lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2
 a0 = [0.0, 0.0, 0.0, 0.0, 0.0]
 schwarz
 :panel from a small start: Schwarz P ; ; ; bare, equal, zoom=1.2
-:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
+:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=cool
 a0 = [0.5, -0.3, 0.2, 0.1, -0.1]
 schwarz
 :panel from this one: Neovius ; ; ; bare, equal, zoom=1.2
-:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
+:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=cool
 :figure
 
 ## dualcontour
+:dark
 surface
 at[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)
 used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
-:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; equal
-:add points at where used ; size=7
+:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; bare, equal, zoom=1.2
+:add points at where used ; size=7, cmap=cool
 :figure
 
 ## transport
+:dark
 plan
 to[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])
 :panel t = 0 ; ; ; bare, equal
@@ -464,11 +473,12 @@ cone
 :figure
 
 ## swarm
+:dark
 traj
 :panel 24 agents cross without touching ; ; ; equal
 trail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]
 :add path trail ; width=1.1
-:add points P1 ; size=22, color=black
+:add points P1 ; size=22, color=white
 gapx[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] (p[t, i, d] - p[t, j, d])^2))
 line[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[i, d] - P0[j, d]) (1 - t / T) + (P1[i, d] - P1[j, d]) t / T)^2))
 :panel the closest pair, held at the limit ; step ; distance
@@ -620,6 +630,7 @@ att = E[(x, y) ~ Dte] at(x)
 :figure
 
 ## modern
+:dark
 fit
 :data tE=fit.modern0.Em
 :data qA=fit.modern0.Wqa
@@ -659,6 +670,7 @@ sendT[b: 0..5, i: 0..L-1] = send[i, b]
 :figure
 
 ## hello
+:dark
 fit
 :data tW=fit.bigram0.Wt
 lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
@@ -733,6 +745,7 @@ hg(t, s) = h(t, (log(s) + 1) / 2)
 :figure
 
 ## video
+:dark
 flow
 :panel the change from frame to frame ; ; ; bare
 :add image abs(It) ; origin=upper, cmap=magma

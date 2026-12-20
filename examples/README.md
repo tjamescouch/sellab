@@ -330,11 +330,12 @@ em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12,
 picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 
 -- plotting code follows
+:dark
 :panel the light cone, found and not imposed ; y ; t
 em
 :add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto
-:add path [0.5 + t, t] ; t=0..0.5 ; color=black, dashed
-:add path [0.5 - t, t] ; t=0..0.5 ; color=black, dashed
+:add path [0.5 + t, t] ; t=0..0.5 ; color=white, dashed
+:add path [0.5 - t, t] ; t=0..0.5 ; color=white, dashed
 :panel t = 1/2: magnetic field, electric field over it ; x ; y
 :add image 0 - Tend r(Tend, x, y) ; x=0..1, y=0..1
 :add arrows [Tend y (1 - y) p(Tend, x, y), Tend x (1 - x) q(Tend, x, y)] ; x=0..1, y=0..1
@@ -586,6 +587,7 @@ picture[i: 0..240] = rad(w1)(ri)^2
 picture_x[i: 0..240] = Rm * i / 240
 
 -- plotting code follows
+:dark
 h2s
 stark
 :panel radial density ; r (Bohr radii) ; probability ; xlim=0..16
@@ -1115,6 +1117,7 @@ picture[i: 0..240] = (1.0 - (yi / L)^2) * (A + yi^2 * v(yi))
 picture_x[i: 0..240] = L * i / 240
 
 -- plotting code follows
+:dark
 Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))
 :panel self-similar profiles ; y ; F(y)
 mode0
@@ -1227,9 +1230,10 @@ stokes = @[v: (R, R) -> R[2]]
 stokes via newton disc v: cheb(14, 12)
 
 -- plotting code follows
+:dark
 stokes
 :panel two counter-rotating vortices, coloured by speed ; x ; y
-:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6
+:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6, cmap=cool
 :figure
 ```
 
@@ -1268,6 +1272,7 @@ field = @[w: (R, R, R) -> R]
 field via newton disc w: cheb(12, 12, 12) quad 32
 
 -- plotting code follows
+:dark
 field
 :panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
 :add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma
@@ -1408,6 +1413,7 @@ ridge via newton
 tvct  via lbfgs
 
 -- plotting code follows
+:dark
 tvct
 :panel backprojection, no ramp ; ; ; bare
 :add image blur ; cmap=gray, origin=upper
@@ -1835,15 +1841,16 @@ schwarz = @[a: [5]] area(FP(a))
 schwarz via lbfgs(200) start a: a0
 
 -- plotting code follows
+:dark
 lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2
 a0 = [0.0, 0.0, 0.0, 0.0, 0.0]
 schwarz
 :panel from a small start: Schwarz P ; ; ; bare, equal, zoom=1.2
-:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
+:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=cool
 a0 = [0.5, -0.3, 0.2, 0.1, -0.1]
 schwarz
 :panel from this one: Neovius ; ; ; bare, equal, zoom=1.2
-:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
+:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=cool
 :figure
 ```
 
@@ -1890,11 +1897,12 @@ surface = @[v: [n, n, n, 3]] sum(hit * (r - q)^2) + 0.001 * sum(v^2)
 surface via lbfgs(300)
 
 -- plotting code follows
+:dark
 surface
 at[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)
 used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
-:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; equal
-:add points at where used ; size=7
+:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; bare, equal, zoom=1.2
+:add points at where used ; size=7, cmap=cool
 :figure
 ```
 
@@ -1927,6 +1935,7 @@ P[i, j] = a[i] b[j] exp((f[i] + g[j] - cost[i, j]) / eps)
 ot      = +[i] +[j] P[i, j] cost[i, j]
 
 -- plotting code follows
+:dark
 plan
 to[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])
 :panel t = 0 ; ; ; bare, equal
@@ -2482,11 +2491,12 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
      +[d] (p[t, i, d] - p[t, j, d])^2 >= dmin2[i, j]
 
 -- plotting code follows
+:dark
 traj
 :panel 24 agents cross without touching ; ; ; equal
 trail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]
 :add path trail ; width=1.1
-:add points P1 ; size=22, color=black
+:add points P1 ; size=22, color=white
 gapx[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] (p[t, i, d] - p[t, j, d])^2))
 line[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[i, d] - P0[j, d]) (1 - t / T) + (P1[i, d] - P1[j, d]) t / T)^2))
 :panel the closest pair, held at the limit ; step ; distance
@@ -2844,6 +2854,7 @@ fit via adam(0.01, 500) batch 32
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 -- plotting code follows
+:dark
 fit
 :data tE=fit.modern0.Em
 :data qA=fit.modern0.Wqa
@@ -2898,6 +2909,7 @@ flow = @[u: [n, n], v: [n, n]]
 flow via lbfgs
 
 -- plotting code follows
+:dark
 flow
 :panel the change from frame to frame ; ; ; bare
 :add image abs(It) ; origin=upper, cmap=magma
@@ -3707,6 +3719,7 @@ fit   via adam(0.05, 3000) batch 1024
 loss  = E[(x, y) ~ Dte] xent(model x, y)
 
 -- plotting code follows
+:dark
 fit
 :data tW=fit.bigram0.Wt
 lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)

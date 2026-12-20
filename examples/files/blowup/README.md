@@ -60,6 +60,7 @@ picture[i: 0..240] = (1.0 - (yi / L)^2) * (A + yi^2 * v(yi))
 picture_x[i: 0..240] = L * i / 240
 
 -- plotting code follows
+:dark
 Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))
 :panel self-similar profiles ; y ; F(y)
 mode0

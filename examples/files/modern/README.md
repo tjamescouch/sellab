@@ -64,6 +64,7 @@ fit via adam(0.01, 500) batch 32
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 -- plotting code follows
+:dark
 fit
 :data tE=fit.modern0.Em
 :data qA=fit.modern0.Wqa

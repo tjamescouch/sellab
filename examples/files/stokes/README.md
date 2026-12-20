@@ -53,9 +53,10 @@ stokes = @[v: (R, R) -> R[2]]
 stokes via newton disc v: cheb(14, 12)
 
 -- plotting code follows
+:dark
 stokes
 :panel two counter-rotating vortices, coloured by speed ; x ; y
-:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6
+:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6, cmap=cool
 :figure
 ```
 

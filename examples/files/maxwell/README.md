@@ -62,11 +62,12 @@ em via newton disc p: cheb(12, 16, 16) disc q: cheb(12, 16, 16) disc r: cheb(12,
 picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 
 -- plotting code follows
+:dark
 :panel the light cone, found and not imposed ; y ; t
 em
 :add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto
-:add path [0.5 + t, t] ; t=0..0.5 ; color=black, dashed
-:add path [0.5 - t, t] ; t=0..0.5 ; color=black, dashed
+:add path [0.5 + t, t] ; t=0..0.5 ; color=white, dashed
+:add path [0.5 - t, t] ; t=0..0.5 ; color=white, dashed
 :panel t = 1/2: magnetic field, electric field over it ; x ; y
 :add image 0 - Tend r(Tend, x, y) ; x=0..1, y=0..1
 :add arrows [Tend y (1 - y) p(Tend, x, y), Tend x (1 - x) q(Tend, x, y)] ; x=0..1, y=0..1

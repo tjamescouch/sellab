@@ -43,6 +43,7 @@ field = @[w: (R, R, R) -> R]
 field via newton disc w: cheb(12, 12, 12) quad 32
 
 -- plotting code follows
+:dark
 field
 :panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
 :add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma

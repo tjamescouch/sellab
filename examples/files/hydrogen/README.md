@@ -54,6 +54,7 @@ picture[i: 0..240] = rad(w1)(ri)^2
 picture_x[i: 0..240] = Rm * i / 240
 
 -- plotting code follows
+:dark
 h2s
 stark
 :panel radial density ; r (Bohr radii) ; probability ; xlim=0..16

@@ -1,5 +1,5 @@
 {
- "sel_commit": "9da9ca3",
+ "sel_commit": "79d5ec1",
  "rows": [
   {
    "name": "ring",
@@ -227,7 +227,7 @@
    "file": "maxwell.sel",
    "views": [
     {
-     "cmd": ":panel the light cone, found and not imposed ; y ; t\nem\n:add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto\n:add path [0.5 + t, t] ; t=0..0.5 ; color=black, dashed\n:add path [0.5 - t, t] ; t=0..0.5 ; color=black, dashed\n:panel t = 1/2: magnetic field, electric field over it ; x ; y\n:add image 0 - Tend r(Tend, x, y) ; x=0..1, y=0..1\n:add arrows [Tend y (1 - y) p(Tend, x, y), Tend x (1 - x) q(Tend, x, y)] ; x=0..1, y=0..1\n:figure",
+     "cmd": ":dark\n:panel the light cone, found and not imposed ; y ; t\nem\n:add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto\n:add path [0.5 + t, t] ; t=0..0.5 ; color=white, dashed\n:add path [0.5 - t, t] ; t=0..0.5 ; color=white, dashed\n:panel t = 1/2: magnetic field, electric field over it ; x ; y\n:add image 0 - Tend r(Tend, x, y) ; x=0..1, y=0..1\n:add arrows [Tend y (1 - y) p(Tend, x, y), Tend x (1 - x) q(Tend, x, y)] ; x=0..1, y=0..1\n:figure",
      "png": "view-0.png",
      "text": "argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)",
      "figure": true
@@ -421,7 +421,7 @@
    "file": "hydrogen.sel",
    "views": [
     {
-     "cmd": "h2s\nstark\n:panel radial density ; r (Bohr radii) ; probability ; xlim=0..16\n:add curve rad(w1)(r)^2 ; r=0..16 ; as 1s\n:add curve rad(w2)(r)^2 ; r=0..16 ; as 2s\ntilt(x, z) = rad(w1)(q) pf(g)(q) z / q^3 where q = sqrt(x^2 + z^2) + 0.02\n:panel the charge shifts against the field ; x ; z\n:add image tilt(x, z) ; x=-6..6, z=-6..6\n:add lines tilt(x, z) ; x=-6..6, z=-6..6\n:figure",
+     "cmd": ":dark\nh2s\nstark\n:panel radial density ; r (Bohr radii) ; probability ; xlim=0..16\n:add curve rad(w1)(r)^2 ; r=0..16 ; as 1s\n:add curve rad(w2)(r)^2 ; r=0..16 ; as 2s\ntilt(x, z) = rad(w1)(q) pf(g)(q) z / q^3 where q = sqrt(x^2 + z^2) + 0.02\n:panel the charge shifts against the field ; x ; z\n:add image tilt(x, z) ; x=-6..6, z=-6..6\n:add lines tilt(x, z) ; x=-6..6, z=-6..6\n:figure",
      "png": "view-0.png",
      "text": "argmin stark: objective -2.25 via newton, converged",
      "figure": true
@@ -746,7 +746,7 @@
    "file": "blowup.sel",
    "views": [
     {
-     "cmd": "Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))\n:panel self-similar profiles ; y ; F(y)\nmode0\n:add curve Fs(v, y) ; y=-3..3 ; as mode 0\nmode2\n:add curve Fs(v, y) ; y=-3..3 ; as mode 2\nmode1\n:add curve Fs(v, y) ; y=-3..3 ; as mode 1\nwave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 0 - L), L)) / sqrt(1 - s), 0)\n:panel mode 1 collapsing in finite time ; x ; u(x, t)\n:add curve wave(v, x, 0.0) ; x=-2.5..2.5 ; as t = 0\n:add curve wave(v, x, 0.8) ; x=-2.5..2.5 ; as t = 0.8\n:add curve wave(v, x, 0.95) ; x=-2.5..2.5 ; as t = 0.95\n:add curve wave(v, x, 0.99) ; x=-2.5..2.5 ; as t = 0.99\n:panel log(1 + |u|), closing on a point ; x ; t\n:add image log(1 + abs(wave(v, x, s))) ; x=-2.4..2.4, s=0..0.995 ; cmap=inferno, aspect=auto\n:figure",
+     "cmd": ":dark\nFs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))\n:panel self-similar profiles ; y ; F(y)\nmode0\n:add curve Fs(v, y) ; y=-3..3 ; as mode 0\nmode2\n:add curve Fs(v, y) ; y=-3..3 ; as mode 2\nmode1\n:add curve Fs(v, y) ; y=-3..3 ; as mode 1\nwave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 0 - L), L)) / sqrt(1 - s), 0)\n:panel mode 1 collapsing in finite time ; x ; u(x, t)\n:add curve wave(v, x, 0.0) ; x=-2.5..2.5 ; as t = 0\n:add curve wave(v, x, 0.8) ; x=-2.5..2.5 ; as t = 0.8\n:add curve wave(v, x, 0.95) ; x=-2.5..2.5 ; as t = 0.95\n:add curve wave(v, x, 0.99) ; x=-2.5..2.5 ; as t = 0.99\n:panel log(1 + |u|), closing on a point ; x ; t\n:add image log(1 + abs(wave(v, x, s))) ; x=-2.4..2.4, s=0..0.995 ; cmap=inferno, aspect=auto\n:figure",
      "png": "view-0.png",
      "text": "3 solves: all converged",
      "figure": true
@@ -846,7 +846,7 @@
    "file": "stokes.sel",
    "views": [
     {
-     "cmd": "stokes\n:panel two counter-rotating vortices, coloured by speed ; x ; y\n:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6\n:figure",
+     "cmd": ":dark\nstokes\n:panel two counter-rotating vortices, coloured by speed ; x ; y\n:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6, cmap=cool\n:figure",
      "png": "view-0.png",
      "text": "argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14",
      "figure": true
@@ -881,7 +881,7 @@
    "file": "trefoil.sel",
    "views": [
     {
-     "cmd": "field\n:panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1\n:add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma\nkn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))\n:add path kn\n:figure",
+     "cmd": ":dark\nfield\n:panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1\n:add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma\nkn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))\n:add path kn\n:figure",
      "png": "view-0.png",
      "text": "argmin field: objective -2.49118e-06 via newton, converged",
      "figure": true
@@ -956,7 +956,7 @@
    "use": true,
    "views": [
     {
-     "cmd": "tvct\n:panel backprojection, no ramp ; ; ; bare\n:add image blur ; cmap=gray, origin=upper\n:panel filtered backprojection ; ; ; bare\n:add image fbp ; cmap=gray, origin=upper\n:panel argmin, total variation ; ; ; bare\n:add image x ; cmap=gray, origin=upper\nridge\n:panel argmin, ridge ; ; ; bare\n:add image x ; cmap=gray, origin=upper\n:figure",
+     "cmd": ":dark\ntvct\n:panel backprojection, no ramp ; ; ; bare\n:add image blur ; cmap=gray, origin=upper\n:panel filtered backprojection ; ; ; bare\n:add image fbp ; cmap=gray, origin=upper\n:panel argmin, total variation ; ; ; bare\n:add image x ; cmap=gray, origin=upper\nridge\n:panel argmin, ridge ; ; ; bare\n:add image x ; cmap=gray, origin=upper\n:figure",
      "png": "view-0.png",
      "text": "argmin ridge: objective 6.60092 via newton, converged",
      "figure": true
@@ -1219,7 +1219,7 @@
    "file": "schwarz.sel",
    "views": [
     {
-     "cmd": "lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2\na0 = [0.0, 0.0, 0.0, 0.0, 0.0]\nschwarz\n:panel from a small start: Schwarz P ; ; ; bare, equal, zoom=1.2\n:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r\na0 = [0.5, -0.3, 0.2, 0.1, -0.1]\nschwarz\n:panel from this one: Neovius ; ; ; bare, equal, zoom=1.2\n:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r\n:figure",
+     "cmd": ":dark\nlev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2\na0 = [0.0, 0.0, 0.0, 0.0, 0.0]\nschwarz\n:panel from a small start: Schwarz P ; ; ; bare, equal, zoom=1.2\n:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=cool\na0 = [0.5, -0.3, 0.2, 0.1, -0.1]\nschwarz\n:panel from this one: Neovius ; ; ; bare, equal, zoom=1.2\n:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=cool\n:figure",
      "png": "view-0.png",
      "text": "argmin schwarz: objective 3.5216 via lbfgs(200), converged",
      "figure": true
@@ -1249,7 +1249,7 @@
    "file": "dualcontour.sel",
    "views": [
     {
-     "cmd": "surface\nat[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)\nused[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]\n:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; equal\n:add points at where used ; size=7\n:figure",
+     "cmd": ":dark\nsurface\nat[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)\nused[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]\n:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; bare, equal, zoom=1.2\n:add points at where used ; size=7, cmap=cool\n:figure",
      "png": "view-0.png",
      "text": "argmin surface: objective 14.0737 via lbfgs(300), converged",
      "figure": true
@@ -1280,7 +1280,7 @@
    "use": true,
    "views": [
     {
-     "cmd": "plan\nto[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])\n:panel t = 0 ; ; ; bare, equal\n:add points X colored X[:, 0] ; size=6, cmap=coolwarm\n:panel 0.25 ; ; ; bare, equal\n:add points 0.75 X + 0.25 to colored X[:, 0] ; size=6, cmap=coolwarm\n:panel 0.5 ; ; ; bare, equal\n:add points 0.5 X + 0.5 to colored X[:, 0] ; size=6, cmap=coolwarm\n:panel 0.75 ; ; ; bare, equal\n:add points 0.25 X + 0.75 to colored X[:, 0] ; size=6, cmap=coolwarm\n:panel t = 1 ; ; ; bare, equal\n:add points to colored X[:, 0] ; size=6, cmap=coolwarm\n:figure",
+     "cmd": ":dark\nplan\nto[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])\n:panel t = 0 ; ; ; bare, equal\n:add points X colored X[:, 0] ; size=6, cmap=coolwarm\n:panel 0.25 ; ; ; bare, equal\n:add points 0.75 X + 0.25 to colored X[:, 0] ; size=6, cmap=coolwarm\n:panel 0.5 ; ; ; bare, equal\n:add points 0.5 X + 0.5 to colored X[:, 0] ; size=6, cmap=coolwarm\n:panel 0.75 ; ; ; bare, equal\n:add points 0.25 X + 0.75 to colored X[:, 0] ; size=6, cmap=coolwarm\n:panel t = 1 ; ; ; bare, equal\n:add points to colored X[:, 0] ; size=6, cmap=coolwarm\n:figure",
      "png": "view-0.png",
      "text": "argmax plan: objective 0.128304 via lbfgs, converged",
      "figure": true
@@ -1767,7 +1767,7 @@
    "use": true,
    "views": [
     {
-     "cmd": "traj\n:panel 24 agents cross without touching ; ; ; equal\ntrail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]\n:add path trail ; width=1.1\n:add points P1 ; size=22, color=black\ngapx[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] (p[t, i, d] - p[t, j, d])^2))\nline[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[i, d] - P0[j, d]) (1 - t / T) + (P1[i, d] - P1[j, d]) t / T)^2))\n:panel the closest pair, held at the limit ; step ; distance\n:add curve gapx ; as solved\n:add curve line ; dashed, color=gray, as straight lines, which collide\n:figure",
+     "cmd": ":dark\ntraj\n:panel 24 agents cross without touching ; ; ; equal\ntrail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]\n:add path trail ; width=1.1\n:add points P1 ; size=22, color=white\ngapx[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] (p[t, i, d] - p[t, j, d])^2))\nline[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[i, d] - P0[j, d]) (1 - t / T) + (P1[i, d] - P1[j, d]) t / T)^2))\n:panel the closest pair, held at the limit ; step ; distance\n:add curve gapx ; as solved\n:add curve line ; dashed, color=gray, as straight lines, which collide\n:figure",
      "png": "view-0.png",
      "text": "argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08",
      "figure": true
@@ -2113,7 +2113,7 @@
    "file": "modern.sel",
    "views": [
     {
-     "cmd": "fit\n:data tE=fit.modern0.Em\n:data qA=fit.modern0.Wqa\n:data qB=fit.modern0.Wqb\n:data kA=fit.modern0.Wka\n:data kB=fit.modern0.Wkb\nhot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)\new(x, i) = rms(tE[x[i]])\nsc(x, g, r, i, j) = (rc[i] * (qA[g, r] ew(x, i)) - rs[i] * (qB[g, r] ew(x, i))) . (rc[j] * (kA[g] ew(x, j)) - rs[j] * (kB[g] ew(x, j))) + (rs[i] * (qA[g, r] ew(x, i)) + rc[i] * (qB[g, r] ew(x, i))) . (rs[j] * (kA[g] ew(x, j)) + rc[j] * (kB[g] ew(x, j)))\nat(x, g, r)[i: 0..L-1] = E[j ~ %[j; sqrt(DK)] (M[i, j] - sc(x, g, r, i, j))] hot[j]\natt(g, r) = E[(x, y) ~ Dte] at(x, g, r)\n:panel group 0, head 0 ; key j ; query i ; equal\n:add image att(0, 0) ; origin=upper, cmap=magma\n:panel group 0, head 1 ; key j ; query i ; equal\n:add image att(0, 1) ; origin=upper, cmap=magma\n:panel group 1, head 0 ; key j ; query i ; equal\n:add image att(1, 0) ; origin=upper, cmap=magma\n:panel group 1, head 1 ; key j ; query i ; equal\n:add image att(1, 1) ; origin=upper, cmap=magma\n:figure",
+     "cmd": ":dark\nfit\n:data tE=fit.modern0.Em\n:data qA=fit.modern0.Wqa\n:data qB=fit.modern0.Wqb\n:data kA=fit.modern0.Wka\n:data kB=fit.modern0.Wkb\nhot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)\new(x, i) = rms(tE[x[i]])\nsc(x, g, r, i, j) = (rc[i] * (qA[g, r] ew(x, i)) - rs[i] * (qB[g, r] ew(x, i))) . (rc[j] * (kA[g] ew(x, j)) - rs[j] * (kB[g] ew(x, j))) + (rs[i] * (qA[g, r] ew(x, i)) + rc[i] * (qB[g, r] ew(x, i))) . (rs[j] * (kA[g] ew(x, j)) + rc[j] * (kB[g] ew(x, j)))\nat(x, g, r)[i: 0..L-1] = E[j ~ %[j; sqrt(DK)] (M[i, j] - sc(x, g, r, i, j))] hot[j]\natt(g, r) = E[(x, y) ~ Dte] at(x, g, r)\n:panel group 0, head 0 ; key j ; query i ; equal\n:add image att(0, 0) ; origin=upper, cmap=magma\n:panel group 0, head 1 ; key j ; query i ; equal\n:add image att(0, 1) ; origin=upper, cmap=magma\n:panel group 1, head 0 ; key j ; query i ; equal\n:add image att(1, 0) ; origin=upper, cmap=magma\n:panel group 1, head 1 ; key j ; query i ; equal\n:add image att(1, 1) ; origin=upper, cmap=magma\n:figure",
      "png": "view-0.png",
      "text": "4 panels",
      "figure": true
@@ -2184,7 +2184,7 @@
    "use": true,
    "views": [
     {
-     "cmd": "flow\n:panel the change from frame to frame ; ; ; bare\n:add image abs(It) ; origin=upper, cmap=magma\n:panel what the flow leaves unexplained ; ; ; bare\n:add image abs(Ix * u + Iy * v - It) ; origin=upper, cmap=magma, range=0..0.5\n:panel how fast each pixel moves ; ; ; bare\n:add image sqrt(u^2 + v^2) ; origin=upper, bar\n:figure",
+     "cmd": ":dark\nflow\n:panel the change from frame to frame ; ; ; bare\n:add image abs(It) ; origin=upper, cmap=magma\n:panel what the flow leaves unexplained ; ; ; bare\n:add image abs(Ix * u + Iy * v - It) ; origin=upper, cmap=magma, range=0..0.5\n:panel how fast each pixel moves ; ; ; bare\n:add image sqrt(u^2 + v^2) ; origin=upper, bar\n:figure",
      "png": "view-0.png",
      "text": "argmin flow: objective 0.00388162 via lbfgs, converged",
      "figure": true
@@ -2845,7 +2845,7 @@
    "file": "shakespeare.sel",
    "views": [
     {
-     "cmd": "fit\n:data tW=fit.bigram0.Wt\nlp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)\n:panel what the bigram learned: log10 of P(next | this) ; next character ; this character ; equal\n:add image lp ; origin=upper, cmap=magma, range=-4..0, bar\n:figure",
+     "cmd": ":dark\nfit\n:data tW=fit.bigram0.Wt\nlp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)\n:panel what the bigram learned: log10 of P(next | this) ; next character ; this character ; equal\n:add image lp ; origin=upper, cmap=magma, range=-4..0, bar\n:figure",
      "png": "view-0.png",
      "text": "1 panels",
      "figure": true
