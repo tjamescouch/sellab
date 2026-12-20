@@ -11,7 +11,24 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+:panel the deepest of three valleys ; x ; y
+:add image V(x, y) ; x=-3..3, y=-3..3 ; cmap=magma, bar
+:add lines V(x, y) ; x=-3..3, y=-3..3 ; levels=18
+:add points [[1.0, 0.8]] ; size=40, color=#8fd3ff, as start
+well
+:add points [[x, y]] ; size=110, color=white, as the answer
+:figure
+```
+
+argmin well: objective -2.06734 via lbfgs >> newton, converged
+
+<img src="view-0.png" width="640">
 
 ```sel
 :landscape well ; -3..3, -3..3
@@ -19,7 +36,7 @@ One more line each, typed into the same session. The text is what sellab answere
 
 nothing lower than the answer in this window
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```sel
 :contour V(x, y) ; x=-3..3, y=-3..3 arrows
@@ -27,7 +44,7 @@ nothing lower than the answer in this window
 
 V(x, y): from -2.0666 at (1.1, 1.1) to 2.1348 at (-2.35, -3)
 
-<img src="view-1.png" width="640">
+<img src="view-2.png" width="640">
 
 <details><summary>the program (paste it into sellab)</summary>
 

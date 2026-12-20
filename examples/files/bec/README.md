@@ -11,15 +11,34 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
 
 ```sel
-:contour u(x, y)^2 + v(x, y)^2 ; x=-5..5, y=-5..5 arrows [u(x, y) * '[x] v(x, y) - v(x, y) * '[x] u(x, y), u(x, y) * '[y] v(x, y) - v(x, y) * '[y] u(x, y)]
+:dark
+dens(x, y) = u(x, y)^2 + v(x, y)^2
+:panel density: each vortex punches to zero ; ; ; bare, view=40/-60, zoom=1.15
+:add surface dens(x, y) ; x=-5..5, y=-5..5, n=121 ; cmap=inferno
+:panel the current, eight vortices turning ; x ; y
+:add image dens(x, y) ; x=-5..5, y=-5..5, n=201 ; cmap=inferno
+:add stream [u(x, y) ('[x] v(x, y)) - v(x, y) ('[x] u(x, y)), u(x, y) ('[y] v(x, y)) - v(x, y) ('[y] u(x, y))] ; x=-5..5, y=-5..5 ; plain, color=#8fd3ff
+:panel the phase: a full turn around every core ; x ; y
+:add image atan2(v(x, y), u(x, y)) ; x=-5..5, y=-5..5, n=301 ; cmap=twilight
+:figure
+```
+
+argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10
+
+<img src="view-0.png" width="640">
+
+```sel
+:contour u(x, y)^2 + v(x, y)^2 ; x=-5..5, y=-5..5 arrows [u(x, y) * ('[x] v(x, y)) - v(x, y) * ('[x] u(x, y)), u(x, y) * ('[y] v(x, y)) - v(x, y) * ('[y] u(x, y))]
 ```
 
 u(x, y)^2 + v(x, y)^2: from 4.7713e-12 at (5, -4.83) to 0.035837 at (0.917, -0.5)
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```math
 \min_{\psi=u+iv}\ \int_{[-6,6]^2}\Big(\tfrac12|\nabla\psi|^2+\tfrac12 r^2|\psi|^2+\tfrac{g}{2}|\psi|^4-\Omega\,\mathrm{Re}\,\psi^{*}L_z\psi\Big)\,dA\quad\text{s.t.}\quad\int|\psi|^2=1,\qquad L_z=-i(x\,\partial_y-y\,\partial_x)

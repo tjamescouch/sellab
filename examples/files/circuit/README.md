@@ -9,6 +9,25 @@
 *default chose `bridge` -- 'v' is the only drawable value in the witness*  
 *argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel the bridge's node voltages ; ; volts
+:add bars v ; each, as n1, n2, n3
+drop = Br v
+:panel voltage across each diode ; ; volts
+:add bars Bd v + sd ; each, as D1, D2, D3, D4
+:figure
+```
+
+argmin bridge: objective 0.0083802 via lbfgs >> newton, converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{v}\ \tfrac12\sum_e g_e\,(B^{\mathrm r}v+s^{\mathrm r})_e^2+\sum_d\Big(I_sV_T\big(e^{u_d/V_T}-1\big)-I_s\,u_d\Big),\qquad u=B^{\mathrm d}v+s^{\mathrm d}\quad\text{(the co-content; its stationarity is KCL)}
 ```

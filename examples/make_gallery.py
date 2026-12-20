@@ -83,11 +83,14 @@ def enrich(rows: list[dict], repo: pathlib.Path) -> list[dict]:
 
 
 def face_png(r: dict) -> str | None:
-    """sellab's picture for the top page: the default one, unless that is a
-    bare number, nothing, or one cut through a volume. Then the first closer
-    look stands in, if the example has one."""
+    """sellab's picture for the top page: the one figures.txt composes, else
+    the default, unless that is a bare number, nothing, or one cut through a
+    volume. Then the first closer look stands in, if the example has one."""
     if r["status"] != "ok":
         return None
+    for v in r.get("views") or []:
+        if v.get("figure") and v.get("png"):
+            return v["png"]
     views = [v["png"] for v in r.get("views") or [] if v.get("png")]
     if r.get("kind") in ("text", "none", "slice") and views:
         return views[0]
@@ -102,13 +105,18 @@ def side_by_side(r: dict) -> list[str]:
             if r.get("crafted") else "*(no handcrafted figure)*")
     if not r.get("face"):
         return ["| sel, by hand |", "|---|", f"| {left} |", ""]
-    said = "by default"
+    said, lines = "by default", []
     if r["face"] != "default.png":
         cmd = next(v["cmd"] for v in r["views"] if v.get("png") == r["face"])
-        said = " then ".join(f"`{c}`" for c in cmd.splitlines()).replace("|", "\\|")
+        n = len(cmd.splitlines())
+        said = f"`{cmd}`".replace("|", "\\|") if n == 1 else f"{n} more lines"
+        if n > 1:
+            lines = ["<details><summary>the lines that drew sellab's picture"
+                     " (type them after the program)</summary>", "",
+                     "```sel", cmd, "```", "", "</details>", ""]
     right = (f'<a href="files/{name}/README.md"><img src="files/{name}/{r["face"]}" '
              f'width="440" alt="{name}, drawn by sellab"></a>')
-    return [f"| sel, by hand | sellab, {said} |", "|---|---|", f"| {left} | {right} |", ""]
+    return [f"| sel, by hand | sellab, {said} |", "|---|---|", f"| {left} | {right} |", ""] + lines
 
 
 def sectioned_order(repo: pathlib.Path) -> list[tuple[str, str]]:
@@ -179,20 +187,17 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
     pic = sum(1 for r in rows if r["status"] == "ok" and r.get("kind") == "picture")
     by = {r["name"]: r for r in rows}
     out = [
-        "# What the defaults draw",
+        "# sel's examples, drawn in sellab",
         "",
-        "sel's [example gallery](" + REPO + "/README.md), replayed with **no driver "
-        "and no plot command**: each bare `.sel` program is solved and "
-        "handed to selplot's default chooser -- the picture a sellab "
-        "session gives you for free. Next to it, the figure the example's "
+        "sel's [example gallery](" + REPO + "/README.md), replayed in sellab "
+        "with **no Python driver**: each bare `.sel` program is solved in a "
+        "session and drawn there. Next to it, the figure the example's "
         "author crafted by hand. The sections and order mirror sel's own "
         "examples page exactly.",
         "",
-        "**The gap between the columns is the score.** The closer the "
-        "default comes to the handcrafted picture, the better sellab's "
-        "judgment is doing; an example that cannot run without its driver "
-        "says so in its row, and that distance is measured too, not "
-        "hidden.",
+        "**The gap between the columns is the score.** An example that "
+        "cannot run without its driver says so in its row, and that "
+        "distance is measured too, not hidden.",
         "",
         "**Every row carries the program.** Open *the program* under an "
         "example and paste it straight into a `sellab` session -- the "
@@ -201,9 +206,11 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "Where the row draws, "
         "that paste is all it took.",
         "",
-        "**Where the default is a bare number, or one cut through a volume, "
-        "the row shows a closer look instead** and names the command that "
-        "drew it.",
+        "**The picture shown here is usually not the default one.** It is "
+        "drawn by a few more lines typed into the same session, and they are "
+        "under each picture. They use only sel and sellab: `:panel`, `:add` "
+        "and `:figure`. The default picture, which takes no lines at all, is "
+        "on the example's own page.",
         "",
         "**More pictures live behind the click.** Each example's page "
         "(`files/<name>/`) holds the default picture, any closer looks, "
@@ -322,9 +329,11 @@ def build_example_md(r: dict, repo: pathlib.Path) -> str:
     views = [v for v in r.get("views") or [] if v.get("png")]
     if views:
         out += ["## a closer look", "",
-                "One more line each, typed into the same session. The text is what "
+                "A few more lines each, typed into the same session. The text is what "
                 "sellab answered.", ""]
         for v in views:
+            if v.get("figure"):
+                out += ["The picture on the gallery page:", ""]
             out += ["```sel", v["cmd"], "```", "",
                     v["text"].replace("|", chr(92) + "|"), "",
                     f'<img src="{v["png"]}" width="640">', ""]

@@ -11,7 +11,19 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel two counter-rotating vortices, coloured by speed ; x ; y
+:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6
+:figure
+```
+
+argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14
+
+<img src="view-0.png" width="640">
 
 ```sel
 :spectrum stokes
@@ -19,7 +31,7 @@ One more line each, typed into the same session. The text is what sellab answere
 
 169 curvatures from 1.681e-06 to 1.077; all positive; condition number 6.41e+05
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```math
 \min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0

@@ -35,6 +35,44 @@
    ],
    "dtype": "float32",
    "file": "0-n1.a1.bin"
+  },
+  {
+   "key": "n2.a2",
+   "origin": "solve n2",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -4.955102373762163,
+   "hi": 1.3461081210788337,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 14.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-n2.a2.bin"
+  },
+  {
+   "key": "n3.a3",
+   "origin": "solve n3",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -4.954079681095282,
+   "hi": 1.2384966458596303,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 14.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "2-n3.a3.bin"
   }
  ]
 }

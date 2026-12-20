@@ -12,8 +12,8 @@
     201
    ],
    "dtype": "float32",
-   "lo": 0.046242207288742065,
-   "hi": 1.0437684059143066,
+   "lo": 0.4987088739871979,
+   "hi": 3.1907553672790527,
    "file": "picture.bin",
    "x": "picture_x.bin"
   },
@@ -35,6 +35,44 @@
    ],
    "dtype": "float32",
    "file": "0-viscous.v.bin"
+  },
+  {
+   "key": "balanced.v",
+   "origin": "solve balanced",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.14941725741556833,
+   "hi": 2.503602739198806,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.02,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-balanced.v.bin"
+  },
+  {
+   "key": "stretched.v",
+   "origin": "solve stretched",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.48847844779754546,
+   "hi": 3.8871252511752656,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.02,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "2-stretched.v.bin"
   }
  ]
 }

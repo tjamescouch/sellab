@@ -31,6 +31,30 @@
    "hi": 5.766900866642023,
    "dtype": "uint8",
    "file": "1-kan.B.bin"
+  },
+  {
+   "key": "sinfit.p",
+   "origin": "solve sinfit",
+   "role": "artifact",
+   "shape": [
+    2
+   ],
+   "lo": -0.47944774534764417,
+   "hi": 0.8503775460836259,
+   "dtype": "float32",
+   "file": "2-sinfit.p.bin"
+  },
+  {
+   "key": "sqfit.q",
+   "origin": "solve sqfit",
+   "role": "artifact",
+   "shape": [
+    2
+   ],
+   "lo": -0.47930983529158494,
+   "hi": 1.0999893436112165,
+   "dtype": "float32",
+   "file": "3-sqfit.q.bin"
   }
  ]
 }

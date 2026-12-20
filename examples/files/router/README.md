@@ -9,6 +9,34 @@
 *solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 0.947191 via adam(0.01, 2000), no convergence verdict (fixed budget)*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+fit
+:data tE=fit.embed0.Em
+:data tP=fit.posenc0.P
+:data rQ=fit.route0.Wqr
+:data rK=fit.route0.Wkr
+:data rT=fit.route0.log_tc
+hot[b: 0..5, c: 0..5] = select(b = c, 1.0, 0.0)
+xr(x, i) = rms(tE[x[i]] + tP[i])
+bk(x, b) = rms((+[j: 0..L-1] in_b[b, j] xr(x, j)) / B)
+rt(x)[i: 0..L-1] = E[b ~ %[b; sqrt(8) * exp(rT[0])] (Mc[i, b] - (rQ xr(x, i)) . (rK bk(x, b)))] hot[b]
+send = E[(x, y) ~ Dte] rt(x)
+sendT[b: 0..5, i: 0..L-1] = send[i, b]
+:panel where the router sends each query, mean over the held-out windows ; query position i ; block b
+:add image sendT ; cmap=viridis, bar, aspect=auto
+:figure
+```
+
+1 panels
+
+<img src="view-0.png" width="640">
+
 ```math
 y_i = x_i + \mathrm{attn}_{j \in (i-W,\,i]}(x_i, x_j) + \sum_b \pi_b(i)\,\mathrm{attn}_{j \in \mathrm{block}\,b}(x_i, x_j),\qquad \pi(i)=\mathrm{softmax}_b\ q_r(x_i)\cdot k_r(\bar x_b)/\tau_c
 ```
@@ -160,5 +188,5 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 
 <img src="artifact-7-fit.route0.Wkr.png" width="560">
 
-**`... 29 more`** -- artifact walk truncated
+**`... 34 more`** -- artifact walk truncated
 

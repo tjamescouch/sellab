@@ -11,7 +11,21 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel the trajectory ; step ; state
+:add curve picture ; as position, velocity
+:panel the control, one argmin ; step ; u
+:add curve u[:, 0]
+:figure
+```
+
+argmin lqr: objective 69.2179 via newton, converged
+
+<img src="view-0.png" width="640">
 
 ```sel
 :spectrum lqr
@@ -19,7 +33,7 @@ One more line each, typed into the same session. The text is what sellab answere
 
 40 curvatures from 1.005 to 663.6; all positive; condition number 660
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```math
 \min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{ \top}Q\,x_{t+1}+u_t^{ \top}R\,u_t\big)+x_H^{ \top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}

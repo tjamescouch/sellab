@@ -9,6 +9,27 @@
 *solved `n1`; the program's own `picture` definition drew it*  
 *argmin n1: objective 1.85576 via newton, converged, violation 1.3e-11*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+n3
+au = 5.87
+:panel a neutron bouncing on a mirror ; energy, as a height (um) ; height above the mirror (um)
+:add path [13.7 + 4 bz(a1)(z), au z] ; z=0..10.5 ; as n = 1
+:add path [24.0 + 4 bz(a2)(z), au z] ; z=0..10.5 ; as n = 2
+:add path [32.4 - 4 bz(a3)(z), au z] ; z=0..10.5 ; as n = 3
+:add path [s, s] ; s=10..45 ; dashed, color=gray, as classical turning height
+:figure
+```
+
+argmin n3: objective 4.38167 via newton, converged, violation 9.3e-12
+
+<img src="view-0.png" width="640">
+
 ```math
 E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
 ```
@@ -67,4 +88,12 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`n1.a1`** -- n1.a1  [solve n1]: 601 points
 
 <img src="artifact-0-n1.a1.png" width="560">
+
+**`n2.a2`** -- n2.a2  [solve n2]: 601 points
+
+<img src="artifact-1-n2.a2.png" width="560">
+
+**`n3.a3`** -- n3.a3  [solve n3]: 601 points
+
+<img src="artifact-2-n3.a3.png" width="560">
 

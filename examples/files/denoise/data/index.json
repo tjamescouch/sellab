@@ -18,6 +18,19 @@
    "file": "0-tikhonov.u.bin"
   },
   {
+   "key": "laplacian.u",
+   "origin": "solve laplacian",
+   "role": "artifact",
+   "shape": [
+    48,
+    48
+   ],
+   "lo": -0.05964365146914862,
+   "hi": 1.0416421681673134,
+   "dtype": "float32",
+   "file": "1-laplacian.u.bin"
+  },
+  {
    "key": "tv.u",
    "origin": "solve tv",
    "role": "artifact",
@@ -28,7 +41,20 @@
    "lo": 0.00422888691591715,
    "hi": 0.8958930681526339,
    "dtype": "float32",
-   "file": "1-tv.u.bin"
+   "file": "2-tv.u.bin"
+  },
+  {
+   "key": "l1_tv.u",
+   "origin": "solve l1_tv",
+   "role": "artifact",
+   "shape": [
+    48,
+    48
+   ],
+   "lo": -0.06842979444003498,
+   "hi": 0.9625451222402647,
+   "dtype": "float32",
+   "file": "3-l1_tv.u.bin"
   }
  ]
 }

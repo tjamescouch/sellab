@@ -9,6 +9,36 @@
 *solved `mode0`; the program's own `picture` definition drew it*  
 *argmin mode0: objective 5.27714e-07 via newton, converged, equation RMS 4.2e-04*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))
+:panel self-similar profiles ; y ; F(y)
+mode0
+:add curve Fs(v, y) ; y=-3..3 ; as mode 0
+mode2
+:add curve Fs(v, y) ; y=-3..3 ; as mode 2
+mode1
+:add curve Fs(v, y) ; y=-3..3 ; as mode 1
+wave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 0 - L), L)) / sqrt(1 - s), 0)
+:panel mode 1 collapsing in finite time ; x ; u(x, t)
+:add curve wave(v, x, 0.0) ; x=-2.5..2.5 ; as t = 0
+:add curve wave(v, x, 0.8) ; x=-2.5..2.5 ; as t = 0.8
+:add curve wave(v, x, 0.95) ; x=-2.5..2.5 ; as t = 0.95
+:add curve wave(v, x, 0.99) ; x=-2.5..2.5 ; as t = 0.99
+:panel log(1 + |u|), closing on a point ; x ; t
+:add image log(1 + abs(wave(v, x, s))) ; x=-2.4..2.4, s=0..0.995 ; cmap=inferno, aspect=auto
+:figure
+```
+
+3 solves: all converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}
 ```
@@ -84,4 +114,16 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 <img src="artifact-0-mode0.v.png" width="560">
 
 **`mode0.lam`** -- mode0.lam  [solve mode0] = -0.4108969405
+
+**`mode2.v`** -- mode2.v  [solve mode2]: 601 points
+
+<img src="artifact-2-mode2.v.png" width="560">
+
+**`mode2.lam`** -- mode2.lam  [solve mode2] = 2.448862489
+
+**`mode1.v`** -- mode1.v  [solve mode1]: 601 points
+
+<img src="artifact-4-mode1.v.png" width="560">
+
+**`mode1.lam`** -- mode1.lam  [solve mode1] = 0.9858629361
 

@@ -11,7 +11,22 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+R0 = 1.0
+:panel the molecular bond ; proton separation R (Bohr radii) ; total energy (Hartree)
+:add follow clamp R0=[1, 1.25, 1.5, 1.75, 2, 2.3, 3, 4, 5, 6]
+bond
+:add points [[Rb, U(v, 0.9 + 0.26 * Rb, Rb)]] ; size=110, as the solve that picks R itself
+:figure
+```
+
+argmin bond: objective -0.602635 via newton, converged, violation 3.8e-11
+
+<img src="view-0.png" width="640">
 
 ```sel
 :contour psi(v, 0.9 + 0.26 * Rb)(x, e)^2 ; x=1..2.5, e=-1..1
@@ -19,7 +34,7 @@ One more line each, typed into the same session. The text is what sellab answere
 
 psi(v, 0.9 + 0.26 * Rb)(x, e)^2: from 0.010848 at (2.5, 0) to 1.3135 at (1, -1)
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```math
 E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
@@ -90,4 +105,8 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 <img src="artifact-0-bond.v.png" width="560">
 
 **`bond.Rb`** -- bond.Rb  [solve bond] = 1.997193319
+
+**`clamp.vc`** -- clamp.vc  [solve clamp]: 161x161
+
+<img src="artifact-2-clamp.vc.png" width="560">
 

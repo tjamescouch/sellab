@@ -108,6 +108,12 @@ def render_artifacts(repl, out_dir, cap=8):
     return entries
 
 
+def figures(text):
+    """figures.txt as {example: its lines}."""
+    parts = re.split(r"(?m)^## (\w+)\n", text)
+    return {n: body.strip() for n, body in zip(parts[1::2], parts[2::2])}
+
+
 def render_views(repl, name, out_dir):
     """The example's further views (views.json): each a command typed into
     the same session, kept with the words the session answered. A view may
@@ -117,14 +123,24 @@ def render_views(repl, name, out_dir):
     for old in out_dir.glob("view-*.png"):
         old.unlink()
     out = []
-    for i, cmd in enumerate(json.loads((here / "views.json").read_text()).get(name, [])):
+    cmds = json.loads((here / "views.json").read_text()).get(name, [])
+    figure = figures((here / "figures.txt").read_text()).get(name)
+    for i, cmd in enumerate(([figure] if figure else []) + cmds):
         said, before = [], repl.last_fig
         repl.say = lambda *a: said.append(" ".join(map(str, a)))
         for line in cmd.splitlines():
             said.clear()
+            repl.last_error = None
             repl.feed(line)
             repl.flush()
+            if repl.last_error or any(s.startswith("cannot draw") for s in said):
+                print(f"{name}: {line}: {' '.join(said)}", file=sys.stderr)
+                if cmd is figure:      # half a figure is not the figure
+                    repl.last_fig = before
+                    break
         e = {"cmd": cmd, "png": None, "text": " ".join(said)}
+        if cmd is figure:
+            e["figure"] = True
         if repl.last_fig is not before:
             e["png"] = f"view-{i}.png"
             repl.last_fig.savefig(out_dir / e["png"], dpi=110)
@@ -201,6 +217,7 @@ def main():
                    evidence="evaluated; a fixed-budget ladder gives no "
                             "convergence verdict",
                    why="the program defines its own picture")
+        row["views"] = render_views(repl, name, out.parent)
         row["data"] = export_data(repl, out.parent)
         print(json.dumps(row))
         return

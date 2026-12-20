@@ -9,6 +9,37 @@
 *default chose `plain` -- 'h' is the only drawable value in the witness*  
 *argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged, equation RMS 7.7e-03 (NOT satisfied)*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+vg(h, t) = Vdd + t h(t)
+plain
+:start h = h(t)
+plain
+schmitt
+:panel one slow noisy edge, two gates ; cycle ; volts
+:add curve vin(t) ; t=0..1, n=1001 ; color=gray, as input
+plain
+:add curve vg(h, t) ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate
+schmitt
+:add curve vg(h, t) ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger
+:panel feedback opens the loop ; input (V) ; output (V)
+plain
+:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate
+schmitt
+:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger
+:figure
+```
+
+argmin schmitt: objective 2.58988e-05 via lbfgs(1500) >> newton, converged, equation RMS 5.1e-03 (NOT satisfied)
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
 ```
@@ -75,4 +106,8 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`plain.h`** -- plain.h  [solve plain]: 601 points
 
 <img src="artifact-0-plain.h.png" width="560">
+
+**`schmitt.h`** -- schmitt.h  [solve schmitt]: 601 points
+
+<img src="artifact-1-schmitt.h.png" width="560">
 

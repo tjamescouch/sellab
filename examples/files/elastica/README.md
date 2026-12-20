@@ -11,23 +11,49 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+rod(s) = [int[q: 0..1] s cos(th(s q)), int[q: 0..1] s sin(th(s q)) * sign(th(0.0))]
+:panel the rod, bending as the load grows ; x ; y ; equal
+:add path rod(s) ; s=0..1, n=121 ; as load 10.5
+lam = 13.0
+elastica
+:add path rod(s) ; s=0..1, n=121 ; as load 13
+lam = 16.0
+elastica
+:add path rod(s) ; s=0..1, n=121 ; as load 16
+lam = 20.0
+elastica
+:add path rod(s) ; s=0..1, n=121 ; as load 20
+:panel how far it bends ; load ; steepest angle (degrees)
+lam = 10.5
+elastica
+:add follow elastica lam=10.5..20 (10) plot abs(th(0.0)) * 180 / pi
+:figure
+```
+
+5 solves: all converged
+
+<img src="view-0.png" width="640">
 
 ```sel
 :landscape elastica
 ```
 
-nothing lower than the answer in this window
+a lower point is in view: -16.6964 at 3.031, -2.652, against 14.0099
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```sel
 :spectrum elastica
 ```
 
-19 curvatures from 0.4736 to 6784; all positive; condition number 1.43e+04
+19 curvatures from 1.456 to 6787; all positive; condition number 4.66e+03
 
-<img src="view-1.png" width="640">
+<img src="view-2.png" width="640">
 
 ```math
 \min_{\theta}\ \int_0^1\Big(\tfrac12\,\theta'(s)^2 + \lambda\cos\theta(s)\Big)\,ds\qquad \text{s.t.}\ \int_0^1 \sin\theta(s)\,ds = 0

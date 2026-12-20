@@ -9,6 +9,24 @@
 *default chose `field` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin field: objective -2.49118e-06 via newton, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
+:add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma
+kn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))
+:add path kn
+:figure
+```
+
+argmin field: objective -2.49118e-06 via newton, converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{u}\ \int_{[0,1]^3}\Big(\tfrac12|\nabla u|^2-\rho\,u\Big),\quad u|_{\partial}=0,\qquad\rho=\tfrac1M\sum_k e^{-\|x-c_k\|^2/2s^2}\ \ \text{(}c_k\text{ on a trefoil knot)}
 ```

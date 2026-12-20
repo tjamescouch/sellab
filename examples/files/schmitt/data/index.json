@@ -11,7 +11,7 @@
    "shape": [
     601
    ],
-   "lo": -10.312003135950569,
+   "lo": -10.312003135950537,
    "hi": 3.0391645052807803,
    "axes": [
     {
@@ -22,6 +22,25 @@
    ],
    "dtype": "float32",
    "file": "0-plain.h.bin"
+  },
+  {
+   "key": "schmitt.h",
+   "origin": "solve schmitt",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -9.780924921302978,
+   "hi": 0.3921693857840012,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-schmitt.h.bin"
   }
  ]
 }

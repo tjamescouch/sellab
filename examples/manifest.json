@@ -11,8 +11,14 @@
    "file": "ring.sel",
    "views": [
     {
-     "cmd": ":spectrum ground",
+     "cmd": ":dark\nground\npos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))\n:panel the state of least energy ; ; ; equal, bare, xlim=-1.35..1.35, ylim=-1.35..1.35\n:add path [cos(s), sin(s)] ; s=0..2*pi ; color=gray, width=0.8\n:add points pos colored v ; size=420, bar, cmap=coolwarm\n:panel every level, from the one solve ; level ; energy\n:add levels ground\n:figure",
      "png": "view-0.png",
+     "text": "argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16",
+     "figure": true
+    },
+    {
+     "cmd": ":spectrum ground",
+     "png": "view-1.png",
      "text": "the lowest 12 of 16 levels: -0.879142, then -0.284415 (gap 0.595)"
     }
    ],
@@ -28,7 +34,7 @@
    "description": "sixteen coupled sites in a circle: the state of least energy, and every other level, from one eigen solve.",
    "check": "the matrix written out by hand, and numpy's eigenvalues to 1e-12.",
    "crafted": "ring.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "vortex",
@@ -38,11 +44,29 @@
    "evidence": "argmin viscous: objective 3.90993e-23 via newton, converged, equation RMS 6.3e-12",
    "why": "the program defines its own picture",
    "file": "vortex.sel",
+   "views": [
+    {
+     "cmd": ":dark\nswirl(v, r) = r + (1 - r) v(r)\n:panel speed of the swirl ; r ; u_theta\nviscous\n:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.25\nbalanced\n:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.06\nstretched\n:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.02\nwhirl(v, x, y) = [0 - gam x / 2 - y swirl(v, q) / q, 0 - gam y / 2 + x swirl(v, q) / q] where q = min(max(sqrt(x^2 + y^2), 0.02), 1.0)\nviscous\n:panel nu = 0.25, seen from above ; x ; y\n:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9\nbalanced\n:panel nu = 0.06 ; x ; y\n:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9\nstretched\n:panel nu = 0.02, a tight fast core ; x ; y\n:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9\n:figure",
+     "png": "view-0.png",
+     "text": "3 solves: all converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "viscous.v",
      "png": "artifact-0-viscous.v.png",
      "text": "viscous.v  [solve viscous]: 601 points"
+    },
+    {
+     "key": "balanced.v",
+     "png": "artifact-1-balanced.v.png",
+     "text": "balanced.v  [solve balanced]: 601 points"
+    },
+    {
+     "key": "stretched.v",
+     "png": "artifact-2-stretched.v.png",
+     "text": "stretched.v  [solve stretched]: 601 points"
     }
    ],
    "data": true,
@@ -50,7 +74,7 @@
    "description": "the Burgers\u2013Rott vortex family of the 3D Navier\u2013Stokes equations, at three viscosities.",
    "check": "each circulation profile matches the exact closed form.",
    "crafted": "vortex.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "turing",
@@ -61,6 +85,14 @@
    "why": "the program defines its own picture",
    "file": "turing.sel",
    "use": true,
+   "views": [
+    {
+     "cmd": ":dark\n:panel after 500 steps ; ; ; bare\n:add image V[500]\n:panel 1500 ; ; ; bare\n:add image V[1500]\n:panel 2500 ; ; ; bare\n:add image V[2500]\n:panel 3500 ; ; ; bare\n:add image V[T]\n:figure",
+     "png": "view-0.png",
+     "text": "4 panels",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "fit.th",
@@ -113,7 +145,7 @@
    "description": "Gray\u2013Scott reaction\u2013diffusion: two coupled recurrences, 3,500 steps as one scan.",
    "check": "the scan matches a numpy loop to 4e-15, and the feed/kill rates are recovered to ten digits by differentiating through the rollout.",
    "crafted": "turing.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "reforming",
@@ -123,7 +155,14 @@
    "evidence": "argmin eq: objective -205.979 via lbfgs, converged, violation 7.1e-07",
    "why": "'n' is the only drawable value in the witness",
    "file": "reforming.sel",
-   "views": [],
+   "views": [
+    {
+     "cmd": ":panel 1 atm ; temperature (K) ; moles at equilibrium\n:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2\nP = 20.0\n:panel 20 atm ; temperature (K)\n:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2\n:figure",
+     "png": "view-0.png",
+     "text": "eq over T: 13 of 13 converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "eq.n",
@@ -136,7 +175,7 @@
    "description": "chemical equilibrium without writing a reaction: methane and steam settle at the composition with the least Gibbs energy.",
    "check": "26 compositions match the equilibrium-constant route to 5e-5 mol, and the atoms balance to 1e-6.",
    "crafted": "reforming.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "orbitals",
@@ -150,7 +189,8 @@
     {
      "cmd": ":dark\n:cloud s1, p2, d3",
      "png": "view-0.png",
-     "text": "us, up, ud: 16000 points each, drawn from the solved function squared; blue is positive, red negative"
+     "text": "us, up, ud: 16000 points each, drawn from the solved function squared; blue is positive, red negative",
+     "figure": true
     }
    ],
    "artifacts": [
@@ -185,6 +225,14 @@
    "evidence": "argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)",
    "why": "the program defines its own picture",
    "file": "maxwell.sel",
+   "views": [
+    {
+     "cmd": ":panel the light cone, found and not imposed ; y ; t\nem\n:add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto\n:add path [0.5 + t, t] ; t=0..0.5 ; color=black, dashed\n:add path [0.5 - t, t] ; t=0..0.5 ; color=black, dashed\n:panel t = 1/2: magnetic field, electric field over it ; x ; y\n:add image 0 - Tend r(Tend, x, y) ; x=0..1, y=0..1\n:add arrows [Tend y (1 - y) p(Tend, x, y), Tend x (1 - x) q(Tend, x, y)] ; x=0..1, y=0..1\n:figure",
+     "png": "view-0.png",
+     "text": "argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "em.p",
@@ -207,7 +255,7 @@
    "description": "Maxwell's equations in tensor form: the field of a radiating dipole as one spacetime least-squares selection.",
    "check": "the light cone is found, not imposed, and an independent FDTD solve is 1e-3 away.",
    "crafted": "maxwell.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "choreo",
@@ -217,6 +265,14 @@
    "evidence": "argmin orbit: objective 3.87898 via lbfgs, converged",
    "why": "the program defines its own picture",
    "file": "choreo.sel",
+   "views": [
+    {
+     "cmd": ":panel three bodies, one curve ; x ; y ; equal\n:add path picture\n:add points [picture[0], picture[32], picture[64]] ; size=90, color=#c1121f\n:figure",
+     "png": "view-0.png",
+     "text": "argmin orbit: objective 3.87898 via lbfgs, converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "orbit.A",
@@ -234,7 +290,7 @@
    "description": "three bodies, one curve: the figure-eight as a strict local minimum of the action, seed-selected. Fourier coefficients as unknowns; Newton, integrated without sel, keeps the bodies on the curve to 2e-6.",
    "check": "",
    "crafted": "choreo.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "soapfilm",
@@ -278,11 +334,39 @@
    "evidence": "argmin h0: objective 0.5 via newton, converged, violation 5.6e-15",
    "why": "'u0' is the only drawable value in the witness",
    "file": "schrodinger.sel",
+   "views": [
+    {
+     "cmd": "h2\nw1\n:panel harmonic well ; x ; energy ; ylim=0..4\n:add fill Vh(x) ; x=-4.4..4.4 ; color=gray\n:add curve 0.5 + 0.6 u0(x) ; x=-4.4..4.4 ; as E = 0.5\n:add curve 1.5 + 0.6 u1(x) ; x=-4.4..4.4 ; as E = 1.5\n:add curve 2.5 + 0.6 u2(x) ; x=-4.4..4.4 ; as E = 2.5\n:panel double well: the pair split by tunnelling ; x ; energy ; ylim=0..3\n:add fill Vw(x) ; x=-4.4..4.4 ; color=gray\n:add curve 0.9 + 0.5 v0(x) ; x=-4.4..4.4 ; as symmetric\n:add curve 0.95 + 0.5 v1(x) ; x=-4.4..4.4 ; as antisymmetric\n:figure",
+     "png": "view-0.png",
+     "text": "argmin w1: objective 0.948253 via newton, converged, violation 2.7e-13",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "h0.u0",
      "png": "artifact-0-h0.u0.png",
      "text": "h0.u0  [solve h0]: 601 points"
+    },
+    {
+     "key": "h1.u1",
+     "png": "artifact-1-h1.u1.png",
+     "text": "h1.u1  [solve h1]: 601 points"
+    },
+    {
+     "key": "h2.u2",
+     "png": "artifact-2-h2.u2.png",
+     "text": "h2.u2  [solve h2]: 601 points"
+    },
+    {
+     "key": "w0.v0",
+     "png": "artifact-3-w0.v0.png",
+     "text": "w0.v0  [solve w0]: 601 points"
+    },
+    {
+     "key": "w1.v1",
+     "png": "artifact-4-w1.v1.png",
+     "text": "w1.v1  [solve w1]: 601 points"
     }
    ],
    "data": true,
@@ -290,7 +374,7 @@
    "description": "eigenstates as selections: argmin \u27e8\u03c8|H|\u03c8\u27e9 st \u2016\u03c8\u2016 = 1, excited states by one more constraint.",
    "check": "harmonic well exact to 4e-12; the double-well tunnelling pair matches an independent eigensolver.",
    "crafted": "schrodinger.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "tunneling",
@@ -300,11 +384,24 @@
    "evidence": "argmin w0: objective 0.900407 via newton, converged, violation 3.6e-13",
    "why": "'v0' is the only drawable value in the witness",
    "file": "tunneling.sel",
+   "views": [
+    {
+     "cmd": ":panel the splitting, read off the two states ; well half-separation a ; E1 - E0 ; logy\n:add follow w1 a=1..4 (9) plot abs(split)\n:figure",
+     "png": "view-0.png",
+     "text": "w1 over a: 9 of 9 converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "w0.v0",
      "png": "artifact-0-w0.v0.png",
      "text": "w0.v0  [solve w0]: 601 points"
+    },
+    {
+     "key": "w1.v1",
+     "png": "artifact-1-w1.v1.png",
+     "text": "w1.v1  [solve w1]: 601 points"
     }
    ],
    "data": true,
@@ -312,7 +409,7 @@
    "description": "a 2\u00d710\u207b\u00b9\u2077 tunnelling splitting read off float64 witnesses: Herring's boundary-flux formula as one sel expression over the solved pair.",
    "check": "matches a 40-digit mpmath diagonalisation to 1 part in 10\u2076 at every one of 16 separations (worst 1.0\u00d710\u207b\u2077) while energy subtraction fails six orders earlier; parity purity, the eigen cross-route and the under-resolved-quadrature refusal are all asserted.",
    "crafted": "tunneling.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "hydrogen",
@@ -322,11 +419,29 @@
    "evidence": "argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12",
    "why": "the program defines its own picture",
    "file": "hydrogen.sel",
+   "views": [
+    {
+     "cmd": "h2s\nstark\n:panel radial density ; r (Bohr radii) ; probability ; xlim=0..16\n:add curve rad(w1)(r)^2 ; r=0..16 ; as 1s\n:add curve rad(w2)(r)^2 ; r=0..16 ; as 2s\ntilt(x, z) = rad(w1)(q) pf(g)(q) z / q^3 where q = sqrt(x^2 + z^2) + 0.02\n:panel the charge shifts against the field ; x ; z\n:add image tilt(x, z) ; x=-6..6, z=-6..6\n:add lines tilt(x, z) ; x=-6..6, z=-6..6\n:figure",
+     "png": "view-0.png",
+     "text": "argmin stark: objective -2.25 via newton, converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "h1s.w1",
      "png": "artifact-0-h1s.w1.png",
      "text": "h1s.w1  [solve h1s]: 601 points"
+    },
+    {
+     "key": "h2s.w2",
+     "png": "artifact-1-h2s.w2.png",
+     "text": "h2s.w2  [solve h2s]: 601 points"
+    },
+    {
+     "key": "stark.g",
+     "png": "artifact-2-stark.g.png",
+     "text": "stark.g  [solve stark]: 601 points"
     }
    ],
    "data": true,
@@ -334,7 +449,7 @@
    "description": "the real atom: solve the radial functional, then read off the experiments by unit conversion alone.",
    "check": "ionization 13.5983 eV (measured 13.5984), Lyman-\u03b1 121.568 nm (121.567), the 21 cm line 1420.5 MHz (1420.4) from the solved density at the proton \u2014 and 1418.8 without the electron's anomalous moment, so the line sees QED; polarizability 9/2 a\u2080\u00b3 to 2e-5.",
    "crafted": "hydrogen.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "aufbau",
@@ -346,13 +461,19 @@
    "file": "aufbau.sel",
    "views": [
     {
-     "cmd": ":spectrum c1s",
+     "cmd": ":dark\nc3s\nc3d\nc4f\n:panel radial density, bare nucleus ; r (Bohr radii) ; probability ; xlim=0..30\n:add curve r0(u1)(r)^2 ; r=0..30 ; as 1s\n:add curve r0(u2)(r)^2 ; r=0..30 ; as 2s\n:add curve r0(u3)(r)^2 ; r=0..30 ; as 3s\n:add curve r2(dd3)(r)^2 ; r=0..30 ; as 3d\ndz(x, z) = (r2(dd3)(q) / q * (3 (z / q)^2 - 1))^2 where q = sqrt(x^2 + z^2) + 0.01\nfz(x, z) = (r3(f4)(q) / q * (5 (z / q)^3 - 3 z / q))^2 where q = sqrt(x^2 + z^2) + 0.01\n:panel 3d (m = 0) ; x (Bohr radii) ; z\n:add image dz(x, z) ; x=-26..26, z=-26..26, n=241\n:panel 4f (m = 0) ; x (Bohr radii) ; z\n:add image fz(x, z) ; x=-26..26, z=-26..26, n=241\n:figure",
      "png": "view-0.png",
+     "text": "argmin c4f: objective -0.0312498 via newton, converged, violation 3.4e-13",
+     "figure": true
+    },
+    {
+     "cmd": ":spectrum c1s",
+     "png": "view-1.png",
      "text": "the lowest 12 of 72 levels: -0.5, then -0.125 (gap 0.375)"
     },
     {
      "cmd": ":spectrum c2p",
-     "png": "view-1.png",
+     "png": "view-2.png",
      "text": "the lowest 12 of 72 levels: -0.125, then -0.0555556 (gap 0.0694)"
     }
    ],
@@ -363,8 +484,28 @@
      "text": "c1s.u1  [solve c1s]: 601 points"
     },
     {
+     "key": "c2s.u2",
+     "png": "artifact-1-c2s.u2.png",
+     "text": "c2s.u2  [solve c2s]: 601 points"
+    },
+    {
+     "key": "c3s.u3",
+     "png": "artifact-2-c3s.u3.png",
+     "text": "c3s.u3  [solve c3s]: 601 points"
+    },
+    {
+     "key": "c3d.dd3",
+     "png": "artifact-3-c3d.dd3.png",
+     "text": "c3d.dd3  [solve c3d]: 601 points"
+    },
+    {
+     "key": "c4f.f4",
+     "png": "artifact-4-c4f.f4.png",
+     "text": "c4f.f4  [solve c4f]: 601 points"
+    },
+    {
      "key": "c2p.p2",
-     "png": "artifact-1-c2p.p2.png",
+     "png": "artifact-5-c2p.p2.png",
      "text": "c2p.p2  [solve c2p]: 601 points"
     }
    ],
@@ -373,7 +514,7 @@
    "description": "the shells, and why 4s fills before 3d: one selection per (n, l), orthogonal to the states below; screening breaks the Coulomb degeneracy by penetration.",
    "check": "eight Coulomb states land on \u22121/(2n\u00b2) (degenerate to 1e-7); every screened level matches a Richardson-extrapolated FD eigensolver; E(3s)&lt;E(3p)&lt;E(3d) and E(4s)&lt;E(3d) \u2014 the aufbau inversion \u2014 with every witness certified; twelve rungs solve via eigen (the global optimum, no start), and the three the eigen witness refuses to certify stay iterative \u2014 on 3d the refusal is earned, a 2e-4 gap pinned as a check.",
    "crafted": "aufbau.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "helium",
@@ -383,11 +524,29 @@
    "evidence": "argmin atom: objective -2.90372 via lbfgs >> newton, converged, violation 2.4e-10",
    "why": "the program defines its own picture",
    "file": "helium.sel",
+   "views": [
+    {
+     "cmd": "atom\nnoee\nanion\npair(v, alq, a, b) = int[s: -1.0..1.0] 4.0 * a b u m psi(v, alq)(b - a + u, a - b + u, a + b - u)^2 where m = min(a, b), u = abs(a - b) + m (s + 1)\n:panel both electrons at once ; r1 (Bohr radii) ; r2\n:add image pair(v, al, a, b) ; a=0.01..4, b=0.01..4, n=41 ; cmap=magma\n:panel one electron's density ; r (Bohr radii) ; probability\none1(v, alq, a, R) = (int[s: 0.0..1.0] a * pair(v, alq, a, a * s)) + (int[s: 0.0..1.0] (R - a) * pair(v, alq, a, a + (R - a) * s))\n:add curve one1(v, al, a, 6.0) ; a=0.01..4, n=41 ; as helium\n:add curve one1(w, al, a, 6.0) ; a=0.01..4, n=41 ; as no repulsion\n:panel the anion's halo ; r (Bohr radii) ; probability\n:add curve one1(va, alb, a, 14.0) ; a=0.01..11, n=41 ; as H-\n:add curve one1(v, al, a, 6.0) ; a=0.01..11, n=41 ; as helium\n:figure",
+     "png": "view-0.png",
+     "text": "argmin anion: objective -0.527644 via lbfgs >> newton, converged, violation 4.4e-16",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "atom.v",
      "png": "artifact-0-atom.v.png",
      "text": "atom.v  [solve atom]: MPR, 49x49x49"
+    },
+    {
+     "key": "noee.w",
+     "png": "artifact-1-noee.w.png",
+     "text": "noee.w  [solve noee]: MPR, 49x49x49"
+    },
+    {
+     "key": "anion.va",
+     "png": "artifact-2-anion.va.png",
+     "text": "anion.va  [solve anion]: MPR, 49x49x49"
     }
    ],
    "data": true,
@@ -395,7 +554,7 @@
    "description": "the first unsolvable atom, to 2.7 microhartree: perimetric coordinates turn the three-body triangle into a box and cancel every Coulomb singularity, so the two-electron ground state is one smooth selection \u2014 and the same energy density at Z = 1 binds the hydrogen negative ion, which exists through correlation alone.",
    "check": "repulsion-off yardstick lands on \u2212Z\u00b2 = \u22124 to 1e-6; E = \u22122.9037217 vs Pekeris \u22122.903724377, 2.7e-6 ABOVE it \u2014 the test asserts the sign, a variational bound sits above exact; ionization 24.5881 eV vs measured 24.5874 (the remainder is mass polarization + relativity + QED); E(H\u207b) = \u22120.527644 between exact \u22120.527751 and the \u22120.5 of one bound electron with the other at infinity, affinity 0.7518 eV vs measured 0.7542; exchange symmetry emerges unimposed \u2014 and the witness refuses to certify the basis, by name, which is pinned as a check.",
    "crafted": "helium.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "h2plus",
@@ -407,8 +566,14 @@
    "file": "h2plus.sel",
    "views": [
     {
-     "cmd": ":contour psi(v, 0.9 + 0.26 * Rb)(x, e)^2 ; x=1..2.5, e=-1..1",
+     "cmd": "R0 = 1.0\n:panel the molecular bond ; proton separation R (Bohr radii) ; total energy (Hartree)\n:add follow clamp R0=[1, 1.25, 1.5, 1.75, 2, 2.3, 3, 4, 5, 6]\nbond\n:add points [[Rb, U(v, 0.9 + 0.26 * Rb, Rb)]] ; size=110, as the solve that picks R itself\n:figure",
      "png": "view-0.png",
+     "text": "argmin bond: objective -0.602635 via newton, converged, violation 3.8e-11",
+     "figure": true
+    },
+    {
+     "cmd": ":contour psi(v, 0.9 + 0.26 * Rb)(x, e)^2 ; x=1..2.5, e=-1..1",
+     "png": "view-1.png",
      "text": "psi(v, 0.9 + 0.26 * Rb)(x, e)^2: from 0.010848 at (2.5, 0) to 1.3135 at (1, -1)"
     }
    ],
@@ -422,6 +587,11 @@
      "key": "bond.Rb",
      "png": null,
      "text": "bond.Rb  [solve bond] = 1.997193319"
+    },
+    {
+     "key": "clamp.vc",
+     "png": "artifact-2-clamp.vc.png",
+     "text": "clamp.vc  [solve clamp]: 161x161"
     }
    ],
    "data": true,
@@ -429,7 +599,7 @@
    "description": "the simplest molecule: the proton separation is an unknown of the same selection as the wavefunction, so one solve returns the bond, no scan.",
    "check": "lands on the exact Born\u2013Oppenheimer equilibrium (E to 2e-5, R to 3e-6 measured); bond 1.0569 \u00c5, well depth 2.793 eV; the clamped curve's curvature gives 2322 cm\u207b\u00b9 vs the measured \u03c9_e = 2321.7.",
    "crafted": "h2plus.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "qbounce",
@@ -439,11 +609,29 @@
    "evidence": "argmin n1: objective 1.85576 via newton, converged, violation 1.3e-11",
    "why": "the program defines its own picture",
    "file": "qbounce.sel",
+   "views": [
+    {
+     "cmd": "n3\nau = 5.87\n:panel a neutron bouncing on a mirror ; energy, as a height (um) ; height above the mirror (um)\n:add path [13.7 + 4 bz(a1)(z), au z] ; z=0..10.5 ; as n = 1\n:add path [24.0 + 4 bz(a2)(z), au z] ; z=0..10.5 ; as n = 2\n:add path [32.4 - 4 bz(a3)(z), au z] ; z=0..10.5 ; as n = 3\n:add path [s, s] ; s=10..45 ; dashed, color=gray, as classical turning height\n:figure",
+     "png": "view-0.png",
+     "text": "argmin n3: objective 4.38167 via newton, converged, violation 9.3e-12",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "n1.a1",
      "png": "artifact-0-n1.a1.png",
      "text": "n1.a1  [solve n1]: 601 points"
+    },
+    {
+     "key": "n2.a2",
+     "png": "artifact-1-n2.a2.png",
+     "text": "n2.a2  [solve n2]: 601 points"
+    },
+    {
+     "key": "n3.a3",
+     "png": "artifact-2-n3.a3.png",
+     "text": "n3.a3  [solve n3]: 601 points"
     }
    ],
    "data": true,
@@ -451,7 +639,7 @@
    "description": "a neutron bouncing on a mirror under gravity: quantum states tens of micrometres tall, the system the ILL experiment measured.",
    "check": "the eigenvalues equal Airy zeros / 2^\u2153 to ten digits; the CODATA conversion puts the ground state at 13.7 \u00b5m and 1.41 peV.",
    "crafted": "qbounce.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "solitons",
@@ -461,12 +649,44 @@
    "evidence": "argmin kink: objective 0.942809 via lbfgs(200) >> newton, converged",
    "why": "'phi' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "solitons.sel",
-   "views": [],
+   "views": [
+    {
+     "cmd": ":panel kink ; x ; field\nkink\n:add curve select(x < 0, 0 - 1, 1) * phi(abs(x)) ; x=-6..6\n:panel Higgs vortex ; distance from the core\nvortex\n:add curve f(r) ; r=0..8 ; as Higgs field f\n:add curve da(r) / r ; r=0.02..8 ; as magnetic field B\n:panel BPS monopole ; distance from the centre\nmonopole\n:add curve H(x) ; x=0..14 ; as Higgs field H\n:add curve K(x) ; x=0..14 ; as gauge field K\n:panel Skyrmion ; distance from the centre ; profile F\nskyrmion\n:add curve F(r) ; r=0..8\n:figure",
+     "png": "view-0.png",
+     "text": "4 solves: all converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "kink.v",
      "png": "artifact-0-kink.v.png",
      "text": "kink.v  [solve kink]: 601 points"
+    },
+    {
+     "key": "vortex.g",
+     "png": "artifact-1-vortex.g.png",
+     "text": "vortex.g  [solve vortex]: 601 points"
+    },
+    {
+     "key": "vortex.h",
+     "png": "artifact-2-vortex.h.png",
+     "text": "vortex.h  [solve vortex]: 601 points"
+    },
+    {
+     "key": "monopole.p",
+     "png": "artifact-3-monopole.p.png",
+     "text": "monopole.p  [solve monopole]: 601 points"
+    },
+    {
+     "key": "monopole.k",
+     "png": "artifact-4-monopole.k.png",
+     "text": "monopole.k  [solve monopole]: 601 points"
+    },
+    {
+     "key": "skyrmion.q",
+     "png": "artifact-5-skyrmion.q.png",
+     "text": "skyrmion.q  [solve skyrmion]: 601 points"
     }
    ],
    "data": true,
@@ -474,7 +694,7 @@
    "description": "four solitons from high energy physics, solved as classical fields, each the least-energy field with its topology: a domain wall, a flux tube, a magnetic monopole and a Skyrmion.",
    "check": "the first three equal their exact energies 2\u221a2/3, \u03c0 and 4\u03c0 to 5e-9, and the Skyrmion matches a scipy boundary-value solve.",
    "crafted": "solitons.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "bell",
@@ -484,11 +704,29 @@
    "evidence": "argmin m1: objective 3.55726 via newton, converged, violation 8.7e-11",
    "why": "'v1' is the only drawable value in the witness",
    "file": "bell.sel",
+   "views": [
+    {
+     "cmd": ":dark\nm3\n:panel where the mass is ; x ; density\n:add fill rho(x) ; x=0..1 ; color=#ffcf4d\n:add curve rho(x) ; x=0..1 ; color=#ffcf4d\n:panel the three solved modes ; x ; shape\n:add curve bubble(v1)(x) ; x=0..1 ; as first\n:add curve bubble(v2)(x) ; x=0..1 ; as second\n:add curve bubble(v3)(x) ; x=0..1 ; as third\nen(v) = int[x: 0..1] 0.5 * du(bubble(v))(x)^2\n:panel pitch, with the first at 220 Hz ; ; Hz\n:add bars [220, 220 sqrt(en(v2) / en(v1)), 220 sqrt(en(v3) / en(v1))] ; each, as first, second, third\n:figure",
+     "png": "view-0.png",
+     "text": "argmin m3: objective 45.6371 via newton, converged, violation 2.1e-10",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "m1.v1",
      "png": "artifact-0-m1.v1.png",
      "text": "m1.v1  [solve m1]: 601 points"
+    },
+    {
+     "key": "m2.v2",
+     "png": "artifact-1-m2.v2.png",
+     "text": "m2.v2  [solve m2]: 601 points"
+    },
+    {
+     "key": "m3.v3",
+     "png": "artifact-2-m3.v3.png",
+     "text": "m3.v3  [solve m3]: 601 points"
     }
    ],
    "data": true,
@@ -496,7 +734,7 @@
    "description": "the bead-loaded string: three eigenmodes by deflation, the witness objective is \u00bd\u03c9\u00b2, and the solved spectrum is synthesised into sound ( bell.wav ).",
    "check": "frequencies match a finite-difference Sturm\u2013Liouville solve to 1e-4, the uniform string lands on 1:2:3 to 1e-6, the loaded one on the inharmonic 1:2.3049:3.5818, and the note's FFT peaks sit at f\u2080 times those ratios.",
    "crafted": "bell.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "blowup",
@@ -506,6 +744,14 @@
    "evidence": "argmin mode0: objective 5.27714e-07 via newton, converged, equation RMS 4.2e-04",
    "why": "the program defines its own picture",
    "file": "blowup.sel",
+   "views": [
+    {
+     "cmd": "Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))\n:panel self-similar profiles ; y ; F(y)\nmode0\n:add curve Fs(v, y) ; y=-3..3 ; as mode 0\nmode2\n:add curve Fs(v, y) ; y=-3..3 ; as mode 2\nmode1\n:add curve Fs(v, y) ; y=-3..3 ; as mode 1\nwave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 0 - L), L)) / sqrt(1 - s), 0)\n:panel mode 1 collapsing in finite time ; x ; u(x, t)\n:add curve wave(v, x, 0.0) ; x=-2.5..2.5 ; as t = 0\n:add curve wave(v, x, 0.8) ; x=-2.5..2.5 ; as t = 0.8\n:add curve wave(v, x, 0.95) ; x=-2.5..2.5 ; as t = 0.95\n:add curve wave(v, x, 0.99) ; x=-2.5..2.5 ; as t = 0.99\n:panel log(1 + |u|), closing on a point ; x ; t\n:add image log(1 + abs(wave(v, x, s))) ; x=-2.4..2.4, s=0..0.995 ; cmap=inferno, aspect=auto\n:figure",
+     "png": "view-0.png",
+     "text": "3 solves: all converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "mode0.v",
@@ -516,6 +762,26 @@
      "key": "mode0.lam",
      "png": null,
      "text": "mode0.lam  [solve mode0] = -0.4108969405"
+    },
+    {
+     "key": "mode2.v",
+     "png": "artifact-2-mode2.v.png",
+     "text": "mode2.v  [solve mode2]: 601 points"
+    },
+    {
+     "key": "mode2.lam",
+     "png": null,
+     "text": "mode2.lam  [solve mode2] = 2.448862489"
+    },
+    {
+     "key": "mode1.v",
+     "png": "artifact-4-mode1.v.png",
+     "text": "mode1.v  [solve mode1]: 601 points"
+    },
+    {
+     "key": "mode1.lam",
+     "png": null,
+     "text": "mode1.lam  [solve mode1] = 0.9858629361"
     }
    ],
    "data": true,
@@ -523,7 +789,7 @@
    "description": "finite-time blow-up of u t = u xx + u\u00b3: profile and quantized eigenvalue solved jointly.",
    "check": "every mode matches RK45 shooting (the bell to 7e-13).",
    "crafted": "blowup.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "nls3d",
@@ -533,6 +799,14 @@
    "evidence": "argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04",
    "why": "'f' is the selection's first unknown",
    "file": "nls3d.sel",
+   "views": [
+    {
+     "cmd": "nls3d\nQr(r) = A / (1 + d * r^2 / 4) + (r / L)^2 * f(r)\nQi(r) = (r / L)^2 * g(r)\n:panel the solved profile ; y ; Q(y)\n:add curve sqrt(Qr(r)^2 + Qi(r)^2) ; r=0.05..10 ; as |Q|\n:add curve Qr(r) ; r=0.05..10 ; as real part\n:add curve Qi(r) ; r=0.05..10 ; as imaginary part\namp(r, s) = sqrt(Qr(q)^2 + Qi(q)^2) / sqrt(2 b (1 - s)) where q = min(r / sqrt(2 b (1 - s)), L)\n:panel the wave collapsing: log(1 + |psi|) ; radius r ; t\n:add image log(1 + amp(r, s)) ; r=0.01..3, s=0..0.995 ; cmap=magma, aspect=auto\n:figure",
+     "png": "view-0.png",
+     "text": "argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "nls3d.f",
@@ -560,7 +834,7 @@
    "description": "3D supercritical NLS collapse: the complex profile and both nonlinear eigenvalues in one selection, three branches from three starts.",
    "check": "each branch is confirmed by independent RK45 shooting (to 2.8e-8).",
    "crafted": "nls3d.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "stokes",
@@ -572,8 +846,14 @@
    "file": "stokes.sel",
    "views": [
     {
-     "cmd": ":spectrum stokes",
+     "cmd": ":panel two counter-rotating vortices, coloured by speed ; x ; y\n:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6\n:figure",
      "png": "view-0.png",
+     "text": "argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14",
+     "figure": true
+    },
+    {
+     "cmd": ":spectrum stokes",
+     "png": "view-1.png",
      "text": "169 curvatures from 1.681e-06 to 1.077; all positive; condition number 6.41e+05"
     }
    ],
@@ -589,7 +869,7 @@
    "description": "least dissipation st div(u) = 0 : a constraint on a continuum.",
    "check": "exact to 2e-9.",
    "crafted": "stokes.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "trefoil",
@@ -599,6 +879,14 @@
    "evidence": "argmin field: objective -2.49118e-06 via newton, converged",
    "why": "'u' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "trefoil.sel",
+   "views": [
+    {
+     "cmd": ":panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1\n:add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma\nkn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))\n:add path kn\n:figure",
+     "png": "view-0.png",
+     "text": "argmin field: objective -2.49118e-06 via newton, converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "field.w",
@@ -611,7 +899,7 @@
    "description": "the potential of a charged knot: 3-D Poisson as an energy argmin.",
    "check": "a DST spectral solve.",
    "crafted": "trefoil.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "pendulum",
@@ -621,6 +909,14 @@
    "evidence": "argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05",
    "why": "'th' is the only drawable value in the witness",
    "file": "pendulum.sel",
+   "views": [
+    {
+     "cmd": ":panel every swing spirals into rest ; angle ; angular velocity ; xlim=-3.5..3.5, ylim=-2.9..2.9\n:add stream [a, 0 - c a - sin(h)] ; h=-3.5..3.5, a=-2.9..2.9 ; plain, color=lightgray\nth0 = 0.8\nswing\n:add path [th(t), th'(t)] ; t=0..20 ; as from 0.8\nth0 = 1.6\nswing\n:add path [th(t), th'(t)] ; t=0..20 ; as from 1.6\nth0 = 2.4\nswing\n:add path [th(t), th'(t)] ; t=0..20 ; as from 2.4\n:figure",
+     "png": "view-0.png",
+     "text": "3 solves: all converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "swing.th",
@@ -633,7 +929,7 @@
    "description": "an ODE as an argmin.",
    "check": "RK45 dots on every curve.",
    "crafted": "pendulum.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "raytrace",
@@ -660,8 +956,14 @@
    "use": true,
    "views": [
     {
-     "cmd": ":resid ridge",
+     "cmd": "tvct\n:panel backprojection, no ramp ; ; ; bare\n:add image blur ; cmap=gray, origin=upper\n:panel filtered backprojection ; ; ; bare\n:add image fbp ; cmap=gray, origin=upper\n:panel argmin, total variation ; ; ; bare\n:add image x ; cmap=gray, origin=upper\nridge\n:panel argmin, ridge ; ; ; bare\n:add image x ; cmap=gray, origin=upper\n:figure",
      "png": "view-0.png",
+     "text": "argmin ridge: objective 6.60092 via newton, converged",
+     "figure": true
+    },
+    {
+     "cmd": ":resid ridge",
+     "png": "view-1.png",
      "text": "proj(x) - p: 2130 values, median -0.00562, middle half -0.0319 to 0.00783, RMS 0.0418, 13 outliers; the mean is off zero by 19.1 standard errors"
     }
    ],
@@ -672,8 +974,13 @@
      "text": "ridge.x  [solve ridge]: 48x48"
     },
     {
+     "key": "tvct.x",
+     "png": "artifact-1-tvct.x.png",
+     "text": "tvct.x  [solve tvct]: 48x48"
+    },
+    {
      "key": "data.I",
-     "png": "artifact-1-data.I.png",
+     "png": "artifact-2-data.I.png",
      "text": "data.I  [data]: 30x71"
     },
     {
@@ -683,17 +990,17 @@
     },
     {
      "key": "data.th",
-     "png": "artifact-3-data.th.png",
+     "png": "artifact-4-data.th.png",
      "text": "data.th  [data]: 30 points"
     },
     {
      "key": "data.s",
-     "png": "artifact-4-data.s.png",
+     "png": "artifact-5-data.s.png",
      "text": "data.s  [data]: 71 points"
     },
     {
      "key": "data.c",
-     "png": "artifact-5-data.c.png",
+     "png": "artifact-6-data.c.png",
      "text": "data.c  [data]: 48 points"
     },
     {
@@ -702,12 +1009,7 @@
      "text": "data.m  [data] = 48"
     },
     {
-     "key": "data.V",
-     "png": null,
-     "text": "data.V  [data] = 30"
-    },
-    {
-     "key": "... 3 more",
+     "key": "... 4 more",
      "png": null,
      "text": "artifact walk truncated"
     }
@@ -717,7 +1019,7 @@
    "description": "computed tomography: Beer\u2013Lambert, the Radon transform, filtered backprojection, and the argmin that replaces it.",
    "check": "every route matches an independent NumPy/SciPy reference, and nonnegative TV halves the RMSE.",
    "crafted": "ct.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "dicom",
@@ -741,6 +1043,14 @@
    "why": "the program defines its own picture",
    "file": "xray.sel",
    "use": true,
+   "views": [
+    {
+     "cmd": "fit\n:panel both spectra fit the readings ; energy (keV) ; spectrum, for equal energy\n:add curve picture / 2000 vs Ev ; color=#c1121f, as smoothing 30\nlam = 10000.0\nfit\n:add curve picture / 2000 vs Ev ; color=#2a6f97, as smoothing 10000\n:panel the readings, and the last fit ; reading ; detector signal ; logy\nra = KA picture\nrc = KC picture\n:add points mA ; color=#a07d2f, as aluminium\n:add curve ra / ra[0] ; color=#a07d2f, as aluminium fit\n:add points mC ; color=#5c4d7d, as copper\n:add curve rc / rc[0] ; color=#5c4d7d, as copper fit\n:figure",
+     "png": "view-0.png",
+     "text": "argmin fit: objective 0.473325 via lbfgs >> lbfgs >> newton >> newton, converged, violation 3.7e-10",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "fit.p",
@@ -750,7 +1060,7 @@
     {
      "key": "fit.b",
      "png": null,
-     "text": "fit.b  [solve fit] = 1.688602016"
+     "text": "fit.b  [solve fit] = 0.9550075791"
     },
     {
      "key": "data.Ev",
@@ -793,7 +1103,7 @@
    "description": "X-ray spectrometry by attenuation: recover a 120 kVp tube spectrum from 23 transmission readings (NIST attenuation tables), and check what the data does not determine.",
    "check": "at two smoothing weights the fits both sit inside the 0.3% noise and both recover HVL\u2081/HVL\u2082 and mean energy to 0.5%/1%/0.5% \u2014 while the recovered K-line share swings 0.26 \u2192 0.08 (truth 0.10): beam quality is identifiable, the lines are not, and the spread is pinned in the test.",
    "crafted": "xray.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "denoise",
@@ -805,13 +1115,19 @@
    "file": "denoise.sel",
    "views": [
     {
-     "cmd": ":resid tikhonov",
+     "cmd": ":panel clean ; ; ; bare\n:add image clean ; origin=upper, cmap=viridis, range=0..1\n:panel noisy ; ; ; bare\n:add image y ; origin=upper, cmap=viridis, range=0..1\n:panel Tikhonov blurs edges ; ; ; bare\ntikhonov\n:add image u ; origin=upper, cmap=viridis, range=0..1\n:panel Laplacian rings ; ; ; bare\nlaplacian\n:add image u ; origin=upper, cmap=viridis, range=0..1\n:panel total variation ; ; ; bare\ntv\n:add image u ; origin=upper, cmap=viridis, range=0..1\n:panel L1 total variation ; ; ; bare\nl1_tv\n:add image u ; origin=upper, cmap=viridis, range=0..1\n:figure",
      "png": "view-0.png",
+     "text": "4 solves: all converged",
+     "figure": true
+    },
+    {
+     "cmd": ":resid tikhonov",
+     "png": "view-1.png",
      "text": "u - y: 2304 values, median 0.012, middle half -0.0477 to 0.074, RMS 0.185, 78 outliers"
     },
     {
      "cmd": ":resid tv",
-     "png": "view-1.png",
+     "png": "view-2.png",
      "text": "u - y: 2304 values, median 0.00521, middle half -0.042 to 0.0522, RMS 0.126, 52 outliers"
     }
    ],
@@ -822,9 +1138,19 @@
      "text": "tikhonov.u  [solve tikhonov]: 48x48"
     },
     {
+     "key": "laplacian.u",
+     "png": "artifact-1-laplacian.u.png",
+     "text": "laplacian.u  [solve laplacian]: 48x48"
+    },
+    {
      "key": "tv.u",
-     "png": "artifact-1-tv.u.png",
+     "png": "artifact-2-tv.u.png",
      "text": "tv.u  [solve tv]: 48x48"
+    },
+    {
+     "key": "l1_tv.u",
+     "png": "artifact-3-l1_tv.u.png",
+     "text": "l1_tv.u  [solve l1_tv]: 48x48"
     }
    ],
    "data": true,
@@ -832,7 +1158,7 @@
    "description": "the denoising family, one line apart; L1 fidelity shrugs off the impulses that pockmark every L2 method.",
    "check": "the quadratic two match exact DCT closed forms, the nonlinear three match scipy.",
    "crafted": "denoise.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "color",
@@ -844,9 +1170,15 @@
    "file": "upsample.sel",
    "views": [
     {
-     "cmd": ":resid upsample",
+     "cmd": ":panel the three colour-matching lobes ; t (400 to 700 nm)\n:add curve cmf_x(t) ; t=0..1 ; color=#c1121f, as x\n:add curve cmf_y(t) ; t=0..1 ; color=#4b8b5a, as y\n:add curve cmf_z(t) ; t=0..1 ; color=#2a6f97, as z\n:panel the smoothest reflectance for each colour ; t (400 to 700 nm) ; R(t) ; ylim=0..1\nupsample\n:add curve R(t) ; t=0..1 ; color=#e2654a, as coral\nXt = 0.1\nYt = 0.15\nZt = 0.08\nupsample\n:add curve R(t) ; t=0..1 ; color=#6fbf73, as sage\nXt = 0.08\nYt = 0.07\nZt = 0.2\nupsample\n:add curve R(t) ; t=0..1 ; color=#7a86cf, as slate\n:figure",
      "png": "view-0.png",
-     "text": "0 of 48 inequalities tight, 3 equalities held to 7.9e-10"
+     "text": "3 solves: all converged",
+     "figure": true
+    },
+    {
+     "cmd": ":resid upsample",
+     "png": "view-1.png",
+     "text": "0 of 48 inequalities tight, 3 equalities held to 3.3e-10"
     }
    ],
    "artifacts": [
@@ -861,7 +1193,7 @@
    "description": "spectral upsampling for rendering: the smoothest reflectance in [0, 1] whose three tristimulus integrals land on a target color.",
    "check": "each spectrum matches the closed-form QP (R'' spanned by the lobes) to ~4e-6, energy to six decimals.",
    "crafted": "color.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "teapot",
@@ -885,6 +1217,14 @@
    "evidence": "argmin schwarz: objective 3.5216 via lbfgs(200), converged",
    "why": "'a' is the only drawable value in the witness",
    "file": "schwarz.sel",
+   "views": [
+    {
+     "cmd": "lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2\na0 = [0.0, 0.0, 0.0, 0.0, 0.0]\nschwarz\n:panel from a small start: Schwarz P ; ; ; bare, equal, zoom=1.2\n:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r\na0 = [0.5, -0.3, 0.2, 0.1, -0.1]\nschwarz\n:panel from this one: Neovius ; ; ; bare, equal, zoom=1.2\n:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r\n:figure",
+     "png": "view-0.png",
+     "text": "argmin schwarz: objective 3.5216 via lbfgs(200), converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "schwarz.a",
@@ -897,7 +1237,7 @@
    "description": "differentiable marching tetrahedra, no lookup table: minimise the area of the extracted surface and triply periodic minimal surfaces come out; two starts find Schwarz P and Neovius.",
    "check": "an explicit welded triangulation agrees on the area, P lands on the published 2.345103, and the Euler characteristics give the published genera 3 and 9.",
    "crafted": "schwarz.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "dualcontour",
@@ -907,6 +1247,14 @@
    "evidence": "argmin surface: objective 14.0737 via lbfgs(300), converged",
    "why": "nothing drawable in the witness",
    "file": "dualcontour.sel",
+   "views": [
+    {
+     "cmd": "surface\nat[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)\nused[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]\n:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; equal\n:add points at where used ; size=7\n:figure",
+     "png": "view-0.png",
+     "text": "argmin surface: objective 14.0737 via lbfgs(300), converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "surface.v",
@@ -919,7 +1267,7 @@
    "description": "an isosurface as one argmin: every cell's vertex is the least-squares point of its crossing-edge tangent planes (dual contouring).",
    "check": "every vertex sits on the field's zero set, and the edge-degeneracy sliders are counted, not hidden.",
    "crafted": "dualcontour.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "transport",
@@ -930,6 +1278,14 @@
    "why": "'f' is the selection's first unknown",
    "file": "transport.sel",
    "use": true,
+   "views": [
+    {
+     "cmd": "plan\nto[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])\n:panel t = 0 ; ; ; bare, equal\n:add points X colored X[:, 0] ; size=6, cmap=coolwarm\n:panel 0.25 ; ; ; bare, equal\n:add points 0.75 X + 0.25 to colored X[:, 0] ; size=6, cmap=coolwarm\n:panel 0.5 ; ; ; bare, equal\n:add points 0.5 X + 0.5 to colored X[:, 0] ; size=6, cmap=coolwarm\n:panel 0.75 ; ; ; bare, equal\n:add points 0.25 X + 0.75 to colored X[:, 0] ; size=6, cmap=coolwarm\n:panel t = 1 ; ; ; bare, equal\n:add points to colored X[:, 0] ; size=6, cmap=coolwarm\n:figure",
+     "png": "view-0.png",
+     "text": "argmax plan: objective 0.128304 via lbfgs, converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "plan.f",
@@ -982,7 +1338,7 @@
    "description": "entropic optimal transport by its concave dual: 4,000 duals against a 3.96-million-entry kernel in ~2 s.",
    "check": "matches a log-domain Sinkhorn fixed point entrywise.",
    "crafted": "transport.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "elastica",
@@ -994,14 +1350,20 @@
    "file": "elastica.sel",
    "views": [
     {
-     "cmd": ":landscape elastica",
+     "cmd": "rod(s) = [int[q: 0..1] s cos(th(s q)), int[q: 0..1] s sin(th(s q)) * sign(th(0.0))]\n:panel the rod, bending as the load grows ; x ; y ; equal\n:add path rod(s) ; s=0..1, n=121 ; as load 10.5\nlam = 13.0\nelastica\n:add path rod(s) ; s=0..1, n=121 ; as load 13\nlam = 16.0\nelastica\n:add path rod(s) ; s=0..1, n=121 ; as load 16\nlam = 20.0\nelastica\n:add path rod(s) ; s=0..1, n=121 ; as load 20\n:panel how far it bends ; load ; steepest angle (degrees)\nlam = 10.5\nelastica\n:add follow elastica lam=10.5..20 (10) plot abs(th(0.0)) * 180 / pi\n:figure",
      "png": "view-0.png",
-     "text": "nothing lower than the answer in this window"
+     "text": "5 solves: all converged",
+     "figure": true
+    },
+    {
+     "cmd": ":landscape elastica",
+     "png": "view-1.png",
+     "text": "a lower point is in view: -16.6964 at 3.031, -2.652, against 14.0099"
     },
     {
      "cmd": ":spectrum elastica",
-     "png": "view-1.png",
-     "text": "19 curvatures from 0.4736 to 6784; all positive; condition number 1.43e+04"
+     "png": "view-2.png",
+     "text": "19 curvatures from 1.456 to 6787; all positive; condition number 4.66e+03"
     }
    ],
    "artifacts": [
@@ -1016,7 +1378,7 @@
    "description": "Euler buckling as a constrained selection: above &lambda; c = &pi;&sup2; the straight rod is a constrained saddle, and a cold start walks down to the buckled branch.",
    "check": "the exact elliptic pitchfork &radic;&lambda; = 2K(sin &theta; m /2), and the closed-form Jacobi profile to 2e-9.",
    "crafted": "elastica.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "catenoid",
@@ -1026,6 +1388,14 @@
    "evidence": "argmin catenoid: objective 5.9918 via lbfgs(600) >> newton, converged",
    "why": "'r' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "catenoid.sel",
+   "views": [
+    {
+     "cmd": ":panel the film necks as the rings part ; r ; z ; equal\nH = 0.6\ncatenoid\n:add path [r(t), H t / 2] ; t=-1..1 ; color=#2a6f97, as H = 0.6\n:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#2a6f97\nH = 1.0\ncatenoid\n:add path [r(t), H t / 2] ; t=-1..1 ; color=#d1603d, as H = 1\n:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#d1603d\nH = 1.25\ncatenoid\n:add path [r(t), H t / 2] ; t=-1..1 ; color=#2a9d8f, as H = 1.25\n:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#2a9d8f\nH = 0.5\n:panel area, up to the last separation that holds a film ; ring separation H ; area\n:add follow catenoid H=0.5..1.3 (9)\n:figure",
+     "png": "view-0.png",
+     "text": "4 solves: all converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "catenoid.v",
@@ -1038,7 +1408,7 @@
    "description": "the soap film between two rings, swept across the Goldschmidt exchange to the existence limit; past it the witness refuses the aliased number and names the quadrature.",
    "check": "the closed-form area and profile to 1e-4, H c = 1.3255, H g = 1.0554.",
    "crafted": "catenoid.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "heavyfilm",
@@ -1050,14 +1420,20 @@
    "file": "heavyfilm.sel",
    "views": [
     {
-     "cmd": ":landscape",
+     "cmd": ":panel k = 1.9, near the heaviest film ; ; ; view=22/-60\nk = 1.9\nfilm\n:add surface u(x, y) ; x=0..1, y=0..1\nk = 0.0\n:panel the sag, as the film gets heavier ; load k ; sag at the centre\n:add follow film k=0..1.95 (14) plot 0 - v(0.5, 0.5) / 16\n:figure",
      "png": "view-0.png",
+     "text": "film over k: 14 of 14 converged",
+     "figure": true
+    },
+    {
+     "cmd": ":landscape",
+     "png": "view-1.png",
      "text": "nothing lower than the answer in this window"
     },
     {
      "cmd": ":spectrum",
-     "png": "view-1.png",
-     "text": "144 curvatures from 1.276e-06 to 0.8361; all positive; condition number 6.55e+05; 2 equal at 1.78685e-06, 36 such groups"
+     "png": "view-2.png",
+     "text": "144 curvatures from 1.203e-06 to 0.6025; all positive; condition number 5.01e+05; 2 equal at 1.67756e-06, 36 such groups"
     }
    ],
    "artifacts": [
@@ -1072,7 +1448,7 @@
    "description": "a soap film under gravity, loaded until no film can hang; SEL certifies k = 1.99 and refuses 2.00.",
    "check": "a closed-form catenary to 1e-10, and an independent triangulated film whose limit is 1.992.",
    "crafted": "heavyfilm.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "arbitrage",
@@ -1084,8 +1460,14 @@
    "file": "arbitrage.sel",
    "views": [
     {
-     "cmd": ":resid",
+     "cmd": "trade\nat[i: 0..3, d: 0..1] = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]][i, d]\nleg[e: 0..15, s: 0..1, d: 0..1] = at[floor(e / 4), d] + s * x[floor(e / 4), mod(e, 4)] * (at[mod(e, 4), d] - at[floor(e / 4), d])\n:panel the trades that pay ; left: USD over JPY ; right: EUR over GBP ; equal\n:add path leg ; color=#c1121f, width=3\n:add points at ; size=500, color=#2a6f97\n:panel dollars moved from one currency to another ; to: USD, EUR, GBP, JPY ; from\n:add image x ; origin=upper, bar\n:figure",
      "png": "view-0.png",
+     "text": "max trade: objective 0.00399736 via lbfgs, converged",
+     "figure": true
+    },
+    {
+     "cmd": ":resid",
+     "png": "view-1.png",
      "text": "16 of 36 inequalities tight"
     }
    ],
@@ -1101,7 +1483,7 @@
    "description": "free money in a table of currency quotes, or the fair prices that prove there is none.",
    "check": "the two selections meet, scipy's linear program agrees, and every round trip is multiplied out in exact fractions.",
    "crafted": "arbitrage.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "allencahn",
@@ -1111,6 +1493,14 @@
    "evidence": "argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged",
    "why": "'u' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "allencahn.sel",
+   "views": [
+    {
+     "cmd": "ac\n:panel the bridge between two walls ; x ; y\n:add image u(x, y) ; x=-1..1, y=-1..1 ; bar\n:add lines u(x, y) ; x=-1..1, y=-1..1 ; levels=3\n:panel across the wall ; y ; u(0, y)\n:add curve u(0.0, y) ; y=-1..1 ; as solved\n:add curve tanh((y + 0.8) / (eps sqrt(2))) ; y=-1..0 ; dashed, as one flat wall\n:figure",
+     "png": "view-0.png",
+     "text": "argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "well.u",
@@ -1128,7 +1518,7 @@
    "description": "two phases forced to meet: the bridge is certified positive-definite, and the bare double well's u = 0 saddle is refused by name.",
    "check": "the conjugate program agrees to 1e-12, and the wall matches the 1D tanh profile within 10%.",
    "crafted": "allencahn.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "routes",
@@ -1138,11 +1528,34 @@
    "evidence": "argmin north: objective 0.572109 via lbfgs(400) >> newton, converged",
    "why": "'y' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "routes.sel",
+   "views": [
+    {
+     "cmd": ":dark\n:panel four starts, three stable routes ; x ; y ; xlim=0..1, ylim=-0.6..0.6\n:add image V(x, q) ; x=0..1, q=-0.6..0.6 ; cmap=inferno, aspect=auto\nnorth\n:add path [x, y(x)] ; x=0..1 ; color=#4fd0e8, as north\nsouth\n:add path [x, y(x)] ; x=0..1 ; color=#ffcf4d, as south\nweave_sns\n:add path [x, y(x)] ; x=0..1 ; color=#45d66a, as weave S-N-S\nweave_nsn\n:add path [x, y(x)] ; x=0..1 ; color=#ff7eb0, dashed, as N-S-N, slid out of its class\n:figure",
+     "png": "view-0.png",
+     "text": "4 solves: all converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "north.h",
      "png": "artifact-0-north.h.png",
      "text": "north.h  [solve north]: 601 points"
+    },
+    {
+     "key": "south.h",
+     "png": "artifact-1-south.h.png",
+     "text": "south.h  [solve south]: 601 points"
+    },
+    {
+     "key": "weave_sns.h",
+     "png": "artifact-2-weave_sns.h.png",
+     "text": "weave_sns.h  [solve weave_sns]: 601 points"
+    },
+    {
+     "key": "weave_nsn.h",
+     "png": "artifact-3-weave_nsn.h.png",
+     "text": "weave_nsn.h  [solve weave_nsn]: 601 points"
     }
    ],
    "data": true,
@@ -1150,7 +1563,7 @@
    "description": "homotopy classes as starts: one functional, four seeded selections, three stable routes.",
    "check": "an independent descent gains less than 6e-3 on each survivor, and the unstable class's escape is pinned, not narrated.",
    "crafted": "routes.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "geodesic",
@@ -1160,6 +1573,14 @@
    "evidence": "argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09",
    "why": "'p' is the only drawable value in the witness",
    "file": "bump.sel",
+   "views": [
+    {
+     "cmd": ":dark\nover[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,1], 0.02 + h(p[k,t,0], p[k,t,1])))\n:panel straight lines on a curved hill ; ; ; bare, equal, view=48/-75, zoom=1.35\n:add surface h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno\n:add path over ; color=white, width=0.9\n:panel the same rays from above ; x ; y\n:add image h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno\n:add path p ; color=white, width=0.9\n:figure",
+     "png": "view-0.png",
+     "text": "argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "geo.p",
@@ -1172,7 +1593,7 @@
    "description": "the metric tensor is the program: a fan of 24 geodesics as one selection; swap one line and the same fan does hyperbolic geometry.",
    "check": "scipy's geodesic-ODE solve to 3e-5, and the half-plane's exact circles.",
    "crafted": "geodesic.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "paths",
@@ -1183,6 +1604,14 @@
    "why": "'u' is the only drawable value in the witness",
    "file": "paths.sel",
    "use": true,
+   "views": [
+    {
+     "cmd": ":panel the cost of each cell ; ; ; bare\n:add image c ; origin=upper, cmap=magma_r, range=0..6\n:panel the cost to the goal, from the argmax ; ; ; bare\n:add image u * M ; origin=upper\n:add lines u * M ; levels=14, color=white\n:figure",
+     "png": "view-0.png",
+     "text": "argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "field.u",
@@ -1230,7 +1659,7 @@
    "description": "pathfinding as a selection: the cost-to-goal field is one argmax (the LP dual of shortest path), and A*, Dijkstra and a Bellman recurrence are fast ways of reaching it.",
    "check": "the recurrence, Dijkstra, scipy's LP solver and A* all agree to 0.0; the argmax lands 5e-5 away.",
    "crafted": "paths.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "tsp",
@@ -1240,6 +1669,14 @@
    "evidence": "argmin net: objective -1.35332 via lbfgs, converged",
    "why": "'y' is the only drawable value in the witness",
    "file": "tsp.sel",
+   "views": [
+    {
+     "cmd": "k = 0.2\nnet\n:follow net k = 0.2 .. 0.004 (14 log)\n:panel the ring, after its temperature falls ; ; ; equal\nring[j: 0..M, d: 0..1] = y[mod(j, M), d]\n:add path ring ; color=#c1121f\n:add points C ; size=26, color=black\n:figure",
+     "png": "view-0.png",
+     "text": "argmin net: objective -0.855569 via lbfgs, converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "net.y",
@@ -1252,7 +1689,7 @@
    "description": "the travelling salesman by annealed elastic net: a continuous relaxation of a combinatorial problem, warm-started through 25 shrinking temperatures.",
    "check": "0.4% from 2-opt's best of 20 on 40 cities; against brute force on ten 8-city instances it finds 4 exact optima and misses by up to 20% \u2014 the relaxation is not exact, and the captions say so.",
    "crafted": "tsp.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "curves",
@@ -1262,6 +1699,14 @@
    "evidence": "argmin time: objective 0.530884 via newton, converged",
    "why": "'y' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "brachistochrone.sel",
+   "views": [
+    {
+     "cmd": ":panel the fastest slide, below its destination and back up ; x ; depth ; down, equal\n:add path [x, y(x)] ; x=0..1 ; as solved\n:add points [[0.0, y0], [1.0, depth]] ; size=60, color=black\n:figure",
+     "png": "view-0.png",
+     "text": "argmin time: objective 0.530884 via newton, converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "time.v",
@@ -1274,7 +1719,7 @@
    "description": "three variational classics, each one argmin over a function unknown.",
    "check": "the chain matches the catenary to 1e-8, the bead rides the exact cycloid.",
    "crafted": "curves.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "nosecone",
@@ -1284,6 +1729,14 @@
    "evidence": "argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged",
    "why": "'y' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "nosecone.sel",
+   "views": [
+    {
+     "cmd": ":dark\n:panel the body of least drag ; ; ; bare, equal, view=14/-60, zoom=1.2\n:add surface [(r0 + (1 - r0) s) cos(a), (r0 + (1 - r0) s) sin(a), y(s)] ; s=0..1, a=0..2*pi ; cmap=cividis\n:add surface [r0 s cos(a), r0 s sin(a), H] ; s=0..1, a=0..2*pi ; color=gold\n:panel in section, against a sharp cone ; r ; height ; equal\n:add path [r0 + (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0, as solved\n:add path [0 - r0 - (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0\n:add path [r0 (2 s - 1), H] ; s=0..1 ; color=#ffcf4d, as the flat tip, found by the solve\n:add path [s, H (1 - abs(s))] ; s=-1..1 ; dashed, color=gray, as sharp cone\n:figure",
+     "png": "view-0.png",
+     "text": "argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "cone.q",
@@ -1301,7 +1754,7 @@
    "description": "the oldest problem in the calculus of variations, with the famous flat-nose shoulder solved as a scalar unknown so the kink is a domain edge, not a feature a polynomial must bend around.",
    "check": "drag 0.239558 matches scipy quadrature on Newton's exact parametric curve to 1e-4, the flat-nose radius lands on r0 = 0.2037, the profile hugs the exact curve within 2.4e-6, and the 45\u00b0 shoulder slope emerges rather than being imposed.",
    "crafted": "nosecone.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "swarm",
@@ -1314,9 +1767,15 @@
    "use": true,
    "views": [
     {
-     "cmd": ":resid traj",
+     "cmd": ":panel 24 agents cross without touching ; ; ; equal\ntrail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]\n:add path trail ; width=1.1\n:add points P1 ; size=22, color=black\ngapx[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] (p[t, i, d] - p[t, j, d])^2))\nline[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[i, d] - P0[j, d]) (1 - t / T) + (P1[i, d] - P1[j, d]) t / T)^2))\n:panel the closest pair, held at the limit ; step ; distance\n:add curve gapx ; as solved\n:add curve line ; dashed, color=gray, as straight lines, which collide\n:figure",
      "png": "view-0.png",
-     "text": "3370 of 32832 inequalities tight, 96 equalities held to 2.1e-09"
+     "text": "argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08",
+     "figure": true
+    },
+    {
+     "cmd": ":resid traj",
+     "png": "view-1.png",
+     "text": "p[t + 1, i, d] - p[t, i, d]: 2688 values, median 0.00381, middle half -0.0262 to 0.0255, RMS 0.0281, 0 outliers; 3370 of 32832 inequalities tight, 96 equalities held to 2.1e-09; also here: p[t + 1, i, d] - 2 p[t, i, d] + p[t - 1, i, d] (:hist draws any)"
     }
    ],
    "artifacts": [
@@ -1366,7 +1825,7 @@
    "description": "24 agents crossing a ring under 15,732 pairwise separation constraints; the crossing becomes a vortex.",
    "check": "the closest pair rides exactly on dmin, and scipy's SLSQP agrees to nine digits on a small instance.",
    "crafted": "swarm.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "merton",
@@ -1376,6 +1835,14 @@
    "evidence": "argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03",
    "why": "'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "hjb.sel",
+   "views": [
+    {
+     "cmd": "hjb\n:panel fraction in the risky asset ; t ; ; ylim=0..0.7\n:add curve pc(t, 0.0) ; t=0..1 ; color=#c1121f, as HJB\n:add curve (mu - r) / (2 sig^2) + 0 t ; t=0..1 ; dashed, color=gray, as closed form\n:panel consumption rate c / W ; t\n:add curve exp(qc(t, 0.0)) ; t=0..1 ; color=#c1121f\n:panel the value function V(0, W) ; W\n:add curve 0 - h(0.0, log(w)) / w ; w=0.55..1.95 ; color=#c1121f\n:figure",
+     "png": "view-0.png",
+     "text": "argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "hjb.h",
@@ -1398,7 +1865,7 @@
    "description": "one stochastic control problem solved in path space, by the HJB equation, and in closed form.",
    "check": "the verification theorem says the three must agree, and they do.",
    "crafted": "merton.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "wiener",
@@ -1408,6 +1875,14 @@
    "evidence": "argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)",
    "why": "'h' is the selection's first unknown",
    "file": "hedge.sel",
+   "views": [
+    {
+     "cmd": "hedge\nbs(t, s) = (1 + erf((log(s) + 0.5 sig^2 (1 - t)) / (sig sqrt(1 - t)) / sqrt(2))) / 2\nhg(t, s) = h(t, (log(s) + 1) / 2)\n:panel the learned hedge is the delta no one wrote down ; spot ; units held\n:add curve bs(0.25, s) ; s=0.78..1.28 ; dashed, color=gray, as Black-Scholes delta\n:add curve bs(0.5, s) ; s=0.78..1.28 ; dashed, color=gray\n:add curve bs(0.75, s) ; s=0.78..1.28 ; dashed, color=gray\n:add curve hg(0.25, s) ; s=0.78..1.28 ; color=#9bc1d4, as t = 0.25\n:add curve hg(0.5, s) ; s=0.78..1.28 ; color=#4a8bab, as t = 0.5\n:add curve hg(0.75, s) ; s=0.78..1.28 ; color=#1d3557, as t = 0.75\n:figure",
+     "png": "view-0.png",
+     "text": "argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "hedge.h",
@@ -1425,7 +1900,7 @@
    "description": "selections under a Wiener process: a variance-optimal hedge rediscovers Black\u2013Scholes from sampled paths alone.",
    "check": "the Kelly bet lands on Merton's closed form, and the learned delta matches Black\u2013Scholes.",
    "crafted": "wiener.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "frontier",
@@ -1438,9 +1913,10 @@
    "use": true,
    "views": [
     {
-     "cmd": ":resid port",
+     "cmd": ":panel every point is its own argmin ; volatility (% a year) ; expected return (% a year)\n:add follow port rt=0..0.36 (19) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as efficient frontier\n:add follow long rt=0..0.11 (12) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as long-only\none[i: 0..N-1, c: 0..1] = 100 select(c, mu[i], sqrt(S[i, i]))\n:add points one ; size=26, color=gray, as single assets\nev[i: 0..N-1] = 1 / N\n:start w = ev\nsharpe\n:add points [[100 sqrt(w . (S w)), 100 (w . mu)]] ; size=110, as best return for its risk\n:panel who is held, long-only ; target return ; weight\n:add follow long rt=0..0.11 (12) plot w ; as A0, A1, A2, A3, A4, A5, A6, A7\n:figure",
      "png": "view-0.png",
-     "text": "2 equalities held to 5.6e-10"
+     "text": "3 solves: all converged",
+     "figure": true
     }
    ],
    "artifacts": [
@@ -1450,24 +1926,34 @@
      "text": "port.w  [solve port]: 8 points"
     },
     {
+     "key": "long.w",
+     "png": "artifact-1-long.w.png",
+     "text": "long.w  [solve long]: 8 points"
+    },
+    {
+     "key": "sharpe.w",
+     "png": "artifact-2-sharpe.w.png",
+     "text": "sharpe.w  [solve sharpe]: 8 points"
+    },
+    {
      "key": "data.N",
      "png": null,
      "text": "data.N  [data] = 8"
     },
     {
      "key": "data.mu",
-     "png": "artifact-2-data.mu.png",
+     "png": "artifact-4-data.mu.png",
      "text": "data.mu  [data]: 8 points"
     },
     {
      "key": "data.S",
-     "png": "artifact-3-data.S.png",
+     "png": "artifact-5-data.S.png",
      "text": "data.S  [data]: 8x8"
     },
     {
      "key": "data.rt",
      "png": null,
-     "text": "data.rt  [data] = 0"
+     "text": "data.rt  [data] = 0.11"
     },
     {
      "key": "data.rf",
@@ -1480,7 +1966,7 @@
    "description": "Markowitz portfolio selection: the frontier traced by one sweep of constrained argmins.",
    "check": "every portfolio matches its closed form (KKT, two-fund, tangency), and the long-only mandate matches scipy.",
    "crafted": "frontier.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "kan",
@@ -1492,8 +1978,14 @@
    "file": "kan.sel",
    "views": [
     {
-     "cmd": ":resid kan",
+     "cmd": "kan\nedge(D, s) = +[m: 0..K-1] D[m] cheb(m, tanh(s))\ngs[q: 0..100] = 2 * q / 100 - 1\nsinfit = @[p: [2]] mean((edge(A[0, 0], gs) - p[0] sin(pi gs) - p[1])^2)\nsqfit = @[q: [2]] mean((edge(A[0, 1], gs) - q[0] gs^2 - q[1])^2)\n:panel inner edge of x ; x\n:add curve edge(A[0, 0], s) ; s=-1..1 ; as learned\nsinfit\n:add curve p[0] sin(pi s) + p[1] ; s=-1..1 ; dashed, as best a sin(pi x) + b\n:panel inner edge of y ; y\n:add curve edge(A[0, 1], s) ; s=-1..1 ; as learned\nsqfit\n:add curve q[0] s^2 + q[1] ; s=-1..1 ; dashed, as best a y^2 + b\n:panel outer edge, an exponential ; sum of the inner edges\n:add curve edge(B[0, 0], s) ; s=1..2.6 ; as learned\n:figure",
      "png": "view-0.png",
+     "text": "3 solves: all converged",
+     "figure": true
+    },
+    {
+     "cmd": ":resid kan",
+     "png": "view-1.png",
      "text": "net(A, B, X) - y: 600 values, median 1.51e-05, middle half -0.000733 to 0.000823, RMS 0.00127, 1 outlier"
     }
    ],
@@ -1507,6 +1999,16 @@
      "key": "kan.B",
      "png": "artifact-1-kan.B.png",
      "text": "kan.B  [solve kan]: MPR, 1x1x9"
+    },
+    {
+     "key": "sinfit.p",
+     "png": "artifact-2-sinfit.p.png",
+     "text": "sinfit.p  [solve sinfit]: 2 points"
+    },
+    {
+     "key": "sqfit.q",
+     "png": "artifact-3-sqfit.q.png",
+     "text": "sqfit.q  [solve sqfit]: 2 points"
     }
    ],
    "data": true,
@@ -1525,6 +2027,14 @@
    "why": "'lin0.W' is the selection's first unknown",
    "file": "ddpm.sel",
    "use": true,
+   "views": [
+    {
+     "cmd": ":dark\nfit\nbt[t: 0..39] = 0.0001 + 0.2499 * t / 39\nab[t: 0..39] = exp(+[s: 0..39] select(s <= t, log(1 - bt[s]), 0.0))\nhs(a, b, c) = mod(abs(sin(12.9898 * a + 78.233 * b + 37.719 * c + 1) * 43758.5453), 1)\nnz(c, n)[i: 0..63] = sqrt(0 - 2 * log(hs(i, n, c) * 0.999998 + 0.000001)) * cos(2 * pi * hs(i, n, c + 10))\ninp(x, t, c)[i: 0..71] = select(i < 64, x[min(i, 63)], select(i < 65, t / 39, select(i < 66, sin(pi * t / 39), select(i < 67, cos(pi * t / 39), select(i < 68, sin(2 * pi * t / 39), select(abs(i - 68 - c) < 0.5, 1.0, 0.0))))))\nback(x, t, c, n) = (x - bt[t] / sqrt(1 - ab[t]) * net(inp(x, t, c))) / sqrt(1 - bt[t]) + select(t > 0, sqrt(bt[t]), 0.0) * nz(c, n)\neach(X, n)[c: 0..3] = back(X[c], min(39, 40 - n), c, n)\nstart[c: 0..3] = nz(c, 0)\ngen[n: 0..40] = each(gen[n-1], n)\ngen[0] = start\nseen[k: 0..5] = min(40, floor(8.2 * k))\nsheet[i: 0..35, j: 0..53] = select((mod(i, 9) < 8) * (mod(j, 9) < 8) > 0, gen[seen[floor(j / 9)], floor(i / 9), min(mod(i, 9), 7) * 8 + min(mod(j, 9), 7)], 0.0 - 1.2)\n:panel from noise to a plus, a cross, a box and a ring, one row each ; denoising, left to right ; ; bare\n:add image sheet ; origin=upper, cmap=magma, range=-1.2..1.2\n:figure",
+     "png": "view-0.png",
+     "text": "1 panels",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "fit.lin0.W",
@@ -1577,7 +2087,7 @@
    "description": "class-conditional DDPM from a 10-line residual MLP, trained twice: 8\u00d78 pixels, and 32\u00d732 images carried by 64 DCT coefficients.",
    "check": "32/32 samples drawn from pure noise classify as the class they were conditioned on, in both spaces.",
    "crafted": "diffusion.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "stories",
@@ -1601,6 +2111,14 @@
    "evidence": "argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)",
    "why": "'modern0.Em' is the selection's first unknown",
    "file": "modern.sel",
+   "views": [
+    {
+     "cmd": "fit\n:data tE=fit.modern0.Em\n:data qA=fit.modern0.Wqa\n:data qB=fit.modern0.Wqb\n:data kA=fit.modern0.Wka\n:data kB=fit.modern0.Wkb\nhot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)\new(x, i) = rms(tE[x[i]])\nsc(x, g, r, i, j) = (rc[i] * (qA[g, r] ew(x, i)) - rs[i] * (qB[g, r] ew(x, i))) . (rc[j] * (kA[g] ew(x, j)) - rs[j] * (kB[g] ew(x, j))) + (rs[i] * (qA[g, r] ew(x, i)) + rc[i] * (qB[g, r] ew(x, i))) . (rs[j] * (kA[g] ew(x, j)) + rc[j] * (kB[g] ew(x, j)))\nat(x, g, r)[i: 0..L-1] = E[j ~ %[j; sqrt(DK)] (M[i, j] - sc(x, g, r, i, j))] hot[j]\natt(g, r) = E[(x, y) ~ Dte] at(x, g, r)\n:panel group 0, head 0 ; key j ; query i ; equal\n:add image att(0, 0) ; origin=upper, cmap=magma\n:panel group 0, head 1 ; key j ; query i ; equal\n:add image att(0, 1) ; origin=upper, cmap=magma\n:panel group 1, head 0 ; key j ; query i ; equal\n:add image att(1, 0) ; origin=upper, cmap=magma\n:panel group 1, head 1 ; key j ; query i ; equal\n:add image att(1, 1) ; origin=upper, cmap=magma\n:figure",
+     "png": "view-0.png",
+     "text": "4 panels",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "fit.modern0.Em",
@@ -1643,7 +2161,7 @@
      "text": "fit.modern0.W2  [solve fit, NOT converged]: 16x32"
     },
     {
-     "key": "... 2 more",
+     "key": "... 7 more",
      "png": null,
      "text": "artifact walk truncated"
     }
@@ -1653,7 +2171,7 @@
    "description": "a modern Transformer block: tied embeddings, RoPE, grouped-query attention; one head locks onto exactly j = i\u22121 (the query itself carries the other half of the order-2 rule).",
    "check": "a numpy forward pass agrees to 1e-15, and the rotary scores come out Toeplitz.",
    "crafted": "modern.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "video",
@@ -1664,6 +2182,14 @@
    "why": "'u' is the selection's first unknown",
    "file": "video.sel",
    "use": true,
+   "views": [
+    {
+     "cmd": "flow\n:panel the change from frame to frame ; ; ; bare\n:add image abs(It) ; origin=upper, cmap=magma\n:panel what the flow leaves unexplained ; ; ; bare\n:add image abs(Ix * u + Iy * v - It) ; origin=upper, cmap=magma, range=0..0.5\n:panel how fast each pixel moves ; ; ; bare\n:add image sqrt(u^2 + v^2) ; origin=upper, bar\n:figure",
+     "png": "view-0.png",
+     "text": "argmin flow: objective 0.00388162 via lbfgs, converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "flow.u",
@@ -1706,7 +2232,7 @@
    "description": "next-frame prediction, the codec example's sequel: Horn and Schunck's 1981 optical-flow energy stated verbatim as a selection over two unknown fields, on a synthetic clip whose true motion is known exactly.",
    "check": "SEL matches an independent CG solve to 2.5e-4 px, the flow recovers the true pan to 0.13 px, prediction is worth 19 dB \u2014 and the accounting shows dense motion costing more than it saves, while block motion brings the clip to 35% of all-intra.",
    "crafted": "video.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "circuit",
@@ -1716,6 +2242,14 @@
    "evidence": "argmin bridge: objective 0.0083802 via lbfgs >> newton, converged",
    "why": "'v' is the only drawable value in the witness",
    "file": "bridge.sel",
+   "views": [
+    {
+     "cmd": ":panel the bridge's node voltages ; ; volts\n:add bars v ; each, as n1, n2, n3\ndrop = Br v\n:panel voltage across each diode ; ; volts\n:add bars Bd v + sd ; each, as D1, D2, D3, D4\n:figure",
+     "png": "view-0.png",
+     "text": "argmin bridge: objective 0.0083802 via lbfgs >> newton, converged",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "bridge.v",
@@ -1728,7 +2262,7 @@
    "description": "four steps into SPICE territory, each one selection: Maxwell's minimum-heat theorem for a resistor ladder, a diode bridge solved as a convex co-content argmin, the rectifier's whole .TRAN as a single function unknown, and a tunnel diode marking where bistability ends the variational story.",
    "check": "ladder == nodal solve == continued fraction (1e-10, heading for the golden-ratio conjugate); bridge |KCL| = 6e-11 with scipy's Newton pinned failing from a start the convex argmin shrugs off; rectifier vs stiff Radau 2.1e-3; both tunnel wells on the load line's roots.",
    "crafted": "circuit.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "tline",
@@ -1738,6 +2272,14 @@
    "evidence": "argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10",
    "why": "'f' is the only drawable value in the witness",
    "file": "coax.sel",
+   "views": [
+    {
+     "cmd": ":panel potential inside the coax ; ; ; bare\ncw\ncoaxial(x, y) = select(q > b, 0, select(q < a, 1, f(min(max(q, a), b)))) where q = sqrt(x^2 + y^2)\n:add image coaxial(x, y) ; x=-3.2..3.2, y=-3.2..3.2 ; cmap=viridis\n:panel along a radius ; r ; potential\n:add curve f(r) ; r=1..3 ; as solved\n:add curve 1 - log(r) / log(3) ; r=1..3 ; dashed, as exact: logarithm\n:figure",
+     "png": "view-0.png",
+     "text": "argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "cw.f",
@@ -1750,7 +2292,7 @@
    "description": "the argmins hiding in the telegrapher's equations: the coax's Z0 as a ratio of two energy argmins (Dirichlet and its magnetostatic dual), the lossy line's steady state as one least-squares selection, single-stub matching walked on an actual Smith chart to its center, and broadband matching as a minimax selection pressed against Fano's integral limit.",
    "check": "C and L on the log closed forms (2.2e-9 / 6.7e-11) with LC = mu eps; Z_in on the tanh transformation and the standing wave on the two-wave form (2.2e-16 / 4.2e-16); the stub argmin on the Smith chart's own solution at |Gamma| = 6e-32; the minimax equal to 60-start Nelder-Mead (3.4e-9), above Fano's floor, within the integral budget.",
    "crafted": "tline.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "overdrive",
@@ -1760,6 +2302,14 @@
    "evidence": "argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08",
    "why": "'vout' is a where-helper built on the unknown without derivatives -- the quantity the program names",
    "file": "overdrive.sel",
+   "views": [
+    {
+     "cmd": ":dark\n:panel the clipped output ; cycle ; volts\n:add curve vin(t) ; t=0..1 ; dashed, color=gray, as input\noverdrive\n:add curve vout(t) ; t=0..1 ; color=#ffcf4d, as 0.25 V in\n:panel output against input, with the capacitor's lag ; input (V) ; output (V)\n:add path [vin(t), vout(t)] ; t=0..1 ; color=#ffcf4d, as 0.25 V in\nVin = 0.5\noverdrive\n:add path [vin(t), vout(t)] ; t=0..1 ; color=#ff7eb0, as 0.5 V in\n:figure",
+     "png": "view-0.png",
+     "text": "argmin overdrive: objective 2.44137e-09 via lbfgs(600) >> newton, converged, violation 2.2e-16, equation RMS 4.9e-05",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "overdrive.u",
@@ -1772,7 +2322,7 @@
    "description": "a Tube Screamer-style op-amp diode clipper, the whole cycle as one KCL least-squares selection with a periodicity constraint, rendered to a playable note ( overdrive.wav ).",
    "check": "the waveform matches scipy's integration of the same ODE to its periodic steady state (~2e-5), the clean gain lands on the RC closed form to 1%, THD climbs 9.4% \u2192 17.9% with drive, and every even harmonic sits at the \u2212100 dB floor.",
    "crafted": "overdrive.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "schmitt",
@@ -1782,11 +2332,24 @@
    "evidence": "argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged, equation RMS 7.7e-03 (NOT satisfied)",
    "why": "'h' is the only drawable value in the witness",
    "file": "schmitt.sel",
+   "views": [
+    {
+     "cmd": ":dark\nvg(h, t) = Vdd + t h(t)\nplain\n:start h = h(t)\nplain\nschmitt\n:panel one slow noisy edge, two gates ; cycle ; volts\n:add curve vin(t) ; t=0..1, n=1001 ; color=gray, as input\nplain\n:add curve vg(h, t) ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate\nschmitt\n:add curve vg(h, t) ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger\n:panel feedback opens the loop ; input (V) ; output (V)\nplain\n:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate\nschmitt\n:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger\n:figure",
+     "png": "view-0.png",
+     "text": "argmin schmitt: objective 2.58988e-05 via lbfgs(1500) >> newton, converged, equation RMS 5.1e-03 (NOT satisfied)",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "plain.h",
      "png": "artifact-0-plain.h.png",
      "text": "plain.h  [solve plain]: 601 points"
+    },
+    {
+     "key": "schmitt.h",
+     "png": "artifact-1-schmitt.h.png",
+     "text": "schmitt.h  [solve schmitt]: 601 points"
     }
    ],
    "data": true,
@@ -1794,7 +2357,7 @@
    "description": "a plain inverting gate and a Schmitt trigger on the same slow noisy ramp, both gate ODEs solved whole; the bistable trigger needs a staged solve, seeded with the memoryless gate's solution, to escape a wrong-switch-time local minimum.",
    "check": "both waveforms match scipy's integration within 0.05 V, the plain gate's transitions carry >1.5 V of excess travel vs <0.05 V for the trigger, and the trigger switches exactly at its own VT+ = 2.01 V and VT\u2212 = 1.29 V.",
    "crafted": "schmitt.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "pll",
@@ -1846,8 +2409,14 @@
    "file": "lqr.sel",
    "views": [
     {
-     "cmd": ":spectrum lqr",
+     "cmd": ":panel the trajectory ; step ; state\n:add curve picture ; as position, velocity\n:panel the control, one argmin ; step ; u\n:add curve u[:, 0]\n:figure",
      "png": "view-0.png",
+     "text": "argmin lqr: objective 69.2179 via newton, converged",
+     "figure": true
+    },
+    {
+     "cmd": ":spectrum lqr",
+     "png": "view-1.png",
      "text": "40 curvatures from 1.005 to 663.6; all positive; condition number 660"
     }
    ],
@@ -1863,7 +2432,7 @@
    "description": "finite-horizon optimal control as one argmin: a double integrator driven to the origin, the trajectory defined by the recurrence so every candidate control sequence is dynamically feasible (single shooting), against the backward Riccati recursion run independently.",
    "check": "controls, trajectory and objective match dynamic programming to 8.7e-14 / 1.1e-14 / 2.8e-14; the strictly convex quadratic solves in newton's first step, Hessian certified positive definite.",
    "crafted": "lqr.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "bec",
@@ -1875,8 +2444,14 @@
    "file": "bec.sel",
    "views": [
     {
-     "cmd": ":contour u(x, y)^2 + v(x, y)^2 ; x=-5..5, y=-5..5 arrows [u(x, y) * '[x] v(x, y) - v(x, y) * '[x] u(x, y), u(x, y) * '[y] v(x, y) - v(x, y) * '[y] u(x, y)]",
+     "cmd": ":dark\ndens(x, y) = u(x, y)^2 + v(x, y)^2\n:panel density: each vortex punches to zero ; ; ; bare, view=40/-60, zoom=1.15\n:add surface dens(x, y) ; x=-5..5, y=-5..5, n=121 ; cmap=inferno\n:panel the current, eight vortices turning ; x ; y\n:add image dens(x, y) ; x=-5..5, y=-5..5, n=201 ; cmap=inferno\n:add stream [u(x, y) ('[x] v(x, y)) - v(x, y) ('[x] u(x, y)), u(x, y) ('[y] v(x, y)) - v(x, y) ('[y] u(x, y))] ; x=-5..5, y=-5..5 ; plain, color=#8fd3ff\n:panel the phase: a full turn around every core ; x ; y\n:add image atan2(v(x, y), u(x, y)) ; x=-5..5, y=-5..5, n=301 ; cmap=twilight\n:figure",
      "png": "view-0.png",
+     "text": "argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10",
+     "figure": true
+    },
+    {
+     "cmd": ":contour u(x, y)^2 + v(x, y)^2 ; x=-5..5, y=-5..5 arrows [u(x, y) * ('[x] v(x, y)) - v(x, y) * ('[x] u(x, y)), u(x, y) * ('[y] v(x, y)) - v(x, y) * ('[y] u(x, y))]",
+     "png": "view-1.png",
      "text": "u(x, y)^2 + v(x, y)^2: from 4.7713e-12 at (5, -4.83) to 0.035837 at (0.917, -0.5)"
     }
    ],
@@ -1897,7 +2472,7 @@
    "description": "a rotating Bose-Einstein condensate: the Gross-Pitaevskii energy over a complex order parameter, with a continuum norm constraint: the seed places eight quantised vortices \u2014 one central, seven in a ring \u2014 and the minimiser relaxes them; no lower state was found from ten independent layouts.",
    "check": "the norm and energy re-measured by trapezoid rule, the walls carry no density (the check that catches a truncating box), and the phase circulation around every core is +1.0000 exactly.",
    "crafted": "bec.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "codec",
@@ -1908,6 +2483,14 @@
    "why": "'enc0.W2' is the selection's first unknown",
    "file": "codec.sel",
    "use": true,
+   "views": [
+    {
+     "cmd": "elbo\n:data e1=elbo.enc0.W1\n:data e2=elbo.enc0.b1\n:data e3=elbo.enc0.W2\n:data e4=elbo.enc0.b2\n:data d1=elbo.dec0.V1\n:data d2=elbo.dec0.c1\n:data d3=elbo.dec0.V2\n:data d4=elbo.dec0.c2\ncd(x) = (e3 tanh(e1 x + e2) + e4)[0..K-1]\nrb(x) = d3 tanh(d1 cd(x) + d2) + d4\npt[a: 0..17, b: 0..15] = X[2 * a * 31 + 2 * b]\nrp[a: 0..17, b: 0..15] = rb(pt[a, b])\nwas[i: 0..575, j: 0..511] = pt[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + mod(j, 32)]\nnow[i: 0..575, j: 0..511] = rp[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + mod(j, 32)]\n:panel the image, each patch less its mean ; ; ; bare\n:add image was ; origin=upper, cmap=gray, range=-0.4..0.4\n:panel rebuilt from 16 numbers a patch ; ; ; bare\n:add image now ; origin=upper, cmap=gray, range=-0.4..0.4\n:figure",
+     "png": "view-0.png",
+     "text": "2 panels",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "elbo.enc0.W2",
@@ -1950,7 +2533,7 @@
      "text": "elbo.dec0.c2  [solve elbo, NOT converged]: 1024 points"
     },
     {
-     "key": "... 7 more",
+     "key": "... 15 more",
      "png": null,
      "text": "artifact walk truncated"
     }
@@ -1960,7 +2543,7 @@
    "description": "a VAE trained on one image's own 32x32 patches, shipped decoder and all: the four-line ELBO uses the runtime's reparameterised draws and closed-form KL.",
    "check": "the shipped numpy decoder matches SEL's forward pass to 2e-15, and the VAE beats PCA at the same bit budget by 1.0 dB \u2014 while the README's accounting keeps the losses: JPEG wins at every size tried, PCA wins on smooth photographic content, and bit allocation wins nothing because the KL already whitened the latents.",
    "crafted": "codec.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "transformer",
@@ -1970,6 +2553,14 @@
    "evidence": "argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)",
    "why": "'embed0.Em' is the selection's first unknown",
    "file": "transformer.sel",
+   "views": [
+    {
+     "cmd": "fit\n:data tE=fit.embed0.Em\n:data tP=fit.posenc0.P\n:data tQ=fit.attn0.Wq\n:data tK=fit.attn0.Wk\nhot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)\nat(x)[i: 0..L-1] = E[j ~ %[j; sqrt(8)] (M[i, j] - (tQ (tE[x[i]] + tP[i])) . (tK (tE[x[j]] + tP[j])))] hot[j]\natt = E[(x, y) ~ Dte] at(x)\n:panel where attention looks, mean over the held-out windows ; attended position j ; query position i ; equal\n:add image att ; origin=upper, cmap=viridis, bar\n:figure",
+     "png": "view-0.png",
+     "text": "1 panels",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "fit.embed0.Em",
@@ -2012,7 +2603,7 @@
      "text": "fit.ffn0.b1  [solve fit, NOT converged]: 32 points"
     },
     {
-     "key": "... 2 more",
+     "key": "... 6 more",
      "png": null,
      "text": "artifact walk truncated"
     }
@@ -2022,7 +2613,7 @@
    "description": "a causal LM in 30 lines; attention finds the one position that matters.",
    "check": "beats the bigram bound without beating the oracle (the mask does not leak).",
    "crafted": "transformer.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "router",
@@ -2032,6 +2623,14 @@
    "evidence": "argmin fit: objective 0.947191 via adam(0.01, 2000), no convergence verdict (fixed budget)",
    "why": "the program defines its own picture",
    "file": "router.sel",
+   "views": [
+    {
+     "cmd": "fit\n:data tE=fit.embed0.Em\n:data tP=fit.posenc0.P\n:data rQ=fit.route0.Wqr\n:data rK=fit.route0.Wkr\n:data rT=fit.route0.log_tc\nhot[b: 0..5, c: 0..5] = select(b = c, 1.0, 0.0)\nxr(x, i) = rms(tE[x[i]] + tP[i])\nbk(x, b) = rms((+[j: 0..L-1] in_b[b, j] xr(x, j)) / B)\nrt(x)[i: 0..L-1] = E[b ~ %[b; sqrt(8) * exp(rT[0])] (Mc[i, b] - (rQ xr(x, i)) . (rK bk(x, b)))] hot[b]\nsend = E[(x, y) ~ Dte] rt(x)\nsendT[b: 0..5, i: 0..L-1] = send[i, b]\n:panel where the router sends each query, mean over the held-out windows ; query position i ; block b\n:add image sendT ; cmap=viridis, bar, aspect=auto\n:figure",
+     "png": "view-0.png",
+     "text": "1 panels",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "fit.embed0.Em",
@@ -2074,7 +2673,7 @@
      "text": "fit.route0.Wkr  [solve fit, NOT converged]: 8x16"
     },
     {
-     "key": "... 29 more",
+     "key": "... 34 more",
      "png": null,
      "text": "artifact walk truncated"
     }
@@ -2084,7 +2683,7 @@
    "description": "attention that routes: a pooled block summary picks WHERE to look, exact attention does the reading; top-1 at inference, so a query reads W + K + B positions, not L.",
    "check": "beats mean-pooled blocks on 3/3 seeds; the per-position loss sits at the oracle exactly where the router picks the right block and near chance where it misses; forcing top-1 routing changes the loss by 0.00000; a numpy replica matches the solved model to 1e-15.",
    "crafted": "router.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "slowrl",
@@ -2158,12 +2757,20 @@
    "why": "the program defines its own picture",
    "file": "grpo.sel",
    "use": true,
+   "views": [
+    {
+     "cmd": ":panel expected reward, from the exact score ; policy iteration k ; expected reward ; ylim=0..1\n:add curve curve\n:panel the final policy ; answer a ; prompt c\nfin[c: 0..31, a: 0..15] = exp(logp(th[40], c, a))\n:add image fin ; origin=upper, cmap=magma, aspect=auto, bar\n:figure",
+     "png": "view-0.png",
+     "text": "2 panels",
+     "figure": true
+    }
+   ],
    "data": true,
    "section": "Learning",
    "description": "GRPO in 25 lines; the flat rows where the policy never finds the answer are the sparse-reward story.",
    "check": "the surrogate's gradient matches the policy-gradient formula to 1e-12.",
    "crafted": "grpo.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "zoo",
@@ -2236,11 +2843,24 @@
    "evidence": "argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)",
    "why": "'bigram0.Wt' is the only drawable value in the witness",
    "file": "shakespeare.sel",
+   "views": [
+    {
+     "cmd": "fit\n:data tW=fit.bigram0.Wt\nlp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)\n:panel what the bigram learned: log10 of P(next | this) ; next character ; this character ; equal\n:add image lp ; origin=upper, cmap=magma, range=-4..0, bar\n:figure",
+     "png": "view-0.png",
+     "text": "1 panels",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "fit.bigram0.Wt",
      "png": "artifact-0-fit.bigram0.Wt.png",
      "text": "fit.bigram0.Wt  [solve fit, NOT converged]: 65x65"
+    },
+    {
+     "key": "data.tW",
+     "png": "artifact-1-data.tW.png",
+     "text": "data.tW  [data]: 65x65"
     }
    ],
    "data": true,
@@ -2248,7 +2868,7 @@
    "description": "the first program: a bigram of Shakespeare, and what it learned.",
    "check": "",
    "crafted": "hello.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "wells",
@@ -2260,13 +2880,19 @@
    "file": "wells.sel",
    "views": [
     {
-     "cmd": ":landscape well ; -3..3, -3..3",
+     "cmd": ":dark\n:panel the deepest of three valleys ; x ; y\n:add image V(x, y) ; x=-3..3, y=-3..3 ; cmap=magma, bar\n:add lines V(x, y) ; x=-3..3, y=-3..3 ; levels=18\n:add points [[1.0, 0.8]] ; size=40, color=#8fd3ff, as start\nwell\n:add points [[x, y]] ; size=110, color=white, as the answer\n:figure",
      "png": "view-0.png",
+     "text": "argmin well: objective -2.06734 via lbfgs >> newton, converged",
+     "figure": true
+    },
+    {
+     "cmd": ":landscape well ; -3..3, -3..3",
+     "png": "view-1.png",
      "text": "nothing lower than the answer in this window"
     },
     {
      "cmd": ":contour V(x, y) ; x=-3..3, y=-3..3 arrows",
-     "png": "view-1.png",
+     "png": "view-2.png",
      "text": "V(x, y): from -2.0666 at (1.1, 1.1) to 2.1348 at (-2.35, -3)"
     }
    ],
@@ -2299,13 +2925,19 @@
    "file": "chirp.sel",
    "views": [
     {
-     "cmd": ":resid one",
+     "cmd": ":dark\none\n:panel one mode: the fit ; t ; y\n:add curve y vs t ; color=gray, as signal\n:add curve mode(a, b, d, w) vs t ; color=#ff8a5c, as fit\n:panel what it leaves over ; t ; y - fit ; ylim=-0.45..0.45\n:add curve y - mode(a, b, d, w) vs t ; color=#ff8a5c\ntwo\n:panel two modes: the fit ; t ; y\n:add curve y vs t ; color=gray, as signal\n:add curve mode(a, b, d, w) + mode(p, q, e, z) vs t ; color=#4fb3f0, as fit\n:panel what they leave over ; t ; y - fit ; ylim=-0.45..0.45\n:add curve y - mode(a, b, d, w) - mode(p, q, e, z) vs t ; color=#4fb3f0\n:figure",
      "png": "view-0.png",
+     "text": "argmin two: objective 0.127132 via lbfgs >> newton, converged",
+     "figure": true
+    },
+    {
+     "cmd": ":resid one",
+     "png": "view-1.png",
      "text": "y[i] - mode(a, b, d, w)[i]: 160 values, median 0.00794, middle half -0.121 to 0.136, RMS 0.167, 0 outliers"
     },
     {
      "cmd": ":resid two",
-     "png": "view-1.png",
+     "png": "view-2.png",
      "text": "y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i]: 160 values, median 0.00229, middle half -0.0281 to 0.0268, RMS 0.0282, 0 outliers"
     }
    ],
@@ -2371,6 +3003,14 @@
    "evidence": "argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)",
    "why": "'p' is the only drawable value in the witness",
    "file": "optimizers.sel",
+   "views": [
+    {
+     "cmd": ":panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3\n:add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray\n:add path xg ; color=#4fb3f0, as gradient descent\n:add path xm ; color=#e63946, as momentum\n:add path xs ; color=#ffb03b, as sign-momentum\n:add points [[1.0, 1.0]] ; size=120, color=white\n:figure",
+     "png": "view-0.png",
+     "text": "argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)",
+     "figure": true
+    }
+   ],
    "artifacts": [
     {
      "key": "fit.p",
@@ -2383,7 +3023,7 @@
    "description": "optimizers written in SEL ( via rule(step) ), raced down the Rosenbrock valley.",
    "check": "the SEL sgd rule reproduces via sgd exactly.",
    "crafted": "optimizers.png",
-   "face": "default.png"
+   "face": "view-0.png"
   },
   {
    "name": "bilevel",
@@ -2396,8 +3036,14 @@
    "use": true,
    "views": [
     {
-     "cmd": ":landscape tune",
+     "cmd": "tune\n:panel the outer loss, through the inner solve ; ridge penalty ; validation loss ; logx\n:add curve ||yva - Xva R(q)||^2 ; q=0.001..3000, log, n=61\n:add points [[l, ||yva - Xva R(l)||^2]] ; size=90, color=#c1121f, as found by gradient\n:figure",
      "png": "view-0.png",
+     "text": "argmin tune: objective 149.748 via lbfgs, converged",
+     "figure": true
+    },
+    {
+     "cmd": ":landscape tune",
+     "png": "view-1.png",
      "text": "nothing lower than the answer in this window; 17% of it breaks a constraint or is undefined"
     }
    ],
@@ -2453,7 +3099,7 @@
    "description": "differentiating through a solver: the ridge penalty tuned by gradient, not a grid.",
    "check": "closed forms throughout, and scipy's scalar search lands on the same \u03bb.",
    "crafted": "bilevel.png",
-   "face": "default.png"
+   "face": "view-0.png"
   }
  ]
 }

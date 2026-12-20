@@ -9,6 +9,33 @@
 *solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 0.377008 via lbfgs >> lbfgs >> newton >> newton, converged, violation 4.0e-11*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+fit
+:panel both spectra fit the readings ; energy (keV) ; spectrum, for equal energy
+:add curve picture / 2000 vs Ev ; color=#c1121f, as smoothing 30
+lam = 10000.0
+fit
+:add curve picture / 2000 vs Ev ; color=#2a6f97, as smoothing 10000
+:panel the readings, and the last fit ; reading ; detector signal ; logy
+ra = KA picture
+rc = KC picture
+:add points mA ; color=#a07d2f, as aluminium
+:add curve ra / ra[0] ; color=#a07d2f, as aluminium fit
+:add points mC ; color=#5c4d7d, as copper
+:add curve rc / rc[0] ; color=#5c4d7d, as copper fit
+:figure
+```
+
+argmin fit: objective 0.473325 via lbfgs >> lbfgs >> newton >> newton, converged, violation 3.7e-10
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
 ```
@@ -84,7 +111,7 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 
 <img src="artifact-0-fit.p.png" width="560">
 
-**`fit.b`** -- fit.b  [solve fit] = 1.688602016
+**`fit.b`** -- fit.b  [solve fit] = 0.9550075791
 
 **`data.Ev`** -- data.Ev  [data]: 109 points
 

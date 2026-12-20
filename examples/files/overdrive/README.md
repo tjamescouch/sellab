@@ -9,6 +9,30 @@
 *default chose `overdrive` -- 'vout' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+:panel the clipped output ; cycle ; volts
+:add curve vin(t) ; t=0..1 ; dashed, color=gray, as input
+overdrive
+:add curve vout(t) ; t=0..1 ; color=#ffcf4d, as 0.25 V in
+:panel output against input, with the capacitor's lag ; input (V) ; output (V)
+:add path [vin(t), vout(t)] ; t=0..1 ; color=#ffcf4d, as 0.25 V in
+Vin = 0.5
+overdrive
+:add path [vin(t), vout(t)] ; t=0..1 ; color=#ff7eb0, as 0.5 V in
+:figure
+```
+
+argmin overdrive: objective 2.44137e-09 via lbfgs(600) >> newton, converged, violation 2.2e-16, equation RMS 4.9e-05
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{u}\ \int_0^1\Big(\tfrac{v_{\mathrm{in}}-v_-}{R_{\mathrm{in}}}+\tfrac{v_{\mathrm{out}}-v_-}{R_f}+i_D(v_{\mathrm{out}}-v_-)+C_f\tfrac{d}{dt}(v_{\mathrm{out}}-v_-)\Big)^2dt\ \ \text{s.t.}\ u(0)=u(1),\qquad v_-=\tfrac{u}{A},\ v_{\mathrm{out}}=-V_{\mathrm{rail}}\tanh\tfrac{u}{V_{\mathrm{rail}}}
 ```

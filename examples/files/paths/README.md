@@ -9,6 +9,25 @@
 *default chose `field` -- 'u' is the only drawable value in the witness*  
 *argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel the cost of each cell ; ; ; bare
+:add image c ; origin=upper, cmap=magma_r, range=0..6
+:panel the cost to the goal, from the argmax ; ; ; bare
+:add image u * M ; origin=upper
+:add lines u * M ; levels=14, color=white
+:figure
+```
+
+argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07
+
+<img src="view-0.png" width="640">
+
 ```math
 V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c\ \ (j\sim i)
 ```

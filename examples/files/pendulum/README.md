@@ -9,6 +9,31 @@
 *default chose `swing` -- 'th' is the only drawable value in the witness*  
 *argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel every swing spirals into rest ; angle ; angular velocity ; xlim=-3.5..3.5, ylim=-2.9..2.9
+:add stream [a, 0 - c a - sin(h)] ; h=-3.5..3.5, a=-2.9..2.9 ; plain, color=lightgray
+th0 = 0.8
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 0.8
+th0 = 1.6
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 1.6
+th0 = 2.4
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 2.4
+:figure
+```
+
+3 solves: all converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0
 ```

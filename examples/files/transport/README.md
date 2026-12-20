@@ -9,6 +9,32 @@
 *default chose `plan` -- 'f' is the selection's first unknown*  
 *argmax plan: objective 0.128304 via lbfgs, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+plan
+to[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])
+:panel t = 0 ; ; ; bare, equal
+:add points X colored X[:, 0] ; size=6, cmap=coolwarm
+:panel 0.25 ; ; ; bare, equal
+:add points 0.75 X + 0.25 to colored X[:, 0] ; size=6, cmap=coolwarm
+:panel 0.5 ; ; ; bare, equal
+:add points 0.5 X + 0.5 to colored X[:, 0] ; size=6, cmap=coolwarm
+:panel 0.75 ; ; ; bare, equal
+:add points 0.25 X + 0.75 to colored X[:, 0] ; size=6, cmap=coolwarm
+:panel t = 1 ; ; ; bare, equal
+:add points to colored X[:, 0] ; size=6, cmap=coolwarm
+:figure
+```
+
+argmax plan: objective 0.128304 via lbfgs, converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \max_{f,\,g}\ f^{ \top}a+g^{ \top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}
 ```

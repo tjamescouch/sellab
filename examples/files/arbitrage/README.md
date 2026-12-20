@@ -11,7 +11,25 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+trade
+at[i: 0..3, d: 0..1] = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]][i, d]
+leg[e: 0..15, s: 0..1, d: 0..1] = at[floor(e / 4), d] + s * x[floor(e / 4), mod(e, 4)] * (at[mod(e, 4), d] - at[floor(e / 4), d])
+:panel the trades that pay ; left: USD over JPY ; right: EUR over GBP ; equal
+:add path leg ; color=#c1121f, width=3
+:add points at ; size=500, color=#2a6f97
+:panel dollars moved from one currency to another ; to: USD, EUR, GBP, JPY ; from
+:add image x ; origin=upper, bar
+:figure
+```
+
+max trade: objective 0.00399736 via lbfgs, converged
+
+<img src="view-0.png" width="640">
 
 ```sel
 :resid
@@ -19,7 +37,7 @@ One more line each, typed into the same session. The text is what sellab answere
 
 16 of 36 inequalities tight
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```math
 \max_{0\le x\le 1}\ \sum_{ij}(G_{ij}-1)\,x_{ij}\ \ \text{s.t.}\ \ \sum_i G_{ij}x_{ij}\ge\sum_i x_{ji}\qquad=\qquad\min_{p\ge 1}\ \sum_{ij}\big(G_{ij}\,p_j-p_i\big)_+

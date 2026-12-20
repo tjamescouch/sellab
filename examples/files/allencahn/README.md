@@ -9,6 +9,27 @@
 *default chose `ac` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+ac
+:panel the bridge between two walls ; x ; y
+:add image u(x, y) ; x=-1..1, y=-1..1 ; bar
+:add lines u(x, y) ; x=-1..1, y=-1..1 ; levels=3
+:panel across the wall ; y ; u(0, y)
+:add curve u(0.0, y) ; y=-1..1 ; as solved
+:add curve tanh((y + 0.8) / (eps sqrt(2))) ; y=-1..0 ; dashed, as one flat wall
+:figure
+```
+
+argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{v}\ \int_{-1}^{1}\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v
 ```

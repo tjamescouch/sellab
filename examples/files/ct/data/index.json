@@ -18,6 +18,19 @@
    "file": "0-ridge.x.bin"
   },
   {
+   "key": "tvct.x",
+   "origin": "solve tvct",
+   "role": "artifact",
+   "shape": [
+    48,
+    48
+   ],
+   "lo": 0.0,
+   "hi": 0.09540234773220412,
+   "dtype": "float32",
+   "file": "1-tvct.x.bin"
+  },
+  {
    "key": "data.I",
    "origin": "data",
    "role": "artifact",
@@ -28,7 +41,7 @@
    "lo": 669.0,
    "hi": 5225.0,
    "dtype": "float32",
-   "file": "1-data.I.bin"
+   "file": "2-data.I.bin"
   },
   {
    "key": "data.I0",
@@ -47,7 +60,7 @@
    "lo": 0.0,
    "hi": 3.0368728984701336,
    "dtype": "float32",
-   "file": "3-data.th.bin"
+   "file": "4-data.th.bin"
   },
   {
    "key": "data.s",
@@ -59,7 +72,7 @@
    "lo": -35.0,
    "hi": 35.0,
    "dtype": "float32",
-   "file": "4-data.s.bin"
+   "file": "5-data.s.bin"
   },
   {
    "key": "data.c",
@@ -71,7 +84,7 @@
    "lo": -23.5,
    "hi": 23.5,
    "dtype": "float32",
-   "file": "5-data.c.bin"
+   "file": "6-data.c.bin"
   },
   {
    "key": "data.m",

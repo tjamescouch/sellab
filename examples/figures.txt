@@ -1,0 +1,782 @@
+The picture each example shows on the top page: lines typed into the same
+sellab session after the example's program. Only sel and sellab, no Python.
+Read by run_one.py; a section is "## name" and the lines that draw it.
+
+## orbitals
+:dark
+:cloud s1, p2, d3
+
+## ring
+:dark
+ground
+pos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))
+:panel the state of least energy ; ; ; equal, bare, xlim=-1.35..1.35, ylim=-1.35..1.35
+:add path [cos(s), sin(s)] ; s=0..2*pi ; color=gray, width=0.8
+:add points pos colored v ; size=420, bar, cmap=coolwarm
+:panel every level, from the one solve ; level ; energy
+:add levels ground
+:figure
+
+## vortex
+:dark
+swirl(v, r) = r + (1 - r) v(r)
+:panel speed of the swirl ; r ; u_theta
+viscous
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.25
+balanced
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.06
+stretched
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.02
+whirl(v, x, y) = [0 - gam x / 2 - y swirl(v, q) / q, 0 - gam y / 2 + x swirl(v, q) / q] where q = min(max(sqrt(x^2 + y^2), 0.02), 1.0)
+viscous
+:panel nu = 0.25, seen from above ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+balanced
+:panel nu = 0.06 ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+stretched
+:panel nu = 0.02, a tight fast core ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+:figure
+
+## turing
+:dark
+:panel after 500 steps ; ; ; bare
+:add image V[500]
+:panel 1500 ; ; ; bare
+:add image V[1500]
+:panel 2500 ; ; ; bare
+:add image V[2500]
+:panel 3500 ; ; ; bare
+:add image V[T]
+:figure
+
+## reforming
+:panel 1 atm ; temperature (K) ; moles at equilibrium
+:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
+P = 20.0
+:panel 20 atm ; temperature (K)
+:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
+:figure
+
+## maxwell
+:panel the light cone, found and not imposed ; y ; t
+em
+:add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto
+:add path [0.5 + t, t] ; t=0..0.5 ; color=black, dashed
+:add path [0.5 - t, t] ; t=0..0.5 ; color=black, dashed
+:panel t = 1/2: magnetic field, electric field over it ; x ; y
+:add image 0 - Tend r(Tend, x, y) ; x=0..1, y=0..1
+:add arrows [Tend y (1 - y) p(Tend, x, y), Tend x (1 - x) q(Tend, x, y)] ; x=0..1, y=0..1
+:figure
+
+## choreo
+:panel three bodies, one curve ; x ; y ; equal
+:add path picture
+:add points [picture[0], picture[32], picture[64]] ; size=90, color=#c1121f
+:figure
+
+## schrodinger
+h2
+w1
+:panel harmonic well ; x ; energy ; ylim=0..4
+:add fill Vh(x) ; x=-4.4..4.4 ; color=gray
+:add curve 0.5 + 0.6 u0(x) ; x=-4.4..4.4 ; as E = 0.5
+:add curve 1.5 + 0.6 u1(x) ; x=-4.4..4.4 ; as E = 1.5
+:add curve 2.5 + 0.6 u2(x) ; x=-4.4..4.4 ; as E = 2.5
+:panel double well: the pair split by tunnelling ; x ; energy ; ylim=0..3
+:add fill Vw(x) ; x=-4.4..4.4 ; color=gray
+:add curve 0.9 + 0.5 v0(x) ; x=-4.4..4.4 ; as symmetric
+:add curve 0.95 + 0.5 v1(x) ; x=-4.4..4.4 ; as antisymmetric
+:figure
+
+## tunneling
+:panel the splitting, read off the two states ; well half-separation a ; E1 - E0 ; logy
+:add follow w1 a=1..4 (9) plot abs(split)
+:figure
+
+## hydrogen
+h2s
+stark
+:panel radial density ; r (Bohr radii) ; probability ; xlim=0..16
+:add curve rad(w1)(r)^2 ; r=0..16 ; as 1s
+:add curve rad(w2)(r)^2 ; r=0..16 ; as 2s
+tilt(x, z) = rad(w1)(q) pf(g)(q) z / q^3 where q = sqrt(x^2 + z^2) + 0.02
+:panel the charge shifts against the field ; x ; z
+:add image tilt(x, z) ; x=-6..6, z=-6..6
+:add lines tilt(x, z) ; x=-6..6, z=-6..6
+:figure
+
+## aufbau
+:dark
+c3s
+c3d
+c4f
+:panel radial density, bare nucleus ; r (Bohr radii) ; probability ; xlim=0..30
+:add curve r0(u1)(r)^2 ; r=0..30 ; as 1s
+:add curve r0(u2)(r)^2 ; r=0..30 ; as 2s
+:add curve r0(u3)(r)^2 ; r=0..30 ; as 3s
+:add curve r2(dd3)(r)^2 ; r=0..30 ; as 3d
+dz(x, z) = (r2(dd3)(q) / q * (3 (z / q)^2 - 1))^2 where q = sqrt(x^2 + z^2) + 0.01
+fz(x, z) = (r3(f4)(q) / q * (5 (z / q)^3 - 3 z / q))^2 where q = sqrt(x^2 + z^2) + 0.01
+:panel 3d (m = 0) ; x (Bohr radii) ; z
+:add image dz(x, z) ; x=-26..26, z=-26..26, n=241
+:panel 4f (m = 0) ; x (Bohr radii) ; z
+:add image fz(x, z) ; x=-26..26, z=-26..26, n=241
+:figure
+
+## helium
+atom
+noee
+anion
+pair(v, alq, a, b) = int[s: -1.0..1.0] 4.0 * a b u m psi(v, alq)(b - a + u, a - b + u, a + b - u)^2 where m = min(a, b), u = abs(a - b) + m (s + 1)
+:panel both electrons at once ; r1 (Bohr radii) ; r2
+:add image pair(v, al, a, b) ; a=0.01..4, b=0.01..4, n=41 ; cmap=magma
+:panel one electron's density ; r (Bohr radii) ; probability
+one1(v, alq, a, R) = (int[s: 0.0..1.0] a * pair(v, alq, a, a * s)) + (int[s: 0.0..1.0] (R - a) * pair(v, alq, a, a + (R - a) * s))
+:add curve one1(v, al, a, 6.0) ; a=0.01..4, n=41 ; as helium
+:add curve one1(w, al, a, 6.0) ; a=0.01..4, n=41 ; as no repulsion
+:panel the anion's halo ; r (Bohr radii) ; probability
+:add curve one1(va, alb, a, 14.0) ; a=0.01..11, n=41 ; as H-
+:add curve one1(v, al, a, 6.0) ; a=0.01..11, n=41 ; as helium
+:figure
+
+## h2plus
+R0 = 1.0
+:panel the molecular bond ; proton separation R (Bohr radii) ; total energy (Hartree)
+:add follow clamp R0=[1, 1.25, 1.5, 1.75, 2, 2.3, 3, 4, 5, 6]
+bond
+:add points [[Rb, U(v, 0.9 + 0.26 * Rb, Rb)]] ; size=110, as the solve that picks R itself
+:figure
+
+## qbounce
+n3
+au = 5.87
+:panel a neutron bouncing on a mirror ; energy, as a height (um) ; height above the mirror (um)
+:add path [13.7 + 4 bz(a1)(z), au z] ; z=0..10.5 ; as n = 1
+:add path [24.0 + 4 bz(a2)(z), au z] ; z=0..10.5 ; as n = 2
+:add path [32.4 - 4 bz(a3)(z), au z] ; z=0..10.5 ; as n = 3
+:add path [s, s] ; s=10..45 ; dashed, color=gray, as classical turning height
+:figure
+
+## solitons
+:panel kink ; x ; field
+kink
+:add curve select(x < 0, 0 - 1, 1) * phi(abs(x)) ; x=-6..6
+:panel Higgs vortex ; distance from the core
+vortex
+:add curve f(r) ; r=0..8 ; as Higgs field f
+:add curve da(r) / r ; r=0.02..8 ; as magnetic field B
+:panel BPS monopole ; distance from the centre
+monopole
+:add curve H(x) ; x=0..14 ; as Higgs field H
+:add curve K(x) ; x=0..14 ; as gauge field K
+:panel Skyrmion ; distance from the centre ; profile F
+skyrmion
+:add curve F(r) ; r=0..8
+:figure
+
+## bell
+:dark
+m3
+:panel where the mass is ; x ; density
+:add fill rho(x) ; x=0..1 ; color=#ffcf4d
+:add curve rho(x) ; x=0..1 ; color=#ffcf4d
+:panel the three solved modes ; x ; shape
+:add curve bubble(v1)(x) ; x=0..1 ; as first
+:add curve bubble(v2)(x) ; x=0..1 ; as second
+:add curve bubble(v3)(x) ; x=0..1 ; as third
+en(v) = int[x: 0..1] 0.5 * du(bubble(v))(x)^2
+:panel pitch, with the first at 220 Hz ; ; Hz
+:add bars [220, 220 sqrt(en(v2) / en(v1)), 220 sqrt(en(v3) / en(v1))] ; each, as first, second, third
+:figure
+
+## blowup
+Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))
+:panel self-similar profiles ; y ; F(y)
+mode0
+:add curve Fs(v, y) ; y=-3..3 ; as mode 0
+mode2
+:add curve Fs(v, y) ; y=-3..3 ; as mode 2
+mode1
+:add curve Fs(v, y) ; y=-3..3 ; as mode 1
+wave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 0 - L), L)) / sqrt(1 - s), 0)
+:panel mode 1 collapsing in finite time ; x ; u(x, t)
+:add curve wave(v, x, 0.0) ; x=-2.5..2.5 ; as t = 0
+:add curve wave(v, x, 0.8) ; x=-2.5..2.5 ; as t = 0.8
+:add curve wave(v, x, 0.95) ; x=-2.5..2.5 ; as t = 0.95
+:add curve wave(v, x, 0.99) ; x=-2.5..2.5 ; as t = 0.99
+:panel log(1 + |u|), closing on a point ; x ; t
+:add image log(1 + abs(wave(v, x, s))) ; x=-2.4..2.4, s=0..0.995 ; cmap=inferno, aspect=auto
+:figure
+
+## nls3d
+nls3d
+Qr(r) = A / (1 + d * r^2 / 4) + (r / L)^2 * f(r)
+Qi(r) = (r / L)^2 * g(r)
+:panel the solved profile ; y ; Q(y)
+:add curve sqrt(Qr(r)^2 + Qi(r)^2) ; r=0.05..10 ; as |Q|
+:add curve Qr(r) ; r=0.05..10 ; as real part
+:add curve Qi(r) ; r=0.05..10 ; as imaginary part
+amp(r, s) = sqrt(Qr(q)^2 + Qi(q)^2) / sqrt(2 b (1 - s)) where q = min(r / sqrt(2 b (1 - s)), L)
+:panel the wave collapsing: log(1 + |psi|) ; radius r ; t
+:add image log(1 + amp(r, s)) ; r=0.01..3, s=0..0.995 ; cmap=magma, aspect=auto
+:figure
+
+## stokes
+:panel two counter-rotating vortices, coloured by speed ; x ; y
+:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6
+:figure
+
+## trefoil
+:panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
+:add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma
+kn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))
+:add path kn
+:figure
+
+## pendulum
+:panel every swing spirals into rest ; angle ; angular velocity ; xlim=-3.5..3.5, ylim=-2.9..2.9
+:add stream [a, 0 - c a - sin(h)] ; h=-3.5..3.5, a=-2.9..2.9 ; plain, color=lightgray
+th0 = 0.8
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 0.8
+th0 = 1.6
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 1.6
+th0 = 2.4
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 2.4
+:figure
+
+## ct
+tvct
+:panel backprojection, no ramp ; ; ; bare
+:add image blur ; cmap=gray, origin=upper
+:panel filtered backprojection ; ; ; bare
+:add image fbp ; cmap=gray, origin=upper
+:panel argmin, total variation ; ; ; bare
+:add image x ; cmap=gray, origin=upper
+ridge
+:panel argmin, ridge ; ; ; bare
+:add image x ; cmap=gray, origin=upper
+:figure
+
+## denoise
+:panel clean ; ; ; bare
+:add image clean ; origin=upper, cmap=viridis, range=0..1
+:panel noisy ; ; ; bare
+:add image y ; origin=upper, cmap=viridis, range=0..1
+:panel Tikhonov blurs edges ; ; ; bare
+tikhonov
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:panel Laplacian rings ; ; ; bare
+laplacian
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:panel total variation ; ; ; bare
+tv
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:panel L1 total variation ; ; ; bare
+l1_tv
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:figure
+
+## color
+:panel the three colour-matching lobes ; t (400 to 700 nm)
+:add curve cmf_x(t) ; t=0..1 ; color=#c1121f, as x
+:add curve cmf_y(t) ; t=0..1 ; color=#4b8b5a, as y
+:add curve cmf_z(t) ; t=0..1 ; color=#2a6f97, as z
+:panel the smoothest reflectance for each colour ; t (400 to 700 nm) ; R(t) ; ylim=0..1
+upsample
+:add curve R(t) ; t=0..1 ; color=#e2654a, as coral
+Xt = 0.1
+Yt = 0.15
+Zt = 0.08
+upsample
+:add curve R(t) ; t=0..1 ; color=#6fbf73, as sage
+Xt = 0.08
+Yt = 0.07
+Zt = 0.2
+upsample
+:add curve R(t) ; t=0..1 ; color=#7a86cf, as slate
+:figure
+
+## schwarz
+lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2
+a0 = [0.0, 0.0, 0.0, 0.0, 0.0]
+schwarz
+:panel from a small start: Schwarz P ; ; ; bare, equal, zoom=1.2
+:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
+a0 = [0.5, -0.3, 0.2, 0.1, -0.1]
+schwarz
+:panel from this one: Neovius ; ; ; bare, equal, zoom=1.2
+:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
+:figure
+
+## dualcontour
+surface
+at[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)
+used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
+:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; equal
+:add points at where used ; size=7
+:figure
+
+## transport
+plan
+to[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])
+:panel t = 0 ; ; ; bare, equal
+:add points X colored X[:, 0] ; size=6, cmap=coolwarm
+:panel 0.25 ; ; ; bare, equal
+:add points 0.75 X + 0.25 to colored X[:, 0] ; size=6, cmap=coolwarm
+:panel 0.5 ; ; ; bare, equal
+:add points 0.5 X + 0.5 to colored X[:, 0] ; size=6, cmap=coolwarm
+:panel 0.75 ; ; ; bare, equal
+:add points 0.25 X + 0.75 to colored X[:, 0] ; size=6, cmap=coolwarm
+:panel t = 1 ; ; ; bare, equal
+:add points to colored X[:, 0] ; size=6, cmap=coolwarm
+:figure
+
+## elastica
+rod(s) = [int[q: 0..1] s cos(th(s q)), int[q: 0..1] s sin(th(s q)) * sign(th(0.0))]
+:panel the rod, bending as the load grows ; x ; y ; equal
+:add path rod(s) ; s=0..1, n=121 ; as load 10.5
+lam = 13.0
+elastica
+:add path rod(s) ; s=0..1, n=121 ; as load 13
+lam = 16.0
+elastica
+:add path rod(s) ; s=0..1, n=121 ; as load 16
+lam = 20.0
+elastica
+:add path rod(s) ; s=0..1, n=121 ; as load 20
+:panel how far it bends ; load ; steepest angle (degrees)
+lam = 10.5
+elastica
+:add follow elastica lam=10.5..20 (10) plot abs(th(0.0)) * 180 / pi
+:figure
+
+## catenoid
+:panel the film necks as the rings part ; r ; z ; equal
+H = 0.6
+catenoid
+:add path [r(t), H t / 2] ; t=-1..1 ; color=#2a6f97, as H = 0.6
+:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#2a6f97
+H = 1.0
+catenoid
+:add path [r(t), H t / 2] ; t=-1..1 ; color=#d1603d, as H = 1
+:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#d1603d
+H = 1.25
+catenoid
+:add path [r(t), H t / 2] ; t=-1..1 ; color=#2a9d8f, as H = 1.25
+:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#2a9d8f
+H = 0.5
+:panel area, up to the last separation that holds a film ; ring separation H ; area
+:add follow catenoid H=0.5..1.3 (9)
+:figure
+
+## heavyfilm
+:panel k = 1.9, near the heaviest film ; ; ; view=22/-60
+k = 1.9
+film
+:add surface u(x, y) ; x=0..1, y=0..1
+k = 0.0
+:panel the sag, as the film gets heavier ; load k ; sag at the centre
+:add follow film k=0..1.95 (14) plot 0 - v(0.5, 0.5) / 16
+:figure
+
+## allencahn
+ac
+:panel the bridge between two walls ; x ; y
+:add image u(x, y) ; x=-1..1, y=-1..1 ; bar
+:add lines u(x, y) ; x=-1..1, y=-1..1 ; levels=3
+:panel across the wall ; y ; u(0, y)
+:add curve u(0.0, y) ; y=-1..1 ; as solved
+:add curve tanh((y + 0.8) / (eps sqrt(2))) ; y=-1..0 ; dashed, as one flat wall
+:figure
+
+## routes
+:dark
+:panel four starts, three stable routes ; x ; y ; xlim=0..1, ylim=-0.6..0.6
+:add image V(x, q) ; x=0..1, q=-0.6..0.6 ; cmap=inferno, aspect=auto
+north
+:add path [x, y(x)] ; x=0..1 ; color=#4fd0e8, as north
+south
+:add path [x, y(x)] ; x=0..1 ; color=#ffcf4d, as south
+weave_sns
+:add path [x, y(x)] ; x=0..1 ; color=#45d66a, as weave S-N-S
+weave_nsn
+:add path [x, y(x)] ; x=0..1 ; color=#ff7eb0, dashed, as N-S-N, slid out of its class
+:figure
+
+## geodesic
+:dark
+over[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,1], 0.02 + h(p[k,t,0], p[k,t,1])))
+:panel straight lines on a curved hill ; ; ; bare, equal, view=48/-75, zoom=1.35
+:add surface h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno
+:add path over ; color=white, width=0.9
+:panel the same rays from above ; x ; y
+:add image h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno
+:add path p ; color=white, width=0.9
+:figure
+
+## paths
+:panel the cost of each cell ; ; ; bare
+:add image c ; origin=upper, cmap=magma_r, range=0..6
+:panel the cost to the goal, from the argmax ; ; ; bare
+:add image u * M ; origin=upper
+:add lines u * M ; levels=14, color=white
+:figure
+
+## tsp
+k = 0.2
+net
+:follow net k = 0.2 .. 0.004 (14 log)
+:panel the ring, after its temperature falls ; ; ; equal
+ring[j: 0..M, d: 0..1] = y[mod(j, M), d]
+:add path ring ; color=#c1121f
+:add points C ; size=26, color=black
+:figure
+
+## curves
+:panel the fastest slide, below its destination and back up ; x ; depth ; down, equal
+:add path [x, y(x)] ; x=0..1 ; as solved
+:add points [[0.0, y0], [1.0, depth]] ; size=60, color=black
+:figure
+
+## nosecone
+:dark
+:panel the body of least drag ; ; ; bare, equal, view=14/-60, zoom=1.2
+:add surface [(r0 + (1 - r0) s) cos(a), (r0 + (1 - r0) s) sin(a), y(s)] ; s=0..1, a=0..2*pi ; cmap=cividis
+:add surface [r0 s cos(a), r0 s sin(a), H] ; s=0..1, a=0..2*pi ; color=gold
+:panel in section, against a sharp cone ; r ; height ; equal
+:add path [r0 + (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0, as solved
+:add path [0 - r0 - (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0
+:add path [r0 (2 s - 1), H] ; s=0..1 ; color=#ffcf4d, as the flat tip, found by the solve
+:add path [s, H (1 - abs(s))] ; s=-1..1 ; dashed, color=gray, as sharp cone
+:figure
+
+## swarm
+:panel 24 agents cross without touching ; ; ; equal
+trail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]
+:add path trail ; width=1.1
+:add points P1 ; size=22, color=black
+gapx[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] (p[t, i, d] - p[t, j, d])^2))
+line[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[i, d] - P0[j, d]) (1 - t / T) + (P1[i, d] - P1[j, d]) t / T)^2))
+:panel the closest pair, held at the limit ; step ; distance
+:add curve gapx ; as solved
+:add curve line ; dashed, color=gray, as straight lines, which collide
+:figure
+
+## circuit
+:panel the bridge's node voltages ; ; volts
+:add bars v ; each, as n1, n2, n3
+drop = Br v
+:panel voltage across each diode ; ; volts
+:add bars Bd v + sd ; each, as D1, D2, D3, D4
+:figure
+
+## tline
+:panel potential inside the coax ; ; ; bare
+cw
+coaxial(x, y) = select(q > b, 0, select(q < a, 1, f(min(max(q, a), b)))) where q = sqrt(x^2 + y^2)
+:add image coaxial(x, y) ; x=-3.2..3.2, y=-3.2..3.2 ; cmap=viridis
+:panel along a radius ; r ; potential
+:add curve f(r) ; r=1..3 ; as solved
+:add curve 1 - log(r) / log(3) ; r=1..3 ; dashed, as exact: logarithm
+:figure
+
+## overdrive
+:dark
+:panel the clipped output ; cycle ; volts
+:add curve vin(t) ; t=0..1 ; dashed, color=gray, as input
+overdrive
+:add curve vout(t) ; t=0..1 ; color=#ffcf4d, as 0.25 V in
+:panel output against input, with the capacitor's lag ; input (V) ; output (V)
+:add path [vin(t), vout(t)] ; t=0..1 ; color=#ffcf4d, as 0.25 V in
+Vin = 0.5
+overdrive
+:add path [vin(t), vout(t)] ; t=0..1 ; color=#ff7eb0, as 0.5 V in
+:figure
+
+## schmitt
+:dark
+vg(h, t) = Vdd + t h(t)
+plain
+:start h = h(t)
+plain
+schmitt
+:panel one slow noisy edge, two gates ; cycle ; volts
+:add curve vin(t) ; t=0..1, n=1001 ; color=gray, as input
+plain
+:add curve vg(h, t) ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate
+schmitt
+:add curve vg(h, t) ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger
+:panel feedback opens the loop ; input (V) ; output (V)
+plain
+:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate
+schmitt
+:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger
+:figure
+
+## lqr
+:panel the trajectory ; step ; state
+:add curve picture ; as position, velocity
+:panel the control, one argmin ; step ; u
+:add curve u[:, 0]
+:figure
+
+## bec
+:dark
+dens(x, y) = u(x, y)^2 + v(x, y)^2
+:panel density: each vortex punches to zero ; ; ; bare, view=40/-60, zoom=1.15
+:add surface dens(x, y) ; x=-5..5, y=-5..5, n=121 ; cmap=inferno
+:panel the current, eight vortices turning ; x ; y
+:add image dens(x, y) ; x=-5..5, y=-5..5, n=201 ; cmap=inferno
+:add stream [u(x, y) ('[x] v(x, y)) - v(x, y) ('[x] u(x, y)), u(x, y) ('[y] v(x, y)) - v(x, y) ('[y] u(x, y))] ; x=-5..5, y=-5..5 ; plain, color=#8fd3ff
+:panel the phase: a full turn around every core ; x ; y
+:add image atan2(v(x, y), u(x, y)) ; x=-5..5, y=-5..5, n=301 ; cmap=twilight
+:figure
+
+## optimizers
+:panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3
+:add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray
+:add path xg ; color=#4fb3f0, as gradient descent
+:add path xm ; color=#e63946, as momentum
+:add path xs ; color=#ffb03b, as sign-momentum
+:add points [[1.0, 1.0]] ; size=120, color=white
+:figure
+
+## bilevel
+tune
+:panel the outer loss, through the inner solve ; ridge penalty ; validation loss ; logx
+:add curve ||yva - Xva R(q)||^2 ; q=0.001..3000, log, n=61
+:add points [[l, ||yva - Xva R(l)||^2]] ; size=90, color=#c1121f, as found by gradient
+:figure
+
+## wells
+:dark
+:panel the deepest of three valleys ; x ; y
+:add image V(x, y) ; x=-3..3, y=-3..3 ; cmap=magma, bar
+:add lines V(x, y) ; x=-3..3, y=-3..3 ; levels=18
+:add points [[1.0, 0.8]] ; size=40, color=#8fd3ff, as start
+well
+:add points [[x, y]] ; size=110, color=white, as the answer
+:figure
+
+## chirp
+:dark
+one
+:panel one mode: the fit ; t ; y
+:add curve y vs t ; color=gray, as signal
+:add curve mode(a, b, d, w) vs t ; color=#ff8a5c, as fit
+:panel what it leaves over ; t ; y - fit ; ylim=-0.45..0.45
+:add curve y - mode(a, b, d, w) vs t ; color=#ff8a5c
+two
+:panel two modes: the fit ; t ; y
+:add curve y vs t ; color=gray, as signal
+:add curve mode(a, b, d, w) + mode(p, q, e, z) vs t ; color=#4fb3f0, as fit
+:panel what they leave over ; t ; y - fit ; ylim=-0.45..0.45
+:add curve y - mode(a, b, d, w) - mode(p, q, e, z) vs t ; color=#4fb3f0
+:figure
+
+## frontier
+:panel every point is its own argmin ; volatility (% a year) ; expected return (% a year)
+:add follow port rt=0..0.36 (19) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as efficient frontier
+:add follow long rt=0..0.11 (12) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as long-only
+one[i: 0..N-1, c: 0..1] = 100 select(c, mu[i], sqrt(S[i, i]))
+:add points one ; size=26, color=gray, as single assets
+ev[i: 0..N-1] = 1 / N
+:start w = ev
+sharpe
+:add points [[100 sqrt(w . (S w)), 100 (w . mu)]] ; size=110, as best return for its risk
+:panel who is held, long-only ; target return ; weight
+:add follow long rt=0..0.11 (12) plot w ; as A0, A1, A2, A3, A4, A5, A6, A7
+:figure
+
+## transformer
+fit
+:data tE=fit.embed0.Em
+:data tP=fit.posenc0.P
+:data tQ=fit.attn0.Wq
+:data tK=fit.attn0.Wk
+hot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)
+at(x)[i: 0..L-1] = E[j ~ %[j; sqrt(8)] (M[i, j] - (tQ (tE[x[i]] + tP[i])) . (tK (tE[x[j]] + tP[j])))] hot[j]
+att = E[(x, y) ~ Dte] at(x)
+:panel where attention looks, mean over the held-out windows ; attended position j ; query position i ; equal
+:add image att ; origin=upper, cmap=viridis, bar
+:figure
+
+## modern
+fit
+:data tE=fit.modern0.Em
+:data qA=fit.modern0.Wqa
+:data qB=fit.modern0.Wqb
+:data kA=fit.modern0.Wka
+:data kB=fit.modern0.Wkb
+hot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)
+ew(x, i) = rms(tE[x[i]])
+sc(x, g, r, i, j) = (rc[i] * (qA[g, r] ew(x, i)) - rs[i] * (qB[g, r] ew(x, i))) . (rc[j] * (kA[g] ew(x, j)) - rs[j] * (kB[g] ew(x, j))) + (rs[i] * (qA[g, r] ew(x, i)) + rc[i] * (qB[g, r] ew(x, i))) . (rs[j] * (kA[g] ew(x, j)) + rc[j] * (kB[g] ew(x, j)))
+at(x, g, r)[i: 0..L-1] = E[j ~ %[j; sqrt(DK)] (M[i, j] - sc(x, g, r, i, j))] hot[j]
+att(g, r) = E[(x, y) ~ Dte] at(x, g, r)
+:panel group 0, head 0 ; key j ; query i ; equal
+:add image att(0, 0) ; origin=upper, cmap=magma
+:panel group 0, head 1 ; key j ; query i ; equal
+:add image att(0, 1) ; origin=upper, cmap=magma
+:panel group 1, head 0 ; key j ; query i ; equal
+:add image att(1, 0) ; origin=upper, cmap=magma
+:panel group 1, head 1 ; key j ; query i ; equal
+:add image att(1, 1) ; origin=upper, cmap=magma
+:figure
+
+## router
+fit
+:data tE=fit.embed0.Em
+:data tP=fit.posenc0.P
+:data rQ=fit.route0.Wqr
+:data rK=fit.route0.Wkr
+:data rT=fit.route0.log_tc
+hot[b: 0..5, c: 0..5] = select(b = c, 1.0, 0.0)
+xr(x, i) = rms(tE[x[i]] + tP[i])
+bk(x, b) = rms((+[j: 0..L-1] in_b[b, j] xr(x, j)) / B)
+rt(x)[i: 0..L-1] = E[b ~ %[b; sqrt(8) * exp(rT[0])] (Mc[i, b] - (rQ xr(x, i)) . (rK bk(x, b)))] hot[b]
+send = E[(x, y) ~ Dte] rt(x)
+sendT[b: 0..5, i: 0..L-1] = send[i, b]
+:panel where the router sends each query, mean over the held-out windows ; query position i ; block b
+:add image sendT ; cmap=viridis, bar, aspect=auto
+:figure
+
+## hello
+fit
+:data tW=fit.bigram0.Wt
+lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
+:panel what the bigram learned: log10 of P(next | this) ; next character ; this character ; equal
+:add image lp ; origin=upper, cmap=magma, range=-4..0, bar
+:figure
+
+## grpo
+:panel expected reward, from the exact score ; policy iteration k ; expected reward ; ylim=0..1
+:add curve curve
+:panel the final policy ; answer a ; prompt c
+fin[c: 0..31, a: 0..15] = exp(logp(th[40], c, a))
+:add image fin ; origin=upper, cmap=magma, aspect=auto, bar
+:figure
+
+## kan
+kan
+edge(D, s) = +[m: 0..K-1] D[m] cheb(m, tanh(s))
+gs[q: 0..100] = 2 * q / 100 - 1
+sinfit = @[p: [2]] mean((edge(A[0, 0], gs) - p[0] sin(pi gs) - p[1])^2)
+sqfit = @[q: [2]] mean((edge(A[0, 1], gs) - q[0] gs^2 - q[1])^2)
+:panel inner edge of x ; x
+:add curve edge(A[0, 0], s) ; s=-1..1 ; as learned
+sinfit
+:add curve p[0] sin(pi s) + p[1] ; s=-1..1 ; dashed, as best a sin(pi x) + b
+:panel inner edge of y ; y
+:add curve edge(A[0, 1], s) ; s=-1..1 ; as learned
+sqfit
+:add curve q[0] s^2 + q[1] ; s=-1..1 ; dashed, as best a y^2 + b
+:panel outer edge, an exponential ; sum of the inner edges
+:add curve edge(B[0, 0], s) ; s=1..2.6 ; as learned
+:figure
+
+## xray
+fit
+:panel both spectra fit the readings ; energy (keV) ; spectrum, for equal energy
+:add curve picture / 2000 vs Ev ; color=#c1121f, as smoothing 30
+lam = 10000.0
+fit
+:add curve picture / 2000 vs Ev ; color=#2a6f97, as smoothing 10000
+:panel the readings, and the last fit ; reading ; detector signal ; logy
+ra = KA picture
+rc = KC picture
+:add points mA ; color=#a07d2f, as aluminium
+:add curve ra / ra[0] ; color=#a07d2f, as aluminium fit
+:add points mC ; color=#5c4d7d, as copper
+:add curve rc / rc[0] ; color=#5c4d7d, as copper fit
+:figure
+
+## merton
+hjb
+:panel fraction in the risky asset ; t ; ; ylim=0..0.7
+:add curve pc(t, 0.0) ; t=0..1 ; color=#c1121f, as HJB
+:add curve (mu - r) / (2 sig^2) + 0 t ; t=0..1 ; dashed, color=gray, as closed form
+:panel consumption rate c / W ; t
+:add curve exp(qc(t, 0.0)) ; t=0..1 ; color=#c1121f
+:panel the value function V(0, W) ; W
+:add curve 0 - h(0.0, log(w)) / w ; w=0.55..1.95 ; color=#c1121f
+:figure
+
+## wiener
+hedge
+bs(t, s) = (1 + erf((log(s) + 0.5 sig^2 (1 - t)) / (sig sqrt(1 - t)) / sqrt(2))) / 2
+hg(t, s) = h(t, (log(s) + 1) / 2)
+:panel the learned hedge is the delta no one wrote down ; spot ; units held
+:add curve bs(0.25, s) ; s=0.78..1.28 ; dashed, color=gray, as Black-Scholes delta
+:add curve bs(0.5, s) ; s=0.78..1.28 ; dashed, color=gray
+:add curve bs(0.75, s) ; s=0.78..1.28 ; dashed, color=gray
+:add curve hg(0.25, s) ; s=0.78..1.28 ; color=#9bc1d4, as t = 0.25
+:add curve hg(0.5, s) ; s=0.78..1.28 ; color=#4a8bab, as t = 0.5
+:add curve hg(0.75, s) ; s=0.78..1.28 ; color=#1d3557, as t = 0.75
+:figure
+
+## video
+flow
+:panel the change from frame to frame ; ; ; bare
+:add image abs(It) ; origin=upper, cmap=magma
+:panel what the flow leaves unexplained ; ; ; bare
+:add image abs(Ix * u + Iy * v - It) ; origin=upper, cmap=magma, range=0..0.5
+:panel how fast each pixel moves ; ; ; bare
+:add image sqrt(u^2 + v^2) ; origin=upper, bar
+:figure
+
+## codec
+elbo
+:data e1=elbo.enc0.W1
+:data e2=elbo.enc0.b1
+:data e3=elbo.enc0.W2
+:data e4=elbo.enc0.b2
+:data d1=elbo.dec0.V1
+:data d2=elbo.dec0.c1
+:data d3=elbo.dec0.V2
+:data d4=elbo.dec0.c2
+cd(x) = (e3 tanh(e1 x + e2) + e4)[0..K-1]
+rb(x) = d3 tanh(d1 cd(x) + d2) + d4
+pt[a: 0..17, b: 0..15] = X[2 * a * 31 + 2 * b]
+rp[a: 0..17, b: 0..15] = rb(pt[a, b])
+was[i: 0..575, j: 0..511] = pt[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + mod(j, 32)]
+now[i: 0..575, j: 0..511] = rp[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + mod(j, 32)]
+:panel the image, each patch less its mean ; ; ; bare
+:add image was ; origin=upper, cmap=gray, range=-0.4..0.4
+:panel rebuilt from 16 numbers a patch ; ; ; bare
+:add image now ; origin=upper, cmap=gray, range=-0.4..0.4
+:figure
+
+## diffusion
+:dark
+fit
+bt[t: 0..39] = 0.0001 + 0.2499 * t / 39
+ab[t: 0..39] = exp(+[s: 0..39] select(s <= t, log(1 - bt[s]), 0.0))
+hs(a, b, c) = mod(abs(sin(12.9898 * a + 78.233 * b + 37.719 * c + 1) * 43758.5453), 1)
+nz(c, n)[i: 0..63] = sqrt(0 - 2 * log(hs(i, n, c) * 0.999998 + 0.000001)) * cos(2 * pi * hs(i, n, c + 10))
+inp(x, t, c)[i: 0..71] = select(i < 64, x[min(i, 63)], select(i < 65, t / 39, select(i < 66, sin(pi * t / 39), select(i < 67, cos(pi * t / 39), select(i < 68, sin(2 * pi * t / 39), select(abs(i - 68 - c) < 0.5, 1.0, 0.0))))))
+back(x, t, c, n) = (x - bt[t] / sqrt(1 - ab[t]) * net(inp(x, t, c))) / sqrt(1 - bt[t]) + select(t > 0, sqrt(bt[t]), 0.0) * nz(c, n)
+each(X, n)[c: 0..3] = back(X[c], min(39, 40 - n), c, n)
+start[c: 0..3] = nz(c, 0)
+gen[n: 0..40] = each(gen[n-1], n)
+gen[0] = start
+seen[k: 0..5] = min(40, floor(8.2 * k))
+sheet[i: 0..35, j: 0..53] = select((mod(i, 9) < 8) * (mod(j, 9) < 8) > 0, gen[seen[floor(j / 9)], floor(i / 9), min(mod(i, 9), 7) * 8 + min(mod(j, 9), 7)], 0.0 - 1.2)
+:panel from noise to a plus, a cross, a box and a ring, one row each ; denoising, left to right ; ; bare
+:add image sheet ; origin=upper, cmap=magma, range=-1.2..1.2
+:figure
+
+## arbitrage
+trade
+at[i: 0..3, d: 0..1] = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]][i, d]
+leg[e: 0..15, s: 0..1, d: 0..1] = at[floor(e / 4), d] + s * x[floor(e / 4), mod(e, 4)] * (at[mod(e, 4), d] - at[floor(e / 4), d])
+:panel the trades that pay ; left: USD over JPY ; right: EUR over GBP ; equal
+:add path leg ; color=#c1121f, width=3
+:add points at ; size=500, color=#2a6f97
+:panel dollars moved from one currency to another ; to: USD, EUR, GBP, JPY ; from
+:add image x ; origin=upper, bar
+:figure

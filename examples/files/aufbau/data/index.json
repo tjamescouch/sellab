@@ -37,6 +37,82 @@
    "file": "0-c1s.u1.bin"
   },
   {
+   "key": "c2s.u2",
+   "origin": "solve c2s",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -1.5388678089570123,
+   "hi": 10.606601717785622,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 60.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-c2s.u2.bin"
+  },
+  {
+   "key": "c3s.u3",
+   "origin": "solve c3s",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -5.773502730184269,
+   "hi": 0.8139745384050356,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 60.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "2-c3s.u3.bin"
+  },
+  {
+   "key": "c3d.dd3",
+   "origin": "solve c3d",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 1.4313394695264492e-05,
+   "hi": 205.39597812081905,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 60.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "3-c3d.dd3.bin"
+  },
+  {
+   "key": "c4f.f4",
+   "origin": "solve c4f",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -142878.1971059516,
+   "hi": 389.7744622568425,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 60.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "4-c4f.f4.bin"
+  },
+  {
    "key": "c2p.p2",
    "origin": "solve c2p",
    "role": "artifact",
@@ -53,7 +129,7 @@
     }
    ],
    "dtype": "float32",
-   "file": "1-c2p.p2.bin"
+   "file": "5-c2p.p2.bin"
   }
  ]
 }

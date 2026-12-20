@@ -9,6 +9,25 @@
 *default chose `eq` -- 'n' is the only drawable value in the witness*  
 *argmin eq: objective -205.979 via lbfgs, converged, violation 7.1e-07*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel 1 atm ; temperature (K) ; moles at equilibrium
+:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
+P = 20.0
+:panel 20 atm ; temperature (K)
+:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
+:figure
+```
+
+eq over T: 13 of 13 converged
+
+<img src="view-0.png" width="640">
+
 ```math
 min_n sum_i n_i (mu_i(T)/RT + ln(P n_i / N)),  N = sum_j n_j,
 ```

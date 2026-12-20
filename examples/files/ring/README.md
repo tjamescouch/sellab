@@ -11,7 +11,25 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+ground
+pos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))
+:panel the state of least energy ; ; ; equal, bare, xlim=-1.35..1.35, ylim=-1.35..1.35
+:add path [cos(s), sin(s)] ; s=0..2*pi ; color=gray, width=0.8
+:add points pos colored v ; size=420, bar, cmap=coolwarm
+:panel every level, from the one solve ; level ; energy
+:add levels ground
+:figure
+```
+
+argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16
+
+<img src="view-0.png" width="640">
 
 ```sel
 :spectrum ground
@@ -19,7 +37,7 @@ One more line each, typed into the same session. The text is what sellab answere
 
 the lowest 12 of 16 levels: -0.879142, then -0.284415 (gap 0.595)
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 <details><summary>the program (paste it into sellab)</summary>
 

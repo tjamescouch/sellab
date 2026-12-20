@@ -9,6 +9,29 @@
 *solved `h1s`; the program's own `picture` definition drew it*  
 *argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+h2s
+stark
+:panel radial density ; r (Bohr radii) ; probability ; xlim=0..16
+:add curve rad(w1)(r)^2 ; r=0..16 ; as 1s
+:add curve rad(w2)(r)^2 ; r=0..16 ; as 2s
+tilt(x, z) = rad(w1)(q) pf(g)(q) z / q^3 where q = sqrt(x^2 + z^2) + 0.02
+:panel the charge shifts against the field ; x ; z
+:add image tilt(x, z) ; x=-6..6, z=-6..6
+:add lines tilt(x, z) ; x=-6..6, z=-6..6
+:figure
+```
+
+argmin stark: objective -2.25 via newton, converged
+
+<img src="view-0.png" width="640">
+
 ```math
 E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
 ```
@@ -74,4 +97,12 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`h1s.w1`** -- h1s.w1  [solve h1s]: 601 points
 
 <img src="artifact-0-h1s.w1.png" width="560">
+
+**`h2s.w2`** -- h2s.w2  [solve h2s]: 601 points
+
+<img src="artifact-1-h2s.w2.png" width="560">
+
+**`stark.g`** -- stark.g  [solve stark]: 601 points
+
+<img src="artifact-2-stark.g.png" width="560">
 

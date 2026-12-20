@@ -9,6 +9,27 @@
 *default chose `net` -- 'y' is the only drawable value in the witness*  
 *argmin net: objective -1.35332 via lbfgs, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+k = 0.2
+net
+:follow net k = 0.2 .. 0.004 (14 log)
+:panel the ring, after its temperature falls ; ; ; equal
+ring[j: 0..M, d: 0..1] = y[mod(j, M), d]
+:add path ring ; color=#c1121f
+:add points C ; size=26, color=black
+:figure
+```
+
+argmin net: objective -0.855569 via lbfgs, converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}
 ```

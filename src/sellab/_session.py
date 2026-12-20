@@ -117,6 +117,7 @@ class Session:
         self.config = config
         self.warm = False
         self._program = None
+        self._built = None                             # the last one that was built
         self._witnesses: dict[str, object] = {}
         self._starts: dict[str, dict] = {}             # for :warm re-solves
         self._user_starts: dict[str, object] = {}      # :start projections
@@ -221,7 +222,43 @@ class Session:
                                         config=self.config,
                                         base_dir=self.base_dir)
             self._republish()
+            self._carry_weights(self._built)
+            self._built = self._program
         return self._program
+
+    def _carry_weights(self, old):
+        """A trained network's weights live in its Program's store. Move them
+        into the rebuilt one for every solve that still stands, or `net`
+        would silently answer with fresh random weights."""
+        import numpy as np
+        from sel.values import Fn
+
+        new = self._program
+        if old is None:
+            return
+        defs = {base_name(n): src for (kind, n), src in self.blocks.items() if kind == "def"}
+        for label, w in self._witnesses.items():
+            solved = {k: v for k, v in (getattr(w, "values", None) or {}).items() if "." in k}
+            names, todo = set(), {label} if solved else set()
+            while todo:                           # what the selection is built from
+                n = todo.pop()
+                names.add(n)
+                todo |= (set(re.findall(r"[A-Za-z_]\w*", defs.get(n, ""))) & set(defs)) - names
+            for n in [n for n in defs if n in names and n != label]:
+                try:
+                    net = old[n]
+                    was = net.slots(old.ev) if isinstance(net, Fn) else []
+                    if not was or not all(
+                            s.name in solved and np.array_equal(old.ev.store.values[s.id], solved[s.name])
+                            for s in was):
+                        continue
+                    now = new[n].slots(new.ev)
+                    if [s.shape for s in now] != [s.shape for s in was]:
+                        continue
+                except Exception:
+                    continue
+                for a, b in zip(was, now):
+                    new.ev.store.values[b.id] = old.ev.store.values[a.id]
 
     def _republish(self):
         """Publications live in a Program's own scope and die with it; a
@@ -603,6 +640,7 @@ class Session:
             # spent, adam ladders): re-pressing continues the training.
             # A converged witness stays cached.
             if start is None and not (self.warm and w.converged is not True):
+                self._make_current(w)
                 return w
         else:
             w = None
@@ -630,6 +668,8 @@ class Session:
                 # a :start given as an expression follows the unknown's
                 # CURRENT discretization: a later via retype would
                 # otherwise feed stale-shaped coefficients
+                if re.search(rf"\b{re.escape(uname)}\b", self._start_exprs[uname]):
+                    continue   # :start h = h(t) took the h of that moment
                 if uname in unknowns and self._start_is_projection(uname):
                     # only a PROJECTED start re-projects; an array
                     # unknown's start was evaluated once and stands
@@ -686,6 +726,20 @@ class Session:
                       if n != name and n in self._dependents(name)]:
                 del self._witnesses[n]
         return w
+
+    def _make_current(self, w):
+        """Selections may share an unknown's name (denoise's five all solve
+        for u). Asking for one again makes its answer the one expressions
+        read, as solving it did the first time. Frozen, because the program
+        may have been rebuilt since the solve."""
+        from ._frozen import freeze
+        p = self.program
+        for name, val in (getattr(w, "values", None) or {}).items():
+            if "." not in name and (name in p._published or not p.globals.has(name)):
+                frozen = freeze(val)
+                if frozen is not None:
+                    p.scope.vars[name] = frozen
+                    p._published.add(name)
 
     def _record_artifacts(self, label: str, w):
         """Every tensor the solve produced joins the session's one

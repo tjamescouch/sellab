@@ -9,6 +9,23 @@
 *solved `orbit`; the program's own `picture` definition drew it*  
 *argmin orbit: objective 3.87898 via lbfgs, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel three bodies, one curve ; x ; y ; equal
+:add path picture
+:add points [picture[0], picture[32], picture[64]] ; size=90, color=#c1121f
+:figure
+```
+
+argmin orbit: objective 3.87898 via lbfgs, converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
 ```

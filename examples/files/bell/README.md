@@ -9,6 +9,32 @@
 *default chose `m1` -- 'v1' is the only drawable value in the witness*  
 *argmin m1: objective 3.55726 via newton, converged, violation 8.7e-11*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+m3
+:panel where the mass is ; x ; density
+:add fill rho(x) ; x=0..1 ; color=#ffcf4d
+:add curve rho(x) ; x=0..1 ; color=#ffcf4d
+:panel the three solved modes ; x ; shape
+:add curve bubble(v1)(x) ; x=0..1 ; as first
+:add curve bubble(v2)(x) ; x=0..1 ; as second
+:add curve bubble(v3)(x) ; x=0..1 ; as third
+en(v) = int[x: 0..1] 0.5 * du(bubble(v))(x)^2
+:panel pitch, with the first at 220 Hz ; ; Hz
+:add bars [220, 220 sqrt(en(v2) / en(v1)), 220 sqrt(en(v3) / en(v1))] ; each, as first, second, third
+:figure
+```
+
+argmin m3: objective 45.6371 via newton, converged, violation 2.1e-10
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0
 ```
@@ -72,4 +98,12 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`m1.v1`** -- m1.v1  [solve m1]: 601 points
 
 <img src="artifact-0-m1.v1.png" width="560">
+
+**`m2.v2`** -- m2.v2  [solve m2]: 601 points
+
+<img src="artifact-1-m2.v2.png" width="560">
+
+**`m3.v3`** -- m3.v3  [solve m3]: 601 points
+
+<img src="artifact-2-m3.v3.png" width="560">
 

@@ -11,7 +11,27 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+tvct
+:panel backprojection, no ramp ; ; ; bare
+:add image blur ; cmap=gray, origin=upper
+:panel filtered backprojection ; ; ; bare
+:add image fbp ; cmap=gray, origin=upper
+:panel argmin, total variation ; ; ; bare
+:add image x ; cmap=gray, origin=upper
+ridge
+:panel argmin, ridge ; ; ; bare
+:add image x ; cmap=gray, origin=upper
+:figure
+```
+
+argmin ridge: objective 6.60092 via newton, converged
+
+<img src="view-0.png" width="640">
 
 ```sel
 :resid ridge
@@ -19,7 +39,7 @@ One more line each, typed into the same session. The text is what sellab answere
 
 proj(x) - p: 2130 values, median -0.00562, middle half -0.0319 to 0.00783, RMS 0.0418, 13 outliers; the mean is off zero by 19.1 standard errors
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```math
 \min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0
@@ -76,27 +96,29 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 
 <img src="artifact-0-ridge.x.png" width="560">
 
+**`tvct.x`** -- tvct.x  [solve tvct]: 48x48
+
+<img src="artifact-1-tvct.x.png" width="560">
+
 **`data.I`** -- data.I  [data]: 30x71
 
-<img src="artifact-1-data.I.png" width="560">
+<img src="artifact-2-data.I.png" width="560">
 
 **`data.I0`** -- data.I0  [data] = 5000
 
 **`data.th`** -- data.th  [data]: 30 points
 
-<img src="artifact-3-data.th.png" width="560">
+<img src="artifact-4-data.th.png" width="560">
 
 **`data.s`** -- data.s  [data]: 71 points
 
-<img src="artifact-4-data.s.png" width="560">
+<img src="artifact-5-data.s.png" width="560">
 
 **`data.c`** -- data.c  [data]: 48 points
 
-<img src="artifact-5-data.c.png" width="560">
+<img src="artifact-6-data.c.png" width="560">
 
 **`data.m`** -- data.m  [data] = 48
 
-**`data.V`** -- data.V  [data] = 30
-
-**`... 3 more`** -- artifact walk truncated
+**`... 4 more`** -- artifact walk truncated
 

@@ -11,7 +11,24 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel k = 1.9, near the heaviest film ; ; ; view=22/-60
+k = 1.9
+film
+:add surface u(x, y) ; x=0..1, y=0..1
+k = 0.0
+:panel the sag, as the film gets heavier ; load k ; sag at the centre
+:add follow film k=0..1.95 (14) plot 0 - v(0.5, 0.5) / 16
+:figure
+```
+
+film over k: 14 of 14 converged
+
+<img src="view-0.png" width="640">
 
 ```sel
 :landscape
@@ -19,15 +36,15 @@ One more line each, typed into the same session. The text is what sellab answere
 
 nothing lower than the answer in this window
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```sel
 :spectrum
 ```
 
-144 curvatures from 1.276e-06 to 0.8361; all positive; condition number 6.55e+05; 2 equal at 1.78685e-06, 36 such groups
+144 curvatures from 1.203e-06 to 0.6025; all positive; condition number 5.01e+05; 2 equal at 1.67756e-06, 36 such groups
 
-<img src="view-1.png" width="640">
+<img src="view-2.png" width="640">
 
 ```math
 \min_{v}\ \int_0^1\int_0^1 (1 + k\,u)\,\sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)

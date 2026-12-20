@@ -25,3 +25,14 @@ def test_a_number_or_a_slice_gives_way_to_a_closer_look():
     rows = {r["name"]: r for r in json.loads((EXAMPLES / "manifest.json").read_text())["rows"]}
     assert rows["orbitals"]["face"] == "view-0.png"
     assert rows["soapfilm"]["face"] == "default.png"
+
+
+def test_the_composed_figure_is_the_one_shown():
+    text = (EXAMPLES / "figures.txt").read_text()
+    rows = {r["name"]: r for r in json.loads((EXAMPLES / "manifest.json").read_text())["rows"]}
+    for name in re.findall(r"(?m)^## (\w+)$", text):
+        mine = [v for v in rows[name]["views"] if v.get("figure")]
+        assert len(mine) == 1 and mine[0]["png"], f"{name}: figures.txt does not draw"
+        assert rows[name]["face"] == mine[0]["png"], name
+        assert mine[0]["cmd"] == re.split(r"(?m)^## ", text.split(f"## {name}\n")[1])[0].strip(), \
+            f"{name}: figures.txt changed since the page was built"

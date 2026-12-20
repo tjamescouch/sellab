@@ -9,6 +9,28 @@
 *solved `em`; the program's own `picture` definition drew it*  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel the light cone, found and not imposed ; y ; t
+em
+:add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto
+:add path [0.5 + t, t] ; t=0..0.5 ; color=black, dashed
+:add path [0.5 - t, t] ; t=0..0.5 ; color=black, dashed
+:panel t = 1/2: magnetic field, electric field over it ; x ; y
+:add image 0 - Tend r(Tend, x, y) ; x=0..1, y=0..1
+:add arrows [Tend y (1 - y) p(Tend, x, y), Tend x (1 - x) q(Tend, x, y)] ; x=0..1, y=0..1
+:figure
+```
+
+argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{A_\mu}\ \int_0^{T}  \int_{[0,1]^2}\Big[\big(\nabla \cdot E-\rho\big)^2+\big(\partial_tE-\nabla \times B+j\big)^2+\big(\partial_tB+\nabla \times E\big)^2\Big]\,dA\,dt
 ```

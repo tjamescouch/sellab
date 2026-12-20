@@ -9,6 +9,39 @@
 *default chose `fit` -- 'modern0.Em' is the selection's first unknown*  
 *argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+fit
+:data tE=fit.modern0.Em
+:data qA=fit.modern0.Wqa
+:data qB=fit.modern0.Wqb
+:data kA=fit.modern0.Wka
+:data kB=fit.modern0.Wkb
+hot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)
+ew(x, i) = rms(tE[x[i]])
+sc(x, g, r, i, j) = (rc[i] * (qA[g, r] ew(x, i)) - rs[i] * (qB[g, r] ew(x, i))) . (rc[j] * (kA[g] ew(x, j)) - rs[j] * (kB[g] ew(x, j))) + (rs[i] * (qA[g, r] ew(x, i)) + rc[i] * (qB[g, r] ew(x, i))) . (rs[j] * (kA[g] ew(x, j)) + rc[j] * (kB[g] ew(x, j)))
+at(x, g, r)[i: 0..L-1] = E[j ~ %[j; sqrt(DK)] (M[i, j] - sc(x, g, r, i, j))] hot[j]
+att(g, r) = E[(x, y) ~ Dte] at(x, g, r)
+:panel group 0, head 0 ; key j ; query i ; equal
+:add image att(0, 0) ; origin=upper, cmap=magma
+:panel group 0, head 1 ; key j ; query i ; equal
+:add image att(0, 1) ; origin=upper, cmap=magma
+:panel group 1, head 0 ; key j ; query i ; equal
+:add image att(1, 0) ; origin=upper, cmap=magma
+:panel group 1, head 1 ; key j ; query i ; equal
+:add image att(1, 1) ; origin=upper, cmap=magma
+:figure
+```
+
+4 panels
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
 ```
@@ -96,5 +129,5 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 
 <img src="artifact-7-fit.modern0.W2.png" width="560">
 
-**`... 2 more`** -- artifact walk truncated
+**`... 7 more`** -- artifact walk truncated
 

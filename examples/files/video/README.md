@@ -9,6 +9,27 @@
 *default chose `flow` -- 'u' is the selection's first unknown*  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+flow
+:panel the change from frame to frame ; ; ; bare
+:add image abs(It) ; origin=upper, cmap=magma
+:panel what the flow leaves unexplained ; ; ; bare
+:add image abs(Ix * u + Iy * v - It) ; origin=upper, cmap=magma, range=0..0.5
+:panel how fast each pixel moves ; ; ; bare
+:add image sqrt(u^2 + v^2) ; origin=upper, bar
+:figure
+```
+
+argmin flow: objective 0.00388162 via lbfgs, converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{u,v}\ \overline{\big(I_x\,u+I_y\,v-I_t\big)^2}+\lambda\,\Big(\overline{|\nabla u|^2}+\overline{|\nabla v|^2}\Big)\qquad\text{(Horn--Schunck optical flow)}
 ```

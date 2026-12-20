@@ -11,15 +11,42 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel the three colour-matching lobes ; t (400 to 700 nm)
+:add curve cmf_x(t) ; t=0..1 ; color=#c1121f, as x
+:add curve cmf_y(t) ; t=0..1 ; color=#4b8b5a, as y
+:add curve cmf_z(t) ; t=0..1 ; color=#2a6f97, as z
+:panel the smoothest reflectance for each colour ; t (400 to 700 nm) ; R(t) ; ylim=0..1
+upsample
+:add curve R(t) ; t=0..1 ; color=#e2654a, as coral
+Xt = 0.1
+Yt = 0.15
+Zt = 0.08
+upsample
+:add curve R(t) ; t=0..1 ; color=#6fbf73, as sage
+Xt = 0.08
+Yt = 0.07
+Zt = 0.2
+upsample
+:add curve R(t) ; t=0..1 ; color=#7a86cf, as slate
+:figure
+```
+
+3 solves: all converged
+
+<img src="view-0.png" width="640">
 
 ```sel
 :resid upsample
 ```
 
-0 of 48 inequalities tight, 3 equalities held to 7.9e-10
+0 of 48 inequalities tight, 3 equalities held to 3.3e-10
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```math
 \min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1

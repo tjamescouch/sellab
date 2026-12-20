@@ -11,7 +11,32 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+c3s
+c3d
+c4f
+:panel radial density, bare nucleus ; r (Bohr radii) ; probability ; xlim=0..30
+:add curve r0(u1)(r)^2 ; r=0..30 ; as 1s
+:add curve r0(u2)(r)^2 ; r=0..30 ; as 2s
+:add curve r0(u3)(r)^2 ; r=0..30 ; as 3s
+:add curve r2(dd3)(r)^2 ; r=0..30 ; as 3d
+dz(x, z) = (r2(dd3)(q) / q * (3 (z / q)^2 - 1))^2 where q = sqrt(x^2 + z^2) + 0.01
+fz(x, z) = (r3(f4)(q) / q * (5 (z / q)^3 - 3 z / q))^2 where q = sqrt(x^2 + z^2) + 0.01
+:panel 3d (m = 0) ; x (Bohr radii) ; z
+:add image dz(x, z) ; x=-26..26, z=-26..26, n=241
+:panel 4f (m = 0) ; x (Bohr radii) ; z
+:add image fz(x, z) ; x=-26..26, z=-26..26, n=241
+:figure
+```
+
+argmin c4f: objective -0.0312498 via newton, converged, violation 3.4e-13
+
+<img src="view-0.png" width="640">
 
 ```sel
 :spectrum c1s
@@ -19,7 +44,7 @@ One more line each, typed into the same session. The text is what sellab answere
 
 the lowest 12 of 72 levels: -0.5, then -0.125 (gap 0.375)
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```sel
 :spectrum c2p
@@ -27,7 +52,7 @@ the lowest 12 of 72 levels: -0.5, then -0.125 (gap 0.375)
 
 the lowest 12 of 72 levels: -0.125, then -0.0555556 (gap 0.0694)
 
-<img src="view-1.png" width="640">
+<img src="view-2.png" width="640">
 
 ```math
 E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
@@ -194,7 +219,23 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 
 <img src="artifact-0-c1s.u1.png" width="560">
 
+**`c2s.u2`** -- c2s.u2  [solve c2s]: 601 points
+
+<img src="artifact-1-c2s.u2.png" width="560">
+
+**`c3s.u3`** -- c3s.u3  [solve c3s]: 601 points
+
+<img src="artifact-2-c3s.u3.png" width="560">
+
+**`c3d.dd3`** -- c3d.dd3  [solve c3d]: 601 points
+
+<img src="artifact-3-c3d.dd3.png" width="560">
+
+**`c4f.f4`** -- c4f.f4  [solve c4f]: 601 points
+
+<img src="artifact-4-c4f.f4.png" width="560">
+
 **`c2p.p2`** -- c2p.p2  [solve c2p]: 601 points
 
-<img src="artifact-1-c2p.p2.png" width="560">
+<img src="artifact-5-c2p.p2.png" width="560">
 

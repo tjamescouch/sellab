@@ -9,6 +9,30 @@
 *default chose `hedge` -- 'h' is the selection's first unknown*  
 *argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+hedge
+bs(t, s) = (1 + erf((log(s) + 0.5 sig^2 (1 - t)) / (sig sqrt(1 - t)) / sqrt(2))) / 2
+hg(t, s) = h(t, (log(s) + 1) / 2)
+:panel the learned hedge is the delta no one wrote down ; spot ; units held
+:add curve bs(0.25, s) ; s=0.78..1.28 ; dashed, color=gray, as Black-Scholes delta
+:add curve bs(0.5, s) ; s=0.78..1.28 ; dashed, color=gray
+:add curve bs(0.75, s) ; s=0.78..1.28 ; dashed, color=gray
+:add curve hg(0.25, s) ; s=0.78..1.28 ; color=#9bc1d4, as t = 0.25
+:add curve hg(0.5, s) ; s=0.78..1.28 ; color=#4a8bab, as t = 0.5
+:add curve hg(0.75, s) ; s=0.78..1.28 ; color=#1d3557, as t = 0.75
+:figure
+```
+
+argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{h,\,c}\ \mathbb E\Big[\big((S_T-K)^+-\,c-\textstyle\sum_t h(t,S_t)\,(S_{t+1}-S_t)\big)^2\Big],\qquad S_{t+1}=S_t\,(1+\sigma\sqrt{\Delta t}\,z_t)
 ```

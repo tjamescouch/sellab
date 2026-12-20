@@ -166,12 +166,31 @@ the runtime per point and is about 100x slower.
   - `:cloud s1, p2, d3` draws solved functions of three variables as 3D clouds:
     points drawn from the function squared, coloured by its sign. The
     [orbitals page](examples/files/orbitals/README.md) shows one.
+- **Figures of several panels, built a layer at a time.** `:panel title ;
+  x label ; y label` starts a panel, `:add` puts a layer on it and `:figure`
+  shows them side by side:
+
+  ```
+  :panel how far it bends ; load ; angle
+  :add follow elastica lam=10.5..20 (10) plot abs(th(0.0))
+  :figure
+  ```
+
+  A layer is a `curve`, `fill`, `path`, `points`, `bars`, `image`, `lines`
+  (isolines), `stream`, `arrows`, `surface`, `floor`, `zero` (the surface
+  f = 0), `levels` (a `via eigen` spectrum) or a `follow` sweep. It is sampled
+  when it is added, so two solves of one model can share a panel. The figure
+  carries the evidence of every solve it used, and says so in red if one did
+  not converge. Every picture on the [examples page](examples/README.md) has
+  its lines under it.
+- **Trained weights by name**: `:data Wq=fit.attn0.Wq` gives a layer's tensor
+  a plain name, so what a model does with it can be written in sel.
 - **A curve keeps its coordinate**: `:plot foo` pairs a 1-D tensor with
   a companion `foo_x` tensor when the program defines one, and a
   `-- xaxis: E (keV)` comment in the paste names the axis — so a
   `picture` definition shows the right curve on a real axis, not an
   index.
-- Commands: `:plot`, `:refine`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- Commands: `:plot`, `:refine`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`, `:panel`, `:add`, `:figure`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - **The gallery is interactive — [live on GitHub Pages](https://tjamescouch.github.io/sellab/examples/viewer/)**:
   `examples/viewer/` draws the gallery's exported tensors in the
   browser with no plotting library and no build step — re-window an
@@ -237,24 +256,25 @@ projected onto the unknown's own Chebyshev basis (degrees from the via
 line, domain from the integral), because zero is a saddle of that
 energy.
 
-## The examples, drawn by the defaults
+## The examples, drawn in sellab
 
 [examples/](examples/README.md) mirrors sel's examples page exactly --
-same sections, same order -- and replays every entry with no
-driver and no plot command: each bare `.sel` is solved and handed to
-selplot's default chooser, and the picture it picks sits next to the
-figure the example's author crafted by hand. **The gap between the two
-columns is the score** -- the closer the defaults come to the
-handcrafted picture, the better sellab's judgment is doing. Examples
-that cannot run without their driver say so in their rows; that
-distance is measured too, not hidden. CI replays the quick subset and
-holds every row's status, chosen target and picture kind to the
-committed manifest.
+same sections, same order -- and replays every entry with no Python
+driver: each bare `.sel` is solved in a session and drawn there, next to
+the figure the example's author crafted by hand. **The gap between the
+two columns is the score.** Most pictures take a few lines of `:panel`
+and `:add`, kept in `examples/figures.txt` and shown under each one; the
+picture the defaults choose with no lines at all is on the example's own
+page. Examples that cannot run without their driver say so in their
+rows. CI replays the quick subset and holds every row's status, chosen
+target, picture kind and figure to the committed manifest.
 
 ## What is checked
 
 Every behavior this page claims has a test with its name on it:
 
+- `:panel`, `:add` and `:figure` draw what they say, from the latest solve:
+  `tests/test_figure.py`;
 - the front-page transcript, norm and vortex cores: `tests/test_hero.py`;
 - pasting a whole `.sel` file builds the same session as `:load`,
   comments included: `tests/test_repl.py`;

@@ -9,6 +9,25 @@
 *default chose `fit` -- 'bigram0.Wt' is the only drawable value in the witness*  
 *argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+fit
+:data tW=fit.bigram0.Wt
+lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
+:panel what the bigram learned: log10 of P(next | this) ; next character ; this character ; equal
+:add image lp ; origin=upper, cmap=magma, range=-4..0, bar
+:figure
+```
+
+1 panels
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)
 ```
@@ -47,4 +66,8 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`fit.bigram0.Wt`** -- fit.bigram0.Wt  [solve fit, NOT converged]: 65x65
 
 <img src="artifact-0-fit.bigram0.Wt.png" width="560">
+
+**`data.tW`** -- data.tW  [data]: 65x65
+
+<img src="artifact-1-data.tW.png" width="560">
 

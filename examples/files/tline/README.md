@@ -9,6 +9,27 @@
 *default chose `cw` -- 'f' is the only drawable value in the witness*  
 *argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel potential inside the coax ; ; ; bare
+cw
+coaxial(x, y) = select(q > b, 0, select(q < a, 1, f(min(max(q, a), b)))) where q = sqrt(x^2 + y^2)
+:add image coaxial(x, y) ; x=-3.2..3.2, y=-3.2..3.2 ; cmap=viridis
+:panel along a radius ; r ; potential
+:add curve f(r) ; r=1..3 ; as solved
+:add curve 1 - log(r) / log(3) ; r=1..3 ; dashed, as exact: logarithm
+:figure
+```
+
+argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{f}\ \int_a^b\pi\,r\,f'(r)^2\,dr\quad\text{s.t.}\quad f(a)=1,\ f(b)=0\qquad\text{(the coax potential; }C\text{ and }L\text{ fall out of the minimum)}
 ```

@@ -9,6 +9,25 @@
 *default chose `surface` -- nothing drawable in the witness*  
 *argmin surface: objective 14.0737 via lbfgs(300), converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+surface
+at[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)
+used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
+:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; equal
+:add points at where used ; size=7
+:figure
+```
+
+argmin surface: objective 14.0737 via lbfgs(300), converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{v}\ \sum_{\text{cells}}\sum_{e\,\in\,\text{hit edges}}\big(\nabla f(p_e)\cdot(v_c - p_e)\big)^2 + 10^{-3}\lVert v\rVert^2
 ```

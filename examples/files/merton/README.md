@@ -9,6 +9,28 @@
 *default chose `hjb` -- 'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+hjb
+:panel fraction in the risky asset ; t ; ; ylim=0..0.7
+:add curve pc(t, 0.0) ; t=0..1 ; color=#c1121f, as HJB
+:add curve (mu - r) / (2 sig^2) + 0 t ; t=0..1 ; dashed, color=gray, as closed form
+:panel consumption rate c / W ; t
+:add curve exp(qc(t, 0.0)) ; t=0..1 ; color=#c1121f
+:panel the value function V(0, W) ; W
+:add curve 0 - h(0.0, log(w)) / w ; w=0.55..1.95 ; color=#c1121f
+:figure
+```
+
+argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{h,p,q}\ \int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx
 ```

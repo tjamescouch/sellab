@@ -9,6 +9,26 @@
 *default chose `fit` -- 'p' is the only drawable value in the witness*  
 *argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3
+:add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray
+:add path xg ; color=#4fb3f0, as gradient descent
+:add path xm ; color=#e63946, as momentum
+:add path xs ; color=#ffb03b, as sign-momentum
+:add points [[1.0, 1.0]] ; size=120, color=white
+:figure
+```
+
+argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
 ```

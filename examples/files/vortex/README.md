@@ -9,6 +9,39 @@
 *solved `viscous`; the program's own `picture` definition drew it*  
 *argmin viscous: objective 3.90993e-23 via newton, converged, equation RMS 6.3e-12*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+swirl(v, r) = r + (1 - r) v(r)
+:panel speed of the swirl ; r ; u_theta
+viscous
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.25
+balanced
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.06
+stretched
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.02
+whirl(v, x, y) = [0 - gam x / 2 - y swirl(v, q) / q, 0 - gam y / 2 + x swirl(v, q) / q] where q = min(max(sqrt(x^2 + y^2), 0.02), 1.0)
+viscous
+:panel nu = 0.25, seen from above ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+balanced
+:panel nu = 0.06 ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+stretched
+:panel nu = 0.02, a tight fast core ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+:figure
+```
+
+3 solves: all converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}
 ```
@@ -66,4 +99,12 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`viscous.v`** -- viscous.v  [solve viscous]: 601 points
 
 <img src="artifact-0-viscous.v.png" width="560">
+
+**`balanced.v`** -- balanced.v  [solve balanced]: 601 points
+
+<img src="artifact-1-balanced.v.png" width="560">
+
+**`stretched.v`** -- stretched.v  [solve stretched]: 601 points
+
+<img src="artifact-2-stretched.v.png" width="560">
 

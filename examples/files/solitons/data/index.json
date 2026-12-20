@@ -22,6 +22,101 @@
    ],
    "dtype": "float32",
    "file": "0-kink.v.bin"
+  },
+  {
+   "key": "vortex.g",
+   "origin": "solve vortex",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.0051019734876372605,
+   "hi": 0.03834157853734614,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 14.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-vortex.g.bin"
+  },
+  {
+   "key": "vortex.h",
+   "origin": "solve vortex",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.0007287931014509845,
+   "hi": 0.0176150011100476,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 14.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "2-vortex.h.bin"
+  },
+  {
+   "key": "monopole.p",
+   "origin": "solve monopole",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.06632653073980709,
+   "hi": 0.3333333360119923,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 14.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "3-monopole.p.bin"
+  },
+  {
+   "key": "monopole.k",
+   "origin": "solve monopole",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -0.16156462728315857,
+   "hi": -0.005100501557005407,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 14.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "4-monopole.k.bin"
+  },
+  {
+   "key": "skyrmion.q",
+   "origin": "solve skyrmion",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -2.006915260253016,
+   "hi": -0.00012176508106040429,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 20.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "5-skyrmion.q.bin"
   }
  ]
 }

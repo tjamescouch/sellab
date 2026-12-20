@@ -9,6 +9,31 @@
 *default chose `h0` -- 'u0' is the only drawable value in the witness*  
 *argmin h0: objective 0.5 via newton, converged, violation 5.6e-15*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+h2
+w1
+:panel harmonic well ; x ; energy ; ylim=0..4
+:add fill Vh(x) ; x=-4.4..4.4 ; color=gray
+:add curve 0.5 + 0.6 u0(x) ; x=-4.4..4.4 ; as E = 0.5
+:add curve 1.5 + 0.6 u1(x) ; x=-4.4..4.4 ; as E = 1.5
+:add curve 2.5 + 0.6 u2(x) ; x=-4.4..4.4 ; as E = 2.5
+:panel double well: the pair split by tunnelling ; x ; energy ; ylim=0..3
+:add fill Vw(x) ; x=-4.4..4.4 ; color=gray
+:add curve 0.9 + 0.5 v0(x) ; x=-4.4..4.4 ; as symmetric
+:add curve 0.95 + 0.5 v1(x) ; x=-4.4..4.4 ; as antisymmetric
+:figure
+```
+
+argmin w1: objective 0.948253 via newton, converged, violation 2.7e-13
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1
 ```
@@ -88,4 +113,20 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`h0.u0`** -- h0.u0  [solve h0]: 601 points
 
 <img src="artifact-0-h0.u0.png" width="560">
+
+**`h1.u1`** -- h1.u1  [solve h1]: 601 points
+
+<img src="artifact-1-h1.u1.png" width="560">
+
+**`h2.u2`** -- h2.u2  [solve h2]: 601 points
+
+<img src="artifact-2-h2.u2.png" width="560">
+
+**`w0.v0`** -- w0.v0  [solve w0]: 601 points
+
+<img src="artifact-3-w0.v0.png" width="560">
+
+**`w1.v1`** -- w1.v1  [solve w1]: 601 points
+
+<img src="artifact-4-w1.v1.png" width="560">
 

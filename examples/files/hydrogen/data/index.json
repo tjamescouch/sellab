@@ -35,6 +35,44 @@
    ],
    "dtype": "float32",
    "file": "0-h1s.w1.bin"
+  },
+  {
+   "key": "h2s.w2",
+   "origin": "solve h2s",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -0.8307196565705628,
+   "hi": 5.303302094471691,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 30.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-h2s.w2.bin"
+  },
+  {
+   "key": "stark.g",
+   "origin": "solve stark",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -75.2252773732451,
+   "hi": -6.11964701136003e-09,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 30.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "2-stark.g.bin"
   }
  ]
 }

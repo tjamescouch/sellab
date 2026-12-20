@@ -11,7 +11,7 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
 
 ```sel
 :contour u(x, y) ; x=0..1, y=0..1 arrows

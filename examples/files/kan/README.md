@@ -11,7 +11,32 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+kan
+edge(D, s) = +[m: 0..K-1] D[m] cheb(m, tanh(s))
+gs[q: 0..100] = 2 * q / 100 - 1
+sinfit = @[p: [2]] mean((edge(A[0, 0], gs) - p[0] sin(pi gs) - p[1])^2)
+sqfit = @[q: [2]] mean((edge(A[0, 1], gs) - q[0] gs^2 - q[1])^2)
+:panel inner edge of x ; x
+:add curve edge(A[0, 0], s) ; s=-1..1 ; as learned
+sinfit
+:add curve p[0] sin(pi s) + p[1] ; s=-1..1 ; dashed, as best a sin(pi x) + b
+:panel inner edge of y ; y
+:add curve edge(A[0, 1], s) ; s=-1..1 ; as learned
+sqfit
+:add curve q[0] s^2 + q[1] ; s=-1..1 ; dashed, as best a y^2 + b
+:panel outer edge, an exponential ; sum of the inner edges
+:add curve edge(B[0, 0], s) ; s=1..2.6 ; as learned
+:figure
+```
+
+3 solves: all converged
+
+<img src="view-0.png" width="640">
 
 ```sel
 :resid kan
@@ -19,7 +44,7 @@ One more line each, typed into the same session. The text is what sellab answere
 
 net(A, B, X) - y: 600 values, median 1.51e-05, middle half -0.000733 to 0.000823, RMS 0.00127, 1 outlier
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```math
 \min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-9}\big(\lVert A\rVert^2+\lVert B\rVert^2\big),\qquad \mathrm{net} = \ell_B\circ\ell_A,\ \ \ell_C(x)_o = \textstyle\sum_{i,m} C_{oim}\,T_m(\tanh x_i)
@@ -68,4 +93,12 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`kan.B`** -- kan.B  [solve kan]: MPR, 1x1x9
 
 <img src="artifact-1-kan.B.png" width="560">
+
+**`sinfit.p`** -- sinfit.p  [solve sinfit]: 2 points
+
+<img src="artifact-2-sinfit.p.png" width="560">
+
+**`sqfit.q`** -- sqfit.q  [solve sqfit]: 2 points
+
+<img src="artifact-3-sqfit.q.png" width="560">
 

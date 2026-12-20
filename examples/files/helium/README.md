@@ -9,6 +9,33 @@
 *solved `atom`; the program's own `picture` definition drew it*  
 *argmin atom: objective -2.90372 via lbfgs >> newton, converged, violation 2.4e-10*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+atom
+noee
+anion
+pair(v, alq, a, b) = int[s: -1.0..1.0] 4.0 * a b u m psi(v, alq)(b - a + u, a - b + u, a + b - u)^2 where m = min(a, b), u = abs(a - b) + m (s + 1)
+:panel both electrons at once ; r1 (Bohr radii) ; r2
+:add image pair(v, al, a, b) ; a=0.01..4, b=0.01..4, n=41 ; cmap=magma
+:panel one electron's density ; r (Bohr radii) ; probability
+one1(v, alq, a, R) = (int[s: 0.0..1.0] a * pair(v, alq, a, a * s)) + (int[s: 0.0..1.0] (R - a) * pair(v, alq, a, a + (R - a) * s))
+:add curve one1(v, al, a, 6.0) ; a=0.01..4, n=41 ; as helium
+:add curve one1(w, al, a, 6.0) ; a=0.01..4, n=41 ; as no repulsion
+:panel the anion's halo ; r (Bohr radii) ; probability
+:add curve one1(va, alb, a, 14.0) ; a=0.01..11, n=41 ; as H-
+:add curve one1(v, al, a, 6.0) ; a=0.01..11, n=41 ; as helium
+:figure
+```
+
+argmin anion: objective -0.527644 via lbfgs >> newton, converged, violation 4.4e-16
+
+<img src="view-0.png" width="640">
+
 ```math
 E=\min_\psi\int\Big(\tfrac12\big[r_1r_2r_{12}(\Psi_1^2+\Psi_2^2+2\Psi_u^2)+r_2(r_1^2-r_2^2+r_{12}^2)\Psi_1\Psi_u+r_1(r_2^2-r_1^2+r_{12}^2)\Psi_2\Psi_u\big]+\big(r_1r_2-Z\,r_{12}(r_1+r_2)\big)\psi^2\Big)\ \ \text{st}\ \int r_1r_2r_{12}\,\psi^2=1
 ```
@@ -115,4 +142,12 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`atom.v`** -- atom.v  [solve atom]: MPR, 49x49x49
 
 <img src="artifact-0-atom.v.png" width="560">
+
+**`noee.w`** -- noee.w  [solve noee]: MPR, 49x49x49
+
+<img src="artifact-1-noee.w.png" width="560">
+
+**`anion.va`** -- anion.va  [solve anion]: MPR, 49x49x49
+
+<img src="artifact-2-anion.va.png" width="560">
 

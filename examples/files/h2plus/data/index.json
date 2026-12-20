@@ -48,6 +48,31 @@
    "role": "artifact",
    "shape": [],
    "value": 1.997193318979377
+  },
+  {
+   "key": "clamp.vc",
+   "origin": "solve clamp",
+   "role": "artifact",
+   "shape": [
+    161,
+    161
+   ],
+   "lo": -592.2809264704329,
+   "hi": 440.9264866256089,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 1.0,
+     "hi": 12.0
+    },
+    {
+     "label": "x1",
+     "lo": -1.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "2-clamp.vc.bin"
   }
  ]
 }

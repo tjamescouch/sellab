@@ -9,6 +9,23 @@
 *default chose `time` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin time: objective 0.530884 via newton, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel the fastest slide, below its destination and back up ; x ; depth ; down, equal
+:add path [x, y(x)] ; x=0..1 ; as solved
+:add points [[0.0, y0], [1.0, depth]] ; size=60, color=black
+:figure
+```
+
+argmin time: objective 0.530884 via newton, converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{y}\ \int_0^1\sqrt{\frac{1+y'^2}{2\,g\,y}}\,dx\qquad\text{(the brachistochrone: fastest descent)}
 ```

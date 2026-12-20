@@ -12,7 +12,7 @@
     241
    ],
    "dtype": "float32",
-   "lo": -1.9802215099334717,
+   "lo": 0.0,
    "hi": 1.2000000476837158,
    "file": "picture.bin",
    "x": "picture_x.bin"
@@ -42,6 +42,58 @@
    "role": "artifact",
    "shape": [],
    "value": -0.4108969404980804
+  },
+  {
+   "key": "mode2.v",
+   "origin": "solve mode2",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.2443367455681464,
+   "hi": 0.7472800933319808,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 3.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "2-mode2.v.bin"
+  },
+  {
+   "key": "mode2.lam",
+   "origin": "solve mode2",
+   "role": "artifact",
+   "shape": [],
+   "value": 2.4488624890999158
+  },
+  {
+   "key": "mode1.v",
+   "origin": "solve mode1",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -0.1391489048001898,
+   "hi": 0.013778745008854301,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 3.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "4-mode1.v.bin"
+  },
+  {
+   "key": "mode1.lam",
+   "origin": "solve mode1",
+   "role": "artifact",
+   "shape": [],
+   "value": 0.9858629361047395
   }
  ]
 }

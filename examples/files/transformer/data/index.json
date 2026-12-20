@@ -131,6 +131,58 @@
    "hi": 0.5175223213776874,
    "dtype": "float32",
    "file": "9-fit.out0.Wo.bin"
+  },
+  {
+   "key": "data.tE",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    4,
+    16
+   ],
+   "lo": -0.6188067469645642,
+   "hi": 0.6941599980897704,
+   "dtype": "float32",
+   "file": "10-data.tE.bin"
+  },
+  {
+   "key": "data.tP",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    12,
+    16
+   ],
+   "lo": -1.1575716607870066,
+   "hi": 1.0081802449956747,
+   "dtype": "float32",
+   "file": "11-data.tP.bin"
+  },
+  {
+   "key": "data.tQ",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    8,
+    16
+   ],
+   "lo": -1.163604805483938,
+   "hi": 0.9861400424013868,
+   "dtype": "float32",
+   "file": "12-data.tQ.bin"
+  },
+  {
+   "key": "data.tK",
+   "origin": "data",
+   "role": "artifact",
+   "shape": [
+    8,
+    16
+   ],
+   "lo": -0.9269276023436073,
+   "hi": 1.073201297857503,
+   "dtype": "float32",
+   "file": "13-data.tK.bin"
   }
  ]
 }

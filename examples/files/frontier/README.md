@@ -11,13 +11,26 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
 
 ```sel
-:resid port
+:panel every point is its own argmin ; volatility (% a year) ; expected return (% a year)
+:add follow port rt=0..0.36 (19) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as efficient frontier
+:add follow long rt=0..0.11 (12) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as long-only
+one[i: 0..N-1, c: 0..1] = 100 select(c, mu[i], sqrt(S[i, i]))
+:add points one ; size=26, color=gray, as single assets
+ev[i: 0..N-1] = 1 / N
+:start w = ev
+sharpe
+:add points [[100 sqrt(w . (S w)), 100 (w . mu)]] ; size=110, as best return for its risk
+:panel who is held, long-only ; target return ; weight
+:add follow long rt=0..0.11 (12) plot w ; as A0, A1, A2, A3, A4, A5, A6, A7
+:figure
 ```
 
-2 equalities held to 5.6e-10
+3 solves: all converged
 
 <img src="view-0.png" width="640">
 
@@ -69,17 +82,25 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 
 <img src="artifact-0-port.w.png" width="560">
 
+**`long.w`** -- long.w  [solve long]: 8 points
+
+<img src="artifact-1-long.w.png" width="560">
+
+**`sharpe.w`** -- sharpe.w  [solve sharpe]: 8 points
+
+<img src="artifact-2-sharpe.w.png" width="560">
+
 **`data.N`** -- data.N  [data] = 8
 
 **`data.mu`** -- data.mu  [data]: 8 points
 
-<img src="artifact-2-data.mu.png" width="560">
+<img src="artifact-4-data.mu.png" width="560">
 
 **`data.S`** -- data.S  [data]: 8x8
 
-<img src="artifact-3-data.S.png" width="560">
+<img src="artifact-5-data.S.png" width="560">
 
-**`data.rt`** -- data.rt  [data] = 0
+**`data.rt`** -- data.rt  [data] = 0.11
 
 **`data.rf`** -- data.rf  [data] = 0.02
 

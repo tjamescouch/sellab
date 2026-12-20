@@ -56,6 +56,13 @@ sellab -- type sel, see the picture
   :hold [on|off]         overlay the next curves on one axes (matlab's
                          hold): :plot expr; v=a..b and :follow curves
                          stack up with a legend until :hold off
+  :panel title ; xlabel ; ylabel [; options]
+                         start a panel of a larger figure
+  :add curve expr ; x=a..b [; as name]
+                         draw a layer on it: curve, fill, path, points, bars,
+                         image, lines, stream, arrows, surface, floor, zero
+                         (a surface f = 0), levels, or a follow sweep
+  :figure [title]        show the panels side by side
   :artifacts             list every tensor the session has produced
   :step [name|i]         walk the artifact collection: scalars print,
                          vectors draw as lines, matrices as heatmaps,
@@ -93,6 +100,7 @@ class Repl:
         self._buf: list[str] = []
         self._base = 0                  # indent of the open block's head
         self.hold = False               # matlab's hold: overlay curves
+        self._build = None              # the figure :panel and :add are building
         self._hold_fig = None
         self._hold_axis = None
         self._step_idx = -1             # cursor into the artifact walk
@@ -229,7 +237,11 @@ class Repl:
             try:
                 value = float(val)                 # :data omega=0.88
             except ValueError:
-                value = np.load(val)               # :data y=path.npy
+                if val in self.s.artifacts:        # :data Wq=fit.attn0.Wq
+                    # a trained tensor's dotted key is not a sel name
+                    value = np.asarray(self.s.artifacts[val].value)
+                else:
+                    value = np.load(val)           # :data y=path.npy
             self.s.set_data(name.strip(), value)
             self.say(f"data {name.strip()} bound")
         elif cmd == "use":
@@ -290,6 +302,8 @@ class Repl:
             self.last_fig = draw(sp, cmap=self.cmap)
             self.last_error = None
             self._pop(self.last_fig)
+        elif cmd in ("panel", "add", "figure"):
+            self._figure_command(cmd, arg)
         elif cmd == "hold":
             self.hold = arg != "off" if arg else not self.hold
             if not self.hold:
@@ -417,7 +431,13 @@ class Repl:
     def _matrix(self, what: str):
         """An artifact by name (as :step finds it), else a sel expression."""
         import numpy as np
-        for key, art in self.s.artifacts.items():
+        arts = self.s.artifacts
+        # several selections may solve for the same name: the last one asked
+        # for is the one meant
+        own = f"{getattr(self.last_witness, 'label', None)}.{what}"
+        if own in arts:
+            return arts[own].value
+        for key, art in arts.items():
             if key == what or key.endswith("." + what):
                 return art.value
         return np.asarray(self.s.program.ev.value(self.s.eval(what)))
@@ -493,6 +513,29 @@ class Repl:
         from selplot import cloud_spec
         return cloud_spec(*[self._solved(n.strip()) for n in arg.split(",")])
 
+    def _figure_command(self, cmd: str, arg: str):
+        from ._figure import Builder
+        self._build = self._build or Builder(self)
+        try:
+            if cmd != "figure":
+                getattr(self._build, cmd)(arg)
+                return
+            title, warn = self._build.finish(arg)
+        except Exception as ex:
+            self.last_error = str(ex)
+            self.say(f"cannot draw that: {self._err_text(ex)}")
+            return
+        finally:
+            self._drain_notes()
+        from selplot._figure import draw_figure
+        panels, self._build = self._build.panels, None
+        self.last_fig = draw_figure(panels, title, warn)
+        self.last_error = None
+        self.say(title.splitlines()[-1] if title else f"{len(panels)} panels")
+        if warn:
+            self.say("!!", warn)
+        self._pop(self.last_fig)
+
     def _scope_for(self, expr: str, bound=()):
         """Where an expression's names live: the program, or the last
         witness when it names one of that selection's own where-helpers
@@ -501,7 +544,16 @@ class Repl:
         if getattr(w, "scope", None) is None:
             return p
         names = set(re.findall(r"[A-Za-z_]\w*", expr)) - set(bound)
-        local = {n for n in names if not p.scope.has(n) and w.scope[1].has(n)}
+        # a helper wins over a sel builtin of the same name (H is entropy),
+        # but not over the session's own definition
+        from selplot._inspect import _where_defs
+        mine = set(self.s.names())
+        try:
+            helpers = {d.name for d in _where_defs(w.scope[0].prog, w.label)} - mine
+        except Exception:
+            helpers = set()
+        local = {n for n in names if w.scope[1].has(n)
+                 and (n in helpers or not p.scope.has(n))}
         return w if local else p
 
     def _evidence_for(self, expr: str):

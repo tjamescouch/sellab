@@ -9,6 +9,30 @@
 *default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
 *argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+fit
+:data tE=fit.embed0.Em
+:data tP=fit.posenc0.P
+:data tQ=fit.attn0.Wq
+:data tK=fit.attn0.Wk
+hot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)
+at(x)[i: 0..L-1] = E[j ~ %[j; sqrt(8)] (M[i, j] - (tQ (tE[x[i]] + tP[i])) . (tK (tE[x[j]] + tP[j])))] hot[j]
+att = E[(x, y) ~ Dte] at(x)
+:panel where attention looks, mean over the held-out windows ; attended position j ; query position i ; equal
+:add image att ; origin=upper, cmap=viridis, bar
+:figure
+```
+
+1 panels
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
 ```
@@ -100,5 +124,5 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 
 <img src="artifact-7-fit.ffn0.b1.png" width="560">
 
-**`... 2 more`** -- artifact walk truncated
+**`... 6 more`** -- artifact walk truncated
 

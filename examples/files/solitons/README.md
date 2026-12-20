@@ -9,6 +9,34 @@
 *default chose `kink` -- 'phi' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin kink: objective 0.942809 via lbfgs(200) >> newton, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel kink ; x ; field
+kink
+:add curve select(x < 0, 0 - 1, 1) * phi(abs(x)) ; x=-6..6
+:panel Higgs vortex ; distance from the core
+vortex
+:add curve f(r) ; r=0..8 ; as Higgs field f
+:add curve da(r) / r ; r=0.02..8 ; as magnetic field B
+:panel BPS monopole ; distance from the centre
+monopole
+:add curve H(x) ; x=0..14 ; as Higgs field H
+:add curve K(x) ; x=0..14 ; as gauge field K
+:panel Skyrmion ; distance from the centre ; profile F
+skyrmion
+:add curve F(r) ; r=0..8
+:figure
+```
+
+4 solves: all converged
+
+<img src="view-0.png" width="640">
+
 ```math
 E = min_fields int (gradient energy + potential energy) dx, with the
 ```
@@ -75,4 +103,24 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`kink.v`** -- kink.v  [solve kink]: 601 points
 
 <img src="artifact-0-kink.v.png" width="560">
+
+**`vortex.g`** -- vortex.g  [solve vortex]: 601 points
+
+<img src="artifact-1-vortex.g.png" width="560">
+
+**`vortex.h`** -- vortex.h  [solve vortex]: 601 points
+
+<img src="artifact-2-vortex.h.png" width="560">
+
+**`monopole.p`** -- monopole.p  [solve monopole]: 601 points
+
+<img src="artifact-3-monopole.p.png" width="560">
+
+**`monopole.k`** -- monopole.k  [solve monopole]: 601 points
+
+<img src="artifact-4-monopole.k.png" width="560">
+
+**`skyrmion.q`** -- skyrmion.q  [solve skyrmion]: 601 points
+
+<img src="artifact-5-skyrmion.q.png" width="560">
 

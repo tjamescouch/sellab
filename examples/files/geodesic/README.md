@@ -9,6 +9,28 @@
 *default chose `geo` -- 'p' is the only drawable value in the witness*  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+over[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,1], 0.02 + h(p[k,t,0], p[k,t,1])))
+:panel straight lines on a curved hill ; ; ; bare, equal, view=48/-75, zoom=1.35
+:add surface h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno
+:add path over ; color=white, width=0.9
+:panel the same rays from above ; x ; y
+:add image h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno
+:add path p ; color=white, width=0.9
+:figure
+```
+
+argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{p}\ \sum_{k,t}v_{k,t}^{ \top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{ \top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}
 ```

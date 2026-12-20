@@ -22,6 +22,63 @@
    ],
    "dtype": "float32",
    "file": "0-north.h.bin"
+  },
+  {
+   "key": "south.h",
+   "origin": "solve south",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -20.572524503446346,
+   "hi": 0.5242271522375087,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "1-south.h.bin"
+  },
+  {
+   "key": "weave_sns.h",
+   "origin": "solve weave_sns",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -12.356354187726325,
+   "hi": 1.448528115732759,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "2-weave_sns.h.bin"
+  },
+  {
+   "key": "weave_nsn.h",
+   "origin": "solve weave_nsn",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": -21.068258375569457,
+   "hi": 10.743348817657207,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 1.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "3-weave_nsn.h.bin"
   }
  ]
 }

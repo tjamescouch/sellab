@@ -9,6 +9,25 @@
 *no selection to certify: the program's own `picture` definition, evaluated*  
 *evaluated; a fixed-budget ladder gives no convergence verdict*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel expected reward, from the exact score ; policy iteration k ; expected reward ; ylim=0..1
+:add curve curve
+:panel the final policy ; answer a ; prompt c
+fin[c: 0..31, a: 0..15] = exp(logp(th[40], c, a))
+:add image fin ; origin=upper, cmap=magma, aspect=auto, bar
+:figure
+```
+
+2 panels
+
+<img src="view-0.png" width="640">
+
 ```math
 \theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
 ```

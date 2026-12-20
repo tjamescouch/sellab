@@ -9,6 +9,29 @@
 *solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 1.12695e-20 via lbfgs, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+:panel after 500 steps ; ; ; bare
+:add image V[500]
+:panel 1500 ; ; ; bare
+:add image V[1500]
+:panel 2500 ; ; ; bare
+:add image V[2500]
+:panel 3500 ; ; ; bare
+:add image V[T]
+:figure
+```
+
+4 panels
+
+<img src="view-0.png" width="640">
+
 ```math
 u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\ge0}\ \sum_{ij}\big(u^{f,k}-u\big)^2+\big(v^{f,k}-v\big)^2\ \ \text{at }t=T_0{+}W
 ```

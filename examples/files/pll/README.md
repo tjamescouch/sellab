@@ -11,7 +11,7 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
 
 ```sel
 :landscape tune ; 0.02..0.6, 0..0.02

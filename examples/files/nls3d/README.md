@@ -9,6 +9,30 @@
 *default chose `nls3d` -- 'f' is the selection's first unknown*  
 *argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+nls3d
+Qr(r) = A / (1 + d * r^2 / 4) + (r / L)^2 * f(r)
+Qi(r) = (r / L)^2 * g(r)
+:panel the solved profile ; y ; Q(y)
+:add curve sqrt(Qr(r)^2 + Qi(r)^2) ; r=0.05..10 ; as |Q|
+:add curve Qr(r) ; r=0.05..10 ; as real part
+:add curve Qi(r) ; r=0.05..10 ; as imaginary part
+amp(r, s) = sqrt(Qr(q)^2 + Qi(q)^2) / sqrt(2 b (1 - s)) where q = min(r / sqrt(2 b (1 - s)), L)
+:panel the wave collapsing: log(1 + |psi|) ; radius r ; t
+:add image log(1 + amp(r, s)) ; r=0.01..3, s=0..0.995 ; cmap=magma, aspect=auto
+:figure
+```
+
+argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw
 ```

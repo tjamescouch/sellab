@@ -11,7 +11,30 @@
 
 ## a closer look
 
-One more line each, typed into the same session. The text is what sellab answered.
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+one
+:panel one mode: the fit ; t ; y
+:add curve y vs t ; color=gray, as signal
+:add curve mode(a, b, d, w) vs t ; color=#ff8a5c, as fit
+:panel what it leaves over ; t ; y - fit ; ylim=-0.45..0.45
+:add curve y - mode(a, b, d, w) vs t ; color=#ff8a5c
+two
+:panel two modes: the fit ; t ; y
+:add curve y vs t ; color=gray, as signal
+:add curve mode(a, b, d, w) + mode(p, q, e, z) vs t ; color=#4fb3f0, as fit
+:panel what they leave over ; t ; y - fit ; ylim=-0.45..0.45
+:add curve y - mode(a, b, d, w) - mode(p, q, e, z) vs t ; color=#4fb3f0
+:figure
+```
+
+argmin two: objective 0.127132 via lbfgs >> newton, converged
+
+<img src="view-0.png" width="640">
 
 ```sel
 :resid one
@@ -19,7 +42,7 @@ One more line each, typed into the same session. The text is what sellab answere
 
 y[i] - mode(a, b, d, w)[i]: 160 values, median 0.00794, middle half -0.121 to 0.136, RMS 0.167, 0 outliers
 
-<img src="view-0.png" width="640">
+<img src="view-1.png" width="640">
 
 ```sel
 :resid two
@@ -27,7 +50,7 @@ y[i] - mode(a, b, d, w)[i]: 160 values, median 0.00794, middle half -0.121 to 0.
 
 y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i]: 160 values, median 0.00229, middle half -0.0281 to 0.0268, RMS 0.0282, 0 outliers
 
-<img src="view-1.png" width="640">
+<img src="view-2.png" width="640">
 
 <details><summary>the program (paste it into sellab)</summary>
 

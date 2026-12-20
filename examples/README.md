@@ -1,12 +1,12 @@
-# What the defaults draw
+# sel's examples, drawn in sellab
 
-sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/README.md), replayed with **no driver and no plot command**: each bare `.sel` program is solved and handed to selplot's default chooser -- the picture a sellab session gives you for free. Next to it, the figure the example's author crafted by hand. The sections and order mirror sel's own examples page exactly.
+sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/README.md), replayed in sellab with **no Python driver**: each bare `.sel` program is solved in a session and drawn there. Next to it, the figure the example's author crafted by hand. The sections and order mirror sel's own examples page exactly.
 
-**The gap between the columns is the score.** The closer the default comes to the handcrafted picture, the better sellab's judgment is doing; an example that cannot run without its driver says so in its row, and that distance is measured too, not hidden.
+**The gap between the columns is the score.** An example that cannot run without its driver says so in its row, and that distance is measured too, not hidden.
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are paste-ready, no prompts to strip; a leading `:use` line binds the example's data through sellab's dataloader registry. Where the row draws, that paste is all it took.
 
-**Where the default is a bare number, or one cut through a volume, the row shows a closer look instead** and names the command that drew it.
+**The picture shown here is usually not the default one.** It is drawn by a few more lines typed into the same session, and they are under each picture. They use only sel and sellab: `:panel`, `:add` and `:figure`. The default picture, which takes no lines at all, is on the example's own page.
 
 **More pictures live behind the click.** Each example's page (`files/<name>/`) holds the default picture, any closer looks, and the session's **artifact walk**: every tensor the solve produced, rendered the way `:step` shows it -- solved functions on their own domains, matrices as heatmaps, volumes as a multiplanar reformat.
 
@@ -21,9 +21,25 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 *default chose `ground` as a line* — [the pictures](files/ring/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 9 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/ring/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ring/ring.png" width="440" alt="ring, drawn by its sel example"></a> | <a href="files/ring/README.md"><img src="files/ring/default.png" width="440" alt="ring, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/ring/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ring/ring.png" width="440" alt="ring, drawn by its sel example"></a> | <a href="files/ring/README.md"><img src="files/ring/view-0.png" width="440" alt="ring, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+ground
+pos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))
+:panel the state of least energy ; ; ; equal, bare, xlim=-1.35..1.35, ylim=-1.35..1.35
+:add path [cos(s), sin(s)] ; s=0..2*pi ; color=gray, width=0.8
+:add points pos colored v ; size=420, bar, cmap=coolwarm
+:panel every level, from the one solve ; level ; energy
+:add levels ground
+:figure
+```
+
+</details>
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -47,12 +63,39 @@ ground via eigen
 
 ### [vortex](files/vortex/README.md)
 
-*solved `viscous`; the program's own `picture` definition drew it* — [the pictures](files/vortex/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `viscous`; the program's own `picture` definition drew it* — [the pictures](files/vortex/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin viscous: objective 3.90993e-23 via newton, converged, equation RMS 6.3e-12*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 20 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/vortex/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/vortex/vortex.png" width="440" alt="vortex, drawn by its sel example"></a> | <a href="files/vortex/README.md"><img src="files/vortex/default.png" width="440" alt="vortex, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/vortex/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/vortex/vortex.png" width="440" alt="vortex, drawn by its sel example"></a> | <a href="files/vortex/README.md"><img src="files/vortex/view-0.png" width="440" alt="vortex, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+swirl(v, r) = r + (1 - r) v(r)
+:panel speed of the swirl ; r ; u_theta
+viscous
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.25
+balanced
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.06
+stretched
+:add curve swirl(v, r) ; r=0.02..1 ; as nu = 0.02
+whirl(v, x, y) = [0 - gam x / 2 - y swirl(v, q) / q, 0 - gam y / 2 + x swirl(v, q) / q] where q = min(max(sqrt(x^2 + y^2), 0.02), 1.0)
+viscous
+:panel nu = 0.25, seen from above ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+balanced
+:panel nu = 0.06 ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+stretched
+:panel nu = 0.02, a tight fast core ; x ; y
+:add stream whirl(v, x, y) ; x=-0.9..0.9, y=-0.9..0.9
+:figure
+```
+
+</details>
 
 ```math
 \min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}
@@ -107,9 +150,26 @@ picture_x[i: 0..200] = 0.02 + 0.98 i / 200
 *solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/turing/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 1.12695e-20 via lbfgs, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 10 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/turing/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/turing/turing.png" width="440" alt="turing, drawn by its sel example"></a> | <a href="files/turing/README.md"><img src="files/turing/default.png" width="440" alt="turing, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/turing/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/turing/turing.png" width="440" alt="turing, drawn by its sel example"></a> | <a href="files/turing/README.md"><img src="files/turing/view-0.png" width="440" alt="turing, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+:panel after 500 steps ; ; ; bare
+:add image V[500]
+:panel 1500 ; ; ; bare
+:add image V[1500]
+:panel 2500 ; ; ; bare
+:add image V[2500]
+:panel 3500 ; ; ; bare
+:add image V[T]
+:figure
+```
+
+</details>
 
 ```math
 u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\ge0}\ \sum_{ij}\big(u^{f,k}-u\big)^2+\big(v^{f,k}-v\big)^2\ \ \text{at }t=T_0{+}W
@@ -161,9 +221,22 @@ picture = V[T]
 *default chose `eq` as a line* — [the pictures](files/reforming/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin eq: objective -205.979 via lbfgs, converged, violation 7.1e-07*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 6 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/reforming/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/reforming/reforming.png" width="440" alt="reforming, drawn by its sel example"></a> | <a href="files/reforming/README.md"><img src="files/reforming/default.png" width="440" alt="reforming, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/reforming/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/reforming/reforming.png" width="440" alt="reforming, drawn by its sel example"></a> | <a href="files/reforming/README.md"><img src="files/reforming/view-0.png" width="440" alt="reforming, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel 1 atm ; temperature (K) ; moles at equilibrium
+:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
+P = 20.0
+:panel 20 atm ; temperature (K)
+:add follow eq T=700..1300 (13) plot n ; as CH4, H2O, CO, CO2, H2
+:figure
+```
+
+</details>
 
 ```math
 min_n sum_i n_i (mu_i(T)/RT + ln(P n_i / N)),  N = sum_j n_j,
@@ -215,9 +288,18 @@ eq via lbfgs start [0.5, 2.3, 0.3, 0.2, 1.5]
 *default chose `s1` as a slice* — [the pictures](files/orbitals/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16*
 
-| sel, by hand | sellab, `:dark` then `:cloud s1, p2, d3` |
+| sel, by hand | sellab, 2 more lines |
 |---|---|
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/orbitals/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/orbitals/orbitals.png" width="440" alt="orbitals, drawn by its sel example"></a> | <a href="files/orbitals/README.md"><img src="files/orbitals/view-0.png" width="440" alt="orbitals, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+:cloud s1, p2, d3
+```
+
+</details>
 
 ```math
 \min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)
@@ -286,9 +368,25 @@ d3 via eigen disc ud: cheb(16, 16, 16) quad 20
 *solved `em`; the program's own `picture` definition drew it* — [the pictures](files/maxwell/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 9 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/maxwell/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/maxwell/maxwell.png" width="440" alt="maxwell, drawn by its sel example"></a> | <a href="files/maxwell/README.md"><img src="files/maxwell/default.png" width="440" alt="maxwell, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/maxwell/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/maxwell/maxwell.png" width="440" alt="maxwell, drawn by its sel example"></a> | <a href="files/maxwell/README.md"><img src="files/maxwell/view-0.png" width="440" alt="maxwell, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel the light cone, found and not imposed ; y ; t
+em
+:add image t y (1 - y) p(t, 0.5, y) ; y=0..1, t=0..0.5 ; aspect=auto
+:add path [0.5 + t, t] ; t=0..0.5 ; color=black, dashed
+:add path [0.5 - t, t] ; t=0..0.5 ; color=black, dashed
+:panel t = 1/2: magnetic field, electric field over it ; x ; y
+:add image 0 - Tend r(Tend, x, y) ; x=0..1, y=0..1
+:add arrows [Tend y (1 - y) p(Tend, x, y), Tend x (1 - x) q(Tend, x, y)] ; x=0..1, y=0..1
+:figure
+```
+
+</details>
 
 ```math
 \min_{A_\mu}\ \int_0^{T}  \int_{[0,1]^2}\Big[\big(\nabla \cdot E-\rho\big)^2+\big(\partial_tE-\nabla \times B+j\big)^2+\big(\partial_tB+\nabla \times E\big)^2\Big]\,dA\,dt
@@ -371,9 +469,20 @@ picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 *solved `orbit`; the program's own `picture` definition drew it* — [the pictures](files/choreo/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin orbit: objective 3.87898 via lbfgs, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 4 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/choreo/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/choreo/choreo.png" width="440" alt="choreo, drawn by its sel example"></a> | <a href="files/choreo/README.md"><img src="files/choreo/default.png" width="440" alt="choreo, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/choreo/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/choreo/choreo.png" width="440" alt="choreo, drawn by its sel example"></a> | <a href="files/choreo/README.md"><img src="files/choreo/view-0.png" width="440" alt="choreo, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel three bodies, one curve ; x ; y ; equal
+:add path picture
+:add points [picture[0], picture[32], picture[64]] ; size=90, color=#c1121f
+:figure
+```
+
+</details>
 
 ```math
 \min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
@@ -474,12 +583,31 @@ area via lbfgs(100) >> newton disc v: cheb(14, 12)
 
 ### [schrodinger](files/schrodinger/README.md)
 
-*default chose `h0` as a line* — [the pictures](files/schrodinger/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `h0` as a line* — [the pictures](files/schrodinger/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin h0: objective 0.5 via newton, converged, violation 5.6e-15*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 12 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schrodinger/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schrodinger/schrodinger.png" width="440" alt="schrodinger, drawn by its sel example"></a> | <a href="files/schrodinger/README.md"><img src="files/schrodinger/default.png" width="440" alt="schrodinger, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schrodinger/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schrodinger/schrodinger.png" width="440" alt="schrodinger, drawn by its sel example"></a> | <a href="files/schrodinger/README.md"><img src="files/schrodinger/view-0.png" width="440" alt="schrodinger, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+h2
+w1
+:panel harmonic well ; x ; energy ; ylim=0..4
+:add fill Vh(x) ; x=-4.4..4.4 ; color=gray
+:add curve 0.5 + 0.6 u0(x) ; x=-4.4..4.4 ; as E = 0.5
+:add curve 1.5 + 0.6 u1(x) ; x=-4.4..4.4 ; as E = 1.5
+:add curve 2.5 + 0.6 u2(x) ; x=-4.4..4.4 ; as E = 2.5
+:panel double well: the pair split by tunnelling ; x ; energy ; ylim=0..3
+:add fill Vw(x) ; x=-4.4..4.4 ; color=gray
+:add curve 0.9 + 0.5 v0(x) ; x=-4.4..4.4 ; as symmetric
+:add curve 0.95 + 0.5 v1(x) ; x=-4.4..4.4 ; as antisymmetric
+:figure
+```
+
+</details>
 
 ```math
 \min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1
@@ -553,12 +681,22 @@ w1 via newton disc v1: cheb(48) start v1: sw1
 
 ### [tunneling](files/tunneling/README.md)
 
-*default chose `w0` as a line* — [the pictures](files/tunneling/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `w0` as a line* — [the pictures](files/tunneling/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin w0: objective 0.900407 via newton, converged, violation 3.6e-13*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 3 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tunneling/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tunneling/tunneling.png" width="440" alt="tunneling, drawn by its sel example"></a> | <a href="files/tunneling/README.md"><img src="files/tunneling/default.png" width="440" alt="tunneling, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tunneling/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tunneling/tunneling.png" width="440" alt="tunneling, drawn by its sel example"></a> | <a href="files/tunneling/README.md"><img src="files/tunneling/view-0.png" width="440" alt="tunneling, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel the splitting, read off the two states ; well half-separation a ; E1 - E0 ; logy
+:add follow w1 a=1..4 (9) plot abs(split)
+:figure
+```
+
+</details>
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -601,12 +739,29 @@ parity1 = int[x: -6..6] v1(x) v1(0 - x)
 
 ### [hydrogen](files/hydrogen/README.md)
 
-*solved `h1s`; the program's own `picture` definition drew it* — [the pictures](files/hydrogen/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `h1s`; the program's own `picture` definition drew it* — [the pictures](files/hydrogen/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 10 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/hydrogen/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hydrogen/hydrogen.png" width="440" alt="hydrogen, drawn by its sel example"></a> | <a href="files/hydrogen/README.md"><img src="files/hydrogen/default.png" width="440" alt="hydrogen, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/hydrogen/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hydrogen/hydrogen.png" width="440" alt="hydrogen, drawn by its sel example"></a> | <a href="files/hydrogen/README.md"><img src="files/hydrogen/view-0.png" width="440" alt="hydrogen, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+h2s
+stark
+:panel radial density ; r (Bohr radii) ; probability ; xlim=0..16
+:add curve rad(w1)(r)^2 ; r=0..16 ; as 1s
+:add curve rad(w2)(r)^2 ; r=0..16 ; as 2s
+tilt(x, z) = rad(w1)(q) pf(g)(q) z / q^3 where q = sqrt(x^2 + z^2) + 0.02
+:panel the charge shifts against the field ; x ; z
+:add image tilt(x, z) ; x=-6..6, z=-6..6
+:add lines tilt(x, z) ; x=-6..6, z=-6..6
+:figure
+```
+
+</details>
 
 ```math
 E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
@@ -666,12 +821,35 @@ picture_x[i: 0..240] = Rm * i / 240
 
 ### [aufbau](files/aufbau/README.md)
 
-*solved `c1s`; the program's own `picture` definition drew it* — [the pictures](files/aufbau/README.md) (default, 2 artifact renders, and the handcrafted figure)  
+*solved `c1s`; the program's own `picture` definition drew it* — [the pictures](files/aufbau/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmin c1s: objective -0.5 via eigen, converged, violation 1.6e-15*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 16 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/aufbau/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/aufbau/aufbau.png" width="440" alt="aufbau, drawn by its sel example"></a> | <a href="files/aufbau/README.md"><img src="files/aufbau/default.png" width="440" alt="aufbau, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/aufbau/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/aufbau/aufbau.png" width="440" alt="aufbau, drawn by its sel example"></a> | <a href="files/aufbau/README.md"><img src="files/aufbau/view-0.png" width="440" alt="aufbau, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+c3s
+c3d
+c4f
+:panel radial density, bare nucleus ; r (Bohr radii) ; probability ; xlim=0..30
+:add curve r0(u1)(r)^2 ; r=0..30 ; as 1s
+:add curve r0(u2)(r)^2 ; r=0..30 ; as 2s
+:add curve r0(u3)(r)^2 ; r=0..30 ; as 3s
+:add curve r2(dd3)(r)^2 ; r=0..30 ; as 3d
+dz(x, z) = (r2(dd3)(q) / q * (3 (z / q)^2 - 1))^2 where q = sqrt(x^2 + z^2) + 0.01
+fz(x, z) = (r3(f4)(q) / q * (5 (z / q)^3 - 3 z / q))^2 where q = sqrt(x^2 + z^2) + 0.01
+:panel 3d (m = 0) ; x (Bohr radii) ; z
+:add image dz(x, z) ; x=-26..26, z=-26..26, n=241
+:panel 4f (m = 0) ; x (Bohr radii) ; z
+:add image fz(x, z) ; x=-26..26, z=-26..26, n=241
+:figure
+```
+
+</details>
 
 ```math
 E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
@@ -830,12 +1008,33 @@ picture_x[i: 0..240] = Rm * i / 240
 
 ### [helium](files/helium/README.md)
 
-*solved `atom`; the program's own `picture` definition drew it* — [the pictures](files/helium/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `atom`; the program's own `picture` definition drew it* — [the pictures](files/helium/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin atom: objective -2.90372 via lbfgs >> newton, converged, violation 2.4e-10*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 14 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/helium/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/helium/helium.png" width="440" alt="helium, drawn by its sel example"></a> | <a href="files/helium/README.md"><img src="files/helium/default.png" width="440" alt="helium, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/helium/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/helium/helium.png" width="440" alt="helium, drawn by its sel example"></a> | <a href="files/helium/README.md"><img src="files/helium/view-0.png" width="440" alt="helium, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+atom
+noee
+anion
+pair(v, alq, a, b) = int[s: -1.0..1.0] 4.0 * a b u m psi(v, alq)(b - a + u, a - b + u, a + b - u)^2 where m = min(a, b), u = abs(a - b) + m (s + 1)
+:panel both electrons at once ; r1 (Bohr radii) ; r2
+:add image pair(v, al, a, b) ; a=0.01..4, b=0.01..4, n=41 ; cmap=magma
+:panel one electron's density ; r (Bohr radii) ; probability
+one1(v, alq, a, R) = (int[s: 0.0..1.0] a * pair(v, alq, a, a * s)) + (int[s: 0.0..1.0] (R - a) * pair(v, alq, a, a + (R - a) * s))
+:add curve one1(v, al, a, 6.0) ; a=0.01..4, n=41 ; as helium
+:add curve one1(w, al, a, 6.0) ; a=0.01..4, n=41 ; as no repulsion
+:panel the anion's halo ; r (Bohr radii) ; probability
+:add curve one1(va, alb, a, 14.0) ; a=0.01..11, n=41 ; as H-
+:add curve one1(v, al, a, 6.0) ; a=0.01..11, n=41 ; as helium
+:figure
+```
+
+</details>
 
 ```math
 E=\min_\psi\int\Big(\tfrac12\big[r_1r_2r_{12}(\Psi_1^2+\Psi_2^2+2\Psi_u^2)+r_2(r_1^2-r_2^2+r_{12}^2)\Psi_1\Psi_u+r_1(r_2^2-r_1^2+r_{12}^2)\Psi_2\Psi_u\big]+\big(r_1r_2-Z\,r_{12}(r_1+r_2)\big)\psi^2\Big)\ \ \text{st}\ \int r_1r_2r_{12}\,\psi^2=1
@@ -936,12 +1135,25 @@ picture_x[i: 0..240] = 5.0 * i / 240
 
 ### [h2plus](files/h2plus/README.md)
 
-*solved `bond`; the program's own `picture` definition drew it* — [the pictures](files/h2plus/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `bond`; the program's own `picture` definition drew it* — [the pictures](files/h2plus/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin bond: objective -0.602635 via newton, converged, violation 3.8e-11*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 6 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/h2plus/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/h2plus/h2plus.png" width="440" alt="h2plus, drawn by its sel example"></a> | <a href="files/h2plus/README.md"><img src="files/h2plus/default.png" width="440" alt="h2plus, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/h2plus/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/h2plus/h2plus.png" width="440" alt="h2plus, drawn by its sel example"></a> | <a href="files/h2plus/README.md"><img src="files/h2plus/view-0.png" width="440" alt="h2plus, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+R0 = 1.0
+:panel the molecular bond ; proton separation R (Bohr radii) ; total energy (Hartree)
+:add follow clamp R0=[1, 1.25, 1.5, 1.75, 2, 2.3, 3, 4, 5, 6]
+bond
+:add points [[Rb, U(v, 0.9 + 0.26 * Rb, Rb)]] ; size=110, as the solve that picks R itself
+:figure
+```
+
+</details>
 
 ```math
 E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
@@ -1003,12 +1215,27 @@ picture_x[i: 0..240] = 0.0 - 4.0 + 8.0 * i / 240
 
 ### [qbounce](files/qbounce/README.md)
 
-*solved `n1`; the program's own `picture` definition drew it* — [the pictures](files/qbounce/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `n1`; the program's own `picture` definition drew it* — [the pictures](files/qbounce/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin n1: objective 1.85576 via newton, converged, violation 1.3e-11*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 8 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/qbounce/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/qbounce/qbounce.png" width="440" alt="qbounce, drawn by its sel example"></a> | <a href="files/qbounce/README.md"><img src="files/qbounce/default.png" width="440" alt="qbounce, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/qbounce/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/qbounce/qbounce.png" width="440" alt="qbounce, drawn by its sel example"></a> | <a href="files/qbounce/README.md"><img src="files/qbounce/view-0.png" width="440" alt="qbounce, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+n3
+au = 5.87
+:panel a neutron bouncing on a mirror ; energy, as a height (um) ; height above the mirror (um)
+:add path [13.7 + 4 bz(a1)(z), au z] ; z=0..10.5 ; as n = 1
+:add path [24.0 + 4 bz(a2)(z), au z] ; z=0..10.5 ; as n = 2
+:add path [32.4 - 4 bz(a3)(z), au z] ; z=0..10.5 ; as n = 3
+:add path [s, s] ; s=10..45 ; dashed, color=gray, as classical turning height
+:figure
+```
+
+</details>
 
 ```math
 E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
@@ -1061,12 +1288,34 @@ picture_x[i: 0..240] = Zm * i / 240
 
 ### [solitons](files/solitons/README.md)
 
-*default chose `kink` as a line* — [the pictures](files/solitons/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `kink` as a line* — [the pictures](files/solitons/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmin kink: objective 0.942809 via lbfgs(200) >> newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 15 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/solitons/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/solitons/solitons.png" width="440" alt="solitons, drawn by its sel example"></a> | <a href="files/solitons/README.md"><img src="files/solitons/default.png" width="440" alt="solitons, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/solitons/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/solitons/solitons.png" width="440" alt="solitons, drawn by its sel example"></a> | <a href="files/solitons/README.md"><img src="files/solitons/view-0.png" width="440" alt="solitons, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel kink ; x ; field
+kink
+:add curve select(x < 0, 0 - 1, 1) * phi(abs(x)) ; x=-6..6
+:panel Higgs vortex ; distance from the core
+vortex
+:add curve f(r) ; r=0..8 ; as Higgs field f
+:add curve da(r) / r ; r=0.02..8 ; as magnetic field B
+:panel BPS monopole ; distance from the centre
+monopole
+:add curve H(x) ; x=0..14 ; as Higgs field H
+:add curve K(x) ; x=0..14 ; as gauge field K
+:panel Skyrmion ; distance from the centre ; profile F
+skyrmion
+:add curve F(r) ; r=0..8
+:figure
+```
+
+</details>
 
 ```math
 E = min_fields int (gradient energy + potential energy) dx, with the
@@ -1127,12 +1376,32 @@ skyrmion via lbfgs(400) >> newton disc q: cheb(60) quad 200
 
 ### [bell](files/bell/README.md)
 
-*default chose `m1` as a line* — [the pictures](files/bell/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `m1` as a line* — [the pictures](files/bell/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin m1: objective 3.55726 via newton, converged, violation 8.7e-11*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 13 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/bell/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bell/bell.png" width="440" alt="bell, drawn by its sel example"></a> | <a href="files/bell/README.md"><img src="files/bell/default.png" width="440" alt="bell, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/bell/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bell/bell.png" width="440" alt="bell, drawn by its sel example"></a> | <a href="files/bell/README.md"><img src="files/bell/view-0.png" width="440" alt="bell, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+m3
+:panel where the mass is ; x ; density
+:add fill rho(x) ; x=0..1 ; color=#ffcf4d
+:add curve rho(x) ; x=0..1 ; color=#ffcf4d
+:panel the three solved modes ; x ; shape
+:add curve bubble(v1)(x) ; x=0..1 ; as first
+:add curve bubble(v2)(x) ; x=0..1 ; as second
+:add curve bubble(v3)(x) ; x=0..1 ; as third
+en(v) = int[x: 0..1] 0.5 * du(bubble(v))(x)^2
+:panel pitch, with the first at 220 Hz ; ; Hz
+:add bars [220, 220 sqrt(en(v2) / en(v1)), 220 sqrt(en(v3) / en(v1))] ; each, as first, second, third
+:figure
+```
+
+</details>
 
 ```math
 \min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0
@@ -1190,12 +1459,36 @@ m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 
 ### [blowup](files/blowup/README.md)
 
-*solved `mode0`; the program's own `picture` definition drew it* — [the pictures](files/blowup/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `mode0`; the program's own `picture` definition drew it* — [the pictures](files/blowup/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin mode0: objective 5.27714e-07 via newton, converged, equation RMS 4.2e-04*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 17 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/blowup/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/blowup/blowup.png" width="440" alt="blowup, drawn by its sel example"></a> | <a href="files/blowup/README.md"><img src="files/blowup/default.png" width="440" alt="blowup, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/blowup/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/blowup/blowup.png" width="440" alt="blowup, drawn by its sel example"></a> | <a href="files/blowup/README.md"><img src="files/blowup/view-0.png" width="440" alt="blowup, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+Fs(v, y) = (1.0 - (y / L)^2) * (A + y^2 * v(abs(y)))
+:panel self-similar profiles ; y ; F(y)
+mode0
+:add curve Fs(v, y) ; y=-3..3 ; as mode 0
+mode2
+:add curve Fs(v, y) ; y=-3..3 ; as mode 2
+mode1
+:add curve Fs(v, y) ; y=-3..3 ; as mode 1
+wave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 0 - L), L)) / sqrt(1 - s), 0)
+:panel mode 1 collapsing in finite time ; x ; u(x, t)
+:add curve wave(v, x, 0.0) ; x=-2.5..2.5 ; as t = 0
+:add curve wave(v, x, 0.8) ; x=-2.5..2.5 ; as t = 0.8
+:add curve wave(v, x, 0.95) ; x=-2.5..2.5 ; as t = 0.95
+:add curve wave(v, x, 0.99) ; x=-2.5..2.5 ; as t = 0.99
+:panel log(1 + |u|), closing on a point ; x ; t
+:add image log(1 + abs(wave(v, x, s))) ; x=-2.4..2.4, s=0..0.995 ; cmap=inferno, aspect=auto
+:figure
+```
+
+</details>
 
 ```math
 \min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}
@@ -1266,9 +1559,27 @@ picture_x[i: 0..240] = L * i / 240
 *default chose `nls3d` as a line* — [the pictures](files/nls3d/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 11 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/nls3d/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nls3d/nls3d.png" width="440" alt="nls3d, drawn by its sel example"></a> | <a href="files/nls3d/README.md"><img src="files/nls3d/default.png" width="440" alt="nls3d, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/nls3d/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nls3d/nls3d.png" width="440" alt="nls3d, drawn by its sel example"></a> | <a href="files/nls3d/README.md"><img src="files/nls3d/view-0.png" width="440" alt="nls3d, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+nls3d
+Qr(r) = A / (1 + d * r^2 / 4) + (r / L)^2 * f(r)
+Qi(r) = (r / L)^2 * g(r)
+:panel the solved profile ; y ; Q(y)
+:add curve sqrt(Qr(r)^2 + Qi(r)^2) ; r=0.05..10 ; as |Q|
+:add curve Qr(r) ; r=0.05..10 ; as real part
+:add curve Qi(r) ; r=0.05..10 ; as imaginary part
+amp(r, s) = sqrt(Qr(q)^2 + Qi(q)^2) / sqrt(2 b (1 - s)) where q = min(r / sqrt(2 b (1 - s)), L)
+:panel the wave collapsing: log(1 + |psi|) ; radius r ; t
+:add image log(1 + amp(r, s)) ; r=0.01..3, s=0..0.995 ; cmap=magma, aspect=auto
+:figure
+```
+
+</details>
 
 ```math
 \min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw
@@ -1333,9 +1644,19 @@ nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A:
 *default chose `stokes` as a surface* — [the pictures](files/stokes/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 3 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/stokes/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stokes/stokes.png" width="440" alt="stokes, drawn by its sel example"></a> | <a href="files/stokes/README.md"><img src="files/stokes/default.png" width="440" alt="stokes, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/stokes/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stokes/stokes.png" width="440" alt="stokes, drawn by its sel example"></a> | <a href="files/stokes/README.md"><img src="files/stokes/view-0.png" width="440" alt="stokes, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel two counter-rotating vortices, coloured by speed ; x ; y
+:add stream u(x, y) ; x=0..1, y=0..1 ; density=1.6
+:figure
+```
+
+</details>
 
 ```math
 \min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0
@@ -1386,9 +1707,21 @@ stokes via newton disc v: cheb(14, 12)
 *default chose `field` as a slice* — [the pictures](files/trefoil/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin field: objective -2.49118e-06 via newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 5 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/trefoil/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/trefoil/trefoil.png" width="440" alt="trefoil, drawn by its sel example"></a> | <a href="files/trefoil/README.md"><img src="files/trefoil/default.png" width="440" alt="trefoil, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/trefoil/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/trefoil/trefoil.png" width="440" alt="trefoil, drawn by its sel example"></a> | <a href="files/trefoil/README.md"><img src="files/trefoil/view-0.png" width="440" alt="trefoil, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel the charged knot over its potential ; ; ; bare, equal, view=42/-60, zoom=1.1
+:add floor u(x, y, 0.5) ; x=0..1, y=0..1 ; cmap=magma
+kn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)], cz[mod(i, M)]))
+:add path kn
+:figure
+```
+
+</details>
 
 ```math
 \min_{u}\ \int_{[0,1]^3}\Big(\tfrac12|\nabla u|^2-\rho\,u\Big),\quad u|_{\partial}=0,\qquad\rho=\tfrac1M\sum_k e^{-\|x-c_k\|^2/2s^2}\ \ \text{(}c_k\text{ on a trefoil knot)}
@@ -1436,9 +1769,28 @@ field via newton disc w: cheb(12, 12, 12) quad 32
 *default chose `swing` as a line* — [the pictures](files/pendulum/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 12 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/pendulum/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pendulum/pendulum.png" width="440" alt="pendulum, drawn by its sel example"></a> | <a href="files/pendulum/README.md"><img src="files/pendulum/default.png" width="440" alt="pendulum, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/pendulum/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pendulum/pendulum.png" width="440" alt="pendulum, drawn by its sel example"></a> | <a href="files/pendulum/README.md"><img src="files/pendulum/view-0.png" width="440" alt="pendulum, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel every swing spirals into rest ; angle ; angular velocity ; xlim=-3.5..3.5, ylim=-2.9..2.9
+:add stream [a, 0 - c a - sin(h)] ; h=-3.5..3.5, a=-2.9..2.9 ; plain, color=lightgray
+th0 = 0.8
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 0.8
+th0 = 1.6
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 1.6
+th0 = 2.4
+swing
+:add path [th(t), th'(t)] ; t=0..20 ; as from 2.4
+:figure
+```
+
+</details>
 
 ```math
 \min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0
@@ -1532,12 +1884,30 @@ fit via lbfgs start cx: -0.05, cy: -0.08, cz: 0.40, r: 0.52, cr: 0.28, cg: 0.72,
 
 ### [ct](files/ct/README.md)
 
-*default chose `ridge` as a heatmap* — [the pictures](files/ct/README.md) (default, 5 artifact renders, and the handcrafted figure)  
+*default chose `ridge` as a heatmap* — [the pictures](files/ct/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmin ridge: objective 6.60092 via newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 11 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/ct/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ct/ct.png" width="440" alt="ct, drawn by its sel example"></a> | <a href="files/ct/README.md"><img src="files/ct/default.png" width="440" alt="ct, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/ct/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ct/ct.png" width="440" alt="ct, drawn by its sel example"></a> | <a href="files/ct/README.md"><img src="files/ct/view-0.png" width="440" alt="ct, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+tvct
+:panel backprojection, no ramp ; ; ; bare
+:add image blur ; cmap=gray, origin=upper
+:panel filtered backprojection ; ; ; bare
+:add image fbp ; cmap=gray, origin=upper
+:panel argmin, total variation ; ; ; bare
+:add image x ; cmap=gray, origin=upper
+ridge
+:panel argmin, ridge ; ; ; bare
+:add image x ; cmap=gray, origin=upper
+:figure
+```
+
+</details>
 
 ```math
 \min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0
@@ -1597,9 +1967,30 @@ tvct  via lbfgs
 *solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/xray/README.md) (default, 7 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.377008 via lbfgs >> lbfgs >> newton >> newton, converged, violation 4.0e-11*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 14 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/xray/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/xray/xray.png" width="440" alt="xray, drawn by its sel example"></a> | <a href="files/xray/README.md"><img src="files/xray/default.png" width="440" alt="xray, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/xray/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/xray/xray.png" width="440" alt="xray, drawn by its sel example"></a> | <a href="files/xray/README.md"><img src="files/xray/view-0.png" width="440" alt="xray, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+fit
+:panel both spectra fit the readings ; energy (keV) ; spectrum, for equal energy
+:add curve picture / 2000 vs Ev ; color=#c1121f, as smoothing 30
+lam = 10000.0
+fit
+:add curve picture / 2000 vs Ev ; color=#2a6f97, as smoothing 10000
+:panel the readings, and the last fit ; reading ; detector signal ; logy
+ra = KA picture
+rc = KC picture
+:add points mA ; color=#a07d2f, as aluminium
+:add curve ra / ra[0] ; color=#a07d2f, as aluminium fit
+:add points mC ; color=#5c4d7d, as copper
+:add curve rc / rc[0] ; color=#5c4d7d, as copper fit
+:figure
+```
+
+</details>
 
 ```math
 \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
@@ -1668,12 +2059,36 @@ picture_x[k: 0..K-1] = Ev[k]
 
 ### [denoise](files/denoise/README.md)
 
-*default chose `tikhonov` as a heatmap* — [the pictures](files/denoise/README.md) (default, 2 artifact renders, and the handcrafted figure)  
+*default chose `tikhonov` as a heatmap* — [the pictures](files/denoise/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmin tikhonov: objective 57.4271 via lbfgs, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 17 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/denoise/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/denoise/denoise.png" width="440" alt="denoise, drawn by its sel example"></a> | <a href="files/denoise/README.md"><img src="files/denoise/default.png" width="440" alt="denoise, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/denoise/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/denoise/denoise.png" width="440" alt="denoise, drawn by its sel example"></a> | <a href="files/denoise/README.md"><img src="files/denoise/view-0.png" width="440" alt="denoise, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel clean ; ; ; bare
+:add image clean ; origin=upper, cmap=viridis, range=0..1
+:panel noisy ; ; ; bare
+:add image y ; origin=upper, cmap=viridis, range=0..1
+:panel Tikhonov blurs edges ; ; ; bare
+tikhonov
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:panel Laplacian rings ; ; ; bare
+laplacian
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:panel total variation ; ; ; bare
+tv
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:panel L1 total variation ; ; ; bare
+l1_tv
+:add image u ; origin=upper, cmap=viridis, range=0..1
+:figure
+```
+
+</details>
 
 ```math
 \min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|
@@ -1764,9 +2179,34 @@ l1_tv     via lbfgs start u: y
 *default chose `upsample` as a line* — [the pictures](files/color/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 18 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/color/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/color/color.png" width="440" alt="color, drawn by its sel example"></a> | <a href="files/color/README.md"><img src="files/color/default.png" width="440" alt="color, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/color/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/color/color.png" width="440" alt="color, drawn by its sel example"></a> | <a href="files/color/README.md"><img src="files/color/view-0.png" width="440" alt="color, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel the three colour-matching lobes ; t (400 to 700 nm)
+:add curve cmf_x(t) ; t=0..1 ; color=#c1121f, as x
+:add curve cmf_y(t) ; t=0..1 ; color=#4b8b5a, as y
+:add curve cmf_z(t) ; t=0..1 ; color=#2a6f97, as z
+:panel the smoothest reflectance for each colour ; t (400 to 700 nm) ; R(t) ; ylim=0..1
+upsample
+:add curve R(t) ; t=0..1 ; color=#e2654a, as coral
+Xt = 0.1
+Yt = 0.15
+Zt = 0.08
+upsample
+:add curve R(t) ; t=0..1 ; color=#6fbf73, as sage
+Xt = 0.08
+Yt = 0.07
+Zt = 0.2
+upsample
+:add curve R(t) ; t=0..1 ; color=#7a86cf, as slate
+:figure
+```
+
+</details>
 
 ```math
 \min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1
@@ -1980,9 +2420,26 @@ blue  = tone(channel(0.24, 0.13, 0.62, 0.14, 0.27))
 *default chose `schwarz` as a line* — [the pictures](files/schwarz/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin schwarz: objective 3.5216 via lbfgs(200), converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 10 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schwarz/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schwarz/schwarz.png" width="440" alt="schwarz, drawn by its sel example"></a> | <a href="files/schwarz/README.md"><img src="files/schwarz/default.png" width="440" alt="schwarz, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schwarz/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schwarz/schwarz.png" width="440" alt="schwarz, drawn by its sel example"></a> | <a href="files/schwarz/README.md"><img src="files/schwarz/view-0.png" width="440" alt="schwarz, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2
+a0 = [0.0, 0.0, 0.0, 0.0, 0.0]
+schwarz
+:panel from a small start: Schwarz P ; ; ; bare, equal, zoom=1.2
+:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
+a0 = [0.5, -0.3, 0.2, 0.1, -0.1]
+schwarz
+:panel from this one: Neovius ; ; ; bare, equal, zoom=1.2
+:add zero lev(a, x, y, z) ; x=0..2*pi, y=0..2*pi, z=0..2*pi ; cmap=Blues_r
+:figure
+```
+
+</details>
 
 ```math
 \min_{a\in\mathbb{R}^5}\ \mathrm{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}
@@ -2044,9 +2501,22 @@ schwarz via lbfgs(200) start a: a0
 *default chose `surface` as a none* — [the pictures](files/dualcontour/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin surface: objective 14.0737 via lbfgs(300), converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 6 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/dualcontour/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dualcontour/dualcontour.png" width="440" alt="dualcontour, drawn by its sel example"></a> | <a href="files/dualcontour/README.md"><img src="files/dualcontour/default.png" width="440" alt="dualcontour, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/dualcontour/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dualcontour/dualcontour.png" width="440" alt="dualcontour, drawn by its sel example"></a> | <a href="files/dualcontour/README.md"><img src="files/dualcontour/view-0.png" width="440" alt="dualcontour, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+surface
+at[i: 0..n-1, j: 0..n-1, k: 0..n-1, d: 0..2] = select(d = 0, lo[i], select(d = 1, lo[j], lo[k])) + h (v[i,j,k,d] + 0.5)
+used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
+:panel cube minus ball: one solved vertex in each cell the surface crosses ; ; ; equal
+:add points at where used ; size=7
+:figure
+```
+
+</details>
 
 ```math
 \min_{v}\ \sum_{\text{cells}}\sum_{e\,\in\,\text{hit edges}}\big(\nabla f(p_e)\cdot(v_c - p_e)\big)^2 + 10^{-3}\lVert v\rVert^2
@@ -2098,9 +2568,29 @@ surface via lbfgs(300)
 *default chose `plan` as a line* — [the pictures](files/transport/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmax plan: objective 0.128304 via lbfgs, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 13 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/transport/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transport/transport.png" width="440" alt="transport, drawn by its sel example"></a> | <a href="files/transport/README.md"><img src="files/transport/default.png" width="440" alt="transport, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/transport/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transport/transport.png" width="440" alt="transport, drawn by its sel example"></a> | <a href="files/transport/README.md"><img src="files/transport/view-0.png" width="440" alt="transport, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+plan
+to[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])
+:panel t = 0 ; ; ; bare, equal
+:add points X colored X[:, 0] ; size=6, cmap=coolwarm
+:panel 0.25 ; ; ; bare, equal
+:add points 0.75 X + 0.25 to colored X[:, 0] ; size=6, cmap=coolwarm
+:panel 0.5 ; ; ; bare, equal
+:add points 0.5 X + 0.5 to colored X[:, 0] ; size=6, cmap=coolwarm
+:panel 0.75 ; ; ; bare, equal
+:add points 0.25 X + 0.75 to colored X[:, 0] ; size=6, cmap=coolwarm
+:panel t = 1 ; ; ; bare, equal
+:add points to colored X[:, 0] ; size=6, cmap=coolwarm
+:figure
+```
+
+</details>
 
 ```math
 \max_{f,\,g}\ f^{ \top}a+g^{ \top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}
@@ -2144,9 +2634,33 @@ ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
 *default chose `elastica` as a line* — [the pictures](files/elastica/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 17 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/elastica/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/elastica/elastica.png" width="440" alt="elastica, drawn by its sel example"></a> | <a href="files/elastica/README.md"><img src="files/elastica/default.png" width="440" alt="elastica, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/elastica/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/elastica/elastica.png" width="440" alt="elastica, drawn by its sel example"></a> | <a href="files/elastica/README.md"><img src="files/elastica/view-0.png" width="440" alt="elastica, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+rod(s) = [int[q: 0..1] s cos(th(s q)), int[q: 0..1] s sin(th(s q)) * sign(th(0.0))]
+:panel the rod, bending as the load grows ; x ; y ; equal
+:add path rod(s) ; s=0..1, n=121 ; as load 10.5
+lam = 13.0
+elastica
+:add path rod(s) ; s=0..1, n=121 ; as load 13
+lam = 16.0
+elastica
+:add path rod(s) ; s=0..1, n=121 ; as load 16
+lam = 20.0
+elastica
+:add path rod(s) ; s=0..1, n=121 ; as load 20
+:panel how far it bends ; load ; steepest angle (degrees)
+lam = 10.5
+elastica
+:add follow elastica lam=10.5..20 (10) plot abs(th(0.0)) * 180 / pi
+:figure
+```
+
+</details>
 
 ```math
 \min_{\theta}\ \int_0^1\Big(\tfrac12\,\theta'(s)^2 + \lambda\cos\theta(s)\Big)\,ds\qquad \text{s.t.}\ \int_0^1 \sin\theta(s)\,ds = 0
@@ -2185,9 +2699,33 @@ elastica via newton disc th: cheb(20) quad 48
 *default chose `catenoid` as a line* — [the pictures](files/catenoid/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin catenoid: objective 5.9918 via lbfgs(600) >> newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 17 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/catenoid/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/catenoid/catenoid.png" width="440" alt="catenoid, drawn by its sel example"></a> | <a href="files/catenoid/README.md"><img src="files/catenoid/default.png" width="440" alt="catenoid, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/catenoid/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/catenoid/catenoid.png" width="440" alt="catenoid, drawn by its sel example"></a> | <a href="files/catenoid/README.md"><img src="files/catenoid/view-0.png" width="440" alt="catenoid, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel the film necks as the rings part ; r ; z ; equal
+H = 0.6
+catenoid
+:add path [r(t), H t / 2] ; t=-1..1 ; color=#2a6f97, as H = 0.6
+:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#2a6f97
+H = 1.0
+catenoid
+:add path [r(t), H t / 2] ; t=-1..1 ; color=#d1603d, as H = 1
+:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#d1603d
+H = 1.25
+catenoid
+:add path [r(t), H t / 2] ; t=-1..1 ; color=#2a9d8f, as H = 1.25
+:add path [0 - r(t), H t / 2] ; t=-1..1 ; color=#2a9d8f
+H = 0.5
+:panel area, up to the last separation that holds a film ; ring separation H ; area
+:add follow catenoid H=0.5..1.3 (9)
+:figure
+```
+
+</details>
 
 ```math
 \min_{v}\ \int_{-1}^{1} 2\pi\,r\,\sqrt{(H/2)^2 + r'^2}\,dt,\qquad r = e^{-\mathrm{softplus}(v)\,(1-t^2)}
@@ -2231,9 +2769,24 @@ catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
 *default chose `film` as a surface* — [the pictures](files/heavyfilm/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin film: objective 0.956182 via newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 8 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/heavyfilm/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/heavyfilm/heavyfilm.png" width="440" alt="heavyfilm, drawn by its sel example"></a> | <a href="files/heavyfilm/README.md"><img src="files/heavyfilm/default.png" width="440" alt="heavyfilm, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/heavyfilm/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/heavyfilm/heavyfilm.png" width="440" alt="heavyfilm, drawn by its sel example"></a> | <a href="files/heavyfilm/README.md"><img src="files/heavyfilm/view-0.png" width="440" alt="heavyfilm, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel k = 1.9, near the heaviest film ; ; ; view=22/-60
+k = 1.9
+film
+:add surface u(x, y) ; x=0..1, y=0..1
+k = 0.0
+:panel the sag, as the film gets heavier ; load k ; sag at the centre
+:add follow film k=0..1.95 (14) plot 0 - v(0.5, 0.5) / 16
+:figure
+```
+
+</details>
 
 ```math
 \min_{v}\ \int_0^1\int_0^1 (1 + k\,u)\,\sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)
@@ -2270,9 +2823,25 @@ film via newton disc v: cheb(12, 12)
 *default chose `trade` as a heatmap* — [the pictures](files/arbitrage/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *max trade: objective 0.00399736 via lbfgs, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 9 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/arbitrage/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/arbitrage/arbitrage.png" width="440" alt="arbitrage, drawn by its sel example"></a> | <a href="files/arbitrage/README.md"><img src="files/arbitrage/default.png" width="440" alt="arbitrage, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/arbitrage/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/arbitrage/arbitrage.png" width="440" alt="arbitrage, drawn by its sel example"></a> | <a href="files/arbitrage/README.md"><img src="files/arbitrage/view-0.png" width="440" alt="arbitrage, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+trade
+at[i: 0..3, d: 0..1] = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]][i, d]
+leg[e: 0..15, s: 0..1, d: 0..1] = at[floor(e / 4), d] + s * x[floor(e / 4), mod(e, 4)] * (at[mod(e, 4), d] - at[floor(e / 4), d])
+:panel the trades that pay ; left: USD over JPY ; right: EUR over GBP ; equal
+:add path leg ; color=#c1121f, width=3
+:add points at ; size=500, color=#2a6f97
+:panel dollars moved from one currency to another ; to: USD, EUR, GBP, JPY ; from
+:add image x ; origin=upper, bar
+:figure
+```
+
+</details>
 
 ```math
 \max_{0\le x\le 1}\ \sum_{ij}(G_{ij}-1)\,x_{ij}\ \ \text{s.t.}\ \ \sum_i G_{ij}x_{ij}\ge\sum_i x_{ji}\qquad=\qquad\min_{p\ge 1}\ \sum_{ij}\big(G_{ij}\,p_j-p_i\big)_+
@@ -2320,9 +2889,24 @@ fair via lbfgs
 *default chose `ac` as a surface* — [the pictures](files/allencahn/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 8 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/allencahn/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/allencahn/allencahn.png" width="440" alt="allencahn, drawn by its sel example"></a> | <a href="files/allencahn/README.md"><img src="files/allencahn/default.png" width="440" alt="allencahn, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/allencahn/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/allencahn/allencahn.png" width="440" alt="allencahn, drawn by its sel example"></a> | <a href="files/allencahn/README.md"><img src="files/allencahn/view-0.png" width="440" alt="allencahn, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+ac
+:panel the bridge between two walls ; x ; y
+:add image u(x, y) ; x=-1..1, y=-1..1 ; bar
+:add lines u(x, y) ; x=-1..1, y=-1..1 ; levels=3
+:panel across the wall ; y ; u(0, y)
+:add curve u(0.0, y) ; y=-1..1 ; as solved
+:add curve tanh((y + 0.8) / (eps sqrt(2))) ; y=-1..0 ; dashed, as one flat wall
+:figure
+```
+
+</details>
 
 ```math
 \min_{v}\ \int_{-1}^{1}\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v
@@ -2371,12 +2955,31 @@ well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
 
 ### [routes](files/routes/README.md)
 
-*default chose `north` as a line* — [the pictures](files/routes/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `north` as a line* — [the pictures](files/routes/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmin north: objective 0.572109 via lbfgs(400) >> newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 12 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/routes/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/routes/routes.png" width="440" alt="routes, drawn by its sel example"></a> | <a href="files/routes/README.md"><img src="files/routes/default.png" width="440" alt="routes, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/routes/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/routes/routes.png" width="440" alt="routes, drawn by its sel example"></a> | <a href="files/routes/README.md"><img src="files/routes/view-0.png" width="440" alt="routes, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+:panel four starts, three stable routes ; x ; y ; xlim=0..1, ylim=-0.6..0.6
+:add image V(x, q) ; x=0..1, q=-0.6..0.6 ; cmap=inferno, aspect=auto
+north
+:add path [x, y(x)] ; x=0..1 ; color=#4fd0e8, as north
+south
+:add path [x, y(x)] ; x=0..1 ; color=#ffcf4d, as south
+weave_sns
+:add path [x, y(x)] ; x=0..1 ; color=#45d66a, as weave S-N-S
+weave_nsn
+:add path [x, y(x)] ; x=0..1 ; color=#ff7eb0, dashed, as N-S-N, slid out of its class
+:figure
+```
+
+</details>
 
 ```math
 \min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)
@@ -2435,9 +3038,25 @@ weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 *default chose `geo` as a paths* — [the pictures](files/geodesic/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 9 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/geodesic/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/geodesic/geodesic.png" width="440" alt="geodesic, drawn by its sel example"></a> | <a href="files/geodesic/README.md"><img src="files/geodesic/default.png" width="440" alt="geodesic, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/geodesic/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/geodesic/geodesic.png" width="440" alt="geodesic, drawn by its sel example"></a> | <a href="files/geodesic/README.md"><img src="files/geodesic/view-0.png" width="440" alt="geodesic, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+over[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,1], 0.02 + h(p[k,t,0], p[k,t,1])))
+:panel straight lines on a curved hill ; ; ; bare, equal, view=48/-75, zoom=1.35
+:add surface h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno
+:add path over ; color=white, width=0.9
+:panel the same rays from above ; x ; y
+:add image h(x, y) ; x=-1.6..1.6, y=-1.1..1.1 ; cmap=inferno
+:add path p ; color=white, width=0.9
+:figure
+```
+
+</details>
 
 ```math
 \min_{p}\ \sum_{k,t}v_{k,t}^{ \top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{ \top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}
@@ -2493,9 +3112,22 @@ geo via lbfgs start p: p0
 *default chose `field` as a heatmap* — [the pictures](files/paths/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 6 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/paths/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/paths/paths.png" width="440" alt="paths, drawn by its sel example"></a> | <a href="files/paths/README.md"><img src="files/paths/default.png" width="440" alt="paths, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/paths/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/paths/paths.png" width="440" alt="paths, drawn by its sel example"></a> | <a href="files/paths/README.md"><img src="files/paths/view-0.png" width="440" alt="paths, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel the cost of each cell ; ; ; bare
+:add image c ; origin=upper, cmap=magma_r, range=0..6
+:panel the cost to the goal, from the argmax ; ; ; bare
+:add image u * M ; origin=upper
+:add lines u * M ; levels=14, color=white
+:figure
+```
+
+</details>
 
 ```math
 V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c\ \ (j\sim i)
@@ -2564,9 +3196,24 @@ field via lbfgs
 *default chose `net` as a paths* — [the pictures](files/tsp/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin net: objective -1.35332 via lbfgs, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 8 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tsp/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tsp/tsp.png" width="440" alt="tsp, drawn by its sel example"></a> | <a href="files/tsp/README.md"><img src="files/tsp/default.png" width="440" alt="tsp, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tsp/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tsp/tsp.png" width="440" alt="tsp, drawn by its sel example"></a> | <a href="files/tsp/README.md"><img src="files/tsp/view-0.png" width="440" alt="tsp, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+k = 0.2
+net
+:follow net k = 0.2 .. 0.004 (14 log)
+:panel the ring, after its temperature falls ; ; ; equal
+ring[j: 0..M, d: 0..1] = y[mod(j, M), d]
+:add path ring ; color=#c1121f
+:add points C ; size=26, color=black
+:figure
+```
+
+</details>
 
 ```math
 \min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}
@@ -2622,9 +3269,20 @@ net via lbfgs start y: y0
 *default chose `time` as a line* — [the pictures](files/curves/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin time: objective 0.530884 via newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 4 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/curves/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/curves/curves.png" width="440" alt="curves, drawn by its sel example"></a> | <a href="files/curves/README.md"><img src="files/curves/default.png" width="440" alt="curves, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/curves/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/curves/curves.png" width="440" alt="curves, drawn by its sel example"></a> | <a href="files/curves/README.md"><img src="files/curves/view-0.png" width="440" alt="curves, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel the fastest slide, below its destination and back up ; x ; depth ; down, equal
+:add path [x, y(x)] ; x=0..1 ; as solved
+:add points [[0.0, y0], [1.0, depth]] ; size=60, color=black
+:figure
+```
+
+</details>
 
 ```math
 \min_{y}\ \int_0^1\sqrt{\frac{1+y'^2}{2\,g\,y}}\,dx\qquad\text{(the brachistochrone: fastest descent)}
@@ -2658,9 +3316,26 @@ time via newton disc v: cheb(12) quad 64
 *default chose `cone` as a line* — [the pictures](files/nosecone/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 10 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/nosecone/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nosecone/nosecone.png" width="440" alt="nosecone, drawn by its sel example"></a> | <a href="files/nosecone/README.md"><img src="files/nosecone/default.png" width="440" alt="nosecone, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/nosecone/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nosecone/nosecone.png" width="440" alt="nosecone, drawn by its sel example"></a> | <a href="files/nosecone/README.md"><img src="files/nosecone/view-0.png" width="440" alt="nosecone, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+:panel the body of least drag ; ; ; bare, equal, view=14/-60, zoom=1.2
+:add surface [(r0 + (1 - r0) s) cos(a), (r0 + (1 - r0) s) sin(a), y(s)] ; s=0..1, a=0..2*pi ; cmap=cividis
+:add surface [r0 s cos(a), r0 s sin(a), H] ; s=0..1, a=0..2*pi ; color=gold
+:panel in section, against a sharp cone ; r ; height ; equal
+:add path [r0 + (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0, as solved
+:add path [0 - r0 - (1 - r0) s, y(s)] ; s=0..1 ; color=#4fb3f0
+:add path [r0 (2 s - 1), H] ; s=0..1 ; color=#ffcf4d, as the flat tip, found by the solve
+:add path [s, H (1 - abs(s))] ; s=-1..1 ; dashed, color=gray, as sharp cone
+:figure
+```
+
+</details>
 
 ```math
 \min_{y,\,r_0}\ r_0^2+\int_0^1\frac{2\,r(s)\,(1-r_0)}{1+\big(y'(s)/(1-r_0)\big)^2}\,ds,\qquad r(s)=r_0+(1-r_0)\,s\quad\text{(Newton's least-resistance nose)}
@@ -2706,9 +3381,26 @@ cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 *default chose `traj` as a paths* — [the pictures](files/swarm/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 10 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/swarm/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/swarm/swarm.png" width="440" alt="swarm, drawn by its sel example"></a> | <a href="files/swarm/README.md"><img src="files/swarm/default.png" width="440" alt="swarm, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/swarm/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/swarm/swarm.png" width="440" alt="swarm, drawn by its sel example"></a> | <a href="files/swarm/README.md"><img src="files/swarm/view-0.png" width="440" alt="swarm, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel 24 agents cross without touching ; ; ; equal
+trail[i: 0..N-1, t: 0..T, d: 0..1] = p[t, i, d]
+:add path trail ; width=1.1
+:add points P1 ; size=22, color=black
+gapx[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] (p[t, i, d] - p[t, j, d])^2))
+line[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[i, d] - P0[j, d]) (1 - t / T) + (P1[i, d] - P1[j, d]) t / T)^2))
+:panel the closest pair, held at the limit ; step ; distance
+:add curve gapx ; as solved
+:add curve line ; dashed, color=gray, as straight lines, which collide
+:figure
+```
+
+</details>
 
 ```math
 \min_{p}\ \tfrac1N\sum_{t,i}\Big(\|p_{t+1,i}-p_{t,i}\|^2+\lambda\,\|p_{t+1,i}-2p_{t,i}+p_{t-1,i}\|^2\Big)\ \ \text{s.t.}\ \ p_0=P_0,\ p_T=P_1,\ \|p_{t,i}-p_{t,j}\|^2\ge d_{\min}^2
@@ -2750,9 +3442,25 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
 *default chose `hjb` as a surface* — [the pictures](files/merton/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 9 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/merton/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/merton/merton.png" width="440" alt="merton, drawn by its sel example"></a> | <a href="files/merton/README.md"><img src="files/merton/default.png" width="440" alt="merton, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/merton/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/merton/merton.png" width="440" alt="merton, drawn by its sel example"></a> | <a href="files/merton/README.md"><img src="files/merton/view-0.png" width="440" alt="merton, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+hjb
+:panel fraction in the risky asset ; t ; ; ylim=0..0.7
+:add curve pc(t, 0.0) ; t=0..1 ; color=#c1121f, as HJB
+:add curve (mu - r) / (2 sig^2) + 0 t ; t=0..1 ; dashed, color=gray, as closed form
+:panel consumption rate c / W ; t
+:add curve exp(qc(t, 0.0)) ; t=0..1 ; color=#c1121f
+:panel the value function V(0, W) ; W
+:add curve 0 - h(0.0, log(w)) / w ; w=0.55..1.95 ; color=#c1121f
+:figure
+```
+
+</details>
 
 ```math
 \min_{h,p,q}\ \int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx
@@ -2800,9 +3508,27 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 *default chose `hedge` as a surface* — [the pictures](files/wiener/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 11 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/wiener/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wiener/wiener.png" width="440" alt="wiener, drawn by its sel example"></a> | <a href="files/wiener/README.md"><img src="files/wiener/default.png" width="440" alt="wiener, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/wiener/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wiener/wiener.png" width="440" alt="wiener, drawn by its sel example"></a> | <a href="files/wiener/README.md"><img src="files/wiener/view-0.png" width="440" alt="wiener, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+hedge
+bs(t, s) = (1 + erf((log(s) + 0.5 sig^2 (1 - t)) / (sig sqrt(1 - t)) / sqrt(2))) / 2
+hg(t, s) = h(t, (log(s) + 1) / 2)
+:panel the learned hedge is the delta no one wrote down ; spot ; units held
+:add curve bs(0.25, s) ; s=0.78..1.28 ; dashed, color=gray, as Black-Scholes delta
+:add curve bs(0.5, s) ; s=0.78..1.28 ; dashed, color=gray
+:add curve bs(0.75, s) ; s=0.78..1.28 ; dashed, color=gray
+:add curve hg(0.25, s) ; s=0.78..1.28 ; color=#9bc1d4, as t = 0.25
+:add curve hg(0.5, s) ; s=0.78..1.28 ; color=#4a8bab, as t = 0.5
+:add curve hg(0.75, s) ; s=0.78..1.28 ; color=#1d3557, as t = 0.75
+:figure
+```
+
+</details>
 
 ```math
 \min_{h,\,c}\ \mathbb E\Big[\big((S_T-K)^+-\,c-\textstyle\sum_t h(t,S_t)\,(S_{t+1}-S_t)\big)^2\Big],\qquad S_{t+1}=S_t\,(1+\sigma\sqrt{\Delta t}\,z_t)
@@ -2845,12 +3571,31 @@ hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) sampl
 
 ### [frontier](files/frontier/README.md)
 
-*default chose `port` as a line* — [the pictures](files/frontier/README.md) (default, 3 artifact renders, and the handcrafted figure)  
+*default chose `port` as a line* — [the pictures](files/frontier/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 12 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/frontier/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/frontier/frontier.png" width="440" alt="frontier, drawn by its sel example"></a> | <a href="files/frontier/README.md"><img src="files/frontier/default.png" width="440" alt="frontier, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/frontier/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/frontier/frontier.png" width="440" alt="frontier, drawn by its sel example"></a> | <a href="files/frontier/README.md"><img src="files/frontier/view-0.png" width="440" alt="frontier, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel every point is its own argmin ; volatility (% a year) ; expected return (% a year)
+:add follow port rt=0..0.36 (19) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as efficient frontier
+:add follow long rt=0..0.11 (12) plot [100 sqrt(w . (S w)), 100 (w . mu)] ; path, as long-only
+one[i: 0..N-1, c: 0..1] = 100 select(c, mu[i], sqrt(S[i, i]))
+:add points one ; size=26, color=gray, as single assets
+ev[i: 0..N-1] = 1 / N
+:start w = ev
+sharpe
+:add points [[100 sqrt(w . (S w)), 100 (w . mu)]] ; size=110, as best return for its risk
+:panel who is held, long-only ; target return ; weight
+:add follow long rt=0..0.11 (12) plot w ; as A0, A1, A2, A3, A4, A5, A6, A7
+:figure
+```
+
+</details>
 
 ```math
 \min_{w}\ w^{ \top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{ \top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{ \top}\mu-r_f}{\sqrt{w^{ \top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1
@@ -2894,12 +3639,35 @@ sharpe via lbfgs
 
 ### [kan](files/kan/README.md)
 
-*default chose `kan` as a none* — [the pictures](files/kan/README.md) (default, 2 artifact renders, and the handcrafted figure)  
+*default chose `kan` as a none* — [the pictures](files/kan/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmin kan: objective 1.71974e-06 via lbfgs(8000), converged*
 
-| sel, by hand | sellab, `:resid kan` |
+| sel, by hand | sellab, 16 more lines |
 |---|---|
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/kan/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/kan/kan.png" width="440" alt="kan, drawn by its sel example"></a> | <a href="files/kan/README.md"><img src="files/kan/view-0.png" width="440" alt="kan, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+kan
+edge(D, s) = +[m: 0..K-1] D[m] cheb(m, tanh(s))
+gs[q: 0..100] = 2 * q / 100 - 1
+sinfit = @[p: [2]] mean((edge(A[0, 0], gs) - p[0] sin(pi gs) - p[1])^2)
+sqfit = @[q: [2]] mean((edge(A[0, 1], gs) - q[0] gs^2 - q[1])^2)
+:panel inner edge of x ; x
+:add curve edge(A[0, 0], s) ; s=-1..1 ; as learned
+sinfit
+:add curve p[0] sin(pi s) + p[1] ; s=-1..1 ; dashed, as best a sin(pi x) + b
+:panel inner edge of y ; y
+:add curve edge(A[0, 1], s) ; s=-1..1 ; as learned
+sqfit
+:add curve q[0] s^2 + q[1] ; s=-1..1 ; dashed, as best a y^2 + b
+:panel outer edge, an exponential ; sum of the inner edges
+:add curve edge(B[0, 0], s) ; s=1..2.6 ; as learned
+:figure
+```
+
+</details>
 
 ```math
 \min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-9}\big(\lVert A\rVert^2+\lVert B\rVert^2\big),\qquad \mathrm{net} = \ell_B\circ\ell_A,\ \ \ell_C(x)_o = \textstyle\sum_{i,m} C_{oim}\,T_m(\tanh x_i)
@@ -2940,9 +3708,33 @@ kan via lbfgs(8000) start A: A0, B: B0
 *default chose `fit` as a heatmap* — [the pictures](files/diffusion/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 17 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/diffusion/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/diffusion/diffusion.png" width="440" alt="diffusion, drawn by its sel example"></a> | <a href="files/diffusion/README.md"><img src="files/diffusion/default.png" width="440" alt="diffusion, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/diffusion/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/diffusion/diffusion.png" width="440" alt="diffusion, drawn by its sel example"></a> | <a href="files/diffusion/README.md"><img src="files/diffusion/view-0.png" width="440" alt="diffusion, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+fit
+bt[t: 0..39] = 0.0001 + 0.2499 * t / 39
+ab[t: 0..39] = exp(+[s: 0..39] select(s <= t, log(1 - bt[s]), 0.0))
+hs(a, b, c) = mod(abs(sin(12.9898 * a + 78.233 * b + 37.719 * c + 1) * 43758.5453), 1)
+nz(c, n)[i: 0..63] = sqrt(0 - 2 * log(hs(i, n, c) * 0.999998 + 0.000001)) * cos(2 * pi * hs(i, n, c + 10))
+inp(x, t, c)[i: 0..71] = select(i < 64, x[min(i, 63)], select(i < 65, t / 39, select(i < 66, sin(pi * t / 39), select(i < 67, cos(pi * t / 39), select(i < 68, sin(2 * pi * t / 39), select(abs(i - 68 - c) < 0.5, 1.0, 0.0))))))
+back(x, t, c, n) = (x - bt[t] / sqrt(1 - ab[t]) * net(inp(x, t, c))) / sqrt(1 - bt[t]) + select(t > 0, sqrt(bt[t]), 0.0) * nz(c, n)
+each(X, n)[c: 0..3] = back(X[c], min(39, 40 - n), c, n)
+start[c: 0..3] = nz(c, 0)
+gen[n: 0..40] = each(gen[n-1], n)
+gen[0] = start
+seen[k: 0..5] = min(40, floor(8.2 * k))
+sheet[i: 0..35, j: 0..53] = select((mod(i, 9) < 8) * (mod(j, 9) < 8) > 0, gen[seen[floor(j / 9)], floor(i / 9), min(mod(i, 9), 7) * 8 + min(mod(j, 9), 7)], 0.0 - 1.2)
+:panel from noise to a plus, a cross, a box and a ring, one row each ; denoising, left to right ; ; bare
+:add image sheet ; origin=upper, cmap=magma, range=-1.2..1.2
+:figure
+```
+
+</details>
 
 ```math
 \min_{\theta}\ \mathbb E_{(x_t,\,t),\,\varepsilon}\ \tfrac{1}{D}\big\|\varepsilon_\theta(x_t,t)-\varepsilon\big\|^2
@@ -3045,9 +3837,36 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *default chose `fit` as a heatmap* — [the pictures](files/modern/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 20 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/modern/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/modern/modern.png" width="440" alt="modern, drawn by its sel example"></a> | <a href="files/modern/README.md"><img src="files/modern/default.png" width="440" alt="modern, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/modern/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/modern/modern.png" width="440" alt="modern, drawn by its sel example"></a> | <a href="files/modern/README.md"><img src="files/modern/view-0.png" width="440" alt="modern, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+fit
+:data tE=fit.modern0.Em
+:data qA=fit.modern0.Wqa
+:data qB=fit.modern0.Wqb
+:data kA=fit.modern0.Wka
+:data kB=fit.modern0.Wkb
+hot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)
+ew(x, i) = rms(tE[x[i]])
+sc(x, g, r, i, j) = (rc[i] * (qA[g, r] ew(x, i)) - rs[i] * (qB[g, r] ew(x, i))) . (rc[j] * (kA[g] ew(x, j)) - rs[j] * (kB[g] ew(x, j))) + (rs[i] * (qA[g, r] ew(x, i)) + rc[i] * (qB[g, r] ew(x, i))) . (rs[j] * (kA[g] ew(x, j)) + rc[j] * (kB[g] ew(x, j)))
+at(x, g, r)[i: 0..L-1] = E[j ~ %[j; sqrt(DK)] (M[i, j] - sc(x, g, r, i, j))] hot[j]
+att(g, r) = E[(x, y) ~ Dte] at(x, g, r)
+:panel group 0, head 0 ; key j ; query i ; equal
+:add image att(0, 0) ; origin=upper, cmap=magma
+:panel group 0, head 1 ; key j ; query i ; equal
+:add image att(0, 1) ; origin=upper, cmap=magma
+:panel group 1, head 0 ; key j ; query i ; equal
+:add image att(1, 0) ; origin=upper, cmap=magma
+:panel group 1, head 1 ; key j ; query i ; equal
+:add image att(1, 1) ; origin=upper, cmap=magma
+:figure
+```
+
+</details>
 
 ```math
 \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
@@ -3103,9 +3922,24 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *default chose `flow` as a heatmap* — [the pictures](files/video/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 8 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/video/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/video/video.png" width="440" alt="video, drawn by its sel example"></a> | <a href="files/video/README.md"><img src="files/video/default.png" width="440" alt="video, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/video/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/video/video.png" width="440" alt="video, drawn by its sel example"></a> | <a href="files/video/README.md"><img src="files/video/view-0.png" width="440" alt="video, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+flow
+:panel the change from frame to frame ; ; ; bare
+:add image abs(It) ; origin=upper, cmap=magma
+:panel what the flow leaves unexplained ; ; ; bare
+:add image abs(Ix * u + Iy * v - It) ; origin=upper, cmap=magma, range=0..0.5
+:panel how fast each pixel moves ; ; ; bare
+:add image sqrt(u^2 + v^2) ; origin=upper, bar
+:figure
+```
+
+</details>
 
 ```math
 \min_{u,v}\ \overline{\big(I_x\,u+I_y\,v-I_t\big)^2}+\lambda\,\Big(\overline{|\nabla u|^2}+\overline{|\nabla v|^2}\Big)\qquad\text{(Horn--Schunck optical flow)}
@@ -3143,9 +3977,22 @@ flow via lbfgs
 *default chose `bridge` as a line* — [the pictures](files/circuit/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 6 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/circuit/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/circuit/circuit.png" width="440" alt="circuit, drawn by its sel example"></a> | <a href="files/circuit/README.md"><img src="files/circuit/default.png" width="440" alt="circuit, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/circuit/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/circuit/circuit.png" width="440" alt="circuit, drawn by its sel example"></a> | <a href="files/circuit/README.md"><img src="files/circuit/view-0.png" width="440" alt="circuit, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel the bridge's node voltages ; ; volts
+:add bars v ; each, as n1, n2, n3
+drop = Br v
+:panel voltage across each diode ; ; volts
+:add bars Bd v + sd ; each, as D1, D2, D3, D4
+:figure
+```
+
+</details>
 
 ```math
 \min_{v}\ \tfrac12\sum_e g_e\,(B^{\mathrm r}v+s^{\mathrm r})_e^2+\sum_d\Big(I_sV_T\big(e^{u_d/V_T}-1\big)-I_s\,u_d\Big),\qquad u=B^{\mathrm d}v+s^{\mathrm d}\quad\text{(the co-content; its stationarity is KCL)}
@@ -3188,9 +4035,24 @@ bridge via lbfgs >> newton
 *default chose `cw` as a line* — [the pictures](files/tline/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 8 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tline/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tline/tline.png" width="440" alt="tline, drawn by its sel example"></a> | <a href="files/tline/README.md"><img src="files/tline/default.png" width="440" alt="tline, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tline/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tline/tline.png" width="440" alt="tline, drawn by its sel example"></a> | <a href="files/tline/README.md"><img src="files/tline/view-0.png" width="440" alt="tline, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel potential inside the coax ; ; ; bare
+cw
+coaxial(x, y) = select(q > b, 0, select(q < a, 1, f(min(max(q, a), b)))) where q = sqrt(x^2 + y^2)
+:add image coaxial(x, y) ; x=-3.2..3.2, y=-3.2..3.2 ; cmap=viridis
+:panel along a radius ; r ; potential
+:add curve f(r) ; r=1..3 ; as solved
+:add curve 1 - log(r) / log(3) ; r=1..3 ; dashed, as exact: logarithm
+:figure
+```
+
+</details>
 
 ```math
 \min_{f}\ \int_a^b\pi\,r\,f'(r)^2\,dr\quad\text{s.t.}\quad f(a)=1,\ f(b)=0\qquad\text{(the coax potential; }C\text{ and }L\text{ fall out of the minimum)}
@@ -3233,9 +4095,27 @@ lw via lbfgs >> newton disc f: cheb(16) quad 48
 *default chose `overdrive` as a line* — [the pictures](files/overdrive/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 11 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/overdrive/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/overdrive/overdrive.png" width="440" alt="overdrive, drawn by its sel example"></a> | <a href="files/overdrive/README.md"><img src="files/overdrive/default.png" width="440" alt="overdrive, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/overdrive/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/overdrive/overdrive.png" width="440" alt="overdrive, drawn by its sel example"></a> | <a href="files/overdrive/README.md"><img src="files/overdrive/view-0.png" width="440" alt="overdrive, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+:panel the clipped output ; cycle ; volts
+:add curve vin(t) ; t=0..1 ; dashed, color=gray, as input
+overdrive
+:add curve vout(t) ; t=0..1 ; color=#ffcf4d, as 0.25 V in
+:panel output against input, with the capacitor's lag ; input (V) ; output (V)
+:add path [vin(t), vout(t)] ; t=0..1 ; color=#ffcf4d, as 0.25 V in
+Vin = 0.5
+overdrive
+:add path [vin(t), vout(t)] ; t=0..1 ; color=#ff7eb0, as 0.5 V in
+:figure
+```
+
+</details>
 
 ```math
 \min_{u}\ \int_0^1\Big(\tfrac{v_{\mathrm{in}}-v_-}{R_{\mathrm{in}}}+\tfrac{v_{\mathrm{out}}-v_-}{R_f}+i_D(v_{\mathrm{out}}-v_-)+C_f\tfrac{d}{dt}(v_{\mathrm{out}}-v_-)\Big)^2dt\ \ \text{s.t.}\ u(0)=u(1),\qquad v_-=\tfrac{u}{A},\ v_{\mathrm{out}}=-V_{\mathrm{rail}}\tanh\tfrac{u}{V_{\mathrm{rail}}}
@@ -3303,12 +4183,37 @@ overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 
 ### [schmitt](files/schmitt/README.md)
 
-*default chose `plain` as a line* — [the pictures](files/schmitt/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `plain` as a line* — [the pictures](files/schmitt/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged, equation RMS 7.7e-03 (NOT satisfied)*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 18 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schmitt/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schmitt/schmitt.png" width="440" alt="schmitt, drawn by its sel example"></a> | <a href="files/schmitt/README.md"><img src="files/schmitt/default.png" width="440" alt="schmitt, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schmitt/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schmitt/schmitt.png" width="440" alt="schmitt, drawn by its sel example"></a> | <a href="files/schmitt/README.md"><img src="files/schmitt/view-0.png" width="440" alt="schmitt, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+vg(h, t) = Vdd + t h(t)
+plain
+:start h = h(t)
+plain
+schmitt
+:panel one slow noisy edge, two gates ; cycle ; volts
+:add curve vin(t) ; t=0..1, n=1001 ; color=gray, as input
+plain
+:add curve vg(h, t) ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate
+schmitt
+:add curve vg(h, t) ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger
+:panel feedback opens the loop ; input (V) ; output (V)
+plain
+:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#ff7eb0, as plain NOT gate
+schmitt
+:add path [vin(t), vg(h, t)] ; t=0..1, n=1601 ; color=#45d6a6, as Schmitt trigger
+:figure
+```
+
+</details>
 
 ```math
 \min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
@@ -3410,9 +4315,21 @@ picture = e(k[0], k[1])
 *solved `lqr`; the program's own `picture` definition drew it* — [the pictures](files/lqr/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin lqr: objective 69.2179 via newton, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 5 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/lqr/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/lqr/lqr.png" width="440" alt="lqr, drawn by its sel example"></a> | <a href="files/lqr/README.md"><img src="files/lqr/default.png" width="440" alt="lqr, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/lqr/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/lqr/lqr.png" width="440" alt="lqr, drawn by its sel example"></a> | <a href="files/lqr/README.md"><img src="files/lqr/view-0.png" width="440" alt="lqr, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel the trajectory ; step ; state
+:add curve picture ; as position, velocity
+:panel the control, one argmin ; step ; u
+:add curve u[:, 0]
+:figure
+```
+
+</details>
 
 ```math
 \min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{ \top}Q\,x_{t+1}+u_t^{ \top}R\,u_t\big)+x_H^{ \top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}
@@ -3469,9 +4386,26 @@ picture[0] = x0
 *solved `bec`; the program's own `picture` definition drew it* — [the pictures](files/bec/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 10 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/bec/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bec/bec.png" width="440" alt="bec, drawn by its sel example"></a> | <a href="files/bec/README.md"><img src="files/bec/default.png" width="440" alt="bec, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/bec/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bec/bec.png" width="440" alt="bec, drawn by its sel example"></a> | <a href="files/bec/README.md"><img src="files/bec/view-0.png" width="440" alt="bec, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+dens(x, y) = u(x, y)^2 + v(x, y)^2
+:panel density: each vortex punches to zero ; ; ; bare, view=40/-60, zoom=1.15
+:add surface dens(x, y) ; x=-5..5, y=-5..5, n=121 ; cmap=inferno
+:panel the current, eight vortices turning ; x ; y
+:add image dens(x, y) ; x=-5..5, y=-5..5, n=201 ; cmap=inferno
+:add stream [u(x, y) ('[x] v(x, y)) - v(x, y) ('[x] u(x, y)), u(x, y) ('[y] v(x, y)) - v(x, y) ('[y] u(x, y))] ; x=-5..5, y=-5..5 ; plain, color=#8fd3ff
+:panel the phase: a full turn around every core ; x ; y
+:add image atan2(v(x, y), u(x, y)) ; x=-5..5, y=-5..5, n=301 ; cmap=twilight
+:figure
+```
+
+</details>
 
 ```math
 \min_{\psi=u+iv}\ \int_{[-6,6]^2}\Big(\tfrac12|\nabla\psi|^2+\tfrac12 r^2|\psi|^2+\tfrac{g}{2}|\psi|^4-\Omega\,\mathrm{Re}\,\psi^{*}L_z\psi\Big)\,dA\quad\text{s.t.}\quad\int|\psi|^2=1,\qquad L_z=-i(x\,\partial_y-y\,\partial_x)
@@ -3539,9 +4473,36 @@ picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
 *default chose `elbo` as a heatmap* — [the pictures](files/codec/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 20 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/codec/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/codec/codec.png" width="440" alt="codec, drawn by its sel example"></a> | <a href="files/codec/README.md"><img src="files/codec/default.png" width="440" alt="codec, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/codec/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/codec/codec.png" width="440" alt="codec, drawn by its sel example"></a> | <a href="files/codec/README.md"><img src="files/codec/view-0.png" width="440" alt="codec, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+elbo
+:data e1=elbo.enc0.W1
+:data e2=elbo.enc0.b1
+:data e3=elbo.enc0.W2
+:data e4=elbo.enc0.b2
+:data d1=elbo.dec0.V1
+:data d2=elbo.dec0.c1
+:data d3=elbo.dec0.V2
+:data d4=elbo.dec0.c2
+cd(x) = (e3 tanh(e1 x + e2) + e4)[0..K-1]
+rb(x) = d3 tanh(d1 cd(x) + d2) + d4
+pt[a: 0..17, b: 0..15] = X[2 * a * 31 + 2 * b]
+rp[a: 0..17, b: 0..15] = rb(pt[a, b])
+was[i: 0..575, j: 0..511] = pt[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + mod(j, 32)]
+now[i: 0..575, j: 0..511] = rp[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + mod(j, 32)]
+:panel the image, each patch less its mean ; ; ; bare
+:add image was ; origin=upper, cmap=gray, range=-0.4..0.4
+:panel rebuilt from 16 numbers a patch ; ; ; bare
+:add image now ; origin=upper, cmap=gray, range=-0.4..0.4
+:figure
+```
+
+</details>
 
 ```math
 \min_{\theta,\phi}\ \mathbb E_{x,\,\varepsilon}\Big[\tfrac{1}{2\sigma^2}\big\|g_\theta(z)-x\big\|^2+\sum_i\mathrm{KL}\big(\mathcal N(\mu_i,\sigma_i)\,\big\|\,\mathcal N(0,1)\big)\Big],\qquad z=\mu_\phi(x)+\sigma_\phi(x)\,\varepsilon
@@ -3590,9 +4551,27 @@ elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
 *default chose `fit` as a heatmap* — [the pictures](files/transformer/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 11 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/transformer/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transformer/transformer.png" width="440" alt="transformer, drawn by its sel example"></a> | <a href="files/transformer/README.md"><img src="files/transformer/default.png" width="440" alt="transformer, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/transformer/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transformer/transformer.png" width="440" alt="transformer, drawn by its sel example"></a> | <a href="files/transformer/README.md"><img src="files/transformer/view-0.png" width="440" alt="transformer, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+fit
+:data tE=fit.embed0.Em
+:data tP=fit.posenc0.P
+:data tQ=fit.attn0.Wq
+:data tK=fit.attn0.Wk
+hot[j: 0..L-1, c: 0..L-1] = select(j = c, 1.0, 0.0)
+at(x)[i: 0..L-1] = E[j ~ %[j; sqrt(8)] (M[i, j] - (tQ (tE[x[i]] + tP[i])) . (tK (tE[x[j]] + tP[j])))] hot[j]
+att = E[(x, y) ~ Dte] at(x)
+:panel where attention looks, mean over the held-out windows ; attended position j ; query position i ; equal
+:add image att ; origin=upper, cmap=viridis, bar
+:figure
+```
+
+</details>
 
 ```math
 \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
@@ -3652,9 +4631,31 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/router/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.947191 via adam(0.01, 2000), no convergence verdict (fixed budget)*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 15 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/router/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/router/router.png" width="440" alt="router, drawn by its sel example"></a> | <a href="files/router/README.md"><img src="files/router/default.png" width="440" alt="router, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/router/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/router/router.png" width="440" alt="router, drawn by its sel example"></a> | <a href="files/router/README.md"><img src="files/router/view-0.png" width="440" alt="router, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+fit
+:data tE=fit.embed0.Em
+:data tP=fit.posenc0.P
+:data rQ=fit.route0.Wqr
+:data rK=fit.route0.Wkr
+:data rT=fit.route0.log_tc
+hot[b: 0..5, c: 0..5] = select(b = c, 1.0, 0.0)
+xr(x, i) = rms(tE[x[i]] + tP[i])
+bk(x, b) = rms((+[j: 0..L-1] in_b[b, j] xr(x, j)) / B)
+rt(x)[i: 0..L-1] = E[b ~ %[b; sqrt(8) * exp(rT[0])] (Mc[i, b] - (rQ xr(x, i)) . (rK bk(x, b)))] hot[b]
+send = E[(x, y) ~ Dte] rt(x)
+sendT[b: 0..5, i: 0..L-1] = send[i, b]
+:panel where the router sends each query, mean over the held-out windows ; query position i ; block b
+:add image sendT ; cmap=viridis, bar, aspect=auto
+:figure
+```
+
+</details>
 
 ```math
 y_i = x_i + \mathrm{attn}_{j \in (i-W,\,i]}(x_i, x_j) + \sum_b \pi_b(i)\,\mathrm{attn}_{j \in \mathrm{block}\,b}(x_i, x_j),\qquad \pi(i)=\mathrm{softmax}_b\ q_r(x_i)\cdot k_r(\bar x_b)/\tau_c
@@ -3852,9 +4853,22 @@ ploss = E[(x, y) ~ Dte] posxent
 *no selection to certify: the program's own `picture` definition, evaluated* — [the pictures](files/grpo/README.md) (default, and the handcrafted figure)  
 *evaluated; a fixed-budget ladder gives no convergence verdict*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 6 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/grpo/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/grpo/grpo.png" width="440" alt="grpo, drawn by its sel example"></a> | <a href="files/grpo/README.md"><img src="files/grpo/default.png" width="440" alt="grpo, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/grpo/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/grpo/grpo.png" width="440" alt="grpo, drawn by its sel example"></a> | <a href="files/grpo/README.md"><img src="files/grpo/view-0.png" width="440" alt="grpo, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel expected reward, from the exact score ; policy iteration k ; expected reward ; ylim=0..1
+:add curve curve
+:panel the final policy ; answer a ; prompt c
+fin[c: 0..31, a: 0..15] = exp(logp(th[40], c, a))
+:add image fin ; origin=upper, cmap=magma, aspect=auto, bar
+:figure
+```
+
+</details>
 
 ```math
 \theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
@@ -3987,12 +5001,25 @@ oracle via adam(0.1, 120)
 
 ### [hello](files/hello/README.md)
 
-*default chose `fit` as a heatmap* — [the pictures](files/hello/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `fit` as a heatmap* — [the pictures](files/hello/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 6 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/hello/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hello/hello.png" width="440" alt="hello, drawn by its sel example"></a> | <a href="files/hello/README.md"><img src="files/hello/default.png" width="440" alt="hello, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/hello/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hello/hello.png" width="440" alt="hello, drawn by its sel example"></a> | <a href="files/hello/README.md"><img src="files/hello/view-0.png" width="440" alt="hello, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+fit
+:data tW=fit.bigram0.Wt
+lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
+:panel what the bigram learned: log10 of P(next | this) ; next character ; this character ; equal
+:add image lp ; origin=upper, cmap=magma, range=-4..0, bar
+:figure
+```
+
+</details>
 
 ```math
 \min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)
@@ -4030,9 +5057,24 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 *default chose `well` as a text* — [the pictures](files/wells/README.md) (default, and the handcrafted figure)  
 *argmin well: objective -2.06734 via lbfgs >> newton, converged*
 
-| sel, by hand | sellab, `:landscape well ; -3..3, -3..3` |
+| sel, by hand | sellab, 8 more lines |
 |---|---|
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/wells/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wells/wells.png" width="440" alt="wells, drawn by its sel example"></a> | <a href="files/wells/README.md"><img src="files/wells/view-0.png" width="440" alt="wells, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+:panel the deepest of three valleys ; x ; y
+:add image V(x, y) ; x=-3..3, y=-3..3 ; cmap=magma, bar
+:add lines V(x, y) ; x=-3..3, y=-3..3 ; levels=18
+:add points [[1.0, 0.8]] ; size=40, color=#8fd3ff, as start
+well
+:add points [[x, y]] ; size=110, color=white, as the answer
+:figure
+```
+
+</details>
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -4058,9 +5100,30 @@ well via lbfgs >> newton start x: 1.0, y: 0.8
 *default chose `one` as a text* — [the pictures](files/chirp/README.md) (default, and the handcrafted figure)  
 *argmin one: objective 4.46772 via lbfgs >> newton, converged*
 
-| sel, by hand | sellab, `:resid one` |
+| sel, by hand | sellab, 14 more lines |
 |---|---|
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/chirp/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/chirp/chirp.png" width="440" alt="chirp, drawn by its sel example"></a> | <a href="files/chirp/README.md"><img src="files/chirp/view-0.png" width="440" alt="chirp, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:dark
+one
+:panel one mode: the fit ; t ; y
+:add curve y vs t ; color=gray, as signal
+:add curve mode(a, b, d, w) vs t ; color=#ff8a5c, as fit
+:panel what it leaves over ; t ; y - fit ; ylim=-0.45..0.45
+:add curve y - mode(a, b, d, w) vs t ; color=#ff8a5c
+two
+:panel two modes: the fit ; t ; y
+:add curve y vs t ; color=gray, as signal
+:add curve mode(a, b, d, w) + mode(p, q, e, z) vs t ; color=#4fb3f0, as fit
+:panel what they leave over ; t ; y - fit ; ylim=-0.45..0.45
+:add curve y - mode(a, b, d, w) - mode(p, q, e, z) vs t ; color=#4fb3f0
+:figure
+```
+
+</details>
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -4090,9 +5153,23 @@ two via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5, p: 0.0, q: 0.3, e
 *default chose `fit` as a line* — [the pictures](files/optimizers/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 7 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/optimizers/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/optimizers/optimizers.png" width="440" alt="optimizers, drawn by its sel example"></a> | <a href="files/optimizers/README.md"><img src="files/optimizers/default.png" width="440" alt="optimizers, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/optimizers/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/optimizers/optimizers.png" width="440" alt="optimizers, drawn by its sel example"></a> | <a href="files/optimizers/README.md"><img src="files/optimizers/view-0.png" width="440" alt="optimizers, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+:panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3
+:add image log(1 + lo([a, b])) ; a=-2..2, b=-1..3 ; cmap=gray
+:add path xg ; color=#4fb3f0, as gradient descent
+:add path xm ; color=#e63946, as momentum
+:add path xs ; color=#ffb03b, as sign-momentum
+:add points [[1.0, 1.0]] ; size=120, color=white
+:figure
+```
+
+</details>
 
 ```math
 \min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
@@ -4146,9 +5223,21 @@ ms[0] = [0.0, 0.0]
 *default chose `tune` as a landscape* — [the pictures](files/bilevel/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmin tune: objective 149.748 via lbfgs, converged*
 
-| sel, by hand | sellab, by default |
+| sel, by hand | sellab, 5 more lines |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/bilevel/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bilevel/bilevel.png" width="440" alt="bilevel, drawn by its sel example"></a> | <a href="files/bilevel/README.md"><img src="files/bilevel/default.png" width="440" alt="bilevel, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/bilevel/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bilevel/bilevel.png" width="440" alt="bilevel, drawn by its sel example"></a> | <a href="files/bilevel/README.md"><img src="files/bilevel/view-0.png" width="440" alt="bilevel, drawn by sellab"></a> |
+
+<details><summary>the lines that drew sellab's picture (type them after the program)</summary>
+
+```sel
+tune
+:panel the outer loss, through the inner solve ; ridge penalty ; validation loss ; logx
+:add curve ||yva - Xva R(q)||^2 ; q=0.001..3000, log, n=61
+:add points [[l, ||yva - Xva R(l)||^2]] ; size=90, color=#c1121f, as found by gradient
+:figure
+```
+
+</details>
 
 ```math
 \min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2

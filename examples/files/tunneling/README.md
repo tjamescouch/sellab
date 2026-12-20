@@ -9,6 +9,22 @@
 *default chose `w0` -- 'v0' is the only drawable value in the witness*  
 *argmin w0: objective 0.900407 via newton, converged, violation 3.6e-13*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:panel the splitting, read off the two states ; well half-separation a ; E1 - E0 ; logy
+:add follow w1 a=1..4 (9) plot abs(split)
+:figure
+```
+
+w1 over a: 9 of 9 converged
+
+<img src="view-0.png" width="640">
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -57,4 +73,8 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`w0.v0`** -- w0.v0  [solve w0]: 601 points
 
 <img src="artifact-0-w0.v0.png" width="560">
+
+**`w1.v1`** -- w1.v1  [solve w1]: 601 points
+
+<img src="artifact-1-w1.v1.png" width="560">
 

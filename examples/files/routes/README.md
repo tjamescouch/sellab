@@ -9,6 +9,31 @@
 *default chose `north` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
 *argmin north: objective 0.572109 via lbfgs(400) >> newton, converged*
 
+## a closer look
+
+A few more lines each, typed into the same session. The text is what sellab answered.
+
+The picture on the gallery page:
+
+```sel
+:dark
+:panel four starts, three stable routes ; x ; y ; xlim=0..1, ylim=-0.6..0.6
+:add image V(x, q) ; x=0..1, q=-0.6..0.6 ; cmap=inferno, aspect=auto
+north
+:add path [x, y(x)] ; x=0..1 ; color=#4fd0e8, as north
+south
+:add path [x, y(x)] ; x=0..1 ; color=#ffcf4d, as south
+weave_sns
+:add path [x, y(x)] ; x=0..1 ; color=#45d66a, as weave S-N-S
+weave_nsn
+:add path [x, y(x)] ; x=0..1 ; color=#ff7eb0, dashed, as N-S-N, slid out of its class
+:figure
+```
+
+4 solves: all converged
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)
 ```
@@ -70,4 +95,16 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`north.h`** -- north.h  [solve north]: 601 points
 
 <img src="artifact-0-north.h.png" width="560">
+
+**`south.h`** -- south.h  [solve south]: 601 points
+
+<img src="artifact-1-south.h.png" width="560">
+
+**`weave_sns.h`** -- weave_sns.h  [solve weave_sns]: 601 points
+
+<img src="artifact-2-weave_sns.h.png" width="560">
+
+**`weave_nsn.h`** -- weave_nsn.h  [solve weave_nsn]: 601 points
+
+<img src="artifact-3-weave_nsn.h.png" width="560">
 
