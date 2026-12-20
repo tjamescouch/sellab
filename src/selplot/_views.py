@@ -1,9 +1,10 @@
-"""Four questions about an answer, each a PlotSpec (no matplotlib here).
+"""Five questions about an answer, each a PlotSpec (no matplotlib here).
 
 - landscape: is this the bottom? The objective around a witness.
 - contour: a field over two variables as labelled isolines, with arrows.
 - spectrum: the eigenvalues of a matrix, a witness's curvature, or its ladder.
 - resid: what is left over, as a distribution and in order.
+- cloud: a function of three variables, as points drawn from its square.
 
 Each spec carries `extras["say"]`: the same finding in words, for the prompt.
 """
@@ -336,3 +337,52 @@ def resid_spec(w, which: str | None = None) -> PlotSpec:
                          "there are no constraints; :hist <expr> draws any expression's values")
     return PlotSpec("resid", f"{ev}\n{con['say']}", ev, warn=warn,
                     extras={"say": con["say"], "constraints": con, "residual": True})
+
+
+# ---------------------------------------------------------------------- cloud
+
+def _upright(f, *grids):
+    """An eigenfunction is as good as its negative. Choose the sign that is
+    positive at the peak with the largest x + y + z, so a picture does not
+    depend on which one the solver returned."""
+    top = np.abs(f) >= 0.98 * np.abs(f).max()
+    k = np.argmax(np.where(top, sum(grids), -np.inf))
+    return -f if f.ravel()[k] < 0 else f
+
+
+def cloud_spec(*witnesses, points: int = 16000, n: int = 72) -> PlotSpec:
+    """A solved function of three variables as a cloud, one panel for each
+    witness: points drawn with probability proportional to its square (for a
+    wavefunction, where the particle is found), marked by the sign there."""
+    if not witnesses:
+        raise ValueError("a cloud needs a solved selection")
+    rng, panels, lines, warn = np.random.default_rng(0), [], [], ""
+    for w in witnesses:
+        s = next((s for s in inspect(w).candidates if s.kind == "fun3"), None)
+        if s is None:
+            raise ValueError(f"'{w.label}' holds no function of three variables")
+        ticks = [np.linspace(a, b, n) for a, b in s.domains]
+        G = np.meshgrid(*ticks, indexing="ij")
+        f = np.asarray(s.fn(*G), dtype=float)
+        if not (np.isfinite(f).all() and f.any()):
+            raise ValueError(f"'{s.name}' is zero or not finite somewhere, so its square "
+                             "is not a density")
+        if getattr(w, "spectrum", None) is not None:
+            f = _upright(f, *G)
+        p = f.ravel() ** 2
+        idx = rng.choice(p.size, size=points, p=p / p.sum())
+        cell = np.array([t[1] - t[0] for t in ticks])
+        at = np.stack([g.ravel()[idx] for g in G], axis=1)
+        at = at + rng.uniform(-0.5, 0.5, at.shape) * cell
+        panels.append({"name": s.name, "label": f"{w.label}    {float(w.objective):.4g}",
+                       "at": at, "positive": f.ravel()[idx] >= 0,
+                       "core": p[idx] > np.quantile(p[idx], 0.55),
+                       "centre": np.array([(a + b) / 2 for a, b in s.domains])})
+        ev, bad = _head(w)
+        lines.append(ev)
+        warn = warn or bad
+    names = ", ".join(q["name"] for q in panels)
+    say = (f"{names}: {points} points{' each' if len(panels) > 1 else ''}, drawn from the "
+           "solved function squared; blue is positive, red negative")
+    return PlotSpec("cloud", "\n".join([say] + lines), "; ".join(lines), warn=warn,
+                    extras={"say": say, "panels": panels})

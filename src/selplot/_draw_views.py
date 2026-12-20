@@ -1,4 +1,4 @@
-"""Matplotlib for the four views of _views.py."""
+"""Matplotlib for the views of _views.py."""
 from __future__ import annotations
 
 import textwrap
@@ -6,7 +6,7 @@ import textwrap
 import numpy as np
 
 BLUE, ORANGE, GREY = "#257de0", "#f47230", "#8a8a8a"
-VIEWS = {"landscape", "contour", "spectrum", "resid"}
+VIEWS = {"landscape", "contour", "spectrum", "resid", "cloud"}
 
 
 def _ink():
@@ -247,6 +247,40 @@ def _resid(fig, sp, cmap):
         _quiet(ax, "y")
 
 
+def _facing(at):
+    """(elevation, azimuth) that looks along a cloud's thin direction, when it
+    has one: a flat cloverleaf is seen from above, not edge on."""
+    var = at.var(axis=0)
+    thin = int(np.argmin(var))
+    if var[thin] > 0.6 * np.median(var):
+        return 16, -60
+    return [(16, -20), (16, -70), (52, -40)][thin]
+
+
+def _cloud(fig, sp, cmap):
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import to_rgb
+    dark = sum(to_rgb(plt.rcParams["figure.facecolor"])) < 1.5
+    halo, core = ((("#3fa7e0", "#ff4d5a"), ("#9bd8ff", "#ffa0a0")) if dark
+                  else (("#2a6f97", "#c1121f"), ("#174a68", "#8c0d18")))
+    panels = sp.extras["panels"]
+    # one scale for every panel, so their sizes compare
+    r = max(float(np.quantile(np.abs(q["at"] - q["centre"]), 0.995)) for q in panels)
+    for k, q in enumerate(panels):
+        ax = fig.add_subplot(1, len(panels), k + 1, projection="3d")
+        at, pos, mid = q["at"], q["positive"], q["core"]
+        ax.scatter(*at.T, c=np.where(pos, *halo), s=3.4,
+                   alpha=0.75 if dark else 0.5, linewidths=0)
+        ax.scatter(*at[mid].T, c=np.where(pos[mid], *core), s=4.4,
+                   alpha=0.6 if dark else 0.75, linewidths=0)
+        for lim, c in zip((ax.set_xlim, ax.set_ylim, ax.set_zlim), q["centre"]):
+            lim(c - r, c + r)
+        ax.set_box_aspect((1, 1, 1), zoom=1.3)
+        ax.set_axis_off()
+        ax.view_init(*_facing(at))
+        ax.set_title(q["label"], y=-0.05, fontsize=12).set_parse_math(False)
+
+
 def draw_view(sp, fig=None, cmap=None):
     import matplotlib.pyplot as plt
     wide = {"spectrum": 9.0, "resid": 10.5}.get(sp.kind, 7.2)
@@ -254,9 +288,11 @@ def draw_view(sp, fig=None, cmap=None):
         wide = 6.0
     if sp.kind == "resid" and (sp.y is None) != (sp.extras["constraints"] is None):
         wide = 6.6 if sp.y is None else 9.0
+    if sp.kind == "cloud":
+        wide = max(5.5, 4.3 * len(sp.extras["panels"]))
     fig = fig or plt.figure(figsize=(wide, 4.9))
     {"landscape": _landscape, "contour": _contour, "spectrum": _spectrum,
-     "resid": _resid}[sp.kind](fig, sp, cmap)
+     "resid": _resid, "cloud": _cloud}[sp.kind](fig, sp, cmap)
     chars = int(wide * 12)
     title = "\n".join("\n".join(textwrap.wrap(ln, chars)) or ln
                       for ln in sp.title.splitlines())
@@ -264,5 +300,8 @@ def draw_view(sp, fig=None, cmap=None):
     head.set_parse_math(False)
     for ax in fig.axes:
         ax.xaxis.label.set_parse_math(False)
+    if sp.kind == "cloud":              # no ticks to make room for
+        fig.subplots_adjust(left=0, right=1, top=0.87, bottom=0.06, wspace=0)
+        return fig
     fig.tight_layout()
     return fig

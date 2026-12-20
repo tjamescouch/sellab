@@ -110,7 +110,9 @@ def render_artifacts(repl, out_dir, cap=8):
 
 def render_views(repl, name, out_dir):
     """The example's further views (views.json): each a command typed into
-    the same session, kept with the words the session answered."""
+    the same session, kept with the words the session answered. A view may
+    set up its look on earlier lines (:dark); the next one starts light."""
+    import matplotlib.pyplot as plt
     here = pathlib.Path(__file__).resolve().parent
     for old in out_dir.glob("view-*.png"):
         old.unlink()
@@ -118,12 +120,15 @@ def render_views(repl, name, out_dir):
     for i, cmd in enumerate(json.loads((here / "views.json").read_text()).get(name, [])):
         said, before = [], repl.last_fig
         repl.say = lambda *a: said.append(" ".join(map(str, a)))
-        repl.feed(cmd)
-        repl.flush()
+        for line in cmd.splitlines():
+            said.clear()
+            repl.feed(line)
+            repl.flush()
         e = {"cmd": cmd, "png": None, "text": " ".join(said)}
         if repl.last_fig is not before:
             e["png"] = f"view-{i}.png"
             repl.last_fig.savefig(out_dir / e["png"], dpi=110)
+        plt.style.use("default")
         out.append(e)
     return out
 

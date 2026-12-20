@@ -147,7 +147,7 @@ the runtime per point and is about 100x slower.
   grey levels (the `:wl` window, or their joint range) beside their
   difference, and prints the largest and RMS difference. `a` and `b` are
   artifacts or sel expressions (`:compare recon ; truth`).
-- **Four closer looks at an answer**, each also printed in words:
+- **Five closer looks at an answer**, each also printed in words:
   - `:landscape fit` draws the objective around the solved point: a curve for
     one unknown, contours for two, and the two weakest directions for more
     (`along w[0], w[3]` picks coordinates, `; -1..2` the window). What breaks a
@@ -163,12 +163,15 @@ the runtime per point and is about 100x slower.
   - `:resid fit` shows what a fit leaves over, as a distribution and in
     order, with outliers and any bias, beside its constraints' slack.
     `:hist expr` does the same for any values.
+  - `:cloud s1, p2, d3` draws solved functions of three variables as 3D clouds:
+    points drawn from the function squared, coloured by its sign. The
+    [orbitals page](examples/files/orbitals/README.md) shows one.
 - **A curve keeps its coordinate**: `:plot foo` pairs a 1-D tensor with
   a companion `foo_x` tensor when the program defines one, and a
   `-- xaxis: E (keV)` comment in the paste names the axis — so a
   `picture` definition shows the right curve on a real axis, not an
   index.
-- Commands: `:plot`, `:refine`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- Commands: `:plot`, `:refine`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - **The gallery is interactive — [live on GitHub Pages](https://tjamescouch.github.io/sellab/examples/viewer/)**:
   `examples/viewer/` draws the gallery's exported tensors in the
   browser with no plotting library and no build step — re-window an

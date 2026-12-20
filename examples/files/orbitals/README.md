@@ -9,6 +9,19 @@
 *default chose `s1` -- 'us' is the only drawable value in the witness*  
 *argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16*
 
+## a closer look
+
+One more line each, typed into the same session. The text is what sellab answered.
+
+```sel
+:dark
+:cloud s1, p2, d3
+```
+
+us, up, ud: 16000 points each, drawn from the solved function squared; blue is positive, red negative
+
+<img src="view-0.png" width="640">
+
 ```math
 \min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)
 ```
@@ -80,4 +93,12 @@ Every tensor this session produced, rendered the way `:step` shows it (`:artifac
 **`s1.us`** -- s1.us  [solve s1]: MPR, 49x49x49
 
 <img src="artifact-0-s1.us.png" width="560">
+
+**`p2.up`** -- p2.up  [solve p2]: MPR, 49x49x49
+
+<img src="artifact-1-p2.up.png" width="560">
+
+**`d3.ud`** -- d3.ud  [solve d3]: MPR, 49x49x49
+
+<img src="artifact-2-d3.ud.png" width="560">
 

@@ -471,7 +471,7 @@ async function showExample() {
     for (const v of views) {
       const el = document.createElement("div"); el.className = "entry";
       const k = document.createElement("span"); k.className = "k";
-      k.textContent = v.cmd.split(" ")[0]; el.appendChild(k);
+      k.textContent = v.cmd.split("\n").pop().split(" ")[0]; el.appendChild(k);
       el.onclick = () => {
         side.querySelectorAll(".entry").forEach(x => x.classList.remove("sel"));
         el.classList.add("sel"); main.innerHTML = "";

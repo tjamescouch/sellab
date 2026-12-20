@@ -50,6 +50,9 @@ sellab -- type sel, see the picture
   :resid [fit]           what the fit leaves over: its distribution, the
                          values in order, and the constraints' slack
   :hist expr             the same picture of any expression's values
+  :cloud [fit, fit2]     a solved function of three variables as a 3D cloud
+                         of points drawn from its square, coloured by sign;
+                         several names draw side by side
   :hold [on|off]         overlay the next curves on one axes (matlab's
                          hold): :plot expr; v=a..b and :follow curves
                          stack up with a legend until :hold off
@@ -274,7 +277,7 @@ class Repl:
             self.refine_command(arg)
         elif cmd == "follow":
             self.follow_command(arg)
-        elif cmd in ("landscape", "contour", "spectrum", "resid", "hist"):
+        elif cmd in ("landscape", "contour", "spectrum", "resid", "hist", "cloud"):
             try:
                 sp = getattr(self, f"_{cmd}_view")(arg)
             except Exception as ex:
@@ -419,7 +422,7 @@ class Repl:
                 return art.value
         return np.asarray(self.s.program.ev.value(self.s.eval(what)))
 
-    # ------------------------------------------------- the four views
+    # ------------------------------------------------------ the views
     def _solved(self, name: str):
         """The witness a view is about: a selection by name (solved if it
         has not been), or the last one."""
@@ -485,6 +488,10 @@ class Repl:
             raise ValueError("usage: :hist expr")
         line, warn = self._evidence_for(arg)
         return hist_spec(self._matrix(arg), arg, line, warn)
+
+    def _cloud_view(self, arg: str):
+        from selplot import cloud_spec
+        return cloud_spec(*[self._solved(n.strip()) for n in arg.split(",")])
 
     def _scope_for(self, expr: str, bound=()):
         """Where an expression's names live: the program, or the last

@@ -1,4 +1,4 @@
-"""The four views: :landscape, :contour, :spectrum, :resid (and :hist).
+"""The views: :landscape, :contour, :spectrum, :resid (and :hist), :cloud.
 Tested on the plain data each one is drawn from, and through the REPL."""
 import matplotlib
 
@@ -194,6 +194,43 @@ def test_constraints_alone_show_their_slack():
     assert np.allclose(np.sort(sp.extras["constraints"]["ineq"]), [-5, 0], atol=1e-5)
     with pytest.raises(ValueError, match="no squared difference"):
         selplot.resid_spec(solve("e = @[x: R] exp(x) - x\n", "e"))
+
+
+# ---------------------------------------------------------------------- cloud
+
+BOX = "int[x: -3..3, y: -3..3, z: -3..3]"
+TRAP = f"""
+s = @[us: (R, R, R) -> R] {BOX} (0.5 (('[x] us(x, y, z))^2 + ('[y] us(x, y, z))^2 + ('[z] us(x, y, z))^2) + 0.5 (x^2 + y^2 + 4 z^2) us(x, y, z)^2) st {BOX} us(x, y, z)^2 = 1
+s via eigen disc us: cheb(10, 10, 12) quad 16
+"""
+
+
+def test_a_cloud_is_drawn_from_the_square():
+    w = solve(TRAP, "s")
+    assert w.converged
+    q, = selplot.cloud_spec(w).extras["panels"]
+    # |u|^2 is a Gaussian, variance 1/2 along x and y and 1/4 along z
+    assert np.allclose(q["at"].var(axis=0), [0.5, 0.5, 0.25], rtol=0.05)
+    assert np.abs(q["at"].mean(axis=0)).max() < 0.03
+    assert q["positive"].mean() > 0.999         # whichever sign eigen returned
+
+
+def test_a_cloud_does_not_depend_on_the_sign_of_the_answer():
+    from selplot._views import _upright
+    t = np.linspace(-3, 3, 31)
+    X, Y, Z = np.meshgrid(t, t, t, indexing="ij")
+    for shape in (1.0, Z, X * Y):
+        f = shape * np.exp(-(X**2 + Y**2 + Z**2) / 2)
+        for g in (f, -f):
+            assert np.array_equal(_upright(g, X, Y, Z), f)
+
+
+def test_cloud_command_draws_a_panel_each_and_says_why_not():
+    r, said = repl(*TRAP.strip().splitlines(), ":cloud s, s")
+    assert "us, us: 16000 points each" in said
+    assert len(r.last_fig.axes) == 2
+    r, said = repl(WAVY.strip(), "f", ":cloud")
+    assert "cannot draw that" in said and "no function of three variables" in said
 
 
 # ----------------------------------------------------------------------- REPL

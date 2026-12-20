@@ -1,4 +1,7 @@
 {
+ "orbitals": [
+  ":dark\n:cloud s1, p2, d3"
+ ],
  "soapfilm": [
   ":contour u(x, y) ; x=0..1, y=0..1 arrows",
   ":landscape area"

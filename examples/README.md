@@ -144,7 +144,7 @@ picture = V[T]
 
 ### [orbitals](files/orbitals/README.md)
 
-*default chose `s1` as a slice* — [the pictures](files/orbitals/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `s1` as a slice* — [the pictures](files/orbitals/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16*
 
 ```math

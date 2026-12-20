@@ -34,6 +34,68 @@
    ],
    "dtype": "uint8",
    "file": "0-s1.us.bin"
+  },
+  {
+   "key": "p2.up",
+   "origin": "solve p2",
+   "role": "artifact",
+   "shape": [
+    49,
+    49,
+    49
+   ],
+   "lo": -0.36350158972749697,
+   "hi": 0.36350158972749513,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": -4.0,
+     "hi": 4.0
+    },
+    {
+     "label": "x1",
+     "lo": -4.0,
+     "hi": 4.0
+    },
+    {
+     "label": "x2",
+     "lo": -4.0,
+     "hi": 4.0
+    }
+   ],
+   "dtype": "uint8",
+   "file": "1-p2.up.bin"
+  },
+  {
+   "key": "d3.ud",
+   "origin": "solve d3",
+   "role": "artifact",
+   "shape": [
+    49,
+    49,
+    49
+   ],
+   "lo": -0.31242893267571686,
+   "hi": 0.31242893267571914,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": -4.0,
+     "hi": 4.0
+    },
+    {
+     "label": "x1",
+     "lo": -4.0,
+     "hi": 4.0
+    },
+    {
+     "label": "x2",
+     "lo": -4.0,
+     "hi": 4.0
+    }
+   ],
+   "dtype": "uint8",
+   "file": "2-d3.ud.bin"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "sel_commit": "fd3b949",
+ "sel_commit": "7be1242",
  "rows": [
   {
    "name": "ring",
@@ -120,12 +120,28 @@
    "evidence": "argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16",
    "why": "'us' is the only drawable value in the witness",
    "file": "orbitals.sel",
-   "views": [],
+   "views": [
+    {
+     "cmd": ":dark\n:cloud s1, p2, d3",
+     "png": "view-0.png",
+     "text": "us, up, ud: 16000 points each, drawn from the solved function squared; blue is positive, red negative"
+    }
+   ],
    "artifacts": [
     {
      "key": "s1.us",
      "png": "artifact-0-s1.us.png",
      "text": "s1.us  [solve s1]: MPR, 49x49x49"
+    },
+    {
+     "key": "p2.up",
+     "png": "artifact-1-p2.up.png",
+     "text": "p2.up  [solve p2]: MPR, 49x49x49"
+    },
+    {
+     "key": "d3.ud",
+     "png": "artifact-2-d3.ud.png",
+     "text": "d3.ud  [solve d3]: MPR, 49x49x49"
     }
    ],
    "data": true,
