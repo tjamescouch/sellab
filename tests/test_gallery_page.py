@@ -55,3 +55,11 @@ def test_every_program_has_its_formula():
     rows = json.loads((EXAMPLES / "manifest.json").read_text())["rows"]
     math = json.loads((EXAMPLES / "math.json").read_text())
     assert {r["name"] for r in rows if r.get("file")} <= set(math)
+
+
+def test_every_default_picture_is_the_program_s_own_or_has_a_reason():
+    rows = json.loads((EXAMPLES / "manifest.json").read_text())["rows"]
+    reasons = json.loads((EXAMPLES / "defaults.json").read_text())
+    default = {r["name"] for r in rows
+               if r["status"] == "ok" and r.get("kind") != "picture"}
+    assert default == set(reasons)

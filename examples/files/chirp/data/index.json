@@ -1,9 +1,22 @@
 {
- "default": null,
+ "default": "picture",
  "cmap": null,
  "wl": null,
- "xlabel": null,
+ "xlabel": "t",
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    160
+   ],
+   "dtype": "float32",
+   "lo": -0.9060311913490295,
+   "hi": 1.1760541200637817,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
   {
    "key": "one.a",
    "origin": "solve one",

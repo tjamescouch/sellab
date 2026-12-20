@@ -45,3 +45,17 @@ def test_a_self_contained_gallery_paste_solves_with_no_loader():
     s.define(src)
     w = s.run("cone")
     assert w.converged, w.note
+
+
+def test_raytrace_and_teapot_load_what_their_programs_read():
+    import pytest
+    sellab = pytest.importorskip("sellab")
+    from sellab import _data
+    try:
+        _data.sel_repo()
+    except LookupError:
+        pytest.skip("needs a sel checkout")
+    ray, pot = _data.load("raytrace"), _data.load("teapot")
+    assert len(ray["dx"]) == len(ray["red"]) == 32 * 32
+    assert len(pot["dx"]) == pot["rows"] * pot["cols"]
+    assert "stories" in sellab.loader_names()

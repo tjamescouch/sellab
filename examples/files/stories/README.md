@@ -2,19 +2,21 @@
 
 [&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/stories/README.md)
 
-**needs-driver** -- no selection solves alone: unknown name 'Str'
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stories/stories.png" width="440"> |
 
-| handcrafted |
-|---|
-| <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stories/stories.png" width="440"> |
+*solved `fit`; the program's own `picture` definition drew it*  
+*argmin fit: objective 1.64796 via adam(0.001, 350), no convergence verdict (fixed budget)*
 
 ```math
 \min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
 ```
 
-<details><summary>the program (needs its driver's data today)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
+:use stories
 L   = 128
 Dtr = windows(Str, L)
 Dte = data(Xte, Yte)
@@ -41,7 +43,49 @@ fit = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
 fit via adam(0.001, 350) batch 64 measure 1024
 
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+
+picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 ```
 
 </details>
+
+**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=stories)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+
+## the artifact walk
+
+Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
+
+**`fit.embed0.Em`** -- fit.embed0.Em  [solve fit, NOT converged]: 75x192
+
+<img src="artifact-0-fit.embed0.Em.png" width="560">
+
+**`fit.posenc0.P`** -- fit.posenc0.P  [solve fit, NOT converged]: 128x192
+
+<img src="artifact-1-fit.posenc0.P.png" width="560">
+
+**`fit.attn0.Wo`** -- fit.attn0.Wo  [solve fit, NOT converged]: MPR, 4x192x48
+
+<img src="artifact-2-fit.attn0.Wo.png" width="560">
+
+**`fit.attn0.Wq`** -- fit.attn0.Wq  [solve fit, NOT converged]: MPR, 4x48x192
+
+<img src="artifact-3-fit.attn0.Wq.png" width="560">
+
+**`fit.attn0.Wk`** -- fit.attn0.Wk  [solve fit, NOT converged]: MPR, 4x48x192
+
+<img src="artifact-4-fit.attn0.Wk.png" width="560">
+
+**`fit.attn0.Wv`** -- fit.attn0.Wv  [solve fit, NOT converged]: MPR, 4x48x192
+
+<img src="artifact-5-fit.attn0.Wv.png" width="560">
+
+**`fit.ffn0.W2`** -- fit.ffn0.W2  [solve fit, NOT converged]: 192x768
+
+<img src="artifact-6-fit.ffn0.W2.png" width="560">
+
+**`fit.ffn0.W1`** -- fit.ffn0.W1  [solve fit, NOT converged]: 768x192
+
+<img src="artifact-7-fit.ffn0.W1.png" width="560">
+
+**`... 23 more`** -- artifact walk truncated
 

@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/curves/curves.png" width="440"> |
 
-*default chose `time` -- 'y' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `time`: y is the curve of fastest descent.*  
 *argmin time: objective 0.530884 via newton, converged*
 
 ## a closer look

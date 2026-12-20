@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/heavyfilm/heavyfilm.png" width="440"> |
 
-*default chose `film` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `film`: u is the height of the sagging film.*  
 *argmin film: objective 0.956182 via newton, converged*
 
 ## a closer look

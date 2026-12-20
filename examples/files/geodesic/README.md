@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/geodesic/geodesic.png" width="440"> |
 
-*default chose `geo` -- 'p' is the only drawable value in the witness*  
+*default chose `geo`: p is the fan of shortest paths.*  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
 
 ## a closer look

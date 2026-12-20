@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ring/ring.png" width="440"> |
 
-*default chose `ground` -- 'v' is the only drawable value in the witness*  
+*default chose `ground`: v is the bound state the program solves for.*  
 *argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16*
 
 ## a closer look

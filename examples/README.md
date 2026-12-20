@@ -12,13 +12,13 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **And the tensors themselves ship alongside the pixels -- [the gallery is live](https://tjamescouch.github.io/sellab/examples/viewer/).** Each page's `data/` holds the walk as binaries plus an `index.json`, and [`viewer/`](https://tjamescouch.github.io/sellab/examples/viewer/) is a dependency-free page that draws them in the browser: re-window an image, scrub a volume's cuts, read a curve off its real axis. Every example opens on its own `picture` definition, the checked quantity, never a flattering slice. (Locally: `python -m http.server` in `examples/`, then `localhost:8000/viewer/`.)
 
-66 of 70 examples draw a default picture today -- and the honest number inside that: **16 of the 66 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 50 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+69 of 70 examples draw a default picture. **41 of the 69 draw the program's own `picture` definition.** In the other 28 the selection's first unknown is already the answer, and each row says what it is. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
 ### [ring](files/ring/README.md)
 
-*default chose `ground` as a line* — [the pictures](files/ring/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `ground` as a line: v is the bound state the program solves for* — [the pictures](files/ring/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16*
 
 | sel, by hand | sellab, by the code below |
@@ -171,7 +171,7 @@ picture = V[T]
 
 ### [reforming](files/reforming/README.md)
 
-*default chose `eq` as a line* — [the pictures](files/reforming/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `eq` as a line: n is the equilibrium composition, the amounts the reactor makes* — [the pictures](files/reforming/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin eq: objective -205.979 via lbfgs, converged, violation 7.1e-07*
 
 | sel, by hand | sellab, by the code below |
@@ -222,7 +222,7 @@ P = 20.0
 
 ### [orbitals](files/orbitals/README.md)
 
-*default chose `s1` as a slice* — [the pictures](files/orbitals/README.md) (default, 3 artifact renders, and the handcrafted figure)  
+*default chose `s1` as a slice: us is the orbital itself, drawn as a slice* — [the pictures](files/orbitals/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16*
 
 | sel, by hand | sellab, by the code below |
@@ -399,7 +399,7 @@ orbit
 
 ### [soapfilm](files/soapfilm/README.md)
 
-*default chose `area` as a surface* — [the pictures](files/soapfilm/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `area` as a surface: u is the height of the film* — [the pictures](files/soapfilm/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin area: objective 1.16242 via lbfgs(100) >> newton, converged*
 
 | sel, by hand | sellab, by default |
@@ -425,7 +425,7 @@ area via lbfgs(100) >> newton disc v: cheb(14, 12)
 
 ### [schrodinger](files/schrodinger/README.md)
 
-*default chose `h0` as a line* — [the pictures](files/schrodinger/README.md) (default, 5 artifact renders, and the handcrafted figure)  
+*default chose `h0` as a line: u0 is the ground state* — [the pictures](files/schrodinger/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin h0: objective 0.5 via newton, converged, violation 5.6e-15*
 
 | sel, by hand | sellab, by the code below |
@@ -497,7 +497,7 @@ w1
 
 ### [tunneling](files/tunneling/README.md)
 
-*default chose `w0` as a line* — [the pictures](files/tunneling/README.md) (default, 2 artifact renders, and the handcrafted figure)  
+*default chose `w0` as a line: v0 is the ground state, spread over both wells* — [the pictures](files/tunneling/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin w0: objective 0.900407 via newton, converged, violation 3.6e-13*
 
 | sel, by hand | sellab, by the code below |
@@ -947,7 +947,7 @@ au = 5.87
 
 ### [solitons](files/solitons/README.md)
 
-*default chose `kink` as a line* — [the pictures](files/solitons/README.md) (default, 6 artifact renders, and the handcrafted figure)  
+*default chose `kink` as a line: phi is the kink* — [the pictures](files/solitons/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmin kink: objective 0.942809 via lbfgs(200) >> newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -1011,7 +1011,7 @@ skyrmion
 
 ### [bell](files/bell/README.md)
 
-*default chose `m1` as a line* — [the pictures](files/bell/README.md) (default, 3 artifact renders, and the handcrafted figure)  
+*solved `m1`; the program's own `picture` definition drew it* — [the pictures](files/bell/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin m1: objective 3.55726 via newton, converged, violation 8.7e-11*
 
 | sel, by hand | sellab, by the code below |
@@ -1049,6 +1049,10 @@ m3 = @[v3: R -> R] int[x: 0..1] 0.5 * du(bubble(v3))(x)^2
      int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v1)(x) = 0,
      int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v2)(x) = 0
 m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
+
+-- xaxis: position along the string
+picture[i: 0..240] = bubble(v1)(i / 240)
+picture_x[i: 0..240] = i / 240
 
 -- plotting code follows
 :dark
@@ -1142,7 +1146,7 @@ wave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 
 
 ### [nls3d](files/nls3d/README.md)
 
-*default chose `nls3d` as a line* — [the pictures](files/nls3d/README.md) (default, 2 artifact renders, and the handcrafted figure)  
+*solved `nls3d`; the program's own `picture` definition drew it* — [the pictures](files/nls3d/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04*
 
 | sel, by hand | sellab, by the code below |
@@ -1180,6 +1184,11 @@ nls3d via newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: 
 nls3d_far = @[f: R -> R, g: R -> R, A: R, b: R] obj(f, g, A, b)
 nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: b0
 
+-- xaxis: y  (similarity variable)
+picture[i: 0..240] = sqrt((A / (1 + d * yi^2 / 4) + (yi / L)^2 * f(yi))^2 + ((yi / L)^2 * g(yi))^2)
+  where yi = L * i / 240
+picture_x[i: 0..240] = L * i / 240
+
 -- plotting code follows
 nls3d
 Qr(r) = A / (1 + d * r^2 / 4) + (r / L)^2 * f(r)
@@ -1198,7 +1207,7 @@ amp(r, s) = sqrt(Qr(q)^2 + Qi(q)^2) / sqrt(2 b (1 - s)) where q = min(r / sqrt(2
 
 ### [stokes](files/stokes/README.md)
 
-*default chose `stokes` as a surface* — [the pictures](files/stokes/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `stokes`; the program's own `picture` definition drew it* — [the pictures](files/stokes/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14*
 
 | sel, by hand | sellab, by the code below |
@@ -1230,6 +1239,8 @@ stokes = @[v: (R, R) -> R[2]]
     u(x, y) = [u1(x, y), u2(x, y)]
 stokes via newton disc v: cheb(14, 12)
 
+picture[j: 0..60, i: 0..60] = xi(i / 60) xi(j / 60) sqrt(v(i / 60, j / 60)[0]^2 + v(i / 60, j / 60)[1]^2)
+
 -- plotting code follows
 :dark
 stokes
@@ -1242,7 +1253,7 @@ stokes
 
 ### [trefoil](files/trefoil/README.md)
 
-*default chose `field` as a slice* — [the pictures](files/trefoil/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `field` as a slice: u is the electric potential around the charged knot, drawn as a slice* — [the pictures](files/trefoil/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin field: objective -2.49118e-06 via newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -1286,7 +1297,7 @@ kn[i: 0..M, c: 0..2] = select(c = 0, cx[mod(i, M)], select(c = 1, cy[mod(i, M)],
 
 ### [pendulum](files/pendulum/README.md)
 
-*default chose `swing` as a line* — [the pictures](files/pendulum/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `swing` as a line: th is the angle of the pendulum over time* — [the pictures](files/pendulum/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05*
 
 | sel, by hand | sellab, by the code below |
@@ -1328,19 +1339,21 @@ swing
 
 ### [raytrace](files/raytrace/README.md)
 
-**needs-driver** -- no selection solves alone: unknown name 'red' ([the row](files/raytrace/README.md))
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/raytrace/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin fit: objective 7.07213e-18 via lbfgs, converged*
 
-| sel, by hand |
-|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/raytrace/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/raytrace/raytrace.png" width="440" alt="raytrace, drawn by its sel example"></a> |
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/raytrace/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/raytrace/raytrace.png" width="440" alt="raytrace, drawn by its sel example"></a> | <a href="files/raytrace/README.md"><img src="files/raytrace/default.png" width="440" alt="raytrace, drawn by sellab"></a> |
 
 ```math
 \min_{c,\,r,\,a}\ \sum_{\text{pixels}}\big\lVert \mathrm{picture} - \mathrm{shade}(c, r, a)\big\rVert^2
 ```
 
-<details><summary>the program (needs its driver's data today)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
+:use raytrace
 eye = -3.0
 sig(s) = 1.0 / (1.0 + exp(-s))
 soft(a) = 0.5 * (a + sqrt(a^2 + 0.001))
@@ -1371,13 +1384,16 @@ fit = @[cx, cy, cz, r, cr, cg, cb] ||red - shade(cx, cy, cz, r, cr, sky(0.04, 0.
      cg >= 0, cg <= 1,
      cb >= 0, cb <= 1
 fit via lbfgs start cx: -0.05, cy: -0.08, cz: 0.40, r: 0.52, cr: 0.28, cg: 0.72, cb: 0.88
+
+side = sqrt(len(dx))
+picture[i: 0..side-1, j: 0..side-1] = shade(cx, cy, cz, r, cr, sky(0.04, 0.05))[side * (side - 1 - i) + j]
 ```
 
 </details>
 
 ### [ct](files/ct/README.md)
 
-*default chose `ridge` as a heatmap* — [the pictures](files/ct/README.md) (default, 6 artifact renders, and the handcrafted figure)  
+*default chose `ridge` as a heatmap: x is the reconstructed slice* — [the pictures](files/ct/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmin ridge: objective 6.60092 via newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -1504,7 +1520,7 @@ rc = KC picture
 
 ### [denoise](files/denoise/README.md)
 
-*default chose `tikhonov` as a heatmap* — [the pictures](files/denoise/README.md) (default, 4 artifact renders, and the handcrafted figure)  
+*default chose `tikhonov` as a heatmap: u is the cleaned image* — [the pictures](files/denoise/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmin tikhonov: objective 57.4271 via lbfgs, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -1598,7 +1614,7 @@ l1_tv
 
 ### [color](files/color/README.md)
 
-*default chose `upsample` as a line* — [the pictures](files/color/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `upsample` as a line: R is the recovered spectrum* — [the pictures](files/color/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10*
 
 | sel, by hand | sellab, by the code below |
@@ -1657,19 +1673,21 @@ upsample
 
 ### [teapot](files/teapot/README.md)
 
-**needs-driver** -- no selection solves alone: None ([the row](files/teapot/README.md))
+*no selection to certify: the program's own `picture` definition, evaluated* — [the pictures](files/teapot/README.md) (default, and the handcrafted figure)  
+*evaluated; nothing here is solved to a convergence verdict*
 
-| sel, by hand |
-|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/teapot/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/teapot/teapot.png" width="440" alt="teapot, drawn by its sel example"></a> |
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/teapot/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/teapot/teapot.png" width="440" alt="teapot, drawn by its sel example"></a> | <a href="files/teapot/README.md"><img src="files/teapot/default.png" width="440" alt="teapot, drawn by sellab"></a> |
 
 ```math
 \mathrm{smin}_k(a,b)=\min(a,b)-\frac{\max(k-|a-b|,0)^2}{4k},\qquad t_{j}=t_{j-1}+0.9\,d(o+t_{j-1}r),\qquad n=\frac{\nabla d}{\lVert\nabla d\rVert}
 ```
 
-<details><summary>the program (needs its driver's data today)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
+:use teapot
 clamp(t, lo, hi) = max(lo, min(hi, t))
 smin(a, b, k) = min(a, b) - max(k - abs(a - b), 0.0)^2 / (4.0 * k)
 smax(a, b, k) = -smin(-a, -b, k)
@@ -1713,23 +1731,19 @@ pot(wx, wy, wz) = smin(smin(body_all, spout, 0.08), handle, 0.03)
         x = c * wx + s * wz
         y = wy
         z = -s * wx + c * wz
-
         belly_raw = sd_ellipsoid(x, y, z, 0.88, 0.62, 0.88)
         belly     = smax(belly_raw, -(y + 0.56), 0.04)
         foot      = sd_torus_xz(x, y + 0.55, z, 0.50, 0.06)
         collar    = sd_torus_xz(x, y - 0.52, z, 0.52, 0.045)
         body_mid  = smin(smin(belly, foot, 0.03), collar, 0.03)
-
         lid_dome  = smax(sd_ellipsoid(x, y - 0.44, z, 0.58, 0.28, 0.58), -(y - 0.50), 0.02)
         knob_stem = sd_cap(x, y, z, 0.0, 0.68, 0.0, 0.0, 0.82, 0.0, 0.065)
         knob      = sd_sphere(x, y - 0.88, z, 0.13)
         body_all  = smin(smin(body_mid, lid_dome, 0.02), smin(knob_stem, knob, 0.025), 0.025)
-
         sp1   = sd_tcap(x, y, z, 0.68, -0.18, 0.0, 1.08, -0.02, 0.0, 0.17, 0.12)
         sp2   = sd_tcap(x, y, z, 1.08, -0.02, 0.0, 1.38, 0.44, 0.0, 0.12, 0.085)
         lip   = sd_sphere(x - 1.41, y - 0.47, z, 0.088)
         spout = smin(smin(sp1, sp2, 0.06), lip, 0.03)
-
         handle_raw = sd_torus_xy(x + 0.78, y - 0.04, z, 0.42, 0.075)
         handle     = smax(handle_raw, x + 0.42, 0.02)
 
@@ -1791,13 +1805,15 @@ tone(c) = clamp(c / (1.0 + c), 0.0, 1.0)^(1.0 / 2.2)
 red   = tone(channel(0.74, 0.10, 0.38, 0.07, 0.14))
 green = tone(channel(0.45, 0.11, 0.46, 0.09, 0.18))
 blue  = tone(channel(0.24, 0.13, 0.62, 0.14, 0.27))
+
+picture[i: 0..rows-1, j: 0..cols-1] = green[cols * (rows - 1 - i) + j]
 ```
 
 </details>
 
 ### [schwarz](files/schwarz/README.md)
 
-*default chose `schwarz` as a line* — [the pictures](files/schwarz/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `schwarz`; the program's own `picture` definition drew it* — [the pictures](files/schwarz/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin schwarz: objective 3.5216 via lbfgs(200), converged*
 
 | sel, by hand | sellab, by the code below |
@@ -1841,6 +1857,8 @@ FP(a) = sym(1,0,0) + a[0] * sym(1,1,1) + a[1] * sym(2,1,0) + a[2] * sym(3,0,0) +
 schwarz = @[a: [5]] area(FP(a))
 schwarz via lbfgs(200) start a: a0
 
+picture[i: 0..n-1, j: 0..n-1] = FP(a)[i, j, 0]
+
 -- plotting code follows
 :dark
 lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2
@@ -1859,7 +1877,7 @@ schwarz
 
 ### [dualcontour](files/dualcontour/README.md)
 
-*default chose `surface` as a none* — [the pictures](files/dualcontour/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `surface`; the program's own `picture` definition drew it* — [the pictures](files/dualcontour/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin surface: objective 14.0737 via lbfgs(300), converged*
 
 | sel, by hand | sellab, by the code below |
@@ -1897,6 +1915,8 @@ surface = @[v: [n, n, n, 3]] sum(hit * (r - q)^2) + 0.001 * sum(v^2)
   where r[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = +[d: 0..2] W[i,j,k,e,d] * v[i,j,k,d]
 surface via lbfgs(300)
 
+picture[j: 0..n-1, i: 0..n-1] = max[k: 0..n-1] (select(sum(hit[i, j, k]) > 0, lo[k] + h * (v[i, j, k, 2] + 0.5), -L))
+
 -- plotting code follows
 :dark
 surface
@@ -1911,7 +1931,7 @@ used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
 
 ### [transport](files/transport/README.md)
 
-*default chose `plan` as a line* — [the pictures](files/transport/README.md) (default, 6 artifact renders, and the handcrafted figure)  
+*solved `plan`; the program's own `picture` definition drew it* — [the pictures](files/transport/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmax plan: objective 0.128304 via lbfgs, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -1935,6 +1955,9 @@ plan via lbfgs
 P[i, j] = a[i] b[j] exp((f[i] + g[j] - cost[i, j]) / eps)
 ot      = +[i] +[j] P[i, j] cost[i, j]
 
+halfway[i] = 0.5 X[i] + 0.5 (+[j] P[i, j] Y[j]) / (+[j] P[i, j])
+picture[r: 0..80, c: 0..80] = +[i] a[i] exp(-((halfway[i, 0] - (c / 40 - 1))^2 + (halfway[i, 1] - (r / 40 - 1))^2) / 0.0008)
+
 -- plotting code follows
 :dark
 plan
@@ -1956,7 +1979,7 @@ to[i: 0..n-1, d: 0..1] = (+[j: 0..m-1] P[i, j] Y[j, d]) / (+[j: 0..m-1] P[i, j])
 
 ### [elastica](files/elastica/README.md)
 
-*default chose `elastica` as a line* — [the pictures](files/elastica/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `elastica`; the program's own `picture` definition drew it* — [the pictures](files/elastica/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17*
 
 | sel, by hand | sellab, by the code below |
@@ -1978,6 +2001,10 @@ elastica = @[th: R -> R]
   where thp(s) = '[s] th(s)
 
 elastica via newton disc th: cheb(20) quad 48
+
+-- xaxis: arc length s
+picture[i: 0..240] = th(i / 240)
+picture_x[i: 0..240] = i / 240
 
 -- plotting code follows
 elastica
@@ -2004,7 +2031,7 @@ elastica
 
 ### [catenoid](files/catenoid/README.md)
 
-*default chose `catenoid` as a line* — [the pictures](files/catenoid/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `catenoid` as a line: r is the radius of the film along its axis* — [the pictures](files/catenoid/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin catenoid: objective 5.9918 via lbfgs(600) >> newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2051,7 +2078,7 @@ H = 0.5
 
 ### [heavyfilm](files/heavyfilm/README.md)
 
-*default chose `film` as a surface* — [the pictures](files/heavyfilm/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `film` as a surface: u is the height of the sagging film* — [the pictures](files/heavyfilm/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin film: objective 0.956182 via newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2087,7 +2114,7 @@ k = 0.0
 
 ### [arbitrage](files/arbitrage/README.md)
 
-*default chose `trade` as a heatmap* — [the pictures](files/arbitrage/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `trade` as a heatmap: x is how much to change of each currency into each other* — [the pictures](files/arbitrage/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *max trade: objective 0.00399736 via lbfgs, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2135,7 +2162,7 @@ leg[e: 0..15, s: 0..1, d: 0..1] = at[floor(e / 4), d] + s * x[floor(e / 4), mod(
 
 ### [allencahn](files/allencahn/README.md)
 
-*default chose `ac` as a surface* — [the pictures](files/allencahn/README.md) (default, 2 artifact renders, and the handcrafted figure)  
+*default chose `ac` as a surface: u is the phase field over space and time* — [the pictures](files/allencahn/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2183,7 +2210,7 @@ ac
 
 ### [routes](files/routes/README.md)
 
-*default chose `north` as a line* — [the pictures](files/routes/README.md) (default, 4 artifact renders, and the handcrafted figure)  
+*default chose `north` as a line: y is the route over the first side of the hills* — [the pictures](files/routes/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmin north: objective 0.572109 via lbfgs(400) >> newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2246,7 +2273,7 @@ weave_nsn
 
 ### [geodesic](files/geodesic/README.md)
 
-*default chose `geo` as a paths* — [the pictures](files/geodesic/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `geo` as a paths: p is the fan of shortest paths* — [the pictures](files/geodesic/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
 
 | sel, by hand | sellab, by the code below |
@@ -2299,7 +2326,7 @@ over[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,
 
 ### [paths](files/paths/README.md)
 
-*default chose `field` as a heatmap* — [the pictures](files/paths/README.md) (default, 4 artifact renders, and the handcrafted figure)  
+*default chose `field` as a heatmap: u is the cost to the goal from every cell* — [the pictures](files/paths/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07*
 
 | sel, by hand | sellab, by the code below |
@@ -2345,7 +2372,7 @@ field
 
 ### [tsp](files/tsp/README.md)
 
-*default chose `net` as a paths* — [the pictures](files/tsp/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `net` as a paths: y is the tour* — [the pictures](files/tsp/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin net: objective -1.35332 via lbfgs, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2392,7 +2419,7 @@ ring[j: 0..M, d: 0..1] = y[mod(j, M), d]
 
 ### [curves](files/curves/README.md)
 
-*default chose `time` as a line* — [the pictures](files/curves/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `time` as a line: y is the curve of fastest descent* — [the pictures](files/curves/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin time: objective 0.530884 via newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2427,7 +2454,7 @@ time
 
 ### [nosecone](files/nosecone/README.md)
 
-*default chose `cone` as a line* — [the pictures](files/nosecone/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `cone` as a line: y is the profile of the cone* — [the pictures](files/nosecone/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2470,7 +2497,7 @@ cone
 
 ### [swarm](files/swarm/README.md)
 
-*default chose `traj` as a paths* — [the pictures](files/swarm/README.md) (default, 4 artifact renders, and the handcrafted figure)  
+*default chose `traj` as a paths: p is the path of every robot* — [the pictures](files/swarm/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08*
 
 | sel, by hand | sellab, by the code below |
@@ -2512,7 +2539,7 @@ line[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[
 
 ### [merton](files/merton/README.md)
 
-*default chose `hjb` as a surface* — [the pictures](files/merton/README.md) (default, 3 artifact renders, and the handcrafted figure)  
+*solved `hjb`; the program's own `picture` definition drew it* — [the pictures](files/merton/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03*
 
 | sel, by hand | sellab, by the code below |
@@ -2545,6 +2572,10 @@ hjb = @[h: (R, R) -> R, pc: (R, R) -> R, qc: (R, R) -> R]
         d2(t, x)  = -2 h(t, x) + 3 hx(t, x) - hxx(t, x)
 hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(6, 6) quad 20
 
+-- xaxis: time t
+picture[i: 0..240] = exp(qc(i / 240, 0.0))
+picture_x[i: 0..240] = i / 240
+
 -- plotting code follows
 hjb
 :panel fraction in the risky asset ; t ; ; ylim=0..0.7
@@ -2561,7 +2592,7 @@ hjb
 
 ### [wiener](files/wiener/README.md)
 
-*default chose `hedge` as a surface* — [the pictures](files/wiener/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `hedge`; the program's own `picture` definition drew it* — [the pictures](files/wiener/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)*
 
 | sel, by hand | sellab, by the code below |
@@ -2589,6 +2620,10 @@ hedge = @[h: (R, R) -> R, c: R] E[z ~ N(zs, 1)]
         m(s) = (log(s) + 1) / 2
 hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) samples 2048
 
+-- xaxis: spot price, halfway to expiry
+picture[i: 0..120] = h(0.5, (log(0.8 + 0.4 * i / 120) + 1) / 2)
+picture_x[i: 0..120] = 0.8 + 0.4 * i / 120
+
 -- plotting code follows
 hedge
 bs(t, s) = (1 + erf((log(s) + 0.5 sig^2 (1 - t)) / (sig sqrt(1 - t)) / sqrt(2))) / 2
@@ -2607,7 +2642,7 @@ hg(t, s) = h(t, (log(s) + 1) / 2)
 
 ### [frontier](files/frontier/README.md)
 
-*default chose `port` as a line* — [the pictures](files/frontier/README.md) (default, 5 artifact renders, and the handcrafted figure)  
+*default chose `port` as a line: w is the weights of the portfolio* — [the pictures](files/frontier/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
 
 | sel, by hand | sellab, by the code below |
@@ -2655,7 +2690,7 @@ sharpe
 
 ### [kan](files/kan/README.md)
 
-*default chose `kan` as a none* — [the pictures](files/kan/README.md) (default, 4 artifact renders, and the handcrafted figure)  
+*solved `kan`; the program's own `picture` definition drew it* — [the pictures](files/kan/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmin kan: objective 1.71974e-06 via lbfgs(8000), converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2684,6 +2719,10 @@ B0[o: 0..0, i: 0..0, m: 0..K-1] = 0.3 * cos(3 * m + 1) / (1 + m)
 kan = @[A: [1, 2, K], B: [1, 1, K]] mean((net(A, B, X) - y)^2) + 1e-9 * (sum(A^2) + sum(B^2))
 kan via lbfgs(8000) start A: A0, B: B0
 
+-- xaxis: x
+picture[i: 0..240] = +[m: 0..K-1] A[0, 0, m] cheb(m, tanh(i / 120 - 1))
+picture_x[i: 0..240] = i / 120 - 1
+
 -- plotting code follows
 kan
 edge(D, s) = +[m: 0..K-1] D[m] cheb(m, tanh(s))
@@ -2707,7 +2746,7 @@ sqfit
 
 ### [diffusion](files/diffusion/README.md)
 
-*default chose `fit` as a heatmap* — [the pictures](files/diffusion/README.md) (default, 8 artifact renders, and the handcrafted figure)  
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/diffusion/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)*
 
 | sel, by hand | sellab, by the code below |
@@ -2734,6 +2773,16 @@ net = lin(Din, 128) >> res(128) >> res(128) >> lin(128, Dout)
 fit = @ E[(x, y) ~ Dtr] sum((net(x) - y)^2) / Dout
 fit via adam(0.003, 2000) batch 128
 
+beta[t: 0..40] = 0.0001 + 0.2499 * t / 39
+left[t: 0..40] = left[t-1] * (1 - beta[t])
+left[0] = 1 - beta[0]
+told(Z, t)[c: 0..3] = concat(Z[c], [t / 39, sin(pi * t / 39), cos(pi * t / 39), sin(2 pi * t / 39), (c = 0) * 1.0, (c = 1) * 1.0, (c = 2) * 1.0, (c = 3) * 1.0])
+guess(Z, t)[c: 0..3] = net(told(Z, t)[c])
+back(Z, e, t) = sqrt(left[t-1] / left[t]) * (Z - sqrt(1 - left[t]) * e) + sqrt(1 - left[t-1]) * e
+sprite[k: 0..39] = back(sprite[k-1], guess(sprite[k-1], 40 - k), 40 - k)
+sprite[0] = Yeps[0..3]
+picture[r: 0..15, q: 0..15] = sprite[39, 2 * floor((15 - r) / 8) + floor(q / 8)][8 * mod(15 - r, 8) + mod(q, 8)]
+
 -- plotting code follows
 :dark
 fit
@@ -2758,19 +2807,21 @@ sheet[i: 0..35, j: 0..53] = select((mod(i, 9) < 8) * (mod(j, 9) < 8) > 0, gen[se
 
 ### [stories](files/stories/README.md)
 
-**needs-driver** -- no selection solves alone: unknown name 'Str' ([the row](files/stories/README.md))
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/stories/README.md) (default, 8 artifact renders, and the handcrafted figure)  
+*argmin fit: objective 1.64796 via adam(0.001, 350), no convergence verdict (fixed budget)*
 
-| sel, by hand |
-|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/stories/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stories/stories.png" width="440" alt="stories, drawn by its sel example"></a> |
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/stories/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stories/stories.png" width="440" alt="stories, drawn by its sel example"></a> | <a href="files/stories/README.md"><img src="files/stories/default.png" width="440" alt="stories, drawn by sellab"></a> |
 
 ```math
 \min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
 ```
 
-<details><summary>the program (needs its driver's data today)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
+:use stories
 L   = 128
 Dtr = windows(Str, L)
 Dte = data(Xte, Yte)
@@ -2797,13 +2848,15 @@ fit = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
 fit via adam(0.001, 350) batch 64 measure 1024
 
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+
+picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 ```
 
 </details>
 
 ### [modern](files/modern/README.md)
 
-*default chose `fit` as a heatmap* — [the pictures](files/modern/README.md) (default, 8 artifact renders, and the handcrafted figure)  
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/modern/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
 | sel, by hand | sellab, by the code below |
@@ -2854,6 +2907,8 @@ fit via adam(0.01, 500) batch 32
 
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
+picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
+
 -- plotting code follows
 :dark
 fit
@@ -2882,7 +2937,7 @@ att(g, r) = E[(x, y) ~ Dte] at(x, g, r)
 
 ### [video](files/video/README.md)
 
-*default chose `flow` as a heatmap* — [the pictures](files/video/README.md) (default, 5 artifact renders, and the handcrafted figure)  
+*solved `flow`; the program's own `picture` definition drew it* — [the pictures](files/video/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2909,6 +2964,8 @@ flow = @[u: [n, n], v: [n, n]]
 
 flow via lbfgs
 
+picture[i: 0..n-1, j: 0..n-1] = sqrt(u[n-1-i, j]^2 + v[n-1-i, j]^2)
+
 -- plotting code follows
 :dark
 flow
@@ -2925,7 +2982,7 @@ flow
 
 ### [circuit](files/circuit/README.md)
 
-*default chose `bridge` as a line* — [the pictures](files/circuit/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `bridge` as a line: v is the voltage at every node* — [the pictures](files/circuit/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -2969,7 +3026,7 @@ drop = Br v
 
 ### [tline](files/tline/README.md)
 
-*default chose `cw` as a line* — [the pictures](files/tline/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `cw` as a line: f is the potential between the conductors of the cable* — [the pictures](files/tline/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10*
 
 | sel, by hand | sellab, by the code below |
@@ -3009,7 +3066,7 @@ coaxial(x, y) = select(q > b, 0, select(q < a, 1, f(min(max(q, a), b)))) where q
 
 ### [overdrive](files/overdrive/README.md)
 
-*default chose `overdrive` as a line* — [the pictures](files/overdrive/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*default chose `overdrive` as a line: vout is the output of the circuit* — [the pictures](files/overdrive/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08*
 
 | sel, by hand | sellab, by the code below |
@@ -3067,7 +3124,7 @@ overdrive
 
 ### [schmitt](files/schmitt/README.md)
 
-*default chose `plain` as a line* — [the pictures](files/schmitt/README.md) (default, 2 artifact renders, and the handcrafted figure)  
+*solved `plain`; the program's own `picture` definition drew it* — [the pictures](files/schmitt/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged, equation RMS 7.7e-03 (NOT satisfied)*
 
 | sel, by hand | sellab, by the code below |
@@ -3103,6 +3160,10 @@ schmitt = @[h: R -> R] gate_res(h, beta_s)
 
 plain   via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
+
+-- xaxis: cycle t
+picture[i: 0..600] = Vdd + i / 600 * plain(i / 600)
+picture_x[i: 0..600] = i / 600
 
 -- plotting code follows
 :dark
@@ -3269,7 +3330,7 @@ dens(x, y) = u(x, y)^2 + v(x, y)^2
 
 ### [codec](files/codec/README.md)
 
-*default chose `elbo` as a heatmap* — [the pictures](files/codec/README.md) (default, 8 artifact renders, and the handcrafted figure)  
+*solved `elbo`; the program's own `picture` definition drew it* — [the pictures](files/codec/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
 
 | sel, by hand | sellab, by the code below |
@@ -3301,6 +3362,9 @@ elbo = @ E[(x, e) ~ Dtr] (sum((g(z) - x)^2) / (2 s2)
         z = mu + sd * e
 elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
 
+coded[p] = g(f(X[p])[0..K-1])
+picture[r: 0..575, c: 0..511] = coded[62 * floor((575 - r) / 32) + 2 * floor(c / 32), 32 * mod(575 - r, 32) + mod(c, 32)]
+
 -- plotting code follows
 elbo
 :data e1=elbo.enc0.W1
@@ -3328,7 +3392,7 @@ now[i: 0..575, j: 0..511] = rp[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + m
 
 ### [transformer](files/transformer/README.md)
 
-*default chose `fit` as a heatmap* — [the pictures](files/transformer/README.md) (default, 8 artifact renders, and the handcrafted figure)  
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/transformer/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
 | sel, by hand | sellab, by the code below |
@@ -3368,6 +3432,8 @@ fit = @ E[(x, y) ~ Dtr] +[i] xent(net(x)[i], y[i]) / L
 fit via adam(0.01, 500) batch 32
 
 loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
+
+picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 
 -- plotting code follows
 fit
@@ -3503,7 +3569,7 @@ sendT[b: 0..5, i: 0..L-1] = send[i, b]
 
 ### [slowrl](files/slowrl/README.md)
 
-*default chose `fit` as a heatmap* — [the pictures](files/slowrl/README.md) (default, 8 artifact renders, and the handcrafted figure)  
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/slowrl/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 1.38671 via adam(0.01, 250), no convergence verdict (fixed budget)*
 
 | sel, by hand | sellab, by default |
@@ -3561,6 +3627,8 @@ fit via adam(0.01, 250) batch 32
 loss  = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 ploss = E[(x, y) ~ Dte] posxent
   where posxent[i] = xent(net(x)[i], y[i])
+
+picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 ```
 
 </details>
@@ -3568,7 +3636,7 @@ ploss = E[(x, y) ~ Dte] posxent
 ### [grpo](files/grpo/README.md)
 
 *no selection to certify: the program's own `picture` definition, evaluated* — [the pictures](files/grpo/README.md) (default, and the handcrafted figure)  
-*evaluated; a fixed-budget ladder gives no convergence verdict*
+*evaluated; nothing here is solved to a convergence verdict*
 
 | sel, by hand | sellab, by the code below |
 |---|---|
@@ -3616,7 +3684,7 @@ fin[c: 0..31, a: 0..15] = exp(logp(th[40], c, a))
 
 ### [zoo](files/zoo/README.md)
 
-*default chose `oracle` as a heatmap* — [the pictures](files/zoo/README.md) (default, 6 artifact renders, and the handcrafted figure)  
+*solved `oracle`; the program's own `picture` definition drew it* — [the pictures](files/zoo/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)*
 
 | sel, by hand | sellab, by default |
@@ -3685,13 +3753,15 @@ curveDR[k] = score(thDR[k])
 
 oracle = @+[W: [zoo_C, zoo_K]] E[c ~ prompts] (E[a ~ pi(W, c)] zoo_r[c, a]) - bkl kl(W, c)
 oracle via adam(0.1, 120)
+
+picture[c: 0..zoo_C-1] = softmax(oracle[c])
 ```
 
 </details>
 
 ### [hello](files/hello/README.md)
 
-*default chose `fit` as a heatmap* — [the pictures](files/hello/README.md) (default, 2 artifact renders, and the handcrafted figure)  
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/hello/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
 
 | sel, by hand | sellab, by the code below |
@@ -3719,6 +3789,8 @@ fit   via adam(0.05, 3000) batch 1024
 
 loss  = E[(x, y) ~ Dte] xent(model x, y)
 
+picture[c: 0..V-1] = softmax(model c)
+
 -- plotting code follows
 :dark
 fit
@@ -3735,7 +3807,7 @@ lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
 
 ### [wells](files/wells/README.md)
 
-*default chose `well` as a text* — [the pictures](files/wells/README.md) (default, and the handcrafted figure)  
+*solved `well`; the program's own `picture` definition drew it* — [the pictures](files/wells/README.md) (default, and the handcrafted figure)  
 *argmin well: objective -2.06734 via lbfgs >> newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -3759,6 +3831,8 @@ V(x, y) = 0.08 * (x^2 + y^2)
 well = @[x: R, y: R] V(x, y)
 well via lbfgs >> newton start x: 1.0, y: 0.8
 
+picture[j: 0..120, i: 0..120] = V(i / 20 - 3, j / 20 - 3)
+
 -- plotting code follows
 :dark
 :panel the deepest of three valleys ; x ; y
@@ -3774,7 +3848,7 @@ well
 
 ### [chirp](files/chirp/README.md)
 
-*default chose `one` as a text* — [the pictures](files/chirp/README.md) (default, and the handcrafted figure)  
+*solved `one`; the program's own `picture` definition drew it* — [the pictures](files/chirp/README.md) (default, and the handcrafted figure)  
 *argmin one: objective 4.46772 via lbfgs >> newton, converged*
 
 | sel, by hand | sellab, by the code below |
@@ -3802,6 +3876,10 @@ two = @[a: R, b: R, d: R, w: R, p: R, q: R, e: R, z: R]
         +[i] (y[i] - mode(a, b, d, w)[i] - mode(p, q, e, z)[i])^2
 two via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5, p: 0.0, q: 0.3, e: 0.15, z: 5.0
 
+-- xaxis: t
+picture[i: 0..159] = mode(a, b, d, w)[i]
+picture_x[i: 0..159] = t[i]
+
 -- plotting code follows
 :dark
 one
@@ -3823,7 +3901,7 @@ two
 
 ### [optimizers](files/optimizers/README.md)
 
-*default chose `fit` as a line* — [the pictures](files/optimizers/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/optimizers/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
 
 | sel, by hand | sellab, by the code below |
@@ -3862,6 +3940,8 @@ ms[k: 0..500] = 0.9 ms[k-1] + g(xs[k-1])
 xs[0] = p0
 ms[0] = [0.0, 0.0]
 
+picture = xm
+
 -- plotting code follows
 fit
 :panel three rules on one valley ; p0 ; p1 ; xlim=-2..2, ylim=-1..3
@@ -3877,7 +3957,7 @@ fit
 
 ### [bilevel](files/bilevel/README.md)
 
-*default chose `tune` as a landscape* — [the pictures](files/bilevel/README.md) (default, 6 artifact renders, and the handcrafted figure)  
+*default chose `tune` as a landscape: l is the tuned penalty, drawn on the landscape it was tuned on* — [the pictures](files/bilevel/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmin tune: objective 149.748 via lbfgs, converged*
 
 | sel, by hand | sellab, by the code below |

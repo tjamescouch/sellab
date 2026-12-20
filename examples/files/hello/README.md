@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hello/hello.png" width="440"> |
 
-*default chose `fit` -- 'bigram0.Wt' is the only drawable value in the witness*  
+*solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
 
 ## a closer look
@@ -39,6 +39,8 @@ fit   = @ E[(x, y) ~ Dtr] xent(model x, y)
 fit   via adam(0.05, 3000) batch 1024
 
 loss  = E[(x, y) ~ Dte] xent(model x, y)
+
+picture[c: 0..V-1] = softmax(model c)
 
 -- plotting code follows
 :dark

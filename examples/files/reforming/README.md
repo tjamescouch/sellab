@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/reforming/reforming.png" width="440"> |
 
-*default chose `eq` -- 'n' is the only drawable value in the witness*  
+*default chose `eq`: n is the equilibrium composition, the amounts the reactor makes.*  
 *argmin eq: objective -205.979 via lbfgs, converged, violation 7.1e-07*
 
 ## a closer look

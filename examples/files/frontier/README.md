@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/frontier/frontier.png" width="440"> |
 
-*default chose `port` -- 'w' is the only drawable value in the witness*  
+*default chose `port`: w is the weights of the portfolio.*  
 *argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
 
 ## a closer look

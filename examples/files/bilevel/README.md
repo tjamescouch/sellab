@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bilevel/bilevel.png" width="440"> |
 
-*default chose `tune` -- 'l' is the only drawable value in the witness*  
+*default chose `tune`: l is the tuned penalty, drawn on the landscape it was tuned on.*  
 *argmin tune: objective 149.748 via lbfgs, converged*
 
 ## a closer look

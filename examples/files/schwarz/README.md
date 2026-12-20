@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schwarz/schwarz.png" width="440"> |
 
-*default chose `schwarz` -- 'a' is the only drawable value in the witness*  
+*solved `schwarz`; the program's own `picture` definition drew it*  
 *argmin schwarz: objective 3.5216 via lbfgs(200), converged*
 
 ## a closer look
@@ -55,6 +55,8 @@ sym(h, k, l)[i: 0..n-1, j: 0..n-1, q: 0..n-1] = (c(h,x[i]) c(k,x[j]) c(l,x[q]) +
 FP(a) = sym(1,0,0) + a[0] * sym(1,1,1) + a[1] * sym(2,1,0) + a[2] * sym(3,0,0) + a[3] * sym(2,2,1) + a[4] * sym(3,1,1)
 schwarz = @[a: [5]] area(FP(a))
 schwarz via lbfgs(200) start a: a0
+
+picture[i: 0..n-1, j: 0..n-1] = FP(a)[i, j, 0]
 
 -- plotting code follows
 :dark

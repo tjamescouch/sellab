@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bell/bell.png" width="440"> |
 
-*default chose `m1` -- 'v1' is the only drawable value in the witness*  
+*solved `m1`; the program's own `picture` definition drew it*  
 *argmin m1: objective 3.55726 via newton, converged, violation 8.7e-11*
 
 ## a closer look
@@ -50,6 +50,10 @@ m3 = @[v3: R -> R] int[x: 0..1] 0.5 * du(bubble(v3))(x)^2
      int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v1)(x) = 0,
      int[x: 0..1] rho(x) * bubble(v3)(x) * bubble(v2)(x) = 0
 m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
+
+-- xaxis: position along the string
+picture[i: 0..240] = bubble(v1)(i / 240)
+picture_x[i: 0..240] = i / 240
 
 -- plotting code follows
 :dark

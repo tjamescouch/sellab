@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/orbitals/orbitals.png" width="440"> |
 
-*default chose `s1` -- 'us' is the only drawable value in the witness*  
+*default chose `s1`: us is the orbital itself, drawn as a slice.*  
 *argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16*
 
 ## a closer look

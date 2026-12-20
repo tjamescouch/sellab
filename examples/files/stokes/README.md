@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stokes/stokes.png" width="440"> |
 
-*default chose `stokes` -- 'u1' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*solved `stokes`; the program's own `picture` definition drew it*  
 *argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14*
 
 ## a closer look
@@ -51,6 +51,8 @@ stokes = @[v: (R, R) -> R[2]]
     u2(x, y) = xi(x) xi(y) v(x, y)[1]
     u(x, y) = [u1(x, y), u2(x, y)]
 stokes via newton disc v: cheb(14, 12)
+
+picture[j: 0..60, i: 0..60] = xi(i / 60) xi(j / 60) sqrt(v(i / 60, j / 60)[0]^2 + v(i / 60, j / 60)[1]^2)
 
 -- plotting code follows
 :dark

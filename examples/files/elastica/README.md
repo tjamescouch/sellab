@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/elastica/elastica.png" width="440"> |
 
-*default chose `elastica` -- 'thp' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*solved `elastica`; the program's own `picture` definition drew it*  
 *argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17*
 
 ## a closer look
@@ -50,6 +50,10 @@ elastica = @[th: R -> R]
   where thp(s) = '[s] th(s)
 
 elastica via newton disc th: cheb(20) quad 48
+
+-- xaxis: arc length s
+picture[i: 0..240] = th(i / 240)
+picture_x[i: 0..240] = i / 240
 
 -- plotting code follows
 elastica

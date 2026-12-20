@@ -1,9 +1,22 @@
 {
- "default": "plan.f",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    81,
+    81
+   ],
+   "dtype": "float32",
+   "lo": 0.0,
+   "hi": 0.004756610374897718,
+   "file": "picture.bin"
+  },
   {
    "key": "plan.f",
    "origin": "solve plan",

@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ct/ct.png" width="440"> |
 
-*default chose `ridge` -- 'x' is the only drawable value in the witness*  
+*default chose `ridge`: x is the reconstructed slice.*  
 *argmin ridge: objective 6.60092 via newton, converged*
 
 ## a closer look

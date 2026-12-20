@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pendulum/pendulum.png" width="440"> |
 
-*default chose `swing` -- 'th' is the only drawable value in the witness*  
+*default chose `swing`: th is the angle of the pendulum over time.*  
 *argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05*
 
 ## a closer look

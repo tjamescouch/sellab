@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/arbitrage/arbitrage.png" width="440"> |
 
-*default chose `trade` -- 'x' is the only drawable value in the witness*  
+*default chose `trade`: x is how much to change of each currency into each other.*  
 *max trade: objective 0.00399736 via lbfgs, converged*
 
 ## a closer look

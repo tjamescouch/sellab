@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/slowrl/slowrl.png" width="440"> |
 
-*default chose `fit` -- 'embed0.Em' is the selection's first unknown*  
+*solved `fit`; the program's own `picture` definition drew it*  
 *argmin fit: objective 1.38671 via adam(0.01, 250), no convergence verdict (fixed budget)*
 
 ```math
@@ -60,6 +60,8 @@ fit via adam(0.01, 250) batch 32
 loss  = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 ploss = E[(x, y) ~ Dte] posxent
   where posxent[i] = xent(net(x)[i], y[i])
+
+picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 ```
 
 </details>

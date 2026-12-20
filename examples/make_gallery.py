@@ -32,6 +32,8 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
+# why the default picture is the answer, for a program with no `picture`
+REASONS = json.loads((HERE / "defaults.json").read_text())
 TIMEOUT = 900                       # per example; slow solves fail honestly
 RAW = "https://raw.githubusercontent.com/tjamescouch/sel/main/examples"
 # blob links land on the rendered README, not a directory listing that
@@ -233,13 +235,10 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "never a flattering slice. (Locally: `python -m http.server` in "
         "`examples/`, then `localhost:8000/viewer/`.)",
         "",
-        f"{ok} of {len(rows)} examples draw a default picture today -- "
-        f"and the honest number inside that: **{pic} of the {ok} draw "
-        "the program's own `picture` definition**, the quantity the "
-        f"example's author plotted; the other {ok - pic} draw the "
-        "selection's first unknown, which can be an ansatz helper "
-        "rather than the answer. Closing that gap is the current work: "
-        "a `picture` definition in the .sel is the mechanism. "
+        f"{ok} of {len(rows)} examples draw a default picture. "
+        f"**{pic} of the {ok} draw the program's own `picture` definition.** "
+        f"In the other {ok - pic} the selection's first unknown is already the "
+        "answer, and each row says what it is. "
         "Generated against the sel checkout named in "
         "`examples/manifest.json`; CI replays the quick subset and holds "
         "each row's status, target and picture kind to this file.",
@@ -268,6 +267,8 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
                         "`picture` definition drew it")
             else:
                 head = f"default chose `{r.get('target')}` as a {r.get('kind')}"
+                if name in REASONS:
+                    head += f": {REASONS[name].rstrip('.')}"
             out.append(f"*{head}* — [the pictures](files/{name}/README.md) "
                        f"(default{walk}, and the handcrafted figure)  ")
             out.append(f"*{ev}*")
@@ -308,7 +309,8 @@ def build_example_md(r: dict, repo: pathlib.Path) -> str:
             out.append(f"*solved `{r.get('target')}`; the program's own "
                        "`picture` definition drew it*  ")
         else:
-            out.append(f"*default chose `{r.get('target')}` -- {r.get('why')}*  ")
+            out.append(f"*default chose `{r.get('target')}`: "
+                       f"{REASONS.get(name) or r.get('why')}*  ")
         out.append(f"*{(r.get('evidence') or '').replace('|', chr(92) + '|')}*")
         out.append("")
     else:

@@ -1,9 +1,22 @@
 {
- "default": "flow.u",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    192,
+    192
+   ],
+   "dtype": "float32",
+   "lo": 0.0032341585028916597,
+   "hi": 2.9914958477020264,
+   "file": "picture.bin"
+  },
   {
    "key": "flow.u",
    "origin": "solve flow",

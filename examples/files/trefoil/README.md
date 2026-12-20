@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/trefoil/trefoil.png" width="440"> |
 
-*default chose `field` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `field`: u is the electric potential around the charged knot, drawn as a slice.*  
 *argmin field: objective -2.49118e-06 via newton, converged*
 
 ## a closer look

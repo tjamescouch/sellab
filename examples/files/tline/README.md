@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tline/tline.png" width="440"> |
 
-*default chose `cw` -- 'f' is the only drawable value in the witness*  
+*default chose `cw`: f is the potential between the conductors of the cable.*  
 *argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10*
 
 ## a closer look

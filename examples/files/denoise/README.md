@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/denoise/denoise.png" width="440"> |
 
-*default chose `tikhonov` -- 'u' is the only drawable value in the witness*  
+*default chose `tikhonov`: u is the cleaned image.*  
 *argmin tikhonov: objective 57.4271 via lbfgs, converged*
 
 ## a closer look

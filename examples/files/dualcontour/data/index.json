@@ -1,9 +1,22 @@
 {
- "default": "surface.v",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    22,
+    22
+   ],
+   "dtype": "float32",
+   "lo": -1.1299999952316284,
+   "hi": 0.7999926209449768,
+   "file": "picture.bin"
+  },
   {
    "key": "surface.v",
    "origin": "solve surface",

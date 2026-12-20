@@ -214,7 +214,7 @@ def main():
         # (a fixed-budget iterate ladder has no verdict to give)
         fig.savefig(out, dpi=110)
         row.update(status="ok", kind="picture",
-                   evidence="evaluated; a fixed-budget ladder gives no "
+                   evidence="evaluated; nothing here is solved to a "
                             "convergence verdict",
                    why="the program defines its own picture")
         row["views"] = render_views(repl, name, out.parent)

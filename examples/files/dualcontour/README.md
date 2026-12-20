@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dualcontour/dualcontour.png" width="440"> |
 
-*default chose `surface` -- nothing drawable in the witness*  
+*solved `surface`; the program's own `picture` definition drew it*  
 *argmin surface: objective 14.0737 via lbfgs(300), converged*
 
 ## a closer look
@@ -49,6 +49,8 @@ q[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = +[d: 0..2] W[i,j,k,e,d] * P[i,j,k
 surface = @[v: [n, n, n, 3]] sum(hit * (r - q)^2) + 0.001 * sum(v^2)
   where r[i: 0..n-1, j: 0..n-1, k: 0..n-1, e: 0..11] = +[d: 0..2] W[i,j,k,e,d] * v[i,j,k,d]
 surface via lbfgs(300)
+
+picture[j: 0..n-1, i: 0..n-1] = max[k: 0..n-1] (select(sum(hit[i, j, k]) > 0, lo[k] + h * (v[i, j, k, 2] + 0.5), -L))
 
 -- plotting code follows
 :dark

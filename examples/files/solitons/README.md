@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/solitons/solitons.png" width="440"> |
 
-*default chose `kink` -- 'phi' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `kink`: phi is the kink.*  
 *argmin kink: objective 0.942809 via lbfgs(200) >> newton, converged*
 
 ## a closer look

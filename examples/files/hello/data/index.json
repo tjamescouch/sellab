@@ -1,9 +1,22 @@
 {
- "default": "fit.bigram0.Wt",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    65,
+    65
+   ],
+   "dtype": "float32",
+   "lo": 4.3992231439915486e-06,
+   "hi": 0.9993884563446045,
+   "file": "picture.bin"
+  },
   {
    "key": "fit.bigram0.Wt",
    "origin": "solve fit, NOT converged",

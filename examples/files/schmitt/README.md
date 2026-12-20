@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schmitt/schmitt.png" width="440"> |
 
-*default chose `plain` -- 'h' is the only drawable value in the witness*  
+*solved `plain`; the program's own `picture` definition drew it*  
 *argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged, equation RMS 7.7e-03 (NOT satisfied)*
 
 ## a closer look
@@ -48,6 +48,10 @@ schmitt = @[h: R -> R] gate_res(h, beta_s)
 
 plain   via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
+
+-- xaxis: cycle t
+picture[i: 0..600] = Vdd + i / 600 * plain(i / 600)
+picture_x[i: 0..600] = i / 600
 
 -- plotting code follows
 :dark

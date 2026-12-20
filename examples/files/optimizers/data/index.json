@@ -1,9 +1,22 @@
 {
- "default": "fit.p",
+ "default": "picture",
  "cmap": null,
  "wl": null,
  "xlabel": null,
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    501,
+    2
+   ],
+   "dtype": "float32",
+   "lo": -1.576643705368042,
+   "hi": 2.6606757640838623,
+   "file": "picture.bin"
+  },
   {
    "key": "fit.p",
    "origin": "solve fit, NOT converged",

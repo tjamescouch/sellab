@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/soapfilm/soapfilm.png" width="440"> |
 
-*default chose `area` -- 'u' is a where-helper built on the unknown without derivatives -- the quantity the program names*  
+*default chose `area`: u is the height of the film.*  
 *argmin area: objective 1.16242 via lbfgs(100) >> newton, converged*
 
 ## a closer look

@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wiener/wiener.png" width="440"> |
 
-*default chose `hedge` -- 'h' is the selection's first unknown*  
+*solved `hedge`; the program's own `picture` definition drew it*  
 *argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)*
 
 ## a closer look
@@ -39,6 +39,10 @@ hedge = @[h: (R, R) -> R, c: R] E[z ~ N(zs, 1)]
         S[0] = 1,
         m(s) = (log(s) + 1) / 2
 hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) samples 2048
+
+-- xaxis: spot price, halfway to expiry
+picture[i: 0..120] = h(0.5, (log(0.8 + 0.4 * i / 120) + 1) / 2)
+picture_x[i: 0..120] = 0.8 + 0.4 * i / 120
 
 -- plotting code follows
 hedge

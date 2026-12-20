@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/video/video.png" width="440"> |
 
-*default chose `flow` -- 'u' is the selection's first unknown*  
+*solved `flow`; the program's own `picture` definition drew it*  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
 
 ## a closer look
@@ -38,6 +38,8 @@ flow = @[u: [n, n], v: [n, n]]
         dc(W)[i: 0..n-1, j: 0..n-1] = W[i, min(j + 1, n - 1)] - W[i, j]
 
 flow via lbfgs
+
+picture[i: 0..n-1, j: 0..n-1] = sqrt(u[n-1-i, j]^2 + v[n-1-i, j]^2)
 
 -- plotting code follows
 :dark

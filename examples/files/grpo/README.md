@@ -7,7 +7,7 @@
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/grpo/grpo.png" width="440"> |
 
 *no selection to certify: the program's own `picture` definition, evaluated*  
-*evaluated; a fixed-budget ladder gives no convergence verdict*
+*evaluated; nothing here is solved to a convergence verdict*
 
 ## a closer look
 

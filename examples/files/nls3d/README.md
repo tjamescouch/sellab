@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nls3d/nls3d.png" width="440"> |
 
-*default chose `nls3d` -- 'f' is the selection's first unknown*  
+*solved `nls3d`; the program's own `picture` definition drew it*  
 *argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04*
 
 ## a closer look
@@ -49,6 +49,11 @@ nls3d via newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: 
 
 nls3d_far = @[f: R -> R, g: R -> R, A: R, b: R] obj(f, g, A, b)
 nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A: A0 start b: b0
+
+-- xaxis: y  (similarity variable)
+picture[i: 0..240] = sqrt((A / (1 + d * yi^2 / 4) + (yi / L)^2 * f(yi))^2 + ((yi / L)^2 * g(yi))^2)
+  where yi = L * i / 240
+picture_x[i: 0..240] = L * i / 240
 
 -- plotting code follows
 nls3d

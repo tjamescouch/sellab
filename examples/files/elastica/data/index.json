@@ -1,9 +1,22 @@
 {
- "default": "elastica.th",
+ "default": "picture",
  "cmap": null,
  "wl": null,
- "xlabel": null,
+ "xlabel": "arc length s",
  "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    241
+   ],
+   "dtype": "float32",
+   "lo": -2.190662384033203,
+   "hi": 2.190662384033203,
+   "file": "picture.bin",
+   "x": "picture_x.bin"
+  },
   {
    "key": "elastica.th",
    "origin": "solve elastica",

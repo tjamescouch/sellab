@@ -6,7 +6,7 @@
 |---|---|
 | <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schrodinger/schrodinger.png" width="440"> |
 
-*default chose `h0` -- 'u0' is the only drawable value in the witness*  
+*default chose `h0`: u0 is the ground state.*  
 *argmin h0: objective 0.5 via newton, converged, violation 5.6e-15*
 
 ## a closer look

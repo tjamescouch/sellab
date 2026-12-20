@@ -2,19 +2,21 @@
 
 [&larr; the gallery](../../README.md) &middot; [the sel example](https://github.com/tjamescouch/sel/blob/main/examples/files/raytrace/README.md)
 
-**needs-driver** -- no selection solves alone: unknown name 'red'
+| sellab default | handcrafted |
+|---|---|
+| <img src="default.png" width="440"> | <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/raytrace/raytrace.png" width="440"> |
 
-| handcrafted |
-|---|
-| <img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/raytrace/raytrace.png" width="440"> |
+*solved `fit`; the program's own `picture` definition drew it*  
+*argmin fit: objective 7.07213e-18 via lbfgs, converged*
 
 ```math
 \min_{c,\,r,\,a}\ \sum_{\text{pixels}}\big\lVert \mathrm{picture} - \mathrm{shade}(c, r, a)\big\rVert^2
 ```
 
-<details><summary>the program (needs its driver's data today)</summary>
+<details><summary>the program (paste it into sellab)</summary>
 
 ```sel
+:use raytrace
 eye = -3.0
 sig(s) = 1.0 / (1.0 + exp(-s))
 soft(a) = 0.5 * (a + sqrt(a^2 + 0.001))
@@ -45,7 +47,36 @@ fit = @[cx, cy, cz, r, cr, cg, cb] ||red - shade(cx, cy, cz, r, cr, sky(0.04, 0.
      cg >= 0, cg <= 1,
      cb >= 0, cb <= 1
 fit via lbfgs start cx: -0.05, cy: -0.08, cz: 0.40, r: 0.52, cr: 0.28, cg: 0.72, cb: 0.88
+
+side = sqrt(len(dx))
+picture[i: 0..side-1, j: 0..side-1] = shade(cx, cy, cz, r, cr, sky(0.04, 0.05))[side * (side - 1 - i) + j]
 ```
 
 </details>
+
+**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=raytrace)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+
+## the artifact walk
+
+Every tensor this session produced, rendered the way `:step` shows it (`:artifacts` lists them; `:rotate` re-slices, `:slice` scrolls a volume, `:wl`/`:cmap` restyle).
+
+**`fit.cx`** -- fit.cx  [solve fit] = 0.3800000001
+
+**`fit.cy`** -- fit.cy  [solve fit] = 0.22
+
+**`fit.cz`** -- fit.cz  [solve fit] = 0.1500000007
+
+**`fit.r`** -- fit.r  [solve fit] = 0.6800000002
+
+**`fit.cr`** -- fit.cr  [solve fit] = 0.9500000001
+
+**`fit.cg`** -- fit.cg  [solve fit] = 0.4199999996
+
+**`fit.cb`** -- fit.cb  [solve fit] = 0.18
+
+**`data.dx`** -- data.dx  [data]: 1024 points
+
+<img src="artifact-7-data.dx.png" width="560">
+
+**`... 8 more`** -- artifact walk truncated
 

@@ -1,5 +1,5 @@
 {
- "sel_commit": "4a490b6",
+ "sel_commit": "9c9b51f",
  "rows": [
   {
    "name": "ring",
@@ -700,9 +700,9 @@
    "name": "bell",
    "status": "ok",
    "target": "m1",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin m1: objective 3.55726 via newton, converged, violation 8.7e-11",
-   "why": "'v1' is the only drawable value in the witness",
+   "why": "the program defines its own picture",
    "file": "bell.sel",
    "views": [
     {
@@ -795,9 +795,9 @@
    "name": "nls3d",
    "status": "ok",
    "target": "nls3d",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04",
-   "why": "'f' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "nls3d.sel",
    "views": [
     {
@@ -840,9 +840,9 @@
    "name": "stokes",
    "status": "ok",
    "target": "stokes",
-   "kind": "surface",
+   "kind": "picture",
    "evidence": "argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14",
-   "why": "'u1' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "why": "the program defines its own picture",
    "file": "stokes.sel",
    "views": [
     {
@@ -933,17 +933,67 @@
   },
   {
    "name": "raytrace",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'red'",
+   "status": "ok",
+   "target": "fit",
+   "kind": "picture",
+   "evidence": "argmin fit: objective 7.07213e-18 via lbfgs, converged",
+   "why": "the program defines its own picture",
    "file": "raytrace.sel",
+   "use": true,
+   "views": [],
+   "artifacts": [
+    {
+     "key": "fit.cx",
+     "png": null,
+     "text": "fit.cx  [solve fit] = 0.3800000001"
+    },
+    {
+     "key": "fit.cy",
+     "png": null,
+     "text": "fit.cy  [solve fit] = 0.22"
+    },
+    {
+     "key": "fit.cz",
+     "png": null,
+     "text": "fit.cz  [solve fit] = 0.1500000007"
+    },
+    {
+     "key": "fit.r",
+     "png": null,
+     "text": "fit.r  [solve fit] = 0.6800000002"
+    },
+    {
+     "key": "fit.cr",
+     "png": null,
+     "text": "fit.cr  [solve fit] = 0.9500000001"
+    },
+    {
+     "key": "fit.cg",
+     "png": null,
+     "text": "fit.cg  [solve fit] = 0.4199999996"
+    },
+    {
+     "key": "fit.cb",
+     "png": null,
+     "text": "fit.cb  [solve fit] = 0.18"
+    },
+    {
+     "key": "data.dx",
+     "png": "artifact-7-data.dx.png",
+     "text": "data.dx  [data]: 1024 points"
+    },
+    {
+     "key": "... 8 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ],
+   "data": true,
    "section": "Imaging",
    "description": "a ray tracer run backwards: from the pixels to the ball's centre, radius and colour, and what a picture cannot say about distance.",
    "check": "a separate renderer in numpy; all seven numbers to 1e-6.",
    "crafted": "raytrace.png",
-   "face": null
+   "face": "default.png"
   },
   {
    "name": "ct",
@@ -1197,25 +1247,28 @@
   },
   {
    "name": "teapot",
-   "status": "needs-driver",
+   "status": "ok",
    "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: None",
+   "kind": "picture",
+   "evidence": "evaluated; nothing here is solved to a convergence verdict",
+   "why": "the program defines its own picture",
    "file": "teapot.sel",
+   "use": true,
+   "views": [],
+   "data": true,
    "section": "Geometry and motion",
    "description": "a teapot with no mesh: distance formulas welded by a soft minimum, and the renderer is sel too.",
    "check": "1,500 rays against a brute-force tracer in numpy, and normals against finite differences.",
    "crafted": "teapot.png",
-   "face": null
+   "face": "default.png"
   },
   {
    "name": "schwarz",
    "status": "ok",
    "target": "schwarz",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin schwarz: objective 3.5216 via lbfgs(200), converged",
-   "why": "'a' is the only drawable value in the witness",
+   "why": "the program defines its own picture",
    "file": "schwarz.sel",
    "views": [
     {
@@ -1243,9 +1296,9 @@
    "name": "dualcontour",
    "status": "ok",
    "target": "surface",
-   "kind": "none",
+   "kind": "picture",
    "evidence": "argmin surface: objective 14.0737 via lbfgs(300), converged",
-   "why": "nothing drawable in the witness",
+   "why": "the program defines its own picture",
    "file": "dualcontour.sel",
    "views": [
     {
@@ -1273,9 +1326,9 @@
    "name": "transport",
    "status": "ok",
    "target": "plan",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmax plan: objective 0.128304 via lbfgs, converged",
-   "why": "'f' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "transport.sel",
    "use": true,
    "views": [
@@ -1344,9 +1397,9 @@
    "name": "elastica",
    "status": "ok",
    "target": "elastica",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17",
-   "why": "'thp' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "why": "the program defines its own picture",
    "file": "elastica.sel",
    "views": [
     {
@@ -1831,9 +1884,9 @@
    "name": "merton",
    "status": "ok",
    "target": "hjb",
-   "kind": "surface",
+   "kind": "picture",
    "evidence": "argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03",
-   "why": "'ht' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "why": "the program defines its own picture",
    "file": "hjb.sel",
    "views": [
     {
@@ -1871,9 +1924,9 @@
    "name": "wiener",
    "status": "ok",
    "target": "hedge",
-   "kind": "surface",
+   "kind": "picture",
    "evidence": "argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)",
-   "why": "'h' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "hedge.sel",
    "views": [
     {
@@ -1972,9 +2025,9 @@
    "name": "kan",
    "status": "ok",
    "target": "kan",
-   "kind": "none",
+   "kind": "picture",
    "evidence": "argmin kan: objective 1.71974e-06 via lbfgs(8000), converged",
-   "why": "nothing drawable in the witness",
+   "why": "the program defines its own picture",
    "file": "kan.sel",
    "views": [
     {
@@ -2022,9 +2075,9 @@
    "name": "diffusion",
    "status": "ok",
    "target": "fit",
-   "kind": "heatmap",
+   "kind": "picture",
    "evidence": "argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)",
-   "why": "'lin0.W' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "ddpm.sel",
    "use": true,
    "views": [
@@ -2091,25 +2144,75 @@
   },
   {
    "name": "stories",
-   "status": "needs-driver",
-   "target": null,
-   "kind": null,
-   "evidence": null,
-   "why": "no selection solves alone: unknown name 'Str'",
+   "status": "ok",
+   "target": "fit",
+   "kind": "picture",
+   "evidence": "argmin fit: objective 1.64796 via adam(0.001, 350), no convergence verdict (fixed budget)",
+   "why": "the program defines its own picture",
    "file": "stories.sel",
+   "use": true,
+   "views": [],
+   "artifacts": [
+    {
+     "key": "fit.embed0.Em",
+     "png": "artifact-0-fit.embed0.Em.png",
+     "text": "fit.embed0.Em  [solve fit, NOT converged]: 75x192"
+    },
+    {
+     "key": "fit.posenc0.P",
+     "png": "artifact-1-fit.posenc0.P.png",
+     "text": "fit.posenc0.P  [solve fit, NOT converged]: 128x192"
+    },
+    {
+     "key": "fit.attn0.Wo",
+     "png": "artifact-2-fit.attn0.Wo.png",
+     "text": "fit.attn0.Wo  [solve fit, NOT converged]: MPR, 4x192x48"
+    },
+    {
+     "key": "fit.attn0.Wq",
+     "png": "artifact-3-fit.attn0.Wq.png",
+     "text": "fit.attn0.Wq  [solve fit, NOT converged]: MPR, 4x48x192"
+    },
+    {
+     "key": "fit.attn0.Wk",
+     "png": "artifact-4-fit.attn0.Wk.png",
+     "text": "fit.attn0.Wk  [solve fit, NOT converged]: MPR, 4x48x192"
+    },
+    {
+     "key": "fit.attn0.Wv",
+     "png": "artifact-5-fit.attn0.Wv.png",
+     "text": "fit.attn0.Wv  [solve fit, NOT converged]: MPR, 4x48x192"
+    },
+    {
+     "key": "fit.ffn0.W2",
+     "png": "artifact-6-fit.ffn0.W2.png",
+     "text": "fit.ffn0.W2  [solve fit, NOT converged]: 192x768"
+    },
+    {
+     "key": "fit.ffn0.W1",
+     "png": "artifact-7-fit.ffn0.W1.png",
+     "text": "fit.ffn0.W1  [solve fit, NOT converged]: 768x192"
+    },
+    {
+     "key": "... 23 more",
+     "png": null,
+     "text": "artifact walk truncated"
+    }
+   ],
+   "data": true,
    "section": "Learning",
    "description": "a transformer learns English in minutes: 1.4M parameters on TinyStories, trained as one argmin.",
    "check": "the solved model equals an independent numpy forward pass to 1e-12 and beats every n-gram yardstick.",
    "crafted": "stories.png",
-   "face": null
+   "face": "default.png"
   },
   {
    "name": "modern",
    "status": "ok",
    "target": "fit",
-   "kind": "heatmap",
+   "kind": "picture",
    "evidence": "argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)",
-   "why": "'modern0.Em' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "modern.sel",
    "views": [
     {
@@ -2177,9 +2280,9 @@
    "name": "video",
    "status": "ok",
    "target": "flow",
-   "kind": "heatmap",
+   "kind": "picture",
    "evidence": "argmin flow: objective 0.00388162 via lbfgs, converged",
-   "why": "'u' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "video.sel",
    "use": true,
    "views": [
@@ -2328,9 +2431,9 @@
    "name": "schmitt",
    "status": "ok",
    "target": "plain",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged, equation RMS 7.7e-03 (NOT satisfied)",
-   "why": "'h' is the only drawable value in the witness",
+   "why": "the program defines its own picture",
    "file": "schmitt.sel",
    "views": [
     {
@@ -2478,9 +2581,9 @@
    "name": "codec",
    "status": "ok",
    "target": "elbo",
-   "kind": "heatmap",
+   "kind": "picture",
    "evidence": "argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)",
-   "why": "'enc0.W2' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "codec.sel",
    "use": true,
    "views": [
@@ -2549,9 +2652,9 @@
    "name": "transformer",
    "status": "ok",
    "target": "fit",
-   "kind": "heatmap",
+   "kind": "picture",
    "evidence": "argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)",
-   "why": "'embed0.Em' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "transformer.sel",
    "views": [
     {
@@ -2689,11 +2792,12 @@
    "name": "slowrl",
    "status": "ok",
    "target": "fit",
-   "kind": "heatmap",
+   "kind": "picture",
    "evidence": "argmin fit: objective 1.38671 via adam(0.01, 250), no convergence verdict (fixed budget)",
-   "why": "'embed0.Em' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "slowrl.sel",
    "use": true,
+   "views": [],
    "artifacts": [
     {
      "key": "fit.embed0.Em",
@@ -2753,7 +2857,7 @@
    "status": "ok",
    "target": null,
    "kind": "picture",
-   "evidence": "evaluated; a fixed-budget ladder gives no convergence verdict",
+   "evidence": "evaluated; nothing here is solved to a convergence verdict",
    "why": "the program defines its own picture",
    "file": "grpo.sel",
    "use": true,
@@ -2776,11 +2880,12 @@
    "name": "zoo",
    "status": "ok",
    "target": "oracle",
-   "kind": "heatmap",
+   "kind": "picture",
    "evidence": "argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)",
-   "why": "'W' is the only drawable value in the witness",
+   "why": "the program defines its own picture",
    "file": "policy_gradient.sel",
    "use": true,
+   "views": [],
    "artifacts": [
     {
      "key": "oracle.W",
@@ -2839,9 +2944,9 @@
    "name": "hello",
    "status": "ok",
    "target": "fit",
-   "kind": "heatmap",
+   "kind": "picture",
    "evidence": "argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)",
-   "why": "'bigram0.Wt' is the only drawable value in the witness",
+   "why": "the program defines its own picture",
    "file": "shakespeare.sel",
    "views": [
     {
@@ -2874,9 +2979,9 @@
    "name": "wells",
    "status": "ok",
    "target": "well",
-   "kind": "text",
+   "kind": "picture",
    "evidence": "argmin well: objective -2.06734 via lbfgs >> newton, converged",
-   "why": "'x' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "wells.sel",
    "views": [
     {
@@ -2919,9 +3024,9 @@
    "name": "chirp",
    "status": "ok",
    "target": "one",
-   "kind": "text",
+   "kind": "picture",
    "evidence": "argmin one: objective 4.46772 via lbfgs >> newton, converged",
-   "why": "'a' is the selection's first unknown",
+   "why": "the program defines its own picture",
    "file": "chirp.sel",
    "views": [
     {
@@ -2999,9 +3104,9 @@
    "name": "optimizers",
    "status": "ok",
    "target": "fit",
-   "kind": "line",
+   "kind": "picture",
    "evidence": "argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)",
-   "why": "'p' is the only drawable value in the witness",
+   "why": "the program defines its own picture",
    "file": "optimizers.sel",
    "views": [
     {
