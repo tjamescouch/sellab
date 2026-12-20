@@ -1,0 +1,27 @@
+"""The examples page shows every example, not a list of links: a picture from
+sel and one from sellab in each row, and sellab's are files that exist."""
+import json
+import pathlib
+import re
+
+EXAMPLES = pathlib.Path(__file__).resolve().parent.parent / "examples"
+
+
+def test_every_row_shows_both_pictures():
+    rows = json.loads((EXAMPLES / "manifest.json").read_text())["rows"]
+    page = (EXAMPLES / "README.md").read_text()
+    parts = re.split(r"^### \[(\w+)\]", page, flags=re.M)
+    sections = dict(zip(parts[1::2], parts[2::2]))
+    assert set(sections) == {r["name"] for r in rows}
+    for r in rows:
+        shown = re.findall(r'<img src="([^"]+)"', sections[r["name"]])
+        assert shown[0].endswith(f"/{r['name']}/{r['crafted']}"), r["name"]
+        if r["status"] == "ok":
+            assert shown[1:] == [f"files/{r['name']}/{r['face']}"]
+            assert (EXAMPLES / shown[1]).exists(), shown[1]
+
+
+def test_a_number_or_a_slice_gives_way_to_a_closer_look():
+    rows = {r["name"]: r for r in json.loads((EXAMPLES / "manifest.json").read_text())["rows"]}
+    assert rows["orbitals"]["face"] == "view-0.png"
+    assert rows["soapfilm"]["face"] == "default.png"

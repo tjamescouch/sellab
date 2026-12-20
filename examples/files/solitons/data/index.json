@@ -1,0 +1,27 @@
+{
+ "default": "kink.v",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "kink.v",
+   "origin": "solve kink",
+   "role": "artifact",
+   "shape": [
+    601
+   ],
+   "lo": 0.00999959194166172,
+   "hi": 0.061525043333416365,
+   "axes": [
+    {
+     "label": "x0",
+     "lo": 0.0,
+     "hi": 10.0
+    }
+   ],
+   "dtype": "float32",
+   "file": "0-kink.v.bin"
+  }
+ ]
+}

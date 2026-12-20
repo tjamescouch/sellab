@@ -6,11 +6,13 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **Every row carries the program.** Open *the program* under an example and paste it straight into a `sellab` session -- the fences are paste-ready, no prompts to strip; a leading `:use` line binds the example's data through sellab's dataloader registry. Where the row draws, that paste is all it took.
 
-**The pictures live behind the click.** Each example's page (`files/<name>/`) holds the default picture next to the handcrafted one, and the session's **artifact walk**: every tensor the solve produced, rendered the way `:step` shows it -- solved functions on their own domains, matrices as heatmaps, volumes as a multiplanar reformat.
+**Where the default is a bare number, or one cut through a volume, the row shows a closer look instead** and names the command that drew it.
+
+**More pictures live behind the click.** Each example's page (`files/<name>/`) holds the default picture, any closer looks, and the session's **artifact walk**: every tensor the solve produced, rendered the way `:step` shows it -- solved functions on their own domains, matrices as heatmaps, volumes as a multiplanar reformat.
 
 **And the tensors themselves ship alongside the pixels -- [the gallery is live](https://tjamescouch.github.io/sellab/examples/viewer/).** Each page's `data/` holds the walk as binaries plus an `index.json`, and [`viewer/`](https://tjamescouch.github.io/sellab/examples/viewer/) is a dependency-free page that draws them in the browser: re-window an image, scrub a volume's cuts, read a curve off its real axis. Every example opens on its own `picture` definition, the checked quantity, never a flattering slice. (Locally: `python -m http.server` in `examples/`, then `localhost:8000/viewer/`.)
 
-64 of 66 examples draw a default picture today -- and the honest number inside that: **16 of the 64 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 48 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+66 of 70 examples draw a default picture today -- and the honest number inside that: **16 of the 66 draw the program's own `picture` definition**, the quantity the example's author plotted; the other 50 draw the selection's first unknown, which can be an ansatz helper rather than the answer. Closing that gap is the current work: a `picture` definition in the .sel is the mechanism. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
@@ -18,6 +20,10 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 *default chose `ground` as a line* — [the pictures](files/ring/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/ring/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ring/ring.png" width="440" alt="ring, drawn by its sel example"></a> | <a href="files/ring/README.md"><img src="files/ring/default.png" width="440" alt="ring, drawn by sellab"></a> |
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -43,6 +49,10 @@ ground via eigen
 
 *solved `viscous`; the program's own `picture` definition drew it* — [the pictures](files/vortex/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin viscous: objective 3.90993e-23 via newton, converged, equation RMS 6.3e-12*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/vortex/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/vortex/vortex.png" width="440" alt="vortex, drawn by its sel example"></a> | <a href="files/vortex/README.md"><img src="files/vortex/default.png" width="440" alt="vortex, drawn by sellab"></a> |
 
 ```math
 \min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}
@@ -97,6 +107,10 @@ picture_x[i: 0..200] = 0.02 + 0.98 i / 200
 *solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/turing/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 1.12695e-20 via lbfgs, converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/turing/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/turing/turing.png" width="440" alt="turing, drawn by its sel example"></a> | <a href="files/turing/README.md"><img src="files/turing/default.png" width="440" alt="turing, drawn by sellab"></a> |
+
 ```math
 u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\ge0}\ \sum_{ij}\big(u^{f,k}-u\big)^2+\big(v^{f,k}-v\big)^2\ \ \text{at }t=T_0{+}W
 ```
@@ -142,10 +156,68 @@ picture = V[T]
 
 </details>
 
+### [reforming](files/reforming/README.md)
+
+*default chose `eq` as a line* — [the pictures](files/reforming/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin eq: objective -205.979 via lbfgs, converged, violation 7.1e-07*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/reforming/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/reforming/reforming.png" width="440" alt="reforming, drawn by its sel example"></a> | <a href="files/reforming/README.md"><img src="files/reforming/default.png" width="440" alt="reforming, drawn by sellab"></a> |
+
+```math
+min_n sum_i n_i (mu_i(T)/RT + ln(P n_i / N)),  N = sum_j n_j,
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Steam reforming, the main industrial route to hydrogen: 1 CH4 + 3 H2O in,
+-- and the gas settles at the composition with the least Gibbs energy. Only
+-- the species and the atoms they hold are stated; no reaction is written.
+--
+-- math: min_n sum_i n_i (mu_i(T)/RT + ln(P n_i / N)),  N = sum_j n_j,
+--       A n = b (atoms conserved), n >= 0
+--
+-- Ideal gas, and no solid carbon is allowed to form.
+T = 1000.0      -- kelvin
+P = 1.0         -- atm
+
+-- NASA polynomials from GRI-Mech 3.0, one row per species: CH4 H2O CO CO2 H2
+low  = [[5.14987613, -0.0136709788, 4.91800599e-05, -4.84743026e-08, 1.66693956e-11, -10246.6476, -4.64130376],
+        [4.19864056, -0.0020364341, 6.52040211e-06, -5.48797062e-09, 1.77197817e-12, -30293.7267, -0.849032208],
+        [3.57953347, -0.00061035368, 1.01681433e-06, 9.07005884e-10, -9.04424499e-13, -14344.086, 3.50840928],
+        [2.35677352, 0.00898459677, -7.12356269e-06, 2.45919022e-09, -1.43699548e-13, -48371.9697, 9.90105222],
+        [2.34433112, 0.00798052075, -1.9478151e-05, 2.01572094e-08, -7.37611761e-12, -917.935173, 0.683010238]]
+high = [[0.074851495, 0.0133909467, -5.73285809e-06, 1.22292535e-09, -1.0181523e-13, -9468.34459, 18.437318],
+        [3.03399249, 0.00217691804, -1.64072518e-07, -9.7041987e-11, 1.68200992e-14, -30004.2971, 4.9667701],
+        [2.71518561, 0.00206252743, -9.98825771e-07, 2.30053008e-10, -2.03647716e-14, -14151.8724, 7.81868772],
+        [3.85746029, 0.00441437026, -2.21481404e-06, 5.23490188e-10, -4.72084164e-14, -48759.166, 2.27163806],
+        [3.3372792, -4.94024731e-05, 4.99456778e-07, -1.79566394e-10, 2.00255376e-14, -950.158922, -3.20502331]]
+
+-- mu / RT at 1 atm, from those seven coefficients
+basis = [1 - log(T), -T / 2, -T^2 / 6, -T^3 / 12, -T^4 / 20, 1 / T, -1]
+mu[i] = ((T < 1000) * low[i, k] + (T >= 1000) * high[i, k]) basis[k]
+
+-- atoms in each species, and in the feed: rows C, H, O
+A = [[1, 0, 1, 1, 0], [4, 2, 0, 0, 2], [0, 1, 1, 2, 0]]
+b = [1, 10, 3]
+
+eq = @[n: [5]] +[i] n[i] (mu[i] + log(P n[i] / (+[j] n[j])))
+  st A n = b, n >= 1e-12
+eq via lbfgs start [0.5, 2.3, 0.3, 0.2, 1.5]
+```
+
+</details>
+
 ### [orbitals](files/orbitals/README.md)
 
 *default chose `s1` as a slice* — [the pictures](files/orbitals/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16*
+
+| sel, by hand | sellab, `:dark` then `:cloud s1, p2, d3` |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/orbitals/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/orbitals/orbitals.png" width="440" alt="orbitals, drawn by its sel example"></a> | <a href="files/orbitals/README.md"><img src="files/orbitals/view-0.png" width="440" alt="orbitals, drawn by sellab"></a> |
 
 ```math
 \min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)
@@ -213,6 +285,10 @@ d3 via eigen disc ud: cheb(16, 16, 16) quad 20
 
 *solved `em`; the program's own `picture` definition drew it* — [the pictures](files/maxwell/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin em: objective 6.77287e-06 via newton, converged, equation RMS 3.7e-03 (NOT satisfied)*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/maxwell/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/maxwell/maxwell.png" width="440" alt="maxwell, drawn by its sel example"></a> | <a href="files/maxwell/README.md"><img src="files/maxwell/default.png" width="440" alt="maxwell, drawn by sellab"></a> |
 
 ```math
 \min_{A_\mu}\ \int_0^{T}  \int_{[0,1]^2}\Big[\big(\nabla \cdot E-\rho\big)^2+\big(\partial_tE-\nabla \times B+j\big)^2+\big(\partial_tB+\nabla \times E\big)^2\Big]\,dA\,dt
@@ -295,6 +371,10 @@ picture[i: 0..60, j: 0..60] = 0 - Tend r(Tend, i / 60, j / 60)
 *solved `orbit`; the program's own `picture` definition drew it* — [the pictures](files/choreo/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin orbit: objective 3.87898 via lbfgs, converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/choreo/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/choreo/choreo.png" width="440" alt="choreo, drawn by its sel example"></a> | <a href="files/choreo/README.md"><img src="files/choreo/default.png" width="440" alt="choreo, drawn by sellab"></a> |
+
 ```math
 \min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
 ```
@@ -360,6 +440,10 @@ picture[m: 0..M-1, c: 0..1] =
 *default chose `area` as a surface* — [the pictures](files/soapfilm/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin area: objective 1.16242 via lbfgs(100) >> newton, converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/soapfilm/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/soapfilm/soapfilm.png" width="440" alt="soapfilm, drawn by its sel example"></a> | <a href="files/soapfilm/README.md"><img src="files/soapfilm/default.png" width="440" alt="soapfilm, drawn by sellab"></a> |
+
 ```math
 \min_{v}\ \int_0^1\int_0^1 \sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)
 ```
@@ -392,6 +476,10 @@ area via lbfgs(100) >> newton disc v: cheb(14, 12)
 
 *default chose `h0` as a line* — [the pictures](files/schrodinger/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin h0: objective 0.5 via newton, converged, violation 5.6e-15*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schrodinger/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schrodinger/schrodinger.png" width="440" alt="schrodinger, drawn by its sel example"></a> | <a href="files/schrodinger/README.md"><img src="files/schrodinger/default.png" width="440" alt="schrodinger, drawn by sellab"></a> |
 
 ```math
 \min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1
@@ -468,6 +556,10 @@ w1 via newton disc v1: cheb(48) start v1: sw1
 *default chose `w0` as a line* — [the pictures](files/tunneling/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin w0: objective 0.900407 via newton, converged, violation 3.6e-13*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tunneling/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tunneling/tunneling.png" width="440" alt="tunneling, drawn by its sel example"></a> | <a href="files/tunneling/README.md"><img src="files/tunneling/default.png" width="440" alt="tunneling, drawn by sellab"></a> |
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -511,6 +603,10 @@ parity1 = int[x: -6..6] v1(x) v1(0 - x)
 
 *solved `h1s`; the program's own `picture` definition drew it* — [the pictures](files/hydrogen/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin h1s: objective -0.5 via newton, converged, violation 5.5e-12*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/hydrogen/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hydrogen/hydrogen.png" width="440" alt="hydrogen, drawn by its sel example"></a> | <a href="files/hydrogen/README.md"><img src="files/hydrogen/default.png" width="440" alt="hydrogen, drawn by sellab"></a> |
 
 ```math
 E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
@@ -572,6 +668,10 @@ picture_x[i: 0..240] = Rm * i / 240
 
 *solved `c1s`; the program's own `picture` definition drew it* — [the pictures](files/aufbau/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin c1s: objective -0.5 via eigen, converged, violation 1.6e-15*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/aufbau/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/aufbau/aufbau.png" width="440" alt="aufbau, drawn by its sel example"></a> | <a href="files/aufbau/README.md"><img src="files/aufbau/default.png" width="440" alt="aufbau, drawn by sellab"></a> |
 
 ```math
 E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
@@ -733,6 +833,10 @@ picture_x[i: 0..240] = Rm * i / 240
 *solved `atom`; the program's own `picture` definition drew it* — [the pictures](files/helium/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin atom: objective -2.90372 via lbfgs >> newton, converged, violation 2.4e-10*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/helium/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/helium/helium.png" width="440" alt="helium, drawn by its sel example"></a> | <a href="files/helium/README.md"><img src="files/helium/default.png" width="440" alt="helium, drawn by sellab"></a> |
+
 ```math
 E=\min_\psi\int\Big(\tfrac12\big[r_1r_2r_{12}(\Psi_1^2+\Psi_2^2+2\Psi_u^2)+r_2(r_1^2-r_2^2+r_{12}^2)\Psi_1\Psi_u+r_1(r_2^2-r_1^2+r_{12}^2)\Psi_2\Psi_u\big]+\big(r_1r_2-Z\,r_{12}(r_1+r_2)\big)\psi^2\Big)\ \ \text{st}\ \int r_1r_2r_{12}\,\psi^2=1
 ```
@@ -835,6 +939,10 @@ picture_x[i: 0..240] = 5.0 * i / 240
 *solved `bond`; the program's own `picture` definition drew it* — [the pictures](files/h2plus/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin bond: objective -0.602635 via newton, converged, violation 3.8e-11*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/h2plus/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/h2plus/h2plus.png" width="440" alt="h2plus, drawn by its sel example"></a> | <a href="files/h2plus/README.md"><img src="files/h2plus/default.png" width="440" alt="h2plus, drawn by sellab"></a> |
+
 ```math
 E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
 ```
@@ -898,6 +1006,10 @@ picture_x[i: 0..240] = 0.0 - 4.0 + 8.0 * i / 240
 *solved `n1`; the program's own `picture` definition drew it* — [the pictures](files/qbounce/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin n1: objective 1.85576 via newton, converged, violation 1.3e-11*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/qbounce/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/qbounce/qbounce.png" width="440" alt="qbounce, drawn by its sel example"></a> | <a href="files/qbounce/README.md"><img src="files/qbounce/default.png" width="440" alt="qbounce, drawn by sellab"></a> |
+
 ```math
 E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
 ```
@@ -947,10 +1059,80 @@ picture_x[i: 0..240] = Zm * i / 240
 
 </details>
 
+### [solitons](files/solitons/README.md)
+
+*default chose `kink` as a line* — [the pictures](files/solitons/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin kink: objective 0.942809 via lbfgs(200) >> newton, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/solitons/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/solitons/solitons.png" width="440" alt="solitons, drawn by its sel example"></a> | <a href="files/solitons/README.md"><img src="files/solitons/default.png" width="440" alt="solitons, drawn by sellab"></a> |
+
+```math
+E = min_fields int (gradient energy + potential energy) dx, with the
+```
+
+<details><summary>the program (paste it into sellab)</summary>
+
+```sel
+-- Four solitons of classical field theory, each the least-energy field in
+-- its topological sector. Three have exact energies (Bogomolny bounds).
+--
+-- math: E = min_fields int (gradient energy + potential energy) dx, with the
+--       boundary values that fix the topology built into the ansatz
+--
+-- Each field is (a fixed part with the right boundary values) + (an envelope
+-- that vanishes there) * (the unknown), so no constraint is needed.
+
+-- 1. phi^4 kink: the wall between the vacua -1 and +1. It is odd, so half
+-- the line is enough. Exact: phi = tanh(x / sqrt(2)), E = 2 sqrt(2) / 3.
+Xk = 10.0
+kink = @[v: R -> R] 2 * int[x: 0.0..Xk] (0.5 dphi(x)^2 + 0.25 (phi(x)^2 - 1)^2)
+  where phi(x) = x / Xk + x (Xk - x) v(x),
+        dphi(x) = ('[x] phi(x))
+kink via lbfgs(200) >> newton disc v: cheb(48) quad 128
+
+-- 2. Abelian Higgs (Nielsen-Olesen) vortex, winding 1, critical coupling:
+-- Higgs profile f, gauge profile a. Exact: E = pi per unit length.
+Xv = 14.0
+vortex = @[g: R -> R, h: R -> R] 2 pi * int[r: 0.0..Xv] (0.5 da(r)^2 / r + 0.5 r df(r)^2 + 0.5 f(r)^2 (1 - a(r))^2 / r + 0.125 r (f(r)^2 - 1)^2)
+  where f(r) = r / Xv + r (Xv - r) g(r),
+        a(r) = (r / Xv)^2 + r^2 (Xv - r) h(r),
+        df(r) = ('[r] f(r)),
+        da(r) = ('[r] a(r))
+vortex via lbfgs(400) >> newton disc g: cheb(48), h: cheb(48) quad 160
+
+-- 3. 't Hooft-Polyakov monopole, BPS limit: Higgs H, gauge K. The massless
+-- Higgs has a 1/x tail; the two terms after the integral are its energy and
+-- the magnetic energy beyond Xm. Exact: E = 4 pi.
+Xm = 14.0
+monopole = @[p: R -> R, k: R -> R] 4 pi * ((int[x: 0.0..Xm] (dK(x)^2 + (K(x)^2 - 1)^2 / (2 x^2) + 0.5 x^2 dH(x)^2 + K(x)^2 H(x)^2)) + 0.5 Xm (1 - H(Xm))^2 + 1 / (2 Xm))
+  where H(x) = x p(x),
+        K(x) = (1 - (x / Xm)^2) (1 + x^2 k(x)),
+        dH(x) = ('[x] H(x)),
+        dK(x) = ('[x] K(x))
+monopole via lbfgs(400) >> newton disc p: cheb(40), k: cheb(40) quad 128
+
+-- 4. Massless hedgehog Skyrmion, baryon number 1, in units of its bound
+-- 12 pi^2. The last term is the energy of the 1/r^2 tail beyond Xs. No
+-- closed form: reference.py solves its Euler-Lagrange equation instead.
+Xs = 20.0
+skyrmion = @[q: R -> R] (1 / (3 pi)) * ((int[r: 0.0..Xs] (r^2 dF(r)^2 + 2 sin(F(r))^2 (1 + dF(r)^2) + sin(F(r))^4 / r^2)) + 2 Xs F(Xs)^2)
+  where F(r) = pi / (1 + r^2) + r q(r),
+        dF(r) = ('[r] F(r))
+skyrmion via lbfgs(400) >> newton disc q: cheb(60) quad 200
+```
+
+</details>
+
 ### [bell](files/bell/README.md)
 
 *default chose `m1` as a line* — [the pictures](files/bell/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin m1: objective 3.55726 via newton, converged, violation 8.7e-11*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/bell/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bell/bell.png" width="440" alt="bell, drawn by its sel example"></a> | <a href="files/bell/README.md"><img src="files/bell/default.png" width="440" alt="bell, drawn by sellab"></a> |
 
 ```math
 \min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0
@@ -1010,6 +1192,10 @@ m3 via newton disc v3: cheb(28) quad 40 start v3: seed3
 
 *solved `mode0`; the program's own `picture` definition drew it* — [the pictures](files/blowup/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin mode0: objective 5.27714e-07 via newton, converged, equation RMS 4.2e-04*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/blowup/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/blowup/blowup.png" width="440" alt="blowup, drawn by its sel example"></a> | <a href="files/blowup/README.md"><img src="files/blowup/default.png" width="440" alt="blowup, drawn by sellab"></a> |
 
 ```math
 \min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}
@@ -1080,6 +1266,10 @@ picture_x[i: 0..240] = L * i / 240
 *default chose `nls3d` as a line* — [the pictures](files/nls3d/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin nls3d: objective 4.69278e-06 via newton, converged, equation RMS 6.6e-04*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/nls3d/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nls3d/nls3d.png" width="440" alt="nls3d, drawn by its sel example"></a> | <a href="files/nls3d/README.md"><img src="files/nls3d/default.png" width="440" alt="nls3d, drawn by sellab"></a> |
+
 ```math
 \min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw
 ```
@@ -1143,6 +1333,10 @@ nls3d_far via lbfgs >> newton disc f: cheb(22) disc g: cheb(22) quad 48 start A:
 *default chose `stokes` as a surface* — [the pictures](files/stokes/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/stokes/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stokes/stokes.png" width="440" alt="stokes, drawn by its sel example"></a> | <a href="files/stokes/README.md"><img src="files/stokes/default.png" width="440" alt="stokes, drawn by sellab"></a> |
+
 ```math
 \min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0
 ```
@@ -1192,6 +1386,10 @@ stokes via newton disc v: cheb(14, 12)
 *default chose `field` as a slice* — [the pictures](files/trefoil/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin field: objective -2.49118e-06 via newton, converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/trefoil/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/trefoil/trefoil.png" width="440" alt="trefoil, drawn by its sel example"></a> | <a href="files/trefoil/README.md"><img src="files/trefoil/default.png" width="440" alt="trefoil, drawn by sellab"></a> |
+
 ```math
 \min_{u}\ \int_{[0,1]^3}\Big(\tfrac12|\nabla u|^2-\rho\,u\Big),\quad u|_{\partial}=0,\qquad\rho=\tfrac1M\sum_k e^{-\|x-c_k\|^2/2s^2}\ \ \text{(}c_k\text{ on a trefoil knot)}
 ```
@@ -1238,6 +1436,10 @@ field via newton disc w: cheb(12, 12, 12) quad 32
 *default chose `swing` as a line* — [the pictures](files/pendulum/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin swing: objective 1.47931e-07 via newton, converged, violation 1.4e-14, equation RMS 8.6e-05*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/pendulum/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pendulum/pendulum.png" width="440" alt="pendulum, drawn by its sel example"></a> | <a href="files/pendulum/README.md"><img src="files/pendulum/default.png" width="440" alt="pendulum, drawn by sellab"></a> |
+
 ```math
 \min_{\theta}\ \int_0^{20}\big(\theta''(t) + c\,\theta'(t) + \sin\theta(t)\big)^2\,dt,\qquad \theta(0)=\theta_0,\ \ \theta'(0)=0
 ```
@@ -1269,10 +1471,73 @@ swing via lsq disc th: cheb(48)
 
 ## Imaging
 
+### [raytrace](files/raytrace/README.md)
+
+**needs-driver** -- no selection solves alone: unknown name 'red' ([the row](files/raytrace/README.md))
+
+| sel, by hand |
+|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/raytrace/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/raytrace/raytrace.png" width="440" alt="raytrace, drawn by its sel example"></a> |
+
+```math
+\min_{c,\,r,\,a}\ \sum_{\text{pixels}}\big\lVert \mathrm{picture} - \mathrm{shade}(c, r, a)\big\rVert^2
+```
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- raytrace: which ball made this picture? The loss is a ray tracer (one
+-- sphere, one distant light, a highlight, a dark sky), and the seven
+-- unknowns are what the picture was made from: centre, radius, colour.
+--
+-- dx, dy, dz: one unit direction per pixel, from a camera at (0, 0, -3).
+-- lx, ly, lz: the direction to the light. red, green, blue: the picture.
+
+-- math: \min_{c,\,r,\,a}\ \sum_{\text{pixels}}\big\lVert \mathrm{picture} - \mathrm{shade}(c, r, a)\big\rVert^2
+
+eye = -3.0
+sig(s) = 1.0 / (1.0 + exp(-s))
+soft(a) = 0.5 * (a + sqrt(a^2 + 0.001))        -- max(a, 0) with a rounded corner
+
+-- halfway between the light and the viewer, for the highlight
+hx = lx - dx
+hy = ly - dy
+hz = lz - dz
+hn = sqrt(hx^2 + hy^2 + hz^2)
+
+sky(low, rise) = low + rise * (0.5 + 0.5 * dy)
+
+shade(cx, cy, cz, r, colour, behind) = hit * (colour * diff + spec) + (1.0 - hit) * behind
+  where b     = -dx * cx - dy * cy + dz * (eye - cz)
+        disc  = b^2 - (cx^2 + cy^2 + (eye - cz)^2 - r^2)
+        hit   = sig(14.0 * disc)               -- a soft edge, so a miss still has a slope
+        t     = -b - sqrt(soft(disc))
+        nx    = (dx * t - cx) / r
+        ny    = (dy * t - cy) / r
+        nz    = (eye + dz * t - cz) / r
+        diff  = 0.14 + 0.86 * soft(nx * lx + ny * ly + nz * lz)
+        spec  = 0.62 * soft((nx * hx + ny * hy + nz * hz) / hn)^24
+
+fit = @[cx, cy, cz, r, cr, cg, cb] ||red - shade(cx, cy, cz, r, cr, sky(0.04, 0.05))||^2
+                                 + ||green - shade(cx, cy, cz, r, cg, sky(0.05, 0.07))||^2
+                                 + ||blue - shade(cx, cy, cz, r, cb, sky(0.13, 0.16))||^2
+  st r >= 0.15, r <= 1.5,
+     cr >= 0, cr <= 1,
+     cg >= 0, cg <= 1,
+     cb >= 0, cb <= 1
+fit via lbfgs start cx: -0.05, cy: -0.08, cz: 0.40, r: 0.52, cr: 0.28, cg: 0.72, cb: 0.88
+```
+
+</details>
+
 ### [ct](files/ct/README.md)
 
 *default chose `ridge` as a heatmap* — [the pictures](files/ct/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin ridge: objective 6.60092 via newton, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/ct/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ct/ct.png" width="440" alt="ct, drawn by its sel example"></a> | <a href="files/ct/README.md"><img src="files/ct/default.png" width="440" alt="ct, drawn by sellab"></a> |
 
 ```math
 \min_{x}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\tfrac{\lambda_2}{2}\|x\|^2\qquad\min_{x\ge 0}\ \tfrac12\sum_{\text{rays}}w\,(Ax-p)^2+\lambda_{\mathrm{TV}}\mathrm{TV}_\epsilon(x),\qquad p=-\log(I/I_0),\ \ w=I/I_0
@@ -1323,10 +1588,18 @@ tvct  via lbfgs
 
 **no-sel-file** --  ([the row](files/dicom/README.md))
 
+| sel, by hand |
+|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/dicom/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dicom/dicom.png" width="440" alt="dicom, drawn by its sel example"></a> |
+
 ### [xray](files/xray/README.md)
 
 *solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/xray/README.md) (default, 7 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.377008 via lbfgs >> lbfgs >> newton >> newton, converged, violation 4.0e-11*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/xray/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/xray/xray.png" width="440" alt="xray, drawn by its sel example"></a> | <a href="files/xray/README.md"><img src="files/xray/default.png" width="440" alt="xray, drawn by sellab"></a> |
 
 ```math
 \min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
@@ -1397,6 +1670,10 @@ picture_x[k: 0..K-1] = Ev[k]
 
 *default chose `tikhonov` as a heatmap* — [the pictures](files/denoise/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin tikhonov: objective 57.4271 via lbfgs, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/denoise/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/denoise/denoise.png" width="440" alt="denoise, drawn by its sel example"></a> | <a href="files/denoise/README.md"><img src="files/denoise/default.png" width="440" alt="denoise, drawn by sellab"></a> |
 
 ```math
 \min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|
@@ -1487,6 +1764,10 @@ l1_tv     via lbfgs start u: y
 *default chose `upsample` as a line* — [the pictures](files/color/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin upsample: objective 1.01537 via newton, converged, violation 7.9e-10*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/color/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/color/color.png" width="440" alt="color, drawn by its sel example"></a> | <a href="files/color/README.md"><img src="files/color/default.png" width="440" alt="color, drawn by sellab"></a> |
+
 ```math
 \min_{R}\ \int_0^1 R'(t)^2\,dt\quad\text{s.t.}\quad \int \bar x R = X,\ \int \bar y R = Y,\ \int \bar z R = Z,\quad 0 \le R \le 1
 ```
@@ -1533,10 +1814,175 @@ upsample via newton disc R: cheb(24) quad 40
 
 ## Geometry and motion
 
+### [teapot](files/teapot/README.md)
+
+**needs-driver** -- no selection solves alone: None ([the row](files/teapot/README.md))
+
+| sel, by hand |
+|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/teapot/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/teapot/teapot.png" width="440" alt="teapot, drawn by its sel example"></a> |
+
+```math
+\mathrm{smin}_k(a,b)=\min(a,b)-\frac{\max(k-|a-b|,0)^2}{4k},\qquad t_{j}=t_{j-1}+0.9\,d(o+t_{j-1}r),\qquad n=\frac{\nabla d}{\lVert\nabla d\rVert}
+```
+
+<details><summary>the program (needs its driver's data today)</summary>
+
+```sel
+-- teapot: a teapot made of formulas, and a renderer for it, all in sel.
+-- Every part is a signed distance (negative inside, zero on the surface),
+-- and a soft minimum welds the parts together. Light is marched along each
+-- ray as a recurrence, and the normals are derivatives of the same formulas.
+-- y is up; the pot is turned about 22 degrees so spout and handle both show.
+--
+-- dx, dy, dz: one unit direction per pixel (run.py makes them).
+
+-- math: \mathrm{smin}_k(a,b)=\min(a,b)-\frac{\max(k-|a-b|,0)^2}{4k},\qquad t_{j}=t_{j-1}+0.9\,d(o+t_{j-1}r),\qquad n=\frac{\nabla d}{\lVert\nabla d\rVert}
+
+clamp(t, lo, hi) = max(lo, min(hi, t))
+smin(a, b, k) = min(a, b) - max(k - abs(a - b), 0.0)^2 / (4.0 * k)
+smax(a, b, k) = -smin(-a, -b, k)
+
+-- the primitives
+sd_sphere(px, py, pz, r) = sqrt(px^2 + py^2 + pz^2) - r
+
+sd_ellipsoid(px, py, pz, rx, ry, rz) = k0 * (k0 - 1.0) / max(k1, 1e-6)
+  where k0 = sqrt((px / rx)^2 + (py / ry)^2 + (pz / rz)^2)
+        k1 = sqrt((px / (rx * rx))^2 + (py / (ry * ry))^2 + (pz / (rz * rz))^2)
+
+sd_torus_xy(px, py, pz, R, r) = sqrt((sqrt(px^2 + py^2) - R)^2 + pz^2) - r
+sd_torus_xz(px, py, pz, R, r) = sqrt((sqrt(px^2 + pz^2) - R)^2 + py^2) - r
+
+sd_cap(px, py, pz, ax, ay, az, bx, by, bz, r) = sqrt(dx^2 + dy^2 + dz^2) - r
+  where bax = bx - ax
+        bay = by - ay
+        baz = bz - az
+        pax = px - ax
+        pay = py - ay
+        paz = pz - az
+        h = clamp((pax * bax + pay * bay + paz * baz) / (bax^2 + bay^2 + baz^2), 0.0, 1.0)
+        dx = pax - bax * h
+        dy = pay - bay * h
+        dz = paz - baz * h
+
+sd_tcap(px, py, pz, ax, ay, az, bx, by, bz, r1, r2) = sqrt(dx^2 + dy^2 + dz^2) - (r1 + (r2 - r1) * h)
+  where bax = bx - ax
+        bay = by - ay
+        baz = bz - az
+        pax = px - ax
+        pay = py - ay
+        paz = pz - az
+        h = clamp((pax * bax + pay * bay + paz * baz) / (bax^2 + bay^2 + baz^2), 0.0, 1.0)
+        dx = pax - bax * h
+        dy = pay - bay * h
+        dz = paz - baz * h
+
+-- the pot
+pot(wx, wy, wz) = smin(smin(body_all, spout, 0.08), handle, 0.03)
+  where c = 0.92718385
+        s = 0.37460659
+        x = c * wx + s * wz
+        y = wy
+        z = -s * wx + c * wz
+
+        -- belly (a squashed ellipsoid with a flat base), foot ring, collar
+        belly_raw = sd_ellipsoid(x, y, z, 0.88, 0.62, 0.88)
+        belly     = smax(belly_raw, -(y + 0.56), 0.04)
+        foot      = sd_torus_xz(x, y + 0.55, z, 0.50, 0.06)
+        collar    = sd_torus_xz(x, y - 0.52, z, 0.52, 0.045)
+        body_mid  = smin(smin(belly, foot, 0.03), collar, 0.03)
+
+        -- lid, stem, knob
+        lid_dome  = smax(sd_ellipsoid(x, y - 0.44, z, 0.58, 0.28, 0.58), -(y - 0.50), 0.02)
+        knob_stem = sd_cap(x, y, z, 0.0, 0.68, 0.0, 0.0, 0.82, 0.0, 0.065)
+        knob      = sd_sphere(x, y - 0.88, z, 0.13)
+        body_all  = smin(smin(body_mid, lid_dome, 0.02), smin(knob_stem, knob, 0.025), 0.025)
+
+        -- tapered spout with a rounded lip
+        sp1   = sd_tcap(x, y, z, 0.68, -0.18, 0.0, 1.08, -0.02, 0.0, 0.17, 0.12)
+        sp2   = sd_tcap(x, y, z, 1.08, -0.02, 0.0, 1.38, 0.44, 0.0, 0.12, 0.085)
+        lip   = sd_sphere(x - 1.41, y - 0.47, z, 0.088)
+        spout = smin(smin(sp1, sp2, 0.06), lip, 0.03)
+
+        -- half a loop for the handle
+        handle_raw = sd_torus_xy(x + 0.78, y - 0.04, z, 0.42, 0.075)
+        handle     = smax(handle_raw, x + 0.42, 0.02)
+
+floor_y = -0.61
+scene(x, y, z) = min(pot(x, y, z), y - floor_y)
+
+-- the normals: exact derivatives of the distance, one per pixel
+gx(x, y, z) = '[x] sum(scene(x, y, z))
+gy(x, y, z) = '[y] sum(scene(x, y, z))
+gz(x, y, z) = '[z] sum(scene(x, y, z))
+
+-- walk every ray from the camera o toward the surface, 0.9 of the distance at a time
+o = [0.15, 0.85, 4.15]
+T[0] = 0.05 + 0.0 * dx
+T[k: 0..200] = T[k-1] + 0.9 * scene(o[0] + T[k-1] * dx, o[1] + T[k-1] * dy, o[2] + T[k-1] * dz)
+t = T[200]
+px = o[0] + t * dx
+py = o[1] + t * dy
+pz = o[2] + t * dz
+left = scene(px, py, pz)
+hit = (left < 0.001) * (t < 14.0) * 1.0
+
+ux = gx(px, py, pz)
+uy = gy(px, py, pz)
+uz = gz(px, py, pz)
+un = sqrt(ux^2 + uy^2 + uz^2 + 1e-12)
+nx = ux / un
+ny = uy / un
+nz = uz / un
+
+-- how much of the key light arrives: the narrowest gap on the way to it
+unit(v) = v / sqrt(v . v)
+l1 = unit([-2.2, 3.0, 2.4])
+l2 = unit([2.6, 1.2, -1.5])
+toward(s) = scene(px + 0.012 * nx + s * l1[0], py + 0.012 * ny + s * l1[1], pz + 0.012 * nz + s * l1[2])
+S[0] = 0.04 + 0.0 * dx
+S[k: 0..48] = S[k-1] + clamp(toward(S[k-1]), 0.02, 0.35)
+R[0] = 1.0 + 0.0 * dx
+R[k: 0..48] = min(R[k-1], 11.0 * toward(S[k-1]) / S[k-1])
+shadow = clamp(R[48], 0.0, 1.0)
+
+-- corners are darker: how far short of open space five steps along the normal fall
+probe(h) = h - scene(px + h * nx, py + h * ny, pz + h * nz)
+ao = clamp(1.0 - 2.2 * (probe(0.11) + 0.65 * probe(0.20) + 0.65^2 * probe(0.29) + 0.65^3 * probe(0.38) + 0.65^4 * probe(0.47)), 0.0, 1.0)
+
+-- key light, fill light, highlight, rim, haze
+onfloor = (py - floor_y < 0.003) * 1.0
+mix(a, b, s) = a * (1.0 - s) + b * s
+facing(v) = max(nx * v[0] + ny * v[1] + nz * v[2], 0.0)
+hx = l1[0] - dx
+hy = l1[1] - dy
+hz = l1[2] - dz
+half = max(nx * hx + ny * hy + nz * hz, 0.0) / sqrt(hx^2 + hy^2 + hz^2)
+spec = mix(0.55 * half^48, 0.06 * half^16, onfloor) * shadow
+rim = 0.35 * (1.0 - max(-(nx * dx + ny * dy + nz * dz), 0.0))^3.5 * (1.0 - onfloor)
+tile = 0.5 + 0.5 * sin(pi * px) * sin(pi * pz)
+up = clamp(0.5 + 0.5 * dy, 0.0, 1.0)
+haze = 1.0 - exp(-0.008 * t^2)
+channel(copper, ground, edge, low, high) = mix(sky, mix(lit, sky, haze), hit)
+  where sky = mix(low, high, up)
+        paint = mix(copper, ground + 0.025 * tile, onfloor)
+        lit = paint * (1.15 * facing(l1) * shadow + (0.30 * facing(l2) + 0.14) * ao) + spec + edge * rim
+tone(c) = clamp(c / (1.0 + c), 0.0, 1.0)^(1.0 / 2.2)
+red   = tone(channel(0.74, 0.10, 0.38, 0.07, 0.14))
+green = tone(channel(0.45, 0.11, 0.46, 0.09, 0.18))
+blue  = tone(channel(0.24, 0.13, 0.62, 0.14, 0.27))
+```
+
+</details>
+
 ### [schwarz](files/schwarz/README.md)
 
 *default chose `schwarz` as a line* — [the pictures](files/schwarz/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin schwarz: objective 3.5216 via lbfgs(200), converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schwarz/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schwarz/schwarz.png" width="440" alt="schwarz, drawn by its sel example"></a> | <a href="files/schwarz/README.md"><img src="files/schwarz/default.png" width="440" alt="schwarz, drawn by sellab"></a> |
 
 ```math
 \min_{a\in\mathbb{R}^5}\ \mathrm{area}\{\,F_P(a) = 0\,\}\qquad\text{(marching-tetrahedra area of the level set)}
@@ -1598,6 +2044,10 @@ schwarz via lbfgs(200) start a: a0
 *default chose `surface` as a none* — [the pictures](files/dualcontour/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin surface: objective 14.0737 via lbfgs(300), converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/dualcontour/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dualcontour/dualcontour.png" width="440" alt="dualcontour, drawn by its sel example"></a> | <a href="files/dualcontour/README.md"><img src="files/dualcontour/default.png" width="440" alt="dualcontour, drawn by sellab"></a> |
+
 ```math
 \min_{v}\ \sum_{\text{cells}}\sum_{e\,\in\,\text{hit edges}}\big(\nabla f(p_e)\cdot(v_c - p_e)\big)^2 + 10^{-3}\lVert v\rVert^2
 ```
@@ -1648,6 +2098,10 @@ surface via lbfgs(300)
 *default chose `plan` as a line* — [the pictures](files/transport/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmax plan: objective 0.128304 via lbfgs, converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/transport/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transport/transport.png" width="440" alt="transport, drawn by its sel example"></a> | <a href="files/transport/README.md"><img src="files/transport/default.png" width="440" alt="transport, drawn by sellab"></a> |
+
 ```math
 \max_{f,\,g}\ f^{ \top}a+g^{ \top}b-\epsilon\sum_{i,j}a_i\,b_j\,e^{(f_i+g_j-c_{ij})/\epsilon},\qquad c_{ij}=\|X_i-Y_j\|^2\quad\text{(entropic optimal transport, dual)}
 ```
@@ -1690,6 +2144,10 @@ ot      = +[i] +[j] P[i, j] cost[i, j]        -- the transport cost itself
 *default chose `elastica` as a line* — [the pictures](files/elastica/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin elastica: objective 10.4616 via newton, converged, violation 5.6e-17*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/elastica/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/elastica/elastica.png" width="440" alt="elastica, drawn by its sel example"></a> | <a href="files/elastica/README.md"><img src="files/elastica/default.png" width="440" alt="elastica, drawn by sellab"></a> |
+
 ```math
 \min_{\theta}\ \int_0^1\Big(\tfrac12\,\theta'(s)^2 + \lambda\cos\theta(s)\Big)\,ds\qquad \text{s.t.}\ \int_0^1 \sin\theta(s)\,ds = 0
 ```
@@ -1726,6 +2184,10 @@ elastica via newton disc th: cheb(20) quad 48
 
 *default chose `catenoid` as a line* — [the pictures](files/catenoid/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin catenoid: objective 5.9918 via lbfgs(600) >> newton, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/catenoid/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/catenoid/catenoid.png" width="440" alt="catenoid, drawn by its sel example"></a> | <a href="files/catenoid/README.md"><img src="files/catenoid/default.png" width="440" alt="catenoid, drawn by sellab"></a> |
 
 ```math
 \min_{v}\ \int_{-1}^{1} 2\pi\,r\,\sqrt{(H/2)^2 + r'^2}\,dt,\qquad r = e^{-\mathrm{softplus}(v)\,(1-t^2)}
@@ -1769,6 +2231,10 @@ catenoid via lbfgs(600) >> newton disc v: cheb(28) quad 64
 *default chose `film` as a surface* — [the pictures](files/heavyfilm/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin film: objective 0.956182 via newton, converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/heavyfilm/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/heavyfilm/heavyfilm.png" width="440" alt="heavyfilm, drawn by its sel example"></a> | <a href="files/heavyfilm/README.md"><img src="files/heavyfilm/default.png" width="440" alt="heavyfilm, drawn by sellab"></a> |
+
 ```math
 \min_{v}\ \int_0^1\int_0^1 (1 + k\,u)\,\sqrt{1 + u_x^2 + u_y^2}\;dx\,dy,\qquad u = g + x(1-x)\,y(1-y)\,v(x,y)
 ```
@@ -1803,6 +2269,10 @@ film via newton disc v: cheb(12, 12)
 
 *default chose `trade` as a heatmap* — [the pictures](files/arbitrage/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *max trade: objective 0.00399736 via lbfgs, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/arbitrage/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/arbitrage/arbitrage.png" width="440" alt="arbitrage, drawn by its sel example"></a> | <a href="files/arbitrage/README.md"><img src="files/arbitrage/default.png" width="440" alt="arbitrage, drawn by sellab"></a> |
 
 ```math
 \max_{0\le x\le 1}\ \sum_{ij}(G_{ij}-1)\,x_{ij}\ \ \text{s.t.}\ \ \sum_i G_{ij}x_{ij}\ge\sum_i x_{ji}\qquad=\qquad\min_{p\ge 1}\ \sum_{ij}\big(G_{ij}\,p_j-p_i\big)_+
@@ -1849,6 +2319,10 @@ fair via lbfgs
 
 *default chose `ac` as a surface* — [the pictures](files/allencahn/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin ac: objective 0.495376 via lbfgs(500) >> newton, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/allencahn/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/allencahn/allencahn.png" width="440" alt="allencahn, drawn by its sel example"></a> | <a href="files/allencahn/README.md"><img src="files/allencahn/default.png" width="440" alt="allencahn, drawn by sellab"></a> |
 
 ```math
 \min_{v}\ \int_{-1}^{1}\int_{-1}^{1}\Big(\tfrac{\varepsilon^2}{2}|\nabla u|^2 + \tfrac14\,(u^2-1)^2\Big)\,dx\,dy,\qquad u = (x^2{-}y^2) + (1{-}x^2)(1{-}y^2)\,v
@@ -1899,6 +2373,10 @@ well via lbfgs(400) seeds 3 disc u: cheb(16, 16) quad 24
 
 *default chose `north` as a line* — [the pictures](files/routes/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin north: objective 0.572109 via lbfgs(400) >> newton, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/routes/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/routes/routes.png" width="440" alt="routes, drawn by its sel example"></a> | <a href="files/routes/README.md"><img src="files/routes/default.png" width="440" alt="routes, drawn by sellab"></a> |
 
 ```math
 \min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)
@@ -1957,6 +2435,10 @@ weave_sns via lbfgs(400) >> newton disc h: cheb(28) quad 240
 *default chose `geo` as a paths* — [the pictures](files/geodesic/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin geo: objective 1.99998 via lbfgs, converged, violation 2.0e-09*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/geodesic/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/geodesic/geodesic.png" width="440" alt="geodesic, drawn by its sel example"></a> | <a href="files/geodesic/README.md"><img src="files/geodesic/default.png" width="440" alt="geodesic, drawn by sellab"></a> |
+
 ```math
 \min_{p}\ \sum_{k,t}v_{k,t}^{ \top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{ \top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}
 ```
@@ -2010,6 +2492,10 @@ geo via lbfgs start p: p0
 
 *default chose `field` as a heatmap* — [the pictures](files/paths/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmax field: objective 62.0357 via lbfgs, converged, violation 2.6e-07*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/paths/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/paths/paths.png" width="440" alt="paths, drawn by its sel example"></a> | <a href="files/paths/README.md"><img src="files/paths/default.png" width="440" alt="paths, drawn by sellab"></a> |
 
 ```math
 V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c\ \ (j\sim i)
@@ -2078,6 +2564,10 @@ field via lbfgs
 *default chose `net` as a paths* — [the pictures](files/tsp/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin net: objective -1.35332 via lbfgs, converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tsp/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tsp/tsp.png" width="440" alt="tsp, drawn by its sel example"></a> | <a href="files/tsp/README.md"><img src="files/tsp/default.png" width="440" alt="tsp, drawn by sellab"></a> |
+
 ```math
 \min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}
 ```
@@ -2132,6 +2622,10 @@ net via lbfgs start y: y0
 *default chose `time` as a line* — [the pictures](files/curves/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin time: objective 0.530884 via newton, converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/curves/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/curves/curves.png" width="440" alt="curves, drawn by its sel example"></a> | <a href="files/curves/README.md"><img src="files/curves/default.png" width="440" alt="curves, drawn by sellab"></a> |
+
 ```math
 \min_{y}\ \int_0^1\sqrt{\frac{1+y'^2}{2\,g\,y}}\,dx\qquad\text{(the brachistochrone: fastest descent)}
 ```
@@ -2163,6 +2657,10 @@ time via newton disc v: cheb(12) quad 64
 
 *default chose `cone` as a line* — [the pictures](files/nosecone/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin cone: objective 0.239558 via lbfgs(800) >> newton, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/nosecone/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nosecone/nosecone.png" width="440" alt="nosecone, drawn by its sel example"></a> | <a href="files/nosecone/README.md"><img src="files/nosecone/default.png" width="440" alt="nosecone, drawn by sellab"></a> |
 
 ```math
 \min_{y,\,r_0}\ r_0^2+\int_0^1\frac{2\,r(s)\,(1-r_0)}{1+\big(y'(s)/(1-r_0)\big)^2}\,ds,\qquad r(s)=r_0+(1-r_0)\,s\quad\text{(Newton's least-resistance nose)}
@@ -2208,6 +2706,10 @@ cone via lbfgs(800) >> newton disc q: cheb(64) quad 200
 *default chose `traj` as a paths* — [the pictures](files/swarm/README.md) (default, 4 artifact renders, and the handcrafted figure)  
 *argmin traj: objective 0.0887543 via lbfgs (default), converged, violation 2.9e-08*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/swarm/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/swarm/swarm.png" width="440" alt="swarm, drawn by its sel example"></a> | <a href="files/swarm/README.md"><img src="files/swarm/default.png" width="440" alt="swarm, drawn by sellab"></a> |
+
 ```math
 \min_{p}\ \tfrac1N\sum_{t,i}\Big(\|p_{t+1,i}-p_{t,i}\|^2+\lambda\,\|p_{t+1,i}-2p_{t,i}+p_{t-1,i}\|^2\Big)\ \ \text{s.t.}\ \ p_0=P_0,\ p_T=P_1,\ \|p_{t,i}-p_{t,j}\|^2\ge d_{\min}^2
 ```
@@ -2247,6 +2749,10 @@ traj = @[p: [T1, N, 2]] ((+[t] +[i] +[d] (p[t+1, i, d] - p[t, i, d])^2)
 
 *default chose `hjb` as a surface* — [the pictures](files/merton/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin hjb: objective 1.09285e-05 via adam(0.003, 20000), no convergence verdict (fixed budget), equation RMS 2.6e-03*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/merton/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/merton/merton.png" width="440" alt="merton, drawn by its sel example"></a> | <a href="files/merton/README.md"><img src="files/merton/default.png" width="440" alt="merton, drawn by sellab"></a> |
 
 ```math
 \min_{h,p,q}\ \int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx
@@ -2294,6 +2800,10 @@ hjb via adam(0.003, 20000) disc h: cheb(6, 6) disc pc: cheb(4, 4) disc qc: cheb(
 *default chose `hedge` as a surface* — [the pictures](files/wiener/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin hedge: objective 0.000222876 via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200), no convergence verdict (fixed budget)*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/wiener/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wiener/wiener.png" width="440" alt="wiener, drawn by its sel example"></a> | <a href="files/wiener/README.md"><img src="files/wiener/default.png" width="440" alt="wiener, drawn by sellab"></a> |
+
 ```math
 \min_{h,\,c}\ \mathbb E\Big[\big((S_T-K)^+-\,c-\textstyle\sum_t h(t,S_t)\,(S_{t+1}-S_t)\big)^2\Big],\qquad S_{t+1}=S_t\,(1+\sigma\sqrt{\Delta t}\,z_t)
 ```
@@ -2337,6 +2847,10 @@ hedge via adam(0.05, 1500) >> lbfgs >> adam(0.001, 200) disc h: cheb(8, 8) sampl
 
 *default chose `port` as a line* — [the pictures](files/frontier/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin port: objective 0.0126981 via lbfgs, converged, violation 5.6e-10*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/frontier/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/frontier/frontier.png" width="440" alt="frontier, drawn by its sel example"></a> | <a href="files/frontier/README.md"><img src="files/frontier/default.png" width="440" alt="frontier, drawn by sellab"></a> |
 
 ```math
 \min_{w}\ w^{ \top}\Sigma\,w\quad\text{s.t.}\quad\textstyle\sum_i w_i=1,\ \ w^{ \top}\mu=r_t\qquad\qquad\max_{w}\ \frac{w^{ \top}\mu-r_f}{\sqrt{w^{ \top}\Sigma\,w}}\quad\text{s.t.}\quad\textstyle\sum_i w_i=1
@@ -2383,6 +2897,10 @@ sharpe via lbfgs
 *default chose `kan` as a none* — [the pictures](files/kan/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin kan: objective 1.71974e-06 via lbfgs(8000), converged*
 
+| sel, by hand | sellab, `:resid kan` |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/kan/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/kan/kan.png" width="440" alt="kan, drawn by its sel example"></a> | <a href="files/kan/README.md"><img src="files/kan/view-0.png" width="440" alt="kan, drawn by sellab"></a> |
+
 ```math
 \min_{A,B}\ \frac{1}{600}\sum_r\big(\mathrm{net}(A,B,X_r) - y_r\big)^2 + 10^{-9}\big(\lVert A\rVert^2+\lVert B\rVert^2\big),\qquad \mathrm{net} = \ell_B\circ\ell_A,\ \ \ell_C(x)_o = \textstyle\sum_{i,m} C_{oim}\,T_m(\tanh x_i)
 ```
@@ -2422,6 +2940,10 @@ kan via lbfgs(8000) start A: A0, B: B0
 *default chose `fit` as a heatmap* — [the pictures](files/diffusion/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.10325 via adam(0.003, 2000), no convergence verdict (fixed budget)*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/diffusion/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/diffusion/diffusion.png" width="440" alt="diffusion, drawn by its sel example"></a> | <a href="files/diffusion/README.md"><img src="files/diffusion/default.png" width="440" alt="diffusion, drawn by sellab"></a> |
+
 ```math
 \min_{\theta}\ \mathbb E_{(x_t,\,t),\,\varepsilon}\ \tfrac{1}{D}\big\|\varepsilon_\theta(x_t,t)-\varepsilon\big\|^2
 ```
@@ -2460,6 +2982,10 @@ fit via adam(0.003, 2000) batch 128
 ### [stories](files/stories/README.md)
 
 **needs-driver** -- no selection solves alone: unknown name 'Str' ([the row](files/stories/README.md))
+
+| sel, by hand |
+|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/stories/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stories/stories.png" width="440" alt="stories, drawn by its sel example"></a> |
 
 ```math
 \min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
@@ -2519,6 +3045,10 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *default chose `fit` as a heatmap* — [the pictures](files/modern/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.464529 via adam(0.01, 500), no convergence verdict (fixed budget)*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/modern/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/modern/modern.png" width="440" alt="modern, drawn by its sel example"></a> | <a href="files/modern/README.md"><img src="files/modern/default.png" width="440" alt="modern, drawn by sellab"></a> |
+
 ```math
 \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
 ```
@@ -2573,6 +3103,10 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 *default chose `flow` as a heatmap* — [the pictures](files/video/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/video/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/video/video.png" width="440" alt="video, drawn by its sel example"></a> | <a href="files/video/README.md"><img src="files/video/default.png" width="440" alt="video, drawn by sellab"></a> |
+
 ```math
 \min_{u,v}\ \overline{\big(I_x\,u+I_y\,v-I_t\big)^2}+\lambda\,\Big(\overline{|\nabla u|^2}+\overline{|\nabla v|^2}\Big)\qquad\text{(Horn--Schunck optical flow)}
 ```
@@ -2608,6 +3142,10 @@ flow via lbfgs
 
 *default chose `bridge` as a line* — [the pictures](files/circuit/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin bridge: objective 0.0083802 via lbfgs >> newton, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/circuit/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/circuit/circuit.png" width="440" alt="circuit, drawn by its sel example"></a> | <a href="files/circuit/README.md"><img src="files/circuit/default.png" width="440" alt="circuit, drawn by sellab"></a> |
 
 ```math
 \min_{v}\ \tfrac12\sum_e g_e\,(B^{\mathrm r}v+s^{\mathrm r})_e^2+\sum_d\Big(I_sV_T\big(e^{u_d/V_T}-1\big)-I_s\,u_d\Big),\qquad u=B^{\mathrm d}v+s^{\mathrm d}\quad\text{(the co-content; its stationarity is KCL)}
@@ -2650,6 +3188,10 @@ bridge via lbfgs >> newton
 *default chose `cw` as a line* — [the pictures](files/tline/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin cw: objective 2.8596 via lbfgs >> newton, converged, violation 2.8e-10*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tline/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tline/tline.png" width="440" alt="tline, drawn by its sel example"></a> | <a href="files/tline/README.md"><img src="files/tline/default.png" width="440" alt="tline, drawn by sellab"></a> |
+
 ```math
 \min_{f}\ \int_a^b\pi\,r\,f'(r)^2\,dr\quad\text{s.t.}\quad f(a)=1,\ f(b)=0\qquad\text{(the coax potential; }C\text{ and }L\text{ fall out of the minimum)}
 ```
@@ -2690,6 +3232,10 @@ lw via lbfgs >> newton disc f: cheb(16) quad 48
 
 *default chose `overdrive` as a line* — [the pictures](files/overdrive/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin overdrive: objective 1.27572e-15 via lbfgs(600) >> newton, converged, violation 1.2e-15, equation RMS 3.6e-08*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/overdrive/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/overdrive/overdrive.png" width="440" alt="overdrive, drawn by its sel example"></a> | <a href="files/overdrive/README.md"><img src="files/overdrive/default.png" width="440" alt="overdrive, drawn by sellab"></a> |
 
 ```math
 \min_{u}\ \int_0^1\Big(\tfrac{v_{\mathrm{in}}-v_-}{R_{\mathrm{in}}}+\tfrac{v_{\mathrm{out}}-v_-}{R_f}+i_D(v_{\mathrm{out}}-v_-)+C_f\tfrac{d}{dt}(v_{\mathrm{out}}-v_-)\Big)^2dt\ \ \text{s.t.}\ u(0)=u(1),\qquad v_-=\tfrac{u}{A},\ v_{\mathrm{out}}=-V_{\mathrm{rail}}\tanh\tfrac{u}{V_{\mathrm{rail}}}
@@ -2760,6 +3306,10 @@ overdrive via lbfgs(600) >> newton disc u: cheb(128) quad 320
 *default chose `plain` as a line* — [the pictures](files/schmitt/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton, converged, equation RMS 7.7e-03 (NOT satisfied)*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schmitt/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schmitt/schmitt.png" width="440" alt="schmitt, drawn by its sel example"></a> | <a href="files/schmitt/README.md"><img src="files/schmitt/default.png" width="440" alt="schmitt, drawn by sellab"></a> |
+
 ```math
 \min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
 ```
@@ -2822,6 +3372,10 @@ schmitt via lbfgs(1500) >> newton disc h: cheb(256) quad 640
 *solved `tune`; the program's own `picture` definition drew it* — [the pictures](files/pll/README.md) (default, 3 artifact renders, and the handcrafted figure)  
 *argmin tune: objective 0.0399526 via lbfgs, converged*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/pll/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pll/pll.png" width="440" alt="pll, drawn by its sel example"></a> | <a href="files/pll/README.md"><img src="files/pll/default.png" width="440" alt="pll, drawn by sellab"></a> |
+
 <details><summary>the program (paste it into sellab -- the :use line fetches its data)</summary>
 
 ```sel
@@ -2855,6 +3409,10 @@ picture = e(k[0], k[1])
 
 *solved `lqr`; the program's own `picture` definition drew it* — [the pictures](files/lqr/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin lqr: objective 69.2179 via newton, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/lqr/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/lqr/lqr.png" width="440" alt="lqr, drawn by its sel example"></a> | <a href="files/lqr/README.md"><img src="files/lqr/default.png" width="440" alt="lqr, drawn by sellab"></a> |
 
 ```math
 \min_{u}\ \sum_{t=0}^{H-1}\big(x_{t+1}^{ \top}Q\,x_{t+1}+u_t^{ \top}R\,u_t\big)+x_H^{ \top}Q_f\,x_H\quad\text{s.t.}\quad x_{t+1}=A\,x_t+B\,u_t,\ x_0\ \text{given}
@@ -2910,6 +3468,10 @@ picture[0] = x0
 
 *solved `bec`; the program's own `picture` definition drew it* — [the pictures](files/bec/README.md) (default, 2 artifact renders, and the handcrafted figure)  
 *argmin bec: objective 2.58654 via lbfgs >> lbfgs >> lbfgs, converged, violation 4.1e-10*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/bec/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bec/bec.png" width="440" alt="bec, drawn by its sel example"></a> | <a href="files/bec/README.md"><img src="files/bec/default.png" width="440" alt="bec, drawn by sellab"></a> |
 
 ```math
 \min_{\psi=u+iv}\ \int_{[-6,6]^2}\Big(\tfrac12|\nabla\psi|^2+\tfrac12 r^2|\psi|^2+\tfrac{g}{2}|\psi|^4-\Omega\,\mathrm{Re}\,\psi^{*}L_z\psi\Big)\,dA\quad\text{s.t.}\quad\int|\psi|^2=1,\qquad L_z=-i(x\,\partial_y-y\,\partial_x)
@@ -2977,6 +3539,10 @@ picture[i: 0..120, j: 0..120] = u(xi, yj)^2 + v(xi, yj)^2
 *default chose `elbo` as a heatmap* — [the pictures](files/codec/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/codec/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/codec/codec.png" width="440" alt="codec, drawn by its sel example"></a> | <a href="files/codec/README.md"><img src="files/codec/default.png" width="440" alt="codec, drawn by sellab"></a> |
+
 ```math
 \min_{\theta,\phi}\ \mathbb E_{x,\,\varepsilon}\Big[\tfrac{1}{2\sigma^2}\big\|g_\theta(z)-x\big\|^2+\sum_i\mathrm{KL}\big(\mathcal N(\mu_i,\sigma_i)\,\big\|\,\mathcal N(0,1)\big)\Big],\qquad z=\mu_\phi(x)+\sigma_\phi(x)\,\varepsilon
 ```
@@ -3023,6 +3589,10 @@ elbo via adam(0.002, 12000) batch 128 measure 512 warmup 200
 
 *default chose `fit` as a heatmap* — [the pictures](files/transformer/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.44787 via adam(0.01, 500), no convergence verdict (fixed budget)*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/transformer/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transformer/transformer.png" width="440" alt="transformer, drawn by its sel example"></a> | <a href="files/transformer/README.md"><img src="files/transformer/default.png" width="440" alt="transformer, drawn by sellab"></a> |
 
 ```math
 \min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
@@ -3081,6 +3651,10 @@ loss = E[(x, y) ~ Dte] +[i] xent(net(x)[i], y[i]) / L
 
 *solved `fit`; the program's own `picture` definition drew it* — [the pictures](files/router/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 0.947191 via adam(0.01, 2000), no convergence verdict (fixed budget)*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/router/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/router/router.png" width="440" alt="router, drawn by its sel example"></a> | <a href="files/router/README.md"><img src="files/router/default.png" width="440" alt="router, drawn by sellab"></a> |
 
 ```math
 y_i = x_i + \mathrm{attn}_{j \in (i-W,\,i]}(x_i, x_j) + \sum_b \pi_b(i)\,\mathrm{attn}_{j \in \mathrm{block}\,b}(x_i, x_j),\qquad \pi(i)=\mathrm{softmax}_b\ q_r(x_i)\cdot k_r(\bar x_b)/\tau_c
@@ -3200,6 +3774,10 @@ picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 *default chose `fit` as a heatmap* — [the pictures](files/slowrl/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 1.38671 via adam(0.01, 250), no convergence verdict (fixed budget)*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/slowrl/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/slowrl/slowrl.png" width="440" alt="slowrl, drawn by its sel example"></a> | <a href="files/slowrl/README.md"><img src="files/slowrl/default.png" width="440" alt="slowrl, drawn by sellab"></a> |
+
 ```math
 \theta_{k+1}=\theta_k+\eta\,\frac1G\sum_{g,i}\min\big(\rho\,A_g,\ \mathrm{clip}(\rho,1\pm\epsilon)A_g\big)\nabla_\theta\log\pi_\theta(b_{g,i}\,|\,i),\qquad A_g=\frac{R_g-\bar R}{\mathrm{std}\,R},\quad R_g=-\mathrm{loss}(\text{predictor}\,|\,\text{routing}_g)
 ```
@@ -3274,6 +3852,10 @@ ploss = E[(x, y) ~ Dte] posxent
 *no selection to certify: the program's own `picture` definition, evaluated* — [the pictures](files/grpo/README.md) (default, and the handcrafted figure)  
 *evaluated; a fixed-budget ladder gives no convergence verdict*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/grpo/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/grpo/grpo.png" width="440" alt="grpo, drawn by its sel example"></a> | <a href="files/grpo/README.md"><img src="files/grpo/default.png" width="440" alt="grpo, drawn by sellab"></a> |
+
 ```math
 \theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
 ```
@@ -3319,6 +3901,10 @@ picture[k: 0..40] = curve[k]
 
 *default chose `oracle` as a heatmap* — [the pictures](files/zoo/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmax oracle: objective 0.947638 via adam(0.1, 120), no convergence verdict (fixed budget)*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/zoo/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/zoo/zoo.png" width="440" alt="zoo, drawn by its sel example"></a> | <a href="files/zoo/README.md"><img src="files/zoo/default.png" width="440" alt="zoo, drawn by sellab"></a> |
 
 ```math
 \theta_k=\arg\max_{W}\ \mathbb E_c\,\mathrm{sur}(W,\theta_{k-1},c)-\beta\,\mathrm{KL}\big(\pi_W\,\|\,\pi_{W_0}\big),\qquad\mathrm{sur}\in\{\text{REINFORCE},\ \text{PPO-clip},\ \text{GRPO},\ \dots\}
@@ -3404,6 +3990,10 @@ oracle via adam(0.1, 120)
 *default chose `fit` as a heatmap* — [the pictures](files/hello/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 2.46133 via adam(0.05, 3000), no convergence verdict (fixed budget)*
 
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/hello/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hello/hello.png" width="440" alt="hello, drawn by its sel example"></a> | <a href="files/hello/README.md"><img src="files/hello/default.png" width="440" alt="hello, drawn by sellab"></a> |
+
 ```math
 \min_{W}\ \mathbb{E}_{(c,\,c')\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(W_{c},\,c'\big)
 ```
@@ -3440,6 +4030,10 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)  -- held-out cross-entropy, nats per ch
 *default chose `well` as a text* — [the pictures](files/wells/README.md) (default, and the handcrafted figure)  
 *argmin well: objective -2.06734 via lbfgs >> newton, converged*
 
+| sel, by hand | sellab, `:landscape well ; -3..3, -3..3` |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/wells/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wells/wells.png" width="440" alt="wells, drawn by its sel example"></a> | <a href="files/wells/README.md"><img src="files/wells/view-0.png" width="440" alt="wells, drawn by sellab"></a> |
+
 <details><summary>the program (paste it into sellab)</summary>
 
 ```sel
@@ -3463,6 +4057,10 @@ well via lbfgs >> newton start x: 1.0, y: 0.8
 
 *default chose `one` as a text* — [the pictures](files/chirp/README.md) (default, and the handcrafted figure)  
 *argmin one: objective 4.46772 via lbfgs >> newton, converged*
+
+| sel, by hand | sellab, `:resid one` |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/chirp/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/chirp/chirp.png" width="440" alt="chirp, drawn by its sel example"></a> | <a href="files/chirp/README.md"><img src="files/chirp/view-0.png" width="440" alt="chirp, drawn by sellab"></a> |
 
 <details><summary>the program (paste it into sellab)</summary>
 
@@ -3491,6 +4089,10 @@ two via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5, p: 0.0, q: 0.3, e
 
 *default chose `fit` as a line* — [the pictures](files/optimizers/README.md) (default, 1 artifact renders, and the handcrafted figure)  
 *argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed budget)*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/optimizers/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/optimizers/optimizers.png" width="440" alt="optimizers, drawn by its sel example"></a> | <a href="files/optimizers/README.md"><img src="files/optimizers/default.png" width="440" alt="optimizers, drawn by sellab"></a> |
 
 ```math
 \min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
@@ -3543,6 +4145,10 @@ ms[0] = [0.0, 0.0]
 
 *default chose `tune` as a landscape* — [the pictures](files/bilevel/README.md) (default, 6 artifact renders, and the handcrafted figure)  
 *argmin tune: objective 149.748 via lbfgs, converged*
+
+| sel, by hand | sellab, by default |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/bilevel/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bilevel/bilevel.png" width="440" alt="bilevel, drawn by its sel example"></a> | <a href="files/bilevel/README.md"><img src="files/bilevel/default.png" width="440" alt="bilevel, drawn by sellab"></a> |
 
 ```math
 \min_{\lambda\ge 0}\ \big\|y_{\mathrm{va}}-X_{\mathrm{va}}\,w^*(\lambda)\big\|^2,\qquad w^*(\lambda)=\arg\min_{w}\ \|y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\|^2+\lambda\|w\|^2

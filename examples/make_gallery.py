@@ -15,8 +15,8 @@ measured too, not hidden.
 Writes examples/files/<name>/ (default.png, the artifact walk's renders,
 and the example's own README.md), examples/manifest.json and
 examples/README.md, mirroring sel's examples/README.md sections and
-order exactly. The top page carries no images: the renderings live
-behind the click, on each example's page.
+order exactly. The top page shows one picture from each side of every
+example; the rest live on each example's own page.
 --check re-runs the named examples into a scratch dir and asserts their
 status, chosen target and picture kind match the committed manifest.
 """
@@ -78,7 +78,37 @@ def enrich(rows: list[dict], repo: pathlib.Path) -> list[dict]:
     for r in rows:
         r.update(story.get(r["name"], {}))
         r["crafted"] = crafted_png(repo, r["name"])
+        r["face"] = face_png(r)
     return rows
+
+
+def face_png(r: dict) -> str | None:
+    """sellab's picture for the top page: the default one, unless that is a
+    bare number, nothing, or one cut through a volume. Then the first closer
+    look stands in, if the example has one."""
+    if r["status"] != "ok":
+        return None
+    views = [v["png"] for v in r.get("views") or [] if v.get("png")]
+    if r.get("kind") in ("text", "none", "slice") and views:
+        return views[0]
+    return "default.png"
+
+
+def side_by_side(r: dict) -> list[str]:
+    """The example in sel and in sellab, next to each other."""
+    name = r["name"]
+    left = (f'<a href="{REPO}/files/{name}/README.md"><img src="{RAW}/files/{name}/{r["crafted"]}" '
+            f'width="440" alt="{name}, drawn by its sel example"></a>'
+            if r.get("crafted") else "*(no handcrafted figure)*")
+    if not r.get("face"):
+        return ["| sel, by hand |", "|---|", f"| {left} |", ""]
+    said = "by default"
+    if r["face"] != "default.png":
+        cmd = next(v["cmd"] for v in r["views"] if v.get("png") == r["face"])
+        said = " then ".join(f"`{c}`" for c in cmd.splitlines()).replace("|", "\\|")
+    right = (f'<a href="files/{name}/README.md"><img src="files/{name}/{r["face"]}" '
+             f'width="440" alt="{name}, drawn by sellab"></a>')
+    return [f"| sel, by hand | sellab, {said} |", "|---|---|", f"| {left} | {right} |", ""]
 
 
 def sectioned_order(repo: pathlib.Path) -> list[tuple[str, str]]:
@@ -171,9 +201,13 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "Where the row draws, "
         "that paste is all it took.",
         "",
-        "**The pictures live behind the click.** Each example's page "
-        "(`files/<name>/`) holds the default picture next to the "
-        "handcrafted one, and the session's **artifact walk**: every "
+        "**Where the default is a bare number, or one cut through a volume, "
+        "the row shows a closer look instead** and names the command that "
+        "drew it.",
+        "",
+        "**More pictures live behind the click.** Each example's page "
+        "(`files/<name>/`) holds the default picture, any closer looks, "
+        "and the session's **artifact walk**: every "
         "tensor the solve produced, rendered the way `:step` shows it -- "
         "solved functions on their own domains, matrices as heatmaps, "
         "volumes as a multiplanar reformat.",
@@ -230,6 +264,7 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
             out.append(f"**{r['status']}** -- {r.get('why') or ''} "
                        f"([the row](files/{name}/README.md))")
         out.append("")
+        out += side_by_side(r)
         tex = math_for(repo, name, r.get("file"))
         if tex:
             out.append("```math\n" + tex + "\n```")

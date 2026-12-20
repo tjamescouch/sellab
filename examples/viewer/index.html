@@ -346,7 +346,7 @@ async function showIndex() {
       a.className = "card"; a.href = `?ex=${r.name}`;
       const d = r.description || "";
       a.innerHTML =
-        `<img loading="lazy" src="../files/${r.name}/default.png" alt="">` +
+        `<img loading="lazy" src="../files/${r.name}/${r.face || "default.png"}" alt="">` +
         `<div class="pad"><span class="nm">${r.name}</span>` +
         `<span class="kd">${r.kind || ""}</span>` +
         `<span class="ds prose"></span></div>`;

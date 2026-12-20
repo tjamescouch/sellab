@@ -1,5 +1,5 @@
 {
- "sel_commit": "7be1242",
+ "sel_commit": "9da9ca3",
  "rows": [
   {
    "name": "ring",
@@ -27,7 +27,8 @@
    "section": "Physics and PDEs",
    "description": "sixteen coupled sites in a circle: the state of least energy, and every other level, from one eigen solve.",
    "check": "the matrix written out by hand, and numpy's eigenvalues to 1e-12.",
-   "crafted": "ring.png"
+   "crafted": "ring.png",
+   "face": "default.png"
   },
   {
    "name": "vortex",
@@ -48,7 +49,8 @@
    "section": "Physics and PDEs",
    "description": "the Burgers\u2013Rott vortex family of the 3D Navier\u2013Stokes equations, at three viscosities.",
    "check": "each circulation profile matches the exact closed form.",
-   "crafted": "vortex.png"
+   "crafted": "vortex.png",
+   "face": "default.png"
   },
   {
    "name": "turing",
@@ -110,7 +112,31 @@
    "section": "Physics and PDEs",
    "description": "Gray\u2013Scott reaction\u2013diffusion: two coupled recurrences, 3,500 steps as one scan.",
    "check": "the scan matches a numpy loop to 4e-15, and the feed/kill rates are recovered to ten digits by differentiating through the rollout.",
-   "crafted": "turing.png"
+   "crafted": "turing.png",
+   "face": "default.png"
+  },
+  {
+   "name": "reforming",
+   "status": "ok",
+   "target": "eq",
+   "kind": "line",
+   "evidence": "argmin eq: objective -205.979 via lbfgs, converged, violation 7.1e-07",
+   "why": "'n' is the only drawable value in the witness",
+   "file": "reforming.sel",
+   "views": [],
+   "artifacts": [
+    {
+     "key": "eq.n",
+     "png": "artifact-0-eq.n.png",
+     "text": "eq.n  [solve eq]: 5 points"
+    }
+   ],
+   "data": true,
+   "section": "Physics and PDEs",
+   "description": "chemical equilibrium without writing a reaction: methane and steam settle at the composition with the least Gibbs energy.",
+   "check": "26 compositions match the equilibrium-constant route to 5e-5 mol, and the atoms balance to 1e-6.",
+   "crafted": "reforming.png",
+   "face": "default.png"
   },
   {
    "name": "orbitals",
@@ -148,7 +174,8 @@
    "section": "Physics and PDEs",
    "description": "the s, p and d shells of an artificial atom, each a selection over a function of three variables.",
    "check": "the energies match the closed forms to 5e-5; the clouds are draws from each solved orbital's own |\u03c8|\u00b2.",
-   "crafted": "orbitals.png"
+   "crafted": "orbitals.png",
+   "face": "view-0.png"
   },
   {
    "name": "maxwell",
@@ -179,7 +206,8 @@
    "section": "Physics and PDEs",
    "description": "Maxwell's equations in tensor form: the field of a radiating dipole as one spacetime least-squares selection.",
    "check": "the light cone is found, not imposed, and an independent FDTD solve is 1e-3 away.",
-   "crafted": "maxwell.png"
+   "crafted": "maxwell.png",
+   "face": "default.png"
   },
   {
    "name": "choreo",
@@ -205,7 +233,8 @@
    "section": "Physics and PDEs",
    "description": "three bodies, one curve: the figure-eight as a strict local minimum of the action, seed-selected. Fourier coefficients as unknowns; Newton, integrated without sel, keeps the bodies on the curve to 2e-6.",
    "check": "",
-   "crafted": "choreo.png"
+   "crafted": "choreo.png",
+   "face": "default.png"
   },
   {
    "name": "soapfilm",
@@ -238,7 +267,8 @@
    "section": "Physics and PDEs",
    "description": "the minimal surface pinned to a wavy wire. The whole problem is three lines:",
    "check": "",
-   "crafted": "soapfilm.png"
+   "crafted": "soapfilm.png",
+   "face": "default.png"
   },
   {
    "name": "schrodinger",
@@ -259,7 +289,8 @@
    "section": "Physics and PDEs",
    "description": "eigenstates as selections: argmin \u27e8\u03c8|H|\u03c8\u27e9 st \u2016\u03c8\u2016 = 1, excited states by one more constraint.",
    "check": "harmonic well exact to 4e-12; the double-well tunnelling pair matches an independent eigensolver.",
-   "crafted": "schrodinger.png"
+   "crafted": "schrodinger.png",
+   "face": "default.png"
   },
   {
    "name": "tunneling",
@@ -280,7 +311,8 @@
    "section": "Physics and PDEs",
    "description": "a 2\u00d710\u207b\u00b9\u2077 tunnelling splitting read off float64 witnesses: Herring's boundary-flux formula as one sel expression over the solved pair.",
    "check": "matches a 40-digit mpmath diagonalisation to 1 part in 10\u2076 at every one of 16 separations (worst 1.0\u00d710\u207b\u2077) while energy subtraction fails six orders earlier; parity purity, the eigen cross-route and the under-resolved-quadrature refusal are all asserted.",
-   "crafted": "tunneling.png"
+   "crafted": "tunneling.png",
+   "face": "default.png"
   },
   {
    "name": "hydrogen",
@@ -301,7 +333,8 @@
    "section": "Physics and PDEs",
    "description": "the real atom: solve the radial functional, then read off the experiments by unit conversion alone.",
    "check": "ionization 13.5983 eV (measured 13.5984), Lyman-\u03b1 121.568 nm (121.567), the 21 cm line 1420.5 MHz (1420.4) from the solved density at the proton \u2014 and 1418.8 without the electron's anomalous moment, so the line sees QED; polarizability 9/2 a\u2080\u00b3 to 2e-5.",
-   "crafted": "hydrogen.png"
+   "crafted": "hydrogen.png",
+   "face": "default.png"
   },
   {
    "name": "aufbau",
@@ -339,7 +372,8 @@
    "section": "Physics and PDEs",
    "description": "the shells, and why 4s fills before 3d: one selection per (n, l), orthogonal to the states below; screening breaks the Coulomb degeneracy by penetration.",
    "check": "eight Coulomb states land on \u22121/(2n\u00b2) (degenerate to 1e-7); every screened level matches a Richardson-extrapolated FD eigensolver; E(3s)&lt;E(3p)&lt;E(3d) and E(4s)&lt;E(3d) \u2014 the aufbau inversion \u2014 with every witness certified; twelve rungs solve via eigen (the global optimum, no start), and the three the eigen witness refuses to certify stay iterative \u2014 on 3d the refusal is earned, a 2e-4 gap pinned as a check.",
-   "crafted": "aufbau.png"
+   "crafted": "aufbau.png",
+   "face": "default.png"
   },
   {
    "name": "helium",
@@ -360,7 +394,8 @@
    "section": "Physics and PDEs",
    "description": "the first unsolvable atom, to 2.7 microhartree: perimetric coordinates turn the three-body triangle into a box and cancel every Coulomb singularity, so the two-electron ground state is one smooth selection \u2014 and the same energy density at Z = 1 binds the hydrogen negative ion, which exists through correlation alone.",
    "check": "repulsion-off yardstick lands on \u2212Z\u00b2 = \u22124 to 1e-6; E = \u22122.9037217 vs Pekeris \u22122.903724377, 2.7e-6 ABOVE it \u2014 the test asserts the sign, a variational bound sits above exact; ionization 24.5881 eV vs measured 24.5874 (the remainder is mass polarization + relativity + QED); E(H\u207b) = \u22120.527644 between exact \u22120.527751 and the \u22120.5 of one bound electron with the other at infinity, affinity 0.7518 eV vs measured 0.7542; exchange symmetry emerges unimposed \u2014 and the witness refuses to certify the basis, by name, which is pinned as a check.",
-   "crafted": "helium.png"
+   "crafted": "helium.png",
+   "face": "default.png"
   },
   {
    "name": "h2plus",
@@ -393,7 +428,8 @@
    "section": "Physics and PDEs",
    "description": "the simplest molecule: the proton separation is an unknown of the same selection as the wavefunction, so one solve returns the bond, no scan.",
    "check": "lands on the exact Born\u2013Oppenheimer equilibrium (E to 2e-5, R to 3e-6 measured); bond 1.0569 \u00c5, well depth 2.793 eV; the clamped curve's curvature gives 2322 cm\u207b\u00b9 vs the measured \u03c9_e = 2321.7.",
-   "crafted": "h2plus.png"
+   "crafted": "h2plus.png",
+   "face": "default.png"
   },
   {
    "name": "qbounce",
@@ -414,7 +450,31 @@
    "section": "Physics and PDEs",
    "description": "a neutron bouncing on a mirror under gravity: quantum states tens of micrometres tall, the system the ILL experiment measured.",
    "check": "the eigenvalues equal Airy zeros / 2^\u2153 to ten digits; the CODATA conversion puts the ground state at 13.7 \u00b5m and 1.41 peV.",
-   "crafted": "qbounce.png"
+   "crafted": "qbounce.png",
+   "face": "default.png"
+  },
+  {
+   "name": "solitons",
+   "status": "ok",
+   "target": "kink",
+   "kind": "line",
+   "evidence": "argmin kink: objective 0.942809 via lbfgs(200) >> newton, converged",
+   "why": "'phi' is a where-helper built on the unknown without derivatives -- the quantity the program names",
+   "file": "solitons.sel",
+   "views": [],
+   "artifacts": [
+    {
+     "key": "kink.v",
+     "png": "artifact-0-kink.v.png",
+     "text": "kink.v  [solve kink]: 601 points"
+    }
+   ],
+   "data": true,
+   "section": "Physics and PDEs",
+   "description": "four solitons from high energy physics, solved as classical fields, each the least-energy field with its topology: a domain wall, a flux tube, a magnetic monopole and a Skyrmion.",
+   "check": "the first three equal their exact energies 2\u221a2/3, \u03c0 and 4\u03c0 to 5e-9, and the Skyrmion matches a scipy boundary-value solve.",
+   "crafted": "solitons.png",
+   "face": "default.png"
   },
   {
    "name": "bell",
@@ -435,7 +495,8 @@
    "section": "Physics and PDEs",
    "description": "the bead-loaded string: three eigenmodes by deflation, the witness objective is \u00bd\u03c9\u00b2, and the solved spectrum is synthesised into sound ( bell.wav ).",
    "check": "frequencies match a finite-difference Sturm\u2013Liouville solve to 1e-4, the uniform string lands on 1:2:3 to 1e-6, the loaded one on the inharmonic 1:2.3049:3.5818, and the note's FFT peaks sit at f\u2080 times those ratios.",
-   "crafted": "bell.png"
+   "crafted": "bell.png",
+   "face": "default.png"
   },
   {
    "name": "blowup",
@@ -461,7 +522,8 @@
    "section": "Physics and PDEs",
    "description": "finite-time blow-up of u t = u xx + u\u00b3: profile and quantized eigenvalue solved jointly.",
    "check": "every mode matches RK45 shooting (the bell to 7e-13).",
-   "crafted": "blowup.png"
+   "crafted": "blowup.png",
+   "face": "default.png"
   },
   {
    "name": "nls3d",
@@ -497,7 +559,8 @@
    "section": "Physics and PDEs",
    "description": "3D supercritical NLS collapse: the complex profile and both nonlinear eigenvalues in one selection, three branches from three starts.",
    "check": "each branch is confirmed by independent RK45 shooting (to 2.8e-8).",
-   "crafted": "nls3d.png"
+   "crafted": "nls3d.png",
+   "face": "default.png"
   },
   {
    "name": "stokes",
@@ -525,7 +588,8 @@
    "section": "Physics and PDEs",
    "description": "least dissipation st div(u) = 0 : a constraint on a continuum.",
    "check": "exact to 2e-9.",
-   "crafted": "stokes.png"
+   "crafted": "stokes.png",
+   "face": "default.png"
   },
   {
    "name": "trefoil",
@@ -546,7 +610,8 @@
    "section": "Physics and PDEs",
    "description": "the potential of a charged knot: 3-D Poisson as an energy argmin.",
    "check": "a DST spectral solve.",
-   "crafted": "trefoil.png"
+   "crafted": "trefoil.png",
+   "face": "default.png"
   },
   {
    "name": "pendulum",
@@ -567,7 +632,22 @@
    "section": "Physics and PDEs",
    "description": "an ODE as an argmin.",
    "check": "RK45 dots on every curve.",
-   "crafted": "pendulum.png"
+   "crafted": "pendulum.png",
+   "face": "default.png"
+  },
+  {
+   "name": "raytrace",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: unknown name 'red'",
+   "file": "raytrace.sel",
+   "section": "Imaging",
+   "description": "a ray tracer run backwards: from the pixels to the ball's centre, radius and colour, and what a picture cannot say about distance.",
+   "check": "a separate renderer in numpy; all seven numbers to 1e-6.",
+   "crafted": "raytrace.png",
+   "face": null
   },
   {
    "name": "ct",
@@ -636,7 +716,8 @@
    "section": "Imaging",
    "description": "computed tomography: Beer\u2013Lambert, the Radon transform, filtered backprojection, and the argmin that replaces it.",
    "check": "every route matches an independent NumPy/SciPy reference, and nonnegative TV halves the RMSE.",
-   "crafted": "ct.png"
+   "crafted": "ct.png",
+   "face": "default.png"
   },
   {
    "name": "dicom",
@@ -648,7 +729,8 @@
    "section": "Imaging",
    "description": "the ct program, byte for byte, on a real DICOM slice, virtually re-scanned with Poisson noise (research demo, not clinical).",
    "check": "FBP and ridge match the references to 1e-10, TV matches scipy and reads 36 HU against FBP's 61.",
-   "crafted": "dicom.png"
+   "crafted": "dicom.png",
+   "face": null
   },
   {
    "name": "xray",
@@ -710,7 +792,8 @@
    "section": "Imaging",
    "description": "X-ray spectrometry by attenuation: recover a 120 kVp tube spectrum from 23 transmission readings (NIST attenuation tables), and check what the data does not determine.",
    "check": "at two smoothing weights the fits both sit inside the 0.3% noise and both recover HVL\u2081/HVL\u2082 and mean energy to 0.5%/1%/0.5% \u2014 while the recovered K-line share swings 0.26 \u2192 0.08 (truth 0.10): beam quality is identifiable, the lines are not, and the spread is pinned in the test.",
-   "crafted": "xray.png"
+   "crafted": "xray.png",
+   "face": "default.png"
   },
   {
    "name": "denoise",
@@ -748,7 +831,8 @@
    "section": "Imaging",
    "description": "the denoising family, one line apart; L1 fidelity shrugs off the impulses that pockmark every L2 method.",
    "check": "the quadratic two match exact DCT closed forms, the nonlinear three match scipy.",
-   "crafted": "denoise.png"
+   "crafted": "denoise.png",
+   "face": "default.png"
   },
   {
    "name": "color",
@@ -776,7 +860,22 @@
    "section": "Imaging",
    "description": "spectral upsampling for rendering: the smoothest reflectance in [0, 1] whose three tristimulus integrals land on a target color.",
    "check": "each spectrum matches the closed-form QP (R'' spanned by the lobes) to ~4e-6, energy to six decimals.",
-   "crafted": "color.png"
+   "crafted": "color.png",
+   "face": "default.png"
+  },
+  {
+   "name": "teapot",
+   "status": "needs-driver",
+   "target": null,
+   "kind": null,
+   "evidence": null,
+   "why": "no selection solves alone: None",
+   "file": "teapot.sel",
+   "section": "Geometry and motion",
+   "description": "a teapot with no mesh: distance formulas welded by a soft minimum, and the renderer is sel too.",
+   "check": "1,500 rays against a brute-force tracer in numpy, and normals against finite differences.",
+   "crafted": "teapot.png",
+   "face": null
   },
   {
    "name": "schwarz",
@@ -797,7 +896,8 @@
    "section": "Geometry and motion",
    "description": "differentiable marching tetrahedra, no lookup table: minimise the area of the extracted surface and triply periodic minimal surfaces come out; two starts find Schwarz P and Neovius.",
    "check": "an explicit welded triangulation agrees on the area, P lands on the published 2.345103, and the Euler characteristics give the published genera 3 and 9.",
-   "crafted": "schwarz.png"
+   "crafted": "schwarz.png",
+   "face": "default.png"
   },
   {
    "name": "dualcontour",
@@ -818,7 +918,8 @@
    "section": "Geometry and motion",
    "description": "an isosurface as one argmin: every cell's vertex is the least-squares point of its crossing-edge tangent planes (dual contouring).",
    "check": "every vertex sits on the field's zero set, and the edge-degeneracy sliders are counted, not hidden.",
-   "crafted": "dualcontour.png"
+   "crafted": "dualcontour.png",
+   "face": "default.png"
   },
   {
    "name": "transport",
@@ -880,7 +981,8 @@
    "section": "Geometry and motion",
    "description": "entropic optimal transport by its concave dual: 4,000 duals against a 3.96-million-entry kernel in ~2 s.",
    "check": "matches a log-domain Sinkhorn fixed point entrywise.",
-   "crafted": "transport.png"
+   "crafted": "transport.png",
+   "face": "default.png"
   },
   {
    "name": "elastica",
@@ -913,7 +1015,8 @@
    "section": "Geometry and motion",
    "description": "Euler buckling as a constrained selection: above &lambda; c = &pi;&sup2; the straight rod is a constrained saddle, and a cold start walks down to the buckled branch.",
    "check": "the exact elliptic pitchfork &radic;&lambda; = 2K(sin &theta; m /2), and the closed-form Jacobi profile to 2e-9.",
-   "crafted": "elastica.png"
+   "crafted": "elastica.png",
+   "face": "default.png"
   },
   {
    "name": "catenoid",
@@ -934,7 +1037,8 @@
    "section": "Geometry and motion",
    "description": "the soap film between two rings, swept across the Goldschmidt exchange to the existence limit; past it the witness refuses the aliased number and names the quadrature.",
    "check": "the closed-form area and profile to 1e-4, H c = 1.3255, H g = 1.0554.",
-   "crafted": "catenoid.png"
+   "crafted": "catenoid.png",
+   "face": "default.png"
   },
   {
    "name": "heavyfilm",
@@ -967,7 +1071,8 @@
    "section": "Geometry and motion",
    "description": "a soap film under gravity, loaded until no film can hang; SEL certifies k = 1.99 and refuses 2.00.",
    "check": "a closed-form catenary to 1e-10, and an independent triangulated film whose limit is 1.992.",
-   "crafted": "heavyfilm.png"
+   "crafted": "heavyfilm.png",
+   "face": "default.png"
   },
   {
    "name": "arbitrage",
@@ -995,7 +1100,8 @@
    "section": "Geometry and motion",
    "description": "free money in a table of currency quotes, or the fair prices that prove there is none.",
    "check": "the two selections meet, scipy's linear program agrees, and every round trip is multiplied out in exact fractions.",
-   "crafted": "arbitrage.png"
+   "crafted": "arbitrage.png",
+   "face": "default.png"
   },
   {
    "name": "allencahn",
@@ -1021,7 +1127,8 @@
    "section": "Geometry and motion",
    "description": "two phases forced to meet: the bridge is certified positive-definite, and the bare double well's u = 0 saddle is refused by name.",
    "check": "the conjugate program agrees to 1e-12, and the wall matches the 1D tanh profile within 10%.",
-   "crafted": "allencahn.png"
+   "crafted": "allencahn.png",
+   "face": "default.png"
   },
   {
    "name": "routes",
@@ -1042,7 +1149,8 @@
    "section": "Geometry and motion",
    "description": "homotopy classes as starts: one functional, four seeded selections, three stable routes.",
    "check": "an independent descent gains less than 6e-3 on each survivor, and the unstable class's escape is pinned, not narrated.",
-   "crafted": "routes.png"
+   "crafted": "routes.png",
+   "face": "default.png"
   },
   {
    "name": "geodesic",
@@ -1063,7 +1171,8 @@
    "section": "Geometry and motion",
    "description": "the metric tensor is the program: a fan of 24 geodesics as one selection; swap one line and the same fan does hyperbolic geometry.",
    "check": "scipy's geodesic-ODE solve to 3e-5, and the half-plane's exact circles.",
-   "crafted": "geodesic.png"
+   "crafted": "geodesic.png",
+   "face": "default.png"
   },
   {
    "name": "paths",
@@ -1120,7 +1229,8 @@
    "section": "Geometry and motion",
    "description": "pathfinding as a selection: the cost-to-goal field is one argmax (the LP dual of shortest path), and A*, Dijkstra and a Bellman recurrence are fast ways of reaching it.",
    "check": "the recurrence, Dijkstra, scipy's LP solver and A* all agree to 0.0; the argmax lands 5e-5 away.",
-   "crafted": "paths.png"
+   "crafted": "paths.png",
+   "face": "default.png"
   },
   {
    "name": "tsp",
@@ -1141,7 +1251,8 @@
    "section": "Geometry and motion",
    "description": "the travelling salesman by annealed elastic net: a continuous relaxation of a combinatorial problem, warm-started through 25 shrinking temperatures.",
    "check": "0.4% from 2-opt's best of 20 on 40 cities; against brute force on ten 8-city instances it finds 4 exact optima and misses by up to 20% \u2014 the relaxation is not exact, and the captions say so.",
-   "crafted": "tsp.png"
+   "crafted": "tsp.png",
+   "face": "default.png"
   },
   {
    "name": "curves",
@@ -1162,7 +1273,8 @@
    "section": "Geometry and motion",
    "description": "three variational classics, each one argmin over a function unknown.",
    "check": "the chain matches the catenary to 1e-8, the bead rides the exact cycloid.",
-   "crafted": "curves.png"
+   "crafted": "curves.png",
+   "face": "default.png"
   },
   {
    "name": "nosecone",
@@ -1188,7 +1300,8 @@
    "section": "Geometry and motion",
    "description": "the oldest problem in the calculus of variations, with the famous flat-nose shoulder solved as a scalar unknown so the kink is a domain edge, not a feature a polynomial must bend around.",
    "check": "drag 0.239558 matches scipy quadrature on Newton's exact parametric curve to 1e-4, the flat-nose radius lands on r0 = 0.2037, the profile hugs the exact curve within 2.4e-6, and the 45\u00b0 shoulder slope emerges rather than being imposed.",
-   "crafted": "nosecone.png"
+   "crafted": "nosecone.png",
+   "face": "default.png"
   },
   {
    "name": "swarm",
@@ -1252,7 +1365,8 @@
    "section": "Geometry and motion",
    "description": "24 agents crossing a ring under 15,732 pairwise separation constraints; the crossing becomes a vortex.",
    "check": "the closest pair rides exactly on dmin, and scipy's SLSQP agrees to nine digits on a small instance.",
-   "crafted": "swarm.png"
+   "crafted": "swarm.png",
+   "face": "default.png"
   },
   {
    "name": "merton",
@@ -1283,7 +1397,8 @@
    "section": "Finance and stochastics",
    "description": "one stochastic control problem solved in path space, by the HJB equation, and in closed form.",
    "check": "the verification theorem says the three must agree, and they do.",
-   "crafted": "merton.png"
+   "crafted": "merton.png",
+   "face": "default.png"
   },
   {
    "name": "wiener",
@@ -1309,7 +1424,8 @@
    "section": "Finance and stochastics",
    "description": "selections under a Wiener process: a variance-optimal hedge rediscovers Black\u2013Scholes from sampled paths alone.",
    "check": "the Kelly bet lands on Merton's closed form, and the learned delta matches Black\u2013Scholes.",
-   "crafted": "wiener.png"
+   "crafted": "wiener.png",
+   "face": "default.png"
   },
   {
    "name": "frontier",
@@ -1363,7 +1479,8 @@
    "section": "Finance and stochastics",
    "description": "Markowitz portfolio selection: the frontier traced by one sweep of constrained argmins.",
    "check": "every portfolio matches its closed form (KKT, two-fund, tangency), and the long-only mandate matches scipy.",
-   "crafted": "frontier.png"
+   "crafted": "frontier.png",
+   "face": "default.png"
   },
   {
    "name": "kan",
@@ -1396,7 +1513,8 @@
    "section": "Learning",
    "description": "a 27-parameter Kolmogorov\u2013Arnold network recovers every part of exp(sin(pi x) + y\u00b2) as a readable curve.",
    "check": "a sel-free forward pass generalises to 2e-6, and each learned edge matches its formula part with R\u00b2 > 0.99.",
-   "crafted": "kan.png"
+   "crafted": "kan.png",
+   "face": "view-0.png"
   },
   {
    "name": "diffusion",
@@ -1458,7 +1576,8 @@
    "section": "Learning",
    "description": "class-conditional DDPM from a 10-line residual MLP, trained twice: 8\u00d78 pixels, and 32\u00d732 images carried by 64 DCT coefficients.",
    "check": "32/32 samples drawn from pure noise classify as the class they were conditioned on, in both spaces.",
-   "crafted": "diffusion.png"
+   "crafted": "diffusion.png",
+   "face": "default.png"
   },
   {
    "name": "stories",
@@ -1471,7 +1590,8 @@
    "section": "Learning",
    "description": "a transformer learns English in minutes: 1.4M parameters on TinyStories, trained as one argmin.",
    "check": "the solved model equals an independent numpy forward pass to 1e-12 and beats every n-gram yardstick.",
-   "crafted": "stories.png"
+   "crafted": "stories.png",
+   "face": null
   },
   {
    "name": "modern",
@@ -1532,7 +1652,8 @@
    "section": "Learning",
    "description": "a modern Transformer block: tied embeddings, RoPE, grouped-query attention; one head locks onto exactly j = i\u22121 (the query itself carries the other half of the order-2 rule).",
    "check": "a numpy forward pass agrees to 1e-15, and the rotary scores come out Toeplitz.",
-   "crafted": "modern.png"
+   "crafted": "modern.png",
+   "face": "default.png"
   },
   {
    "name": "video",
@@ -1584,7 +1705,8 @@
    "section": "Learning",
    "description": "next-frame prediction, the codec example's sequel: Horn and Schunck's 1981 optical-flow energy stated verbatim as a selection over two unknown fields, on a synthetic clip whose true motion is known exactly.",
    "check": "SEL matches an independent CG solve to 2.5e-4 px, the flow recovers the true pan to 0.13 px, prediction is worth 19 dB \u2014 and the accounting shows dense motion costing more than it saves, while block motion brings the clip to 35% of all-intra.",
-   "crafted": "video.png"
+   "crafted": "video.png",
+   "face": "default.png"
   },
   {
    "name": "circuit",
@@ -1605,7 +1727,8 @@
    "section": "Learning",
    "description": "four steps into SPICE territory, each one selection: Maxwell's minimum-heat theorem for a resistor ladder, a diode bridge solved as a convex co-content argmin, the rectifier's whole .TRAN as a single function unknown, and a tunnel diode marking where bistability ends the variational story.",
    "check": "ladder == nodal solve == continued fraction (1e-10, heading for the golden-ratio conjugate); bridge |KCL| = 6e-11 with scipy's Newton pinned failing from a start the convex argmin shrugs off; rectifier vs stiff Radau 2.1e-3; both tunnel wells on the load line's roots.",
-   "crafted": "circuit.png"
+   "crafted": "circuit.png",
+   "face": "default.png"
   },
   {
    "name": "tline",
@@ -1626,7 +1749,8 @@
    "section": "Learning",
    "description": "the argmins hiding in the telegrapher's equations: the coax's Z0 as a ratio of two energy argmins (Dirichlet and its magnetostatic dual), the lossy line's steady state as one least-squares selection, single-stub matching walked on an actual Smith chart to its center, and broadband matching as a minimax selection pressed against Fano's integral limit.",
    "check": "C and L on the log closed forms (2.2e-9 / 6.7e-11) with LC = mu eps; Z_in on the tanh transformation and the standing wave on the two-wave form (2.2e-16 / 4.2e-16); the stub argmin on the Smith chart's own solution at |Gamma| = 6e-32; the minimax equal to 60-start Nelder-Mead (3.4e-9), above Fano's floor, within the integral budget.",
-   "crafted": "tline.png"
+   "crafted": "tline.png",
+   "face": "default.png"
   },
   {
    "name": "overdrive",
@@ -1647,7 +1771,8 @@
    "section": "Learning",
    "description": "a Tube Screamer-style op-amp diode clipper, the whole cycle as one KCL least-squares selection with a periodicity constraint, rendered to a playable note ( overdrive.wav ).",
    "check": "the waveform matches scipy's integration of the same ODE to its periodic steady state (~2e-5), the clean gain lands on the RC closed form to 1%, THD climbs 9.4% \u2192 17.9% with drive, and every even harmonic sits at the \u2212100 dB floor.",
-   "crafted": "overdrive.png"
+   "crafted": "overdrive.png",
+   "face": "default.png"
   },
   {
    "name": "schmitt",
@@ -1668,7 +1793,8 @@
    "section": "Learning",
    "description": "a plain inverting gate and a Schmitt trigger on the same slow noisy ramp, both gate ODEs solved whole; the bistable trigger needs a staged solve, seeded with the memoryless gate's solution, to escape a wrong-switch-time local minimum.",
    "check": "both waveforms match scipy's integration within 0.05 V, the plain gate's transitions carry >1.5 V of excess travel vs <0.05 V for the trigger, and the trigger switches exactly at its own VT+ = 2.01 V and VT\u2212 = 1.29 V.",
-   "crafted": "schmitt.png"
+   "crafted": "schmitt.png",
+   "face": "default.png"
   },
   {
    "name": "pll",
@@ -1707,7 +1833,8 @@
    "section": "Learning",
    "description": "a phase-locked loop twice over: the loop gains tuned by differentiating through the whole loop, lock-in included; then the textbook sin detector replaced by four free harmonics across 128 drifting loops, and the calculus bends them onto -p'/p, the optimal detector for the wrapped noise density -- a formula the program is never given.",
    "check": "an independent numpy re-simulation re-measures every reported objective to 1e-9, the tuned gains fall as the noise rises, the found detector never loses to sin held out on 30 fresh batches (+1.8% at noise 0.6, +6.6% at 1.0), and it correlates with the theory curve at r > 0.98 where the data constrains it.",
-   "crafted": "pll.png"
+   "crafted": "pll.png",
+   "face": "default.png"
   },
   {
    "name": "lqr",
@@ -1735,7 +1862,8 @@
    "section": "Learning",
    "description": "finite-horizon optimal control as one argmin: a double integrator driven to the origin, the trajectory defined by the recurrence so every candidate control sequence is dynamically feasible (single shooting), against the backward Riccati recursion run independently.",
    "check": "controls, trajectory and objective match dynamic programming to 8.7e-14 / 1.1e-14 / 2.8e-14; the strictly convex quadratic solves in newton's first step, Hessian certified positive definite.",
-   "crafted": "lqr.png"
+   "crafted": "lqr.png",
+   "face": "default.png"
   },
   {
    "name": "bec",
@@ -1768,7 +1896,8 @@
    "section": "Learning",
    "description": "a rotating Bose-Einstein condensate: the Gross-Pitaevskii energy over a complex order parameter, with a continuum norm constraint: the seed places eight quantised vortices \u2014 one central, seven in a ring \u2014 and the minimiser relaxes them; no lower state was found from ten independent layouts.",
    "check": "the norm and energy re-measured by trapezoid rule, the walls carry no density (the check that catches a truncating box), and the phase circulation around every core is +1.0000 exactly.",
-   "crafted": "bec.png"
+   "crafted": "bec.png",
+   "face": "default.png"
   },
   {
    "name": "codec",
@@ -1830,7 +1959,8 @@
    "section": "Learning",
    "description": "a VAE trained on one image's own 32x32 patches, shipped decoder and all: the four-line ELBO uses the runtime's reparameterised draws and closed-form KL.",
    "check": "the shipped numpy decoder matches SEL's forward pass to 2e-15, and the VAE beats PCA at the same bit budget by 1.0 dB \u2014 while the README's accounting keeps the losses: JPEG wins at every size tried, PCA wins on smooth photographic content, and bit allocation wins nothing because the KL already whitened the latents.",
-   "crafted": "codec.png"
+   "crafted": "codec.png",
+   "face": "default.png"
   },
   {
    "name": "transformer",
@@ -1891,7 +2021,8 @@
    "section": "Learning",
    "description": "a causal LM in 30 lines; attention finds the one position that matters.",
    "check": "beats the bigram bound without beating the oracle (the mask does not leak).",
-   "crafted": "transformer.png"
+   "crafted": "transformer.png",
+   "face": "default.png"
   },
   {
    "name": "router",
@@ -1952,7 +2083,8 @@
    "section": "Learning",
    "description": "attention that routes: a pooled block summary picks WHERE to look, exact attention does the reading; top-1 at inference, so a query reads W + K + B positions, not L.",
    "check": "beats mean-pooled blocks on 3/3 seeds; the per-position loss sits at the oracle exactly where the router picks the right block and near chance where it misses; forcing top-1 routing changes the loss by 0.00000; a numpy replica matches the solved model to 1e-15.",
-   "crafted": "router.png"
+   "crafted": "router.png",
+   "face": "default.png"
   },
   {
    "name": "slowrl",
@@ -2014,7 +2146,8 @@
    "section": "Learning",
    "description": "a slow pathway: the routing table is data, no gradient flows through it; GRPO moves it on the model's own prediction loss while adam trains the predictor underneath.",
    "check": "the group's rewards are flat until the fast pathway makes routing consequential (spread \u00d71352 by round 2); the loss falls from chance 1.388 to 0.834 \u2014 and falls under a frozen-uniform control too, so the policy update's pinned effect is its mass concentrating on the far source's block, which the control cannot do; frozen-predictor reward evals match a numpy replica to 1e-15.",
-   "crafted": "slowrl.png"
+   "crafted": "slowrl.png",
+   "face": "default.png"
   },
   {
    "name": "grpo",
@@ -2029,7 +2162,8 @@
    "section": "Learning",
    "description": "GRPO in 25 lines; the flat rows where the policy never finds the answer are the sparse-reward story.",
    "check": "the surrogate's gradient matches the policy-gradient formula to 1e-12.",
-   "crafted": "grpo.png"
+   "crafted": "grpo.png",
+   "face": "default.png"
   },
   {
    "name": "zoo",
@@ -2091,7 +2225,8 @@
    "section": "Learning",
    "description": "nine post-training methods: eight share one reward-vs-KL frontier, reference-free SimPO sits below it.",
    "check": "every preference loss matches an independent scipy optimisation.",
-   "crafted": "zoo.png"
+   "crafted": "zoo.png",
+   "face": "default.png"
   },
   {
    "name": "hello",
@@ -2112,7 +2247,8 @@
    "section": "Learning",
    "description": "the first program: a bigram of Shakespeare, and what it learned.",
    "check": "",
-   "crafted": "hello.png"
+   "crafted": "hello.png",
+   "face": "default.png"
   },
   {
    "name": "wells",
@@ -2150,7 +2286,8 @@
    "section": "Solvers and machinery",
    "description": "twelve starts, twelve certified answers, three valleys: what a certificate does and does not say.",
    "check": "a 601 by 601 grid search polished by scipy finds the same three minima.",
-   "crafted": "wells.png"
+   "crafted": "wells.png",
+   "face": "view-0.png"
   },
   {
    "name": "chirp",
@@ -2223,7 +2360,8 @@
    "section": "Solvers and machinery",
    "description": "the residuals of a one-mode fit name the mode it is missing; the second fit leaves only the ripple.",
    "check": "scipy's least squares to 1e-6, and a Fourier scan of what each fit leaves.",
-   "crafted": "chirp.png"
+   "crafted": "chirp.png",
+   "face": "view-0.png"
   },
   {
    "name": "optimizers",
@@ -2244,7 +2382,8 @@
    "section": "Solvers and machinery",
    "description": "optimizers written in SEL ( via rule(step) ), raced down the Rosenbrock valley.",
    "check": "the SEL sgd rule reproduces via sgd exactly.",
-   "crafted": "optimizers.png"
+   "crafted": "optimizers.png",
+   "face": "default.png"
   },
   {
    "name": "bilevel",
@@ -2313,7 +2452,8 @@
    "section": "Solvers and machinery",
    "description": "differentiating through a solver: the ridge penalty tuned by gradient, not a grid.",
    "check": "closed forms throughout, and scipy's scalar search lands on the same \u03bb.",
-   "crafted": "bilevel.png"
+   "crafted": "bilevel.png",
+   "face": "default.png"
   }
  ]
 }
