@@ -190,7 +190,7 @@ the runtime per point and is about 100x slower.
   `-- xaxis: E (keV)` comment in the paste names the axis — so a
   `picture` definition shows the right curve on a real axis, not an
   index.
-- Commands: `:plot`, `:refine`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`, `:panel`, `:add`, `:figure`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:dark`/`:light` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- Commands: `:plot`, `:refine`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`, `:panel`, `:add`, `:figure`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:defs`, `:new`/`:reset`, `:dark`/`:light`, `:help`, `:q`/`:quit`/`:exit` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - **The gallery is interactive — [live on GitHub Pages](https://tjamescouch.github.io/sellab/examples/viewer/)**:
   `examples/viewer/` draws the gallery's exported tensors in the
   browser with no plotting library and no build step — re-window an
@@ -220,8 +220,8 @@ the runtime per point and is about 100x slower.
    definitions and via lines bind into the live program, so published
    solutions stay visible and nothing re-solves unless a dependency
    actually changed.
-5. Sweep and refinement plots. Solver paths last — sel does not record
-   them yet.
+5. ~~Sweep and refinement plots~~ (`:follow` and `:refine`). Solver
+   paths last — sel does not record them yet.
 
 ## Try it
 
