@@ -234,7 +234,7 @@ class Builder:
         x, y = x[ok], y[ok].reshape(int(ok.sum()), -1)
         if opts.pop("path", False):     # the first value against the second
             x, y = y[:, 0], y[:, 1:]
-        names = _split(label) or [""] * y.shape[1]
+        names = ([label] if y.shape[1] == 1 else _split(label)) or [""] * y.shape[1]
         for j in range(y.shape[1]):
             c = {"color": opts["color"]} if "color" in opts else {}
             put = self.panels[-1].layers.append

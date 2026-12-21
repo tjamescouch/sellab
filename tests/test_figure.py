@@ -128,3 +128,12 @@ def test_asking_again_after_a_new_definition_keeps_the_solved_function():
     r, _ = repl(src, "p via newton disc h: cheb(4) quad 8", "p", "other = 3", "p")
     assert float(r.s.eval("h(0.5)")) == pytest.approx(2.5, abs=1e-8)
     assert float(r.s.eval("int[t: 0..1] h(t)")) == pytest.approx(2.5, abs=1e-8)
+
+
+def test_a_single_curve_keeps_a_label_with_a_comma():
+    """A comma separates the names of several curves. With one curve it is
+    part of the name: `as one solid, one free` was drawn as "one solid"."""
+    r, _ = repl("c = 1.0", "fit = @[x: R, y: R] (x - c)^2 + (y - 2 c)^2 + c", ":panel p",
+                ":add follow fit c=1..2 (3) ; as one solid, one free",
+                ":add follow fit c=1..2 (3) plot [x, y] ; as first, second")
+    assert [la.label for la in layers(r) if la.label] == ["one solid, one free", "first", "second"]
