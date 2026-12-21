@@ -204,24 +204,18 @@ the runtime per point and is about 100x slower.
   your own: any callable returning `{name: value}`, where a key spelled
   `"start x"` sets x's starting iterate instead of binding data.
 
-## Build order
+## What is built, and what is not
 
-1. ~~Fix the `st` chaining bug in sel and add a schrodinger test.~~
-   (landed in sel)
-2. ~~`describe`~~ (first slice: function unknowns, where-helpers,
-   arrays; more gallery subjects join as groups come up).
-3. ~~`plot(w)` and expression plots.~~ The vortex caveat: its `where`
-   block belongs to the helper `res`, not the selection, so `g` is not
-   in any witness's scope — you define the profile in the session
-   (`g(r) = r^2 + r (1 - r) v(r)`, over the published `v`) and then
-   `:plot g(r) / r ; r=0.02..1`. Selections carrying their own `where`
-   (soapfilm) need no such line.
-4. ~~The REPL.~~ Load soapfilm, change `a`, the new film appears; new
-   definitions and via lines bind into the live program, so published
-   solutions stay visible and nothing re-solves unless a dependency
-   actually changed.
-5. ~~Sweep and refinement plots~~ (`:follow` and `:refine`). Solver
-   paths last — sel does not record them yet.
+The first plan is finished: `describe`, `plot(w)` and expression plots,
+the REPL, and sweep and refinement plots (`:follow` and `:refine`). Two
+things it left:
+
+- **The vortex caveat.** Its `where` block belongs to the helper `res`,
+  not the selection, so `g` is not in any witness's scope. You define the
+  profile in the session (`g(r) = r^2 + r (1 - r) v(r)`, over the
+  published `v`) and then `:plot g(r) / r ; r=0.02..1`. Selections
+  carrying their own `where` (soapfilm) need no such line.
+- **Solver paths are not drawn.** sel does not record them yet.
 
 ## Try it
 
@@ -258,9 +252,10 @@ energy.
 
 ## The examples, drawn in sellab
 
-[examples/](examples/README.md) mirrors sel's examples page exactly --
-same sections, same order -- and replays every entry with no Python
-driver: each bare `.sel` is solved in a session and drawn there, next to
+[examples/](examples/README.md) follows sel's examples page -- its
+subject sections, in the same order -- and replays every entry that has a program to
+draw with no Python driver (sel's benchmark is a timing table, so it has
+no row here): each bare `.sel` is solved in a session and drawn there, next to
 the figure the example's author crafted by hand. **The gap between the
 two columns is the score.** Most pictures take a few lines of `:panel`
 and `:add`, kept in `examples/figures.txt` and shown under each one; the
