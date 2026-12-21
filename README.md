@@ -252,8 +252,8 @@ energy.
 
 ## The examples, drawn in sellab
 
-[examples/](examples/README.md) follows sel's examples page -- same
-sections, same order -- and replays every entry that has a program to
+[examples/](examples/README.md) follows sel's examples page -- its
+subject sections, in the same order -- and replays every entry that has a program to
 draw with no Python driver (sel's benchmark is a timing table, so it has
 no row here): each bare `.sel` is solved in a session and drawn there, next to
 the figure the example's author crafted by hand. **The gap between the
