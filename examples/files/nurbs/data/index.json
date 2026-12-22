@@ -1,0 +1,48 @@
+{
+ "default": "picture",
+ "cmap": null,
+ "wl": null,
+ "xlabel": null,
+ "entries": [
+  {
+   "key": "picture",
+   "origin": "program",
+   "role": "picture",
+   "shape": [
+    48,
+    48
+   ],
+   "dtype": "float32",
+   "lo": -1.1010593175888062,
+   "hi": 1.13300621509552,
+   "file": "picture.bin"
+  },
+  {
+   "key": "nurbs.P",
+   "origin": "solve nurbs",
+   "role": "artifact",
+   "shape": [
+    7,
+    6,
+    3
+   ],
+   "lo": -2.338024291420881,
+   "hi": 4.337337479407187,
+   "dtype": "uint8",
+   "file": "0-nurbs.P.bin"
+  },
+  {
+   "key": "nurbs.lw",
+   "origin": "solve nurbs",
+   "role": "artifact",
+   "shape": [
+    7,
+    6
+   ],
+   "lo": -0.7981498823961015,
+   "hi": 0.45825116552285927,
+   "dtype": "float32",
+   "file": "1-nurbs.lw.bin"
+  }
+ ]
+}
