@@ -57,7 +57,11 @@ sellab -- type sel, see the picture
                          hold): :plot expr; v=a..b and :follow curves
                          stack up with a legend until :hold off
   :panel title ; xlabel ; ylabel [; options]
-                         start a panel of a larger figure
+                         start a panel of a larger figure. Options, comma
+                         separated: equal (one unit of x as long as one of
+                         y, so a circle is round), xlim=a..b, ylim=a..b,
+                         logx, logy, down (y grows downward), bare (no
+                         axes), zoom=z (3D)
   :add curve expr ; x=a..b [; as name]
                          draw a layer on it: curve, fill, path, points, bars,
                          image, lines, stream, arrows, surface, floor, zero

@@ -1,5 +1,7 @@
 """:panel, :add and :figure: each layer is checked as plain data against the
 thing it claims to show, before anything is drawn."""
+import pathlib
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -67,6 +69,46 @@ def test_a_figure_names_its_solves_and_draws_every_panel():
     assert "converged" in said[-1]
     assert {a.get_title() for a in r.last_fig.axes} >= {"one", "two"}
     assert r._build is None                   # the next :panel starts afresh
+
+
+def test_an_equal_panel_draws_a_circle_round_and_help_says_how():
+    """`equal` was there and nothing said so: a circle drew as an ellipse
+    (field notes, 2026-12-22)."""
+    r, _ = repl(":panel circle ; x ; y ; equal", ":add path cos(t), sin(t) ; t=0..6.2832",
+                ":figure")
+    ax = r.last_fig.axes[0]
+    assert ax.get_aspect() == 1.0
+    r.last_fig.canvas.draw()
+    box = ax.get_window_extent()
+    (x0, x1), (y0, y1) = ax.get_xlim(), ax.get_ylim()
+    assert abs(box.width / (x1 - x0) - box.height / (y1 - y0)) < 1e-6   # pixels per unit
+    r, _ = repl(":panel circle ; x ; y", ":add path cos(t), sin(t) ; t=0..6.2832", ":figure")
+    assert r.last_fig.axes[0].get_aspect() == "auto"
+    from sellab._repl import HELP
+    from sellab._figure import FLAGS, NUMBERS, RANGES
+    for word in ("equal", "xlim=", "ylim=", "logx", "logy", "down", "bare", "zoom="):
+        assert word in HELP, word
+        assert word.rstrip("=") in FLAGS | NUMBERS | RANGES, word
+
+
+@pytest.mark.parametrize("fit", [
+    "D = data(X, Y)\nfit = @[w: R, b: R] E[(x, y) ~ D] (w * x + b - y)^2",
+    "fit = @[w: R, b: R] E[(x, y) ~ data(X, Y)] (w * x + b - y)^2",
+    "fit = @[w: R, b: R] +[i] (w * X[i] + b - Y[i])^2",
+    "fit = @[w: R, b: R] mean((w * X + b - Y)^2)",
+])
+def test_the_readme_spellings_of_a_fit_to_data_all_find_the_line(fit):
+    rng = np.random.default_rng(0)
+    X = rng.uniform(-1, 1, 50)
+    s = sellab.Session(data={"X": X, "Y": 2.0 * X + 0.5})
+    for block in fit.split("\n"):
+        s.define(block)
+    s.define("fit via lbfgs")
+    w = s.run("fit")
+    assert abs(float(w.values["w"]) - 2.0) < 1e-4 and abs(float(w.values["b"]) - 0.5) < 1e-4
+    readme = (pathlib.Path(__file__).parent.parent / "README.md").read_text()
+    for line in fit.split("\n"):
+        assert line in readme, line
 
 
 def test_an_unconverged_solve_is_said_on_the_figure():
