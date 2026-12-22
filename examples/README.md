@@ -12,46 +12,64 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 
 **And the tensors themselves ship alongside the pixels -- [the gallery is live](https://tjamescouch.github.io/sellab/examples/viewer/).** Each page's `data/` holds the walk as binaries plus an `index.json`, and [`viewer/`](https://tjamescouch.github.io/sellab/examples/viewer/) is a dependency-free page that draws them in the browser: re-window an image, scrub a volume's cuts, read a curve off its real axis. Every example opens on its own `picture` definition, the checked quantity, never a flattering slice. (Locally: `python -m http.server` in `examples/`, then `localhost:8000/viewer/`.)
 
-70 of 70 examples draw a default picture. **41 of the 70 draw the program's own `picture` definition.** In the other 29 the selection's first unknown is already the answer, and each row says what it is. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
+71 of 71 examples draw a default picture. **42 of the 71 draw the program's own `picture` definition.** In the other 29 the selection's first unknown is already the answer, and each row says what it is. Generated against the sel checkout named in `examples/manifest.json`; CI replays the quick subset and holds each row's status, target and picture kind to this file.
 
 ## Physics and PDEs
 
-### [ring](files/ring/README.md)
+### [orbitals](files/orbitals/README.md)
 
-*default chose `ground` as a line: v is the bound state the program solves for* — [the pictures](files/ring/README.md) (default, 1 artifact renders, and the handcrafted figure)  
-*argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16*
+*default chose `s1` as a slice: us is the orbital itself, drawn as a slice* — [the pictures](files/orbitals/README.md) (default, 3 artifact renders, and the handcrafted figure)  
+*argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16*
 
 | sel, by hand | sellab, by the code below |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/ring/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ring/ring.png" width="440" alt="ring, drawn by its sel example"></a> | <a href="files/ring/README.md"><img src="files/ring/view-0.png" width="440" alt="ring, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/orbitals/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/orbitals/orbitals.png" width="440" alt="orbitals, drawn by its sel example"></a> | <a href="files/orbitals/README.md"><img src="files/orbitals/view-0.png" width="440" alt="orbitals, drawn by sellab"></a> |
 
 ```math
-\min_{v}\ v^\top K v\quad\text{s.t.}\quad v^\top v = 1
+\min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
-n = 16
-idx = linspace(0, n - 1, n)
-K[i, j] = (2.0 + 0.6 * cos(2 * pi * idx[i] / n)) * (idx[i] = idx[j])
-        - (abs(idx[i] - idx[j]) = 1)
-        - 0.5 * (abs(idx[i] - idx[j]) = n - 1)
-        - 0.15 * cos(0.7 * (idx[i] + idx[j]))
+V(x, y, z) = 0.5 (x^2 + y^2 + z^2)
 
-ground = @[v: [n]] v . (K v) st v . v = 1
-ground via eigen
+s1 = @[us: (R, R, R) -> R]
+  int[x: -4..4, y: -4..4, z: -4..4]
+    (0.5 (('[x] us(x, y, z))^2 + ('[y] us(x, y, z))^2 + ('[z] us(x, y, z))^2)
+     + V(x, y, z) us(x, y, z)^2)
+  st int[x: -4..4, y: -4..4, z: -4..4] us(x, y, z)^2 = 1
+s1 via eigen disc us: cheb(16, 16, 16) quad 20
+
+p2 = @[up: (R, R, R) -> R]
+  int[x: -4..4, y: -4..4, z: -4..4]
+    (0.5 (('[x] up(x, y, z))^2 + ('[y] up(x, y, z))^2 + ('[z] up(x, y, z))^2)
+     + V(x, y, z) up(x, y, z)^2)
+  st int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z)^2 = 1,
+     int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z) us(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z) x us(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z) y us(x, y, z) = 0
+p2 via eigen disc up: cheb(16, 16, 16) quad 20
+
+d3 = @[ud: (R, R, R) -> R]
+  int[x: -4..4, y: -4..4, z: -4..4]
+    (0.5 (('[x] ud(x, y, z))^2 + ('[y] ud(x, y, z))^2 + ('[z] ud(x, y, z))^2)
+     + V(x, y, z) ud(x, y, z)^2)
+  st int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z)^2 = 1,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) us(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) x us(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) y us(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) up(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) x^2 us(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) y^2 us(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) z up(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) x up(x, y, z) = 0,
+     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) y up(x, y, z) = 0
+d3 via eigen disc ud: cheb(16, 16, 16) quad 20
 
 -- plotting code follows
 :dark
-ground
-pos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))
-:panel the state of least energy ; ; ; equal, bare, xlim=-1.35..1.35, ylim=-1.35..1.35
-:add path [cos(s), sin(s)] ; s=0..2*pi ; color=gray, width=0.8
-:add points pos colored v ; size=420, bar, cmap=coolwarm
-:panel every level, from the one solve ; level ; energy
-:add levels ground
-:figure
+:cloud s1, p2, d3
 ```
 
 </details>
@@ -220,60 +238,42 @@ P = 20.0
 
 </details>
 
-### [orbitals](files/orbitals/README.md)
+### [ring](files/ring/README.md)
 
-*default chose `s1` as a slice: us is the orbital itself, drawn as a slice* — [the pictures](files/orbitals/README.md) (default, 3 artifact renders, and the handcrafted figure)  
-*argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16*
+*default chose `ground` as a line: v is the bound state the program solves for* — [the pictures](files/ring/README.md) (default, 1 artifact renders, and the handcrafted figure)  
+*argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16*
 
 | sel, by hand | sellab, by the code below |
 |---|---|
-| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/orbitals/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/orbitals/orbitals.png" width="440" alt="orbitals, drawn by its sel example"></a> | <a href="files/orbitals/README.md"><img src="files/orbitals/view-0.png" width="440" alt="orbitals, drawn by sellab"></a> |
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/ring/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ring/ring.png" width="440" alt="ring, drawn by its sel example"></a> | <a href="files/ring/README.md"><img src="files/ring/view-0.png" width="440" alt="ring, drawn by sellab"></a> |
 
 ```math
-\min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)
+\min_{v}\ v^\top K v\quad\text{s.t.}\quad v^\top v = 1
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
 
 ```sel
-V(x, y, z) = 0.5 (x^2 + y^2 + z^2)
+n = 16
+idx = linspace(0, n - 1, n)
+K[i, j] = (2.0 + 0.6 * cos(2 * pi * idx[i] / n)) * (idx[i] = idx[j])
+        - (abs(idx[i] - idx[j]) = 1)
+        - 0.5 * (abs(idx[i] - idx[j]) = n - 1)
+        - 0.15 * cos(0.7 * (idx[i] + idx[j]))
 
-s1 = @[us: (R, R, R) -> R]
-  int[x: -4..4, y: -4..4, z: -4..4]
-    (0.5 (('[x] us(x, y, z))^2 + ('[y] us(x, y, z))^2 + ('[z] us(x, y, z))^2)
-     + V(x, y, z) us(x, y, z)^2)
-  st int[x: -4..4, y: -4..4, z: -4..4] us(x, y, z)^2 = 1
-s1 via eigen disc us: cheb(16, 16, 16) quad 20
-
-p2 = @[up: (R, R, R) -> R]
-  int[x: -4..4, y: -4..4, z: -4..4]
-    (0.5 (('[x] up(x, y, z))^2 + ('[y] up(x, y, z))^2 + ('[z] up(x, y, z))^2)
-     + V(x, y, z) up(x, y, z)^2)
-  st int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z)^2 = 1,
-     int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z) us(x, y, z) = 0,
-     int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z) x us(x, y, z) = 0,
-     int[x: -4..4, y: -4..4, z: -4..4] up(x, y, z) y us(x, y, z) = 0
-p2 via eigen disc up: cheb(16, 16, 16) quad 20
-
-d3 = @[ud: (R, R, R) -> R]
-  int[x: -4..4, y: -4..4, z: -4..4]
-    (0.5 (('[x] ud(x, y, z))^2 + ('[y] ud(x, y, z))^2 + ('[z] ud(x, y, z))^2)
-     + V(x, y, z) ud(x, y, z)^2)
-  st int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z)^2 = 1,
-     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) us(x, y, z) = 0,
-     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) x us(x, y, z) = 0,
-     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) y us(x, y, z) = 0,
-     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) up(x, y, z) = 0,
-     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) x^2 us(x, y, z) = 0,
-     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) y^2 us(x, y, z) = 0,
-     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) z up(x, y, z) = 0,
-     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) x up(x, y, z) = 0,
-     int[x: -4..4, y: -4..4, z: -4..4] ud(x, y, z) y up(x, y, z) = 0
-d3 via eigen disc ud: cheb(16, 16, 16) quad 20
+ground = @[v: [n]] v . (K v) st v . v = 1
+ground via eigen
 
 -- plotting code follows
 :dark
-:cloud s1, p2, d3
+ground
+pos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))
+:panel the state of least energy ; ; ; equal, bare, xlim=-1.35..1.35, ylim=-1.35..1.35
+:add path [cos(s), sin(s)] ; s=0..2*pi ; color=gray, width=0.8
+:add points pos colored v ; size=420, bar, cmap=coolwarm
+:panel every level, from the one solve ; level ; energy
+:add levels ground
+:figure
 ```
 
 </details>
@@ -1840,6 +1840,89 @@ green = tone(channel(0.45, 0.11, 0.46, 0.09, 0.18))
 blue  = tone(channel(0.24, 0.13, 0.62, 0.14, 0.27))
 
 picture[i: 0..rows-1, j: 0..cols-1] = green[cols * (rows - 1 - i) + j]
+```
+
+</details>
+
+### [nurbs](files/nurbs/README.md)
+
+*solved `nurbs`; the program's own `picture` definition drew it* — [the pictures](files/nurbs/README.md) (default, 2 artifact renders, and the handcrafted figure)  
+*argmin nurbs: objective 0.000353275 via lbfgs(600) >> newton, converged*
+
+| sel, by hand | sellab, by the code below |
+|---|---|
+| <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/nurbs/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nurbs/nurbs.png" width="440" alt="nurbs, drawn by its sel example"></a> | <a href="files/nurbs/README.md"><img src="files/nurbs/view-0.png" width="440" alt="nurbs, drawn by sellab"></a> |
+
+```math
+S(u,v) = \frac{\sum_{i,j} N_{i,3}(u)\,N_{j,3}(v)\,W_{i,j}\,P_{i,j}}{\sum_{i,j} N_{i,3}(u)\,N_{j,3}(v)\,W_{i,j}},\qquad \min_{P,\,\ell}\ \frac{1}{M^2}\sum_{k,l}\|S(u_k,v_l)-T(u_k,v_l)\|^2 + 10^{-4}\sum_{i,j}\ell_{i,j}^2
+```
+
+<details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
+
+```sel
+U = [0.0, 0.0, 0.0, 0.0, 0.22, 0.50, 0.78, 1.0, 1.0, 1.0, 1.0]
+V = [0.0, 0.0, 0.0, 0.0, 0.28, 0.68, 1.0, 1.0, 1.0, 1.0]
+
+rat(num, den) = select(den > 1e-12, num / (den + 1e-30), 0.0)
+N0(K, i, t) = select(((t >= K[i]) * (t < K[i + 1]) + (t >= 1.0) * (K[i] < 1.0) * (K[i + 1] >= 1.0)) > 0, 1.0, 0.0)
+N1(K, i, t) = rat(t - K[i], K[i + 1] - K[i]) * N0(K, i, t) + rat(K[i + 2] - t, K[i + 2] - K[i + 1]) * N0(K, i + 1, t)
+N2(K, i, t) = rat(t - K[i], K[i + 2] - K[i]) * N1(K, i, t) + rat(K[i + 3] - t, K[i + 3] - K[i + 1]) * N1(K, i + 1, t)
+N3(K, i, t) = rat(t - K[i], K[i + 3] - K[i]) * N2(K, i, t) + rat(K[i + 4] - t, K[i + 4] - K[i + 1]) * N2(K, i + 1, t)
+
+M = 20
+qs[k: 0..M-1] = k / (M - 1)
+BU[k: 0..M-1, i: 0..6] = N3(U, i, qs[k])
+BV[l: 0..M-1, j: 0..5] = N3(V, j, qs[l])
+
+th(u, v) = (u - 0.5) * 1.92 * pi + 0.42 * v
+rad(u, v) = 0.16 + 1.18 * v^1.42 * (1.0 + 0.34 * cos(2.0 * pi * (u - 0.5))) + 0.18 * v^3 * (1.0 + cos(2.0 * pi * (u - 0.5))) + 0.30 * exp(-((u - 0.5)^2 / 0.03 + (v - 0.92)^2 / 0.025))
+tx(u, v) = rad(u, v) * cos(th(u, v))
+ty(u, v) = rad(u, v) * sin(th(u, v))
+tz(u, v) = -1.10 + 2.15 * v + 0.58 * v^2 * cos(pi * (2.0 * u - 1.0)) - 0.36 * v^3.2 * (1.0 + 0.85 * cos(2.0 * pi * (u - 0.5))) + 0.22 * exp(-((u - 0.5)^2 / 0.03 + (v - 0.92)^2 / 0.025))
+
+TX[k: 0..M-1, l: 0..M-1] = tx(qs[k], qs[l])
+TY[k: 0..M-1, l: 0..M-1] = ty(qs[k], qs[l])
+TZ[k: 0..M-1, l: 0..M-1] = tz(qs[k], qs[l])
+
+u0[i: 0..6] = i / 6.0
+v0[j: 0..5] = j / 5.0
+P0[i: 0..6, j: 0..5, c: 0..2] = select(c = 0, tx(u0[i], v0[j]), select(c = 1, ty(u0[i], v0[j]), tz(u0[i], v0[j])))
+
+fit_loss(P, W) = (+[k: 0..M-1, l: 0..M-1] ((Sx[k, l] - TX[k, l])^2 + (Sy[k, l] - TY[k, l])^2 + (Sz[k, l] - TZ[k, l])^2)) / (M * M)
+  where D[k: 0..M-1, l: 0..M-1] = +[i: 0..6, j: 0..5] BU[k, i] * BV[l, j] * W[i, j]
+        Sx[k: 0..M-1, l: 0..M-1] = (+[i: 0..6, j: 0..5] BU[k, i] * BV[l, j] * W[i, j] * P[i, j, 0]) / D[k, l]
+        Sy[k: 0..M-1, l: 0..M-1] = (+[i: 0..6, j: 0..5] BU[k, i] * BV[l, j] * W[i, j] * P[i, j, 1]) / D[k, l]
+        Sz[k: 0..M-1, l: 0..M-1] = (+[i: 0..6, j: 0..5] BU[k, i] * BV[l, j] * W[i, j] * P[i, j, 2]) / D[k, l]
+
+nurbs = @[P: [7, 6, 3], lw: [7, 6]] fit_loss(P, exp(lw)) + 1e-4 * sum(lw^2)
+nurbs via lbfgs(600) >> newton start P: P0
+
+W1[i: 0..6, j: 0..5] = 1.0
+bspline = @[Pb: [7, 6, 3]] fit_loss(Pb, W1)
+bspline via lbfgs(400) >> newton start Pb: P0
+
+W[i: 0..6, j: 0..5] = exp(lw[i, j])
+den(u, v) = +[i: 0..6, j: 0..5] N3(U, i, u) * N3(V, j, v) * W[i, j]
+sx(u, v) = (+[i: 0..6, j: 0..5] N3(U, i, u) * N3(V, j, v) * W[i, j] * P[i, j, 0]) / den(u, v)
+sy(u, v) = (+[i: 0..6, j: 0..5] N3(U, i, u) * N3(V, j, v) * W[i, j] * P[i, j, 1]) / den(u, v)
+sz(u, v) = (+[i: 0..6, j: 0..5] N3(U, i, u) * N3(V, j, v) * W[i, j] * P[i, j, 2]) / den(u, v)
+
+G = 48
+gs[k: 0..G-1] = k / (G - 1)
+picture[a: 0..G-1, b: 0..G-1] = sz(gs[a], gs[b])
+
+-- plotting code follows
+:dark
+nurbs
+netV[j: 0..5, i: 0..6, c: 0..2] = P[i, j, c]
+:panel bicubic rational NURBS fit ; ; ; bare, equal, view=26/-56, zoom=1.30
+:add surface [sx(u, v), sy(u, v), sz(u, v)] ; u=0..1, v=0..1, n=105 ; cmap=magma
+:panel solved control net & rational weights W ; ; ; bare, equal, view=26/-56, zoom=1.30
+:add surface [sx(u, v), sy(u, v), sz(u, v)] ; u=0..1, v=0..1, n=65 ; cmap=inferno
+:add path P ; color=#a8dadc, width=0.85, dashed
+:add path netV ; color=#a8dadc, width=0.85, dashed
+:add points P colored W ; size=42, cmap=cool
+:figure
 ```
 
 </details>

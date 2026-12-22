@@ -1,39 +1,44 @@
 {
- "sel_commit": "9c9b51f",
+ "sel_commit": "10acc53",
  "rows": [
   {
-   "name": "ring",
+   "name": "orbitals",
    "status": "ok",
-   "target": "ground",
-   "kind": "line",
-   "evidence": "argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16",
-   "why": "'v' is the only drawable value in the witness",
-   "file": "ring.sel",
+   "target": "s1",
+   "kind": "slice",
+   "evidence": "argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16",
+   "why": "'us' is the only drawable value in the witness",
+   "file": "orbitals.sel",
    "views": [
     {
-     "cmd": ":dark\nground\npos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))\n:panel the state of least energy ; ; ; equal, bare, xlim=-1.35..1.35, ylim=-1.35..1.35\n:add path [cos(s), sin(s)] ; s=0..2*pi ; color=gray, width=0.8\n:add points pos colored v ; size=420, bar, cmap=coolwarm\n:panel every level, from the one solve ; level ; energy\n:add levels ground\n:figure",
+     "cmd": ":dark\n:cloud s1, p2, d3",
      "png": "view-0.png",
-     "text": "argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16",
+     "text": "us, up, ud: 16000 points each, drawn from the solved function squared; blue is positive, red negative",
      "figure": true
-    },
-    {
-     "cmd": ":spectrum ground",
-     "png": "view-1.png",
-     "text": "the lowest 12 of 16 levels: -0.879142, then -0.284415 (gap 0.595)"
     }
    ],
    "artifacts": [
     {
-     "key": "ground.v",
-     "png": "artifact-0-ground.v.png",
-     "text": "ground.v  [solve ground]: 16 points"
+     "key": "s1.us",
+     "png": "artifact-0-s1.us.png",
+     "text": "s1.us  [solve s1]: MPR, 49x49x49"
+    },
+    {
+     "key": "p2.up",
+     "png": "artifact-1-p2.up.png",
+     "text": "p2.up  [solve p2]: MPR, 49x49x49"
+    },
+    {
+     "key": "d3.ud",
+     "png": "artifact-2-d3.ud.png",
+     "text": "d3.ud  [solve d3]: MPR, 49x49x49"
     }
    ],
    "data": true,
    "section": "Physics and PDEs",
-   "description": "sixteen coupled sites in a circle: the state of least energy, and every other level, from one eigen solve.",
-   "check": "the matrix written out by hand, and numpy's eigenvalues to 1e-12.",
-   "crafted": "ring.png",
+   "description": "the s, p and d shells of an artificial atom, each a selection over a function of three variables.",
+   "check": "the energies match the closed forms to 5e-5; the clouds are draws from each solved orbital's own |\u03c8|\u00b2.",
+   "crafted": "orbitals.png",
    "face": "view-0.png"
   },
   {
@@ -178,43 +183,38 @@
    "face": "view-0.png"
   },
   {
-   "name": "orbitals",
+   "name": "ring",
    "status": "ok",
-   "target": "s1",
-   "kind": "slice",
-   "evidence": "argmin s1: objective 1.50002 via eigen, converged, violation 4.4e-16",
-   "why": "'us' is the only drawable value in the witness",
-   "file": "orbitals.sel",
+   "target": "ground",
+   "kind": "line",
+   "evidence": "argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16",
+   "why": "'v' is the only drawable value in the witness",
+   "file": "ring.sel",
    "views": [
     {
-     "cmd": ":dark\n:cloud s1, p2, d3",
+     "cmd": ":dark\nground\npos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))\n:panel the state of least energy ; ; ; equal, bare, xlim=-1.35..1.35, ylim=-1.35..1.35\n:add path [cos(s), sin(s)] ; s=0..2*pi ; color=gray, width=0.8\n:add points pos colored v ; size=420, bar, cmap=coolwarm\n:panel every level, from the one solve ; level ; energy\n:add levels ground\n:figure",
      "png": "view-0.png",
-     "text": "us, up, ud: 16000 points each, drawn from the solved function squared; blue is positive, red negative",
+     "text": "argmin ground: objective -0.879142 via eigen, converged, violation 2.2e-16",
      "figure": true
+    },
+    {
+     "cmd": ":spectrum ground",
+     "png": "view-1.png",
+     "text": "the lowest 12 of 16 levels: -0.879142, then -0.284415 (gap 0.595)"
     }
    ],
    "artifacts": [
     {
-     "key": "s1.us",
-     "png": "artifact-0-s1.us.png",
-     "text": "s1.us  [solve s1]: MPR, 49x49x49"
-    },
-    {
-     "key": "p2.up",
-     "png": "artifact-1-p2.up.png",
-     "text": "p2.up  [solve p2]: MPR, 49x49x49"
-    },
-    {
-     "key": "d3.ud",
-     "png": "artifact-2-d3.ud.png",
-     "text": "d3.ud  [solve d3]: MPR, 49x49x49"
+     "key": "ground.v",
+     "png": "artifact-0-ground.v.png",
+     "text": "ground.v  [solve ground]: 16 points"
     }
    ],
    "data": true,
    "section": "Physics and PDEs",
-   "description": "the s, p and d shells of an artificial atom, each a selection over a function of three variables.",
-   "check": "the energies match the closed forms to 5e-5; the clouds are draws from each solved orbital's own |\u03c8|\u00b2.",
-   "crafted": "orbitals.png",
+   "description": "sixteen coupled sites in a circle: the state of least energy, and every other level, from one eigen solve.",
+   "check": "the matrix written out by hand, and numpy's eigenvalues to 1e-12.",
+   "crafted": "ring.png",
    "face": "view-0.png"
   },
   {
@@ -1312,6 +1312,41 @@
    "check": "1,500 rays against a brute-force tracer in numpy, and normals against finite differences.",
    "crafted": "teapot.png",
    "face": "default.png"
+  },
+  {
+   "name": "nurbs",
+   "status": "ok",
+   "target": "nurbs",
+   "kind": "picture",
+   "evidence": "argmin nurbs: objective 0.000353275 via lbfgs(600) >> newton, converged",
+   "why": "the program defines its own picture",
+   "file": "nurbs.sel",
+   "views": [
+    {
+     "cmd": ":dark\nnurbs\nnetV[j: 0..5, i: 0..6, c: 0..2] = P[i, j, c]\n:panel bicubic rational NURBS fit ; ; ; bare, equal, view=26/-56, zoom=1.30\n:add surface [sx(u, v), sy(u, v), sz(u, v)] ; u=0..1, v=0..1, n=105 ; cmap=magma\n:panel solved control net & rational weights W ; ; ; bare, equal, view=26/-56, zoom=1.30\n:add surface [sx(u, v), sy(u, v), sz(u, v)] ; u=0..1, v=0..1, n=65 ; cmap=inferno\n:add path P ; color=#a8dadc, width=0.85, dashed\n:add path netV ; color=#a8dadc, width=0.85, dashed\n:add points P colored W ; size=42, cmap=cool\n:figure",
+     "png": "view-0.png",
+     "text": "argmin nurbs: objective 0.000353275 via lbfgs(600) >> newton, converged",
+     "figure": true
+    }
+   ],
+   "artifacts": [
+    {
+     "key": "nurbs.P",
+     "png": "artifact-0-nurbs.P.png",
+     "text": "nurbs.P  [solve nurbs]: MPR, 7x6x3"
+    },
+    {
+     "key": "nurbs.lw",
+     "png": "artifact-1-nurbs.lw.png",
+     "text": "nurbs.lw  [solve nurbs]: 7x6"
+    }
+   ],
+   "data": true,
+   "section": "Geometry and motion",
+   "description": "rational NURBS surface fitting in one argmin: optimise a 7x6 bicubic control net and its rational weights jointly through Cox\u2013de Boor to fit a blooming calla lily, cutting MSE 38x over uniform B-spline weights.",
+   "check": "independent numpy Cox\u2013de Boor verifies partition of unity, clamped corners and convex hull; linear least squares matches the B-spline solve to 1e-6; scipy L-BFGS-B matches the rational NURBS net and weights to 1e-4.",
+   "crafted": "nurbs.png",
+   "face": "view-0.png"
   },
   {
    "name": "schwarz",

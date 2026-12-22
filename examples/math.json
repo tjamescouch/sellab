@@ -25,6 +25,7 @@
  "denoise": "\\min_{u}\\ \\tfrac12\\|u-y\\|^2+\\lambda\\,R(u),\\quad R\\in\\big\\{\\|\\nabla u\\|^2,\\ \\|\\Delta u\\|^2,\\ \\textstyle\\sum|\\nabla u|,\\ \\sum h_\\delta(|\\nabla u|)\\big\\};\\qquad\\min_u\\ \\|u-y\\|_1+\\lambda\\textstyle\\sum|\\nabla u|",
  "color": "\\min_{R}\\ \\int_0^1 R'(t)^2\\,dt\\quad\\text{s.t.}\\quad \\int \\bar x R = X,\\ \\int \\bar y R = Y,\\ \\int \\bar z R = Z,\\quad 0 \\le R \\le 1",
  "teapot": "\\mathrm{smin}_k(a,b)=\\min(a,b)-\\frac{\\max(k-|a-b|,0)^2}{4k},\\qquad t_{j}=t_{j-1}+0.9\\,d(o+t_{j-1}r),\\qquad n=\\frac{\\nabla d}{\\lVert\\nabla d\\rVert}",
+ "nurbs": "S(u,v) = \\frac{\\sum_{i,j} N_{i,3}(u)\\,N_{j,3}(v)\\,W_{i,j}\\,P_{i,j}}{\\sum_{i,j} N_{i,3}(u)\\,N_{j,3}(v)\\,W_{i,j}},\\qquad \\min_{P,\\,\\ell}\\ \\frac{1}{M^2}\\sum_{k,l}\\|S(u_k,v_l)-T(u_k,v_l)\\|^2 + 10^{-4}\\sum_{i,j}\\ell_{i,j}^2",
  "schwarz": "\\min_{a\\in\\mathbb{R}^5}\\ \\mathrm{area}\\{\\,F_P(a) = 0\\,\\}\\qquad\\text{(marching-tetrahedra area of the level set)}",
  "dualcontour": "\\min_{v}\\ \\sum_{\\text{cells}}\\sum_{e\\,\\in\\,\\text{hit edges}}\\big(\\nabla f(p_e)\\cdot(v_c - p_e)\\big)^2 + 10^{-3}\\lVert v\\rVert^2",
  "transport": "\\max_{f,\\,g}\\ f^{ \\top}a+g^{ \\top}b-\\epsilon\\sum_{i,j}a_i\\,b_j\\,e^{(f_i+g_j-c_{ij})/\\epsilon},\\qquad c_{ij}=\\|X_i-Y_j\\|^2\\quad\\text{(entropic optimal transport, dual)}",

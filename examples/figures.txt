@@ -311,6 +311,19 @@ upsample
 :add curve R(t) ; t=0..1 ; color=#7a86cf, as slate
 :figure
 
+## nurbs
+:dark
+nurbs
+netV[j: 0..5, i: 0..6, c: 0..2] = P[i, j, c]
+:panel bicubic rational NURBS fit ; ; ; bare, equal, view=26/-56, zoom=1.30
+:add surface [sx(u, v), sy(u, v), sz(u, v)] ; u=0..1, v=0..1, n=105 ; cmap=magma
+:panel solved control net & rational weights W ; ; ; bare, equal, view=26/-56, zoom=1.30
+:add surface [sx(u, v), sy(u, v), sz(u, v)] ; u=0..1, v=0..1, n=65 ; cmap=inferno
+:add path P ; color=#a8dadc, width=0.85, dashed
+:add path netV ; color=#a8dadc, width=0.85, dashed
+:add points P colored W ; size=42, cmap=cool
+:figure
+
 ## schwarz
 :dark
 lev(a, x, y, z) = s3(1,0,0) + a[0] s3(1,1,1) + a[1] s3(2,1,0) + a[2] s3(3,0,0) + a[3] s3(2,2,1) + a[4] s3(3,1,1) where s3(h, k, l) = (c(h,x) c(k,y) c(l,z) + c(k,x) c(l,y) c(h,z) + c(l,x) c(h,y) c(k,z) + c(h,x) c(l,y) c(k,z) + c(k,x) c(h,y) c(l,z) + c(l,x) c(k,y) c(h,z)) / 2
