@@ -28,8 +28,10 @@ from importlib.metadata import version as _pkg_version
 from ._data import load as load_data
 from ._data import names as loader_names
 from ._data import register as register_loader
+from ._fixed import FixedRun, FixedSweepResult
 from ._repl import Repl
 from ._session import Session
+from ._traces import load_traces
 
 try:
     __version__ = _pkg_version("sellab")
@@ -40,7 +42,10 @@ __all__ = [
     "__version__",
     "Session",
     "Repl",
+    "FixedRun",
+    "FixedSweepResult",
     "register_loader",
     "loader_names",
     "load_data",
+    "load_traces",
 ]

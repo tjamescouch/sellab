@@ -143,10 +143,10 @@ the runtime per point and is about 100x slower.
   An imaging dataset can carry its own defaults: a loader registered
   with `display={"cmap": "gray"}` makes `:use ct` come up grey without
   being asked (an explicit `:cmap` of yours always wins).
-- **Two images, one window**: `:compare a ; b` draws both in the same
-  grey levels (the `:wl` window, or their joint range) beside their
-  difference, and prints the largest and RMS difference. `a` and `b` are
-  artifacts or sel expressions (`:compare recon ; truth`).
+- **Two curves or two images, one window**: `:compare a ; b` draws both
+  curves or both matrices beside their difference, and prints the largest
+  and RMS difference. `a` and `b` are artifacts or sel expressions
+  (`:compare recon ; truth`, `:compare x16 ; rosen(d)`).
 - **Five closer looks at an answer**, each also printed in words:
   - `:landscape fit` draws the objective around the solved point: a curve for
     one unknown, contours for two, and the two weakest directions for more
@@ -214,7 +214,13 @@ the runtime per point and is about 100x slower.
   `-- xaxis: E (keV)` comment in the paste names the axis — so a
   `picture` definition shows the right curve on a real axis, not an
   index.
-- Commands: `:plot`, `:refine`, `:follow`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`, `:panel`, `:add`, `:figure`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:defs`, `:new`/`:reset`, `:dark`/`:light`, `:help`, `:q`/`:quit`/`:exit` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- **Fixed-point hardware runs (`sellab[rtl]`)**: `:use <traces>` loads scaled,
+  aligned `*_traces.npz` files written by [sel2rtl](https://github.com/tjamescouch/sel2rtl)
+  with no dependency on `sel2rtl`. With the optional `sellab[rtl]` extra,
+  `:fixed fn(d) Q8.16` compiles and runs directly from the prompt (verdict in
+  the title, red on refusal), and `:fixed fn(d) frac=12..28 (9) plot stall(x)
+  ref ...` sweeps formats the way `:follow` sweeps constants.
+- Commands: `:plot`, `:refine`, `:follow`, `:fixed`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`, `:panel`, `:add`, `:figure`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:defs`, `:new`/`:reset`, `:dark`/`:light`, `:help`, `:q`/`:quit`/`:exit` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - **The gallery is interactive — [live on GitHub Pages](https://tjamescouch.github.io/sellab/examples/viewer/)**:
   `examples/viewer/` draws the gallery's exported tensors in the
   browser with no plotting library and no build step — re-window an
@@ -246,6 +252,7 @@ things it left:
 ```sh
 pip install sellab                  # from PyPI, sel comes with it
 pip install 'sellab[data]'          # optional: pandas + Pillow for csv() and images()
+pip install 'sellab[rtl]'           # optional: sel2rtl for :fixed builds and sweeps
 sellab                              # or: python -m sellab  (--help, --version)
 ```
 

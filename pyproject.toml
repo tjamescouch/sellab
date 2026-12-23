@@ -21,6 +21,7 @@ Gallery = "https://tjamescouch.github.io/sellab/examples/viewer/"
 
 [project.optional-dependencies]
 data = ["pandas", "pillow"]        # sel's csv() and images() loaders
+rtl = ["sel2rtl"]                  # optional: :fixed builds and format sweeps
 dev = ["pytest", "pandas", "pillow"]
 
 [project.scripts]

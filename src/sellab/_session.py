@@ -130,6 +130,9 @@ class Session:
         self.artifacts: dict[str, object] = {}         # name -> Artifact; one
         # ordered collection of every tensor the session has produced
         # (solved unknowns, bound data), for the REPL's :step / :rotate
+        self._fixed_runs: dict[str, object] = {}       # fn@Qm.n -> FixedRun
+        self._where_regs: dict[str, tuple[str, object]] = {}  # reg -> (owner, array)
+        self._last_use_note: str = ""
         for k, v in self.data.items():                 # data handed to the
             self._record_data_artifact(k, v)           # constructor counts too
 
@@ -146,6 +149,7 @@ class Session:
         if name is None:
             self._program = None
             self._witnesses.clear()
+            self._where_regs.clear()
             return
         # compute the dependents FIRST: _published_names may rebuild the
         # program to read parsed binds, and that rebuild republishes the
@@ -155,6 +159,9 @@ class Session:
         for n in list(self._witnesses):
             if n in affected:
                 del self._witnesses[n]
+        for rname, (owner, _) in list(self._where_regs.items()):
+            if owner in affected or rname in affected:
+                del self._where_regs[rname]
         self._program = None
 
     def _published_names(self, label: str) -> set[str]:
@@ -275,6 +282,13 @@ class Session:
                 if frozen is not None:
                     p.scope.vars[name] = frozen
                     p._published.add(name)
+        for rname, (_, val) in self._where_regs.items():
+            if rname in p.globals.vars or rname in p.scope.vars:
+                continue                          # definitions, data, witnesses win
+            frozen = freeze(val)
+            if frozen is not None:
+                p.scope.vars[rname] = frozen
+                p._published.add(rname)
 
     # ----------------------------------------------------------- mutation
     def try_define(self, block: str) -> tuple[str, str]:
@@ -469,13 +483,40 @@ class Session:
         self.artifacts[f"data.{name}"] = Artifact(
             f"data.{name}", arr, origin="data")
 
+    def load_traces(self, path):
+        """Load scaled fixed-point and float traces written by sel2rtl
+        (`*_traces.npz` file or directory of them) into the session's data
+        and artifacts. See `_traces.read_traces` for the index-0 convention."""
+        from ._traces import read_traces
+        bundle = read_traces(path)
+        for k, v in bundle.data.items():
+            self.set_data(k, v)
+        self.artifacts.update(bundle.artifacts)
+        return bundle
+
     def use(self, name: str):
         """Bind a registered dataloader's dict: plain keys as data, keys
-        spelled "start <unknown>" as starting iterates. The gallery's
-        `:use <name>` fences land here."""
+        spelled "start <unknown>" as starting iterates. If `name` is an
+        existing `*_traces.npz` file or a directory containing trace files,
+        loads those traces instead. The gallery's `:use <name>` fences
+        land here."""
+        import pathlib
         import numpy as np
 
         from . import _data
+        p = pathlib.Path(name).expanduser()
+        if not p.is_absolute() and self.base_dir:
+            cand = pathlib.Path(self.base_dir) / p
+            if cand.exists():
+                p = cand
+        if name not in _data.REGISTRY and (
+            (p.is_file() and p.suffix == ".npz")
+            or (p.is_dir() and any(p.glob("*_traces.npz")))
+        ):
+            bundle = self.load_traces(p)
+            self._last_use_note = bundle.summary
+            return list(bundle.data), []
+        self._last_use_note = ""
         d = _data.load(name)
         bound, starts = [], []
         for k, v in d.items():
@@ -630,6 +671,12 @@ class Session:
         the session's cache and invalidation, winning over :start and
         :warm seeds for the names it covers (sellab review: warm
         continuation needed program.run before this existed)."""
+        if name not in self.selections():
+            if name in self.names():
+                raise ValueError(
+                    f"'{name}' is not a selection; use eval('{name}') to evaluate it")
+            known = ", ".join(self.selections()) or "none"
+            raise ValueError(f"unknown selection '{name}' (selections: {known})")
         if name in self._witnesses:
             w = self._witnesses[name]
             # with warm starts on, asking again for a solve that did not
@@ -930,9 +977,100 @@ class Session:
 
         return p.refine(name, tol=tol, **ladders)
 
+    def fixed(self, call: str, fmt: str | tuple[int, int], *,
+              bound: float = 0.05, register: str | None = None):
+        """Compile and run a SEL function at fixed-point format `fmt` (e.g.
+        'Q8.16') via sel2rtl (optional extra `sellab[rtl]`). Publishes scaled
+        and aligned register traces into session data and artifacts."""
+        from ._fixed import run_fixed
+        return run_fixed(self, call, fmt, bound=bound, register=register)
+
+    def fixed_sweep(self, call: str, fracs, *, int_bits: int = 8,
+                    width: int | None = None, bound: float = 0.05,
+                    register: str | None = None, metric: str = "stall",
+                    ref: str | None = None):
+        """Sweep fraction bits for a fixed-point build and collect stall
+        clocks or errors across formats (requires `sellab[rtl]`)."""
+        from ._fixed import sweep_fixed
+        return sweep_fixed(self, call, fracs, int_bits=int_bits, width=width,
+                           bound=bound, register=register, metric=metric, ref=ref)
+
+    def _capture_where_regs(self, expr: str, fn_eval):
+        """Run `fn_eval(p)` while capturing concrete `where` bindings of any
+        evaluated Closure so recurrence registers (e.g. `y` in `rosen(d)`)
+        become reachable by name and in `session.artifacts`."""
+        import numpy as np
+        from ._frozen import freeze
+        from ._image import Artifact
+
+        p = self.program
+        ev = p.ev
+        orig_let = ev.eval_Let
+        orig_call = ev.eval_Call
+        call_stack: list[str] = []
+        captured: list[tuple[str, dict]] = []
+
+        def _wrapped_call(node, env):
+            cname = getattr(node.fn, "id", None) if hasattr(node, "fn") else None
+            call_stack.append(cname or "")
+            try:
+                return orig_call(node, env)
+            finally:
+                call_stack.pop()
+
+        def _wrapped_let(node, env):
+            import jax
+            env2 = env.child()
+            ev.bind_defs(env2, node.defs)
+            out = ev.eval(node.body, env2)
+            # Only capture top-level closure where-blocks (not nested inside tracers)
+            owner = call_stack[-1] if call_stack else ""
+            if owner and len(call_stack) == 1:
+                regs = {}
+                for k in list(env2.vars):
+                    try:
+                        val = ev.lookup(env2, k)
+                        raw = ev.value(val)
+                        if isinstance(raw, jax.core.Tracer):
+                            continue
+                        arr = np.asarray(raw, dtype=np.float64)
+                    except Exception:
+                        continue
+                    if arr.ndim >= 1:
+                        regs[k] = arr
+                if regs:
+                    captured.append((owner, regs))
+            return out
+
+        ev.eval_Call = _wrapped_call
+        ev.eval_Let = _wrapped_let
+        try:
+            res = fn_eval(p)
+        finally:
+            ev.eval_Call = orig_call
+            ev.eval_Let = orig_let
+
+        for owner, regs in captured:
+            for rname, arr in regs.items():
+                self._where_regs[rname] = (owner, arr)
+                self.artifacts[f"{owner}.{rname}"] = Artifact(
+                    f"{owner}.{rname}", arr, origin=f"eval {expr}")
+                if rname not in p.globals.vars and rname not in self.data:
+                    frozen = freeze(arr)
+                    if frozen is not None:
+                        p.scope.vars[rname] = frozen
+                        p._published.add(rname)
+        return res
+
+    def registers(self, expr: str) -> dict:
+        """Evaluate a recurrence call (e.g. 'rosen(d)') and return a dict of
+        its captured `where` registers."""
+        self.eval(expr)
+        return {k: v for k, (_, v) in self._where_regs.items()}
+
     def eval(self, expr: str):
         try:
-            return self.program.eval(expr)
+            return self._capture_where_regs(expr, lambda p: p.eval(expr))
         except Exception:
             # an invalidated chain: if a selection publishes a name this
             # expression uses, solve it (fresh, in the current program)
@@ -947,4 +1085,4 @@ class Session:
                     ran = True
             if not ran:
                 raise
-            return self.program.eval(expr)
+            return self._capture_where_regs(expr, lambda p: p.eval(expr))

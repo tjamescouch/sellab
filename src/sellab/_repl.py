@@ -24,7 +24,13 @@ sellab -- type sel, see the picture
   :plot expr ; v=a..b    plot any expression over a range
   :load file.sel         load a file as definitions
   :data name=0.88        bind a data symbol (bare :data lists what is bound)
-  :use name              bind a registered dataloader's data (:use lists them)
+  :use name|path         bind a registered dataloader's data, or load sel2rtl
+                         *_traces.npz files (:use lists built-in loaders)
+  :fixed fn(d) Q8.16 [bound=0.05]
+                         compile and run a fixed-point build via sel2rtl
+                         (optional extra sellab[rtl]), publishing scaled and
+                         aligned traces; or sweep formats:
+                         :fixed fn(d) frac=12..28 (9) [plot stall(x)] [ref expr]
   :start u = expr        starting iterate, as a sel expression
   :warm [on|off]         warm-start re-solves from the last witness
   :refine [fit] [tol]    re-solve on a ~1.5x finer Chebyshev basis + quadrature
@@ -77,8 +83,8 @@ sellab -- type sel, see the picture
                          (off returns to the three-plane MPR)
   :wl center width       imaging window (window/level): greys clip
                          outside it, so two images compare; :wl off
-  :compare a ; b         two images in one window, and their difference
-                         (artifact names or sel expressions)
+  :compare a ; b         two curves or two matrices in one window, and their
+                         difference (artifact names or sel expressions)
   :cmap name             heatmap colormap (gray for a CT slice,
                          viridis is the default); :cmap default
   :defs                  list definitions
@@ -256,7 +262,12 @@ class Repl:
                 bound, starts = self.s.use(arg)
                 # phrased as a sentence: the old "data for turing: n, U0,
                 # ..." read like a line of sel source in a transcript
-                msg = f"{arg}: bound {len(bound)} names ({', '.join(bound)})"
+                shown = (", ".join(bound) if len(bound) <= 12
+                         else ", ".join(bound[:10]) + f", ... ({len(bound)} total)")
+                msg = f"{arg}: bound {len(bound)} names ({shown})"
+                note = getattr(self.s, "_last_use_note", "")
+                if note:
+                    msg += f" -- {note}"
                 if starts:
                     msg += "; starts: " + ", ".join(starts)
                 hints = _data.display_hints(arg)
@@ -293,6 +304,8 @@ class Repl:
             self.refine_command(arg)
         elif cmd == "follow":
             self.follow_command(arg)
+        elif cmd == "fixed":
+            self.fixed_command(arg)
         elif cmd in ("landscape", "contour", "spectrum", "resid", "hist", "cloud"):
             try:
                 sp = getattr(self, f"_{cmd}_view")(arg)
@@ -657,6 +670,34 @@ class Repl:
         self.last_fig = self._follow_fig(r)
         self.last_error = None
         self._pop(self.last_fig)
+
+    def fixed_command(self, arg: str):
+        from ._fixed import draw_fixed, draw_fixed_sweep, parse_fixed_command
+        try:
+            spec = parse_fixed_command(arg)
+            if spec["kind"] == "single":
+                run = self.s.fixed(spec["call"], spec["fmt"],
+                                   bound=spec["bound"], register=spec["register"])
+                self.say(run.verdict_line())
+                fig = draw_fixed(run)
+                self.last_name = run.name
+            else:
+                sw = self.s.fixed_sweep(
+                    spec["call"], spec["fracs"], int_bits=spec["int_bits"],
+                    width=spec["width"], bound=spec["bound"],
+                    register=spec["register"], metric=spec["metric"],
+                    ref=spec["ref"],
+                )
+                self.say(sw.summary())
+                fig = draw_fixed_sweep(sw)
+                self.last_name = spec["call"].split("(")[0]
+        except Exception as ex:
+            self.last_error = self._err_text(ex)
+            self.say(f"error: {self.last_error}")
+            return
+        self.last_fig = fig
+        self.last_error = None
+        self._pop(fig)
 
     def _follow_fig(self, r):
         import matplotlib.pyplot as plt

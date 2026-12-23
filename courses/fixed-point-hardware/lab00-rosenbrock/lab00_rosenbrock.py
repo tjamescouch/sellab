@@ -7,6 +7,8 @@ error against the float run, any stalled registers, and any growing error.
 Writes, into the output folder:
   rosen.sel                the source the students read
   <name>.report.txt        one plain-text report per format (the handout)
+  <name>_traces.npz        scaled fixed-point and float traces per built format
+                           (index 0 = initial value, length CLOCKS + 1)
   summary.md               the results table
 
 The expected results below are pinned. If the compiler changes them, this

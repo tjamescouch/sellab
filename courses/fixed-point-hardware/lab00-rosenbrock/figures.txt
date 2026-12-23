@@ -1,0 +1,39 @@
+## stall_and_gap
+:load handouts/rosen.sel
+d[t: 0..N-1] = 0
+:use handouts
+:panel where x ends up ; clock ; x ; xlim=0..4000, ylim=0.8..1.01
+:add curve rosen(d) ; as float
+:add curve x12 ; as Q8.12
+:add curve x16 ; as Q8.16
+:add curve x20 ; as Q8.20
+:panel gap to the float run ; clock ; |x - float| ; logy ; xlim=0..4000
+:add curve abs(x12 - rosen(d)) ; as Q8.12
+:add curve abs(x16 - rosen(d)) ; as Q8.16
+:add curve abs(x20 - rosen(d)) ; as Q8.20
+:add curve abs(x24 - rosen(d)) ; as Q8.24
+:figure
+
+## valley
+:load handouts/rosen.sel
+d[t: 0..N-1] = 0
+rosen(d)
+:use handouts
+:panel the Rosenbrock valley ; x ; y ; xlim=-1.2..1.2, ylim=-0.2..1.3
+:add lines (1 - u)^2 + 10 (v - u^2)^2 ; u=-1.2..1.2, v=-0.2..1.3 ; levels=20
+:add path [x, y] ; as float
+:add path [x12, y12] ; as Q8.12
+:add path [x16, y16] ; as Q8.16
+:panel approaching (1, 1) ; x ; y ; xlim=0.96..1.005, ylim=0.92..1.01
+:add lines (1 - u)^2 + 10 (v - u^2)^2 ; u=0.96..1.005, v=0.92..1.01 ; levels=16
+:add path [x, y] ; as float
+:add path [x12, y12] ; as Q8.12
+:add path [x16, y16] ; as Q8.16
+:add points [[x12[4000], y12[4000]], [x16[4000], y16[4000]], [x[4000], y[4000]]] ; size=56 ; as endpoints
+:figure
+
+## compare_q8_16
+:load handouts/rosen.sel
+d[t: 0..N-1] = 0
+:use handouts
+:compare x16 ; rosen(d)
