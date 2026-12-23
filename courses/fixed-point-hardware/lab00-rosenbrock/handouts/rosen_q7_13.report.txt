@@ -1,0 +1,15 @@
+build: rosen_q7_13
+format: Q7.13 (20 bits, 13 fraction bits)
+float check: register x, max_error 0.05
+clocks: 4000
+
+result: built
+max_error_vs_sel: 0.010985  (bound 0.05)
+max_error_vs_float: {"x": 0.010985, "y": 0.0222141}
+stalled: {"x": 1129, "y": 1131}
+growing: y
+
+notes:
+note: rosen_q7_13: the gap between 'y' and the float run of the same graph is growing: 0.00536, 0.0207, 0.0222, 0.0222 by quarter of the run (182 LSB of Q7.13 in the last); the error reported holds for a run of this length
+note: rosen_q7_13: 'x' stopped changing at clock 1129 of 4000 while the float run of the same graph moved a further 0.0115 (94 LSB of Q7.13): its update is below one LSB; more fraction bits or a larger step would follow it
+note: rosen_q7_13: 'y' stopped changing at clock 1131 of 4000 while the float run of the same graph moved a further 0.0232 (190 LSB of Q7.13): its update is below one LSB; more fraction bits or a larger step would follow it

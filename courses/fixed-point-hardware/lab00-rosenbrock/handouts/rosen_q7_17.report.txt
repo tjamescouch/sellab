@@ -1,0 +1,14 @@
+build: rosen_q7_17
+format: Q7.17 (24 bits, 17 fraction bits)
+float check: register x, max_error 0.05
+clocks: 4000
+
+result: built
+max_error_vs_sel: 0.000692954  (bound 0.05)
+max_error_vs_float: {"x": 0.000692954, "y": 0.00140874}
+stalled: {"x": 2005, "y": 2007}
+growing: none
+
+notes:
+note: rosen_q7_17: 'x' stopped changing at clock 2005 of 4000 while the float run of the same graph moved a further 0.000712 (93 LSB of Q7.17): its update is below one LSB; more fraction bits or a larger step would follow it
+note: rosen_q7_17: 'y' stopped changing at clock 2007 of 4000 while the float run of the same graph moved a further 0.00144 (189 LSB of Q7.17): its update is below one LSB; more fraction bits or a larger step would follow it

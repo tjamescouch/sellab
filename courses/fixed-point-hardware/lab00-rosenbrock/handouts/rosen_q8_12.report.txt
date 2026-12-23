@@ -1,0 +1,16 @@
+build: rosen_q8_12
+format: Q8.12 (20 bits, 12 fraction bits)
+float check: register x, max_error 0.05
+clocks: 4000
+
+result: built
+max_error_vs_sel: 0.0217272  (bound 0.05)
+max_error_vs_float: {"x": 0.0217272, "y": 0.0436985}
+stalled: {"x": 919, "y": 921}
+growing: x, y
+
+notes:
+note: rosen_q8_12: the gap between 'x' and the float run of the same graph is growing: 0.00848, 0.021, 0.0217, 0.0217 by quarter of the run (89 LSB of Q8.12 in the last); the error reported holds for a run of this length
+note: rosen_q8_12: the gap between 'y' and the float run of the same graph is growing: 0.00834, 0.0422, 0.0436, 0.0437 by quarter of the run (179 LSB of Q8.12 in the last); the error reported holds for a run of this length
+note: rosen_q8_12: 'x' stopped changing at clock 919 of 4000 while the float run of the same graph moved a further 0.0227 (93 LSB of Q8.12): its update is below one LSB; more fraction bits or a larger step would follow it
+note: rosen_q8_12: 'y' stopped changing at clock 921 of 4000 while the float run of the same graph moved a further 0.0455 (186 LSB of Q8.12): its update is below one LSB; more fraction bits or a larger step would follow it
