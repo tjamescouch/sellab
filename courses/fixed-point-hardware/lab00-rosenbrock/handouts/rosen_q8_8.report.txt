@@ -1,0 +1,7 @@
+build: rosen_q8_8
+format: Q8.8 (16 bits, 8 fraction bits)
+float check: register x, max_error 0.05
+clocks: 4000
+
+result: REFUSED
+message: the fixed-point 'x' drifts 0.289 from the float run of the same graph (bound 0.05); refusing the build

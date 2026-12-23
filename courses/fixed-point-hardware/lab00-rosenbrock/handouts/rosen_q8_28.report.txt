@@ -1,0 +1,13 @@
+build: rosen_q8_28
+format: Q8.28 (36 bits, 28 fraction bits)
+float check: register x, max_error 0.05
+clocks: 4000
+
+result: built
+max_error_vs_sel: 2.24911e-07  (bound 0.05)
+max_error_vs_float: {"x": 2.24911e-07, "y": 1.10278e-07}
+stalled: none
+growing: none
+
+notes:
+(none)

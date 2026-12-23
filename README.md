@@ -288,6 +288,14 @@ page. Examples that cannot run without their driver say so in their
 rows. CI replays the quick subset and holds every row's status, chosen
 target, picture kind and figure to the committed manifest.
 
+## Courses
+
+[courses/](courses/README.md) holds graduate-level lab courses built around
+sel and its companion tools — each course is a directory of standalone labs
+with instructor guides, pinned driver scripts, and classroom handouts.
+First up: [Fixed-Point Hardware with SEL](courses/fixed-point-hardware/README.md),
+starting with [Lab 00: one program, ten word formats](courses/fixed-point-hardware/lab00-rosenbrock/README.md).
+
 ## What is checked
 
 Every behavior this page claims has a test with its name on it:

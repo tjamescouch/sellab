@@ -1,0 +1,7 @@
+build: rosen_q6_10
+format: Q6.10 (16 bits, 10 fraction bits)
+float check: register x, max_error 0.05
+clocks: 4000
+
+result: REFUSED
+message: the constant 40.0 in the equations does not fit Q6.10; refusing the build
