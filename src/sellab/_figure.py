@@ -14,7 +14,7 @@ import re
 import numpy as np
 
 KINDS = ("curve", "fill", "path", "points", "bars", "image", "lines", "stream", "arrows",
-         "surface", "floor", "zero", "levels", "follow")
+         "surface", "floor", "zero", "levels", "follow", "fixed")
 FLAGS = {"dashed", "bar", "plain", "each", "logx", "logy", "equal", "bare", "down", "log",
          "path"}
 NUMBERS = {"size", "width", "density", "base", "zoom", "n", "levels"}
@@ -130,6 +130,8 @@ class Builder:
             self.panel("")
         if kind == "follow":
             return self._follow(rest)
+        if kind == "fixed":
+            return self._fixed(rest)
         expr, *parts = _fields(rest)
         doms, opts, label = self._options(parts)
         put = self.panels[-1].layers.append
@@ -156,11 +158,19 @@ class Builder:
                 return
             return put(Layer(kind, x, y, label=label, opts=opts))
         if kind == "path":
+            if not doms and " vs " in expr:
+                ey, _, ex = expr.partition(" vs ")
+                y, x = self._value(ey).ravel(), self._value(ex).ravel()
+                if x.shape != y.shape:
+                    raise ValueError(f"path coordinates have different lengths ({x.size} vs {y.size})")
+                return put(Layer("path", x, y, label=label, opts=opts))
             p = self._line(expr, doms, opts)[1] if doms else self._value(expr)
             if p.ndim == 2:
+                if p.shape[0] in (2, 3) and p.shape[1] > 3:
+                    p = p.T
                 p = p[None]
             if p.ndim != 3 or p.shape[-1] not in (2, 3):
-                raise ValueError("a path is a list of points with two or three coordinates")
+                raise ValueError("a path needs (N, 2), (N, 3), [x, y], or y vs x")
             for i, q in enumerate(p):
                 put(Layer("path", q[:, 0], q[:, 1], label=label if not i else "", opts=opts)
                     if q.shape[1] == 2 else Layer("path3", q, label=label if not i else "", opts=opts))
@@ -168,9 +178,20 @@ class Builder:
         if kind == "points":
             e, _, keep = expr.partition(" where ")
             e, _, col = e.partition(" colored ")
-            p = self._value(e)
+            if " vs " in e:
+                ey, _, ex = e.partition(" vs ")
+                y, x = self._value(ey).ravel(), self._value(ex).ravel()
+                if x.shape != y.shape:
+                    raise ValueError(f"point coordinates have different lengths ({x.size} vs {y.size})")
+                p = np.column_stack([x, y])
+            else:
+                p = self._value(e)
+                if p.ndim == 2 and p.shape[0] in (2, 3) and p.shape[1] > 3:
+                    p = p.T
+                if p.ndim < 2 or p.shape[-1] not in (2, 3):
+                    raise ValueError("points needs (N, 2), (N, 3), [x, y], or y vs x")
+                p = p.reshape(-1, p.shape[-1])
             c = self._value(col).ravel() if col else None
-            p = p.reshape(-1, p.shape[-1])
             if keep:
                 k = self._value(keep).ravel() > 0
                 p, c = p[k], None if c is None else c[k]
@@ -240,6 +261,49 @@ class Builder:
             put = self.panels[-1].layers.append
             put(Layer("curve", x, y[:, j], label=names[j] if j < len(names) else "", opts=dict(opts)))
             put(Layer("points", x, y[:, j], opts={"size": 18, "again": True, **c}))
+
+    def _fixed(self, rest):
+        """fixed rosen(d) frac=12..28 (9) [int=8] [plot stall(x)] [ref expr] ; options"""
+        from selplot._figure import Layer
+        from ._fixed import parse_fixed_command
+        head, *parts = _fields(rest)
+        _, opts, label = self._options(parts)
+        spec = parse_fixed_command(head)
+        if spec["kind"] != "sweep":
+            raise ValueError(":add fixed takes a format sweep, e.g. :add fixed rosen(d) frac=12..28 (9) plot stall(x)")
+        sw = self.r.s.fixed_sweep(
+            spec["call"], spec["fracs"], int_bits=spec["int_bits"],
+            width=spec["width"], bound=spec["bound"],
+            register=spec["register"], metric=spec["metric"],
+            ref=spec["ref"],
+        )
+        ys, built, beyond = sw.values()
+        xs = np.asarray(sw.fracs, dtype=float)
+        ok_x = np.array([x for x, y, b, by in zip(xs, ys, built, beyond)
+                         if b and not by and y is not None], dtype=float)
+        ok_y = np.array([y for y, b, by in zip(ys, built, beyond)
+                         if b and not by and y is not None], dtype=float)
+        put = self.panels[-1].layers.append
+        c = {"color": opts["color"]} if "color" in opts else {}
+        if ok_x.size:
+            put(Layer("curve", ok_x, ok_y, label=label or f"{sw.metric}({sw.register})", opts=dict(opts)))
+            put(Layer("points", ok_x, ok_y, opts={"size": 24, "again": True, **c}))
+        top_x = np.array([x for x, y, b, by in zip(xs, ys, built, beyond)
+                          if b and by and y is not None], dtype=float)
+        top_y = np.array([y for y, b, by in zip(ys, built, beyond)
+                          if b and by and y is not None], dtype=float)
+        if top_x.size:
+            put(Layer("points", top_x, top_y,
+                      label=f"no stall within {int(top_y[0])}",
+                      opts={"size": 36, **c}))
+        if sw.refs:
+            put(Layer("curve", xs, np.asarray(sw.refs, dtype=float),
+                      label=f"ref: {sw.ref_expr}",
+                      opts={"dashed": True, "color": "gray"}))
+        n_ref = sum(not b for b in built)
+        self.evidence[f"fixed {sw.call}"] = sw.summary()
+        if n_ref:
+            self.warn = f"{n_ref} format(s) in the sweep were REFUSED"
 
     # --------------------------------------------------------------- finish
     def finish(self, title):

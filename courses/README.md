@@ -10,10 +10,12 @@ Graduate-level laboratory courses built around [sel](https://github.com/tjamesco
 
 ```text
 courses/
+  replay.py                # replays every lab's figures.txt (--write / --check)
   <course-slug>/
     README.md              # course overview and lab table
     lab00-<topic>/
       README.md            # instructor guide, schedule, exercises, grading
+      figures.txt          # sellab REPL recipes for the lab's figures (checked in CI)
       <driver>.py          # reproducible script with pinned results
-      handouts/            # source and report files ready for class
+      handouts/            # source, report files, traces (*_traces.npz), and PNGs
 ```

@@ -184,18 +184,48 @@ def image(art: Artifact, cmap=None, wl=None):
 
 
 def compare(a, b, names=("a", "b"), cmap=None, wl=None):
-    """Two matrices in one window, and their difference: (fig, said_text).
+    """Two curves or two matrices in one window, and their difference: (fig, said_text).
 
-    Both images use the same grey levels -- the :wl window, or else the
-    range of the two together -- so equal shades are equal values. The
-    difference a - b gets its own scale, symmetric about zero."""
+    For two matrices, both images use the same grey levels -- the :wl window,
+    or else the range of the two together -- so equal shades are equal values,
+    and a - b gets its own scale symmetric about zero. For two 1-D curves,
+    both are drawn on shared axes beside their difference a - b."""
     import matplotlib.pyplot as plt
 
     a, b = (np.asarray(v, dtype=np.float64) for v in (a, b))
     for v, n in zip((a, b), names):
-        if v.ndim != 2:
-            raise ValueError(f"'{n}' is rank {v.ndim}; compare takes two matrices"
+        if v.ndim not in (1, 2):
+            raise ValueError(f"'{n}' is rank {v.ndim}; compare takes two curves or two matrices"
                              + (f" (a volume's slice is {n}[k])" if v.ndim > 2 else ""))
+    if a.ndim != b.ndim:
+        raise ValueError(f"'{names[0]}' is rank {a.ndim} but '{names[1]}' is rank {b.ndim}; "
+                         "compare takes two curves or two matrices")
+    if a.ndim == 1:
+        if a.shape != b.shape:
+            raise ValueError(f"'{names[0]}' has length {a.size} but '{names[1]}' has length {b.size}")
+        d = a - b
+        if not np.isfinite(d).any():
+            raise ValueError("the two curves share no finite point")
+        worst = float(np.nanmax(np.abs(d)))
+        rms = float(np.sqrt(np.nanmean(d ** 2)))
+        xs = np.arange(a.size)
+        fig, axs = plt.subplots(1, 2, figsize=(11.2, 4.0), dpi=120)
+        axs[0].plot(xs, a, label=names[0], linewidth=1.6)
+        axs[0].plot(xs, b, label=names[1], linewidth=1.6, linestyle="--")
+        if wl:
+            axs[0].set_ylim(wl[0] - wl[1] / 2.0, wl[0] + wl[1] / 2.0)
+        axs[0].legend(frameon=False, fontsize=9)
+        axs[0].set_title(f"{names[0]} vs {names[1]}", fontsize=10)
+        axs[0].grid(True, alpha=0.25)
+        axs[1].plot(xs, d, linewidth=1.4)
+        axs[1].axhline(0.0, color="gray", linewidth=0.8, linestyle=":")
+        axs[1].set_title(f"{names[0]} - {names[1]}", fontsize=10)
+        axs[1].grid(True, alpha=0.25)
+        for ax in axs:
+            ax.title.set_parse_math(False)
+        fig.tight_layout()
+        return fig, (f"{names[0]} and {names[1]} ({a.size} points): "
+                     f"largest difference {worst:.4g}, RMS {rms:.4g}")
     if a.shape != b.shape:
         raise ValueError(f"'{names[0]}' is {a.shape[0]}x{a.shape[1]} but "
                          f"'{names[1]}' is {b.shape[0]}x{b.shape[1]}")
