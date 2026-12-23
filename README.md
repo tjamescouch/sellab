@@ -176,6 +176,17 @@ the runtime per point and is about 100x slower.
   :figure
   ```
 
+  A panel takes options after its two axis names, comma separated: `equal`
+  (one unit of x as long as one of y, so a circle drawn as a `path` is
+  round), `xlim=a..b`, `ylim=a..b`, `logx`, `logy`, `down` (y grows
+  downward), `bare` (no axes) and `zoom=z` for a 3D panel:
+
+  ```
+  :panel the unit circle ; x ; y ; equal
+  :add path cos(t), sin(t) ; t=0..6.2832
+  :figure
+  ```
+
   A layer is a `curve`, `fill`, `path`, `points`, `bars`, `image`, `lines`
   (isolines), `stream`, `arrows`, `surface`, `floor`, `zero` (the surface
   f = 0), `levels` (a `via eigen` spectrum) or a `follow` sweep. It is sampled
@@ -183,6 +194,19 @@ the runtime per point and is about 100x slower.
   carries the evidence of every solve it used, and says so in red if one did
   not converge. Every picture on the [examples page](examples/README.md) has
   its whole code under it, in one block to paste.
+- **Fitting to data you hand in.** Arrays given to `Session(data=...)` or
+  `:data` are names in the program. A fit over them can be written as an
+  expectation over a dataset, or directly on the arrays; all four of these
+  are the same least-squares line:
+
+  ```
+  D = data(X, Y)
+  fit = @[w: R, b: R] E[(x, y) ~ D] (w * x + b - y)^2
+  fit = @[w: R, b: R] E[(x, y) ~ data(X, Y)] (w * x + b - y)^2
+  fit = @[w: R, b: R] +[i] (w * X[i] + b - Y[i])^2
+  fit = @[w: R, b: R] mean((w * X + b - Y)^2)
+  ```
+
 - **Trained weights by name**: `:data Wq=fit.attn0.Wq` gives a layer's tensor
   a plain name, so what a model does with it can be written in sel.
 - **A curve keeps its coordinate**: `:plot foo` pairs a 1-D tensor with
