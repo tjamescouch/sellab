@@ -675,12 +675,20 @@ class Repl:
             else:
                 ax.plot([v], [y], "s", color="#8c8c8c", ms=4, zorder=2)
         # the swept curve's minimum, marked: the number a researcher runs
-        # a sweep to find (the H2+ bond was exactly this point)
+        # a sweep to find (the H2+ bond was exactly this point). Only a
+        # minimum the sweep brackets is one: the lowest point of a curve that
+        # is still falling at the end of the range is where the range stops,
+        # not a minimum, and is not marked. The label goes under the point,
+        # where the curve cannot be.
         i = int(np.argmin(ys))
-        ax.plot([r.values[i]], [ys[i]], "*", color="#e07a1f", ms=14, zorder=4)
-        ax.annotate(f"min: {r.name} = {r.values[i]:g}, {ys[i]:.6g}",
-                    (r.values[i], ys[i]), textcoords="offset points",
-                    xytext=(10, 10), fontsize=9, color="#b35900")
+        if 0 < i < len(ys) - 1:
+            ax.plot([r.values[i]], [ys[i]], "*", color="#e07a1f", ms=14,
+                    zorder=4)
+            ax.annotate(f"min: {r.name} = {r.values[i]:g}, {ys[i]:.6g}",
+                        (r.values[i], ys[i]), textcoords="offset points",
+                        xytext=(0, -14), ha="center", va="top", fontsize=9,
+                        color="#b35900")
+            ax.margins(y=0.18)             # room for the label under the curve
         vs = np.asarray(r.values, dtype=float)
         if np.all(vs > 0) and vs.max() / vs.min() > 100.0:
             ax.set_xscale("log")           # a log-spaced path reads as one

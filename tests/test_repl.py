@@ -532,6 +532,41 @@ def test_follow_marks_the_minimum(capsys):
     assert any(t.startswith("min:") and "a = 1" in t for t in texts), texts
 
 
+def test_follow_puts_the_minimum_label_under_the_point(capsys):
+    """The label used to sit up and to the right, on top of the rising curve."""
+    r = Repl()
+    feed_block(r, "a = 0.0\nfit = @[x: R] (x - a)^2 + (a - 1.0)^2\n"
+                  "fit via newton start x: 3.0")
+    r.feed(":follow fit a = 0 .. 2 (5)")
+    capsys.readouterr()
+    ax = r.last_fig.axes[0]
+    (label,) = [t for t in ax.texts if t.get_text().startswith("min:")]
+    assert label.get_va() == "top" and label.get_ha() == "center"
+    assert label.xyann[1] < 0, "the label hangs below its point"
+    r.last_fig.canvas.draw()
+    box = label.get_window_extent()
+    inside = ax.get_window_extent()
+    assert box.y0 >= inside.y0, "and stays inside the axes"
+    curve = ax.transData.transform(ax.lines[0].get_xydata())
+    assert not any(box.x0 <= x <= box.x1 and box.y0 <= y <= box.y1
+                   for x, y in curve), "clear of every point of the curve"
+
+
+def test_follow_marks_no_minimum_on_a_monotone_sweep(capsys):
+    """A cost that only rises (or only falls) over the range has its lowest
+    point at an end of the range. That is where the sweep stopped, not a
+    minimum, and it is not labelled as one (field notes, 2026-12-22)."""
+    for lo, hi in ((2, 4), (-3, -1)):
+        r = Repl()
+        feed_block(r, "a = 0.0\nfit = @[x: R] (x - a)^2 + (a - 1.0)^2\n"
+                      "fit via newton start x: 3.0")
+        r.feed(f":follow fit a = {lo} .. {hi} (5)")
+        capsys.readouterr()
+        ax = r.last_fig.axes[0]
+        assert not [t.get_text() for t in ax.texts if "min" in t.get_text()]
+        assert not [ln for ln in ax.lines if ln.get_marker() == "*"]
+
+
 def test_converged_but_uncertified_is_said_aloud(capsys):
     r = Repl()
     feed_block(r, "fit = @[u: R -> R] int[x: 0.0..6.0] (u(x) - cos(9.0 * x))^2\n"
