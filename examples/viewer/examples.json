@@ -316,8 +316,8 @@
   "about": "the first program: a bigram of Shakespeare, and what it learned.",
   "data": "../files/hello/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hello/shakespeare.sel",
-  "label": "needs a text file: refused",
-  "warn": "It reads a text file that a browser tab does not have: the solver refuses it, and its exported tensors are shown.",
+  "label": "its corpus is not here: drawn from the export",
+  "warn": "It trains on a text of a million characters that is not fetched into the tab, so the solve is refused; its picture is drawn from the weights sellab exported.",
   "script": "../figures.txt"
  },
  {
@@ -326,9 +326,11 @@
   "about": "a modern Transformer block: tied embeddings, RoPE, grouped-query attention; one head locks onto exactly j…",
   "data": "../files/modern/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/modern/modern.sel",
-  "label": "needs a text file: refused",
-  "warn": "It reads a text file that a browser tab does not have: the solver refuses it, and its exported tensors are shown.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 8,
+  "files": [
+   "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/modern/markov2.txt"
+  ]
  },
  {
   "name": "pll",
@@ -344,9 +346,11 @@
   "about": "attention that routes: a pooled block summary picks WHERE to look, exact attention does the reading; top-1…",
   "data": "../files/router/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/router/router.sel",
-  "label": "needs a text file: refused",
-  "warn": "It reads a text file that a browser tab does not have: the solver refuses it, and its exported tensors are shown.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 20,
+  "files": [
+   "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/router/duallag.txt"
+  ]
  },
  {
   "name": "slowrl",
@@ -354,8 +358,10 @@
   "about": "a slow pathway: the routing table is data, no gradient flows through it; GRPO moves it on the model's own…",
   "data": "../files/slowrl/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/slowrl/slowrl.sel",
-  "label": "needs a text file: refused",
-  "warn": "It reads a text file that a browser tab does not have: the solver refuses it, and its exported tensors are shown."
+  "seconds": 6,
+  "files": [
+   "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/slowrl/duallag.txt"
+  ]
  },
  {
   "name": "stories",
@@ -382,9 +388,11 @@
   "about": "a causal LM in 30 lines; attention finds the one position that matters.",
   "data": "../files/transformer/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transformer/transformer.sel",
-  "label": "needs a text file: refused",
-  "warn": "It reads a text file that a browser tab does not have: the solver refuses it, and its exported tensors are shown.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 6,
+  "files": [
+   "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/modern/markov2.txt"
+  ]
  },
  {
   "name": "video",
