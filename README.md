@@ -31,6 +31,10 @@ sel> area via lbfgs(100) >> newton disc v: cheb(14, 12)
 sel> area                      -- converged, 1.16242; 3D surface opens
 ```
 
+```math
+\mathrm{area}=\arg\min_{v}\ \int_0^1\!\!\int_0^1\sqrt{1+u_x^2+u_y^2}\ dx\,dy,\qquad u(x,y)=a\sin(2\pi x)(1-y)+x(1-x)\,y(1-y)\,v(x,y)
+```
+
 Or load a larger physics model from `sel`'s examples:
 a rotating Bose-Einstein condensate relaxes into its vortex lattice --
 one core at the centre, seven in a ring. A vortex is a zero of psi with
@@ -205,6 +209,10 @@ the runtime per point and is about 100x slower.
   fit = @[w: R, b: R] E[(x, y) ~ data(X, Y)] (w * x + b - y)^2
   fit = @[w: R, b: R] +[i] (w * X[i] + b - Y[i])^2
   fit = @[w: R, b: R] mean((w * X + b - Y)^2)
+  ```
+
+  ```math
+  \mathrm{fit}=\arg\min_{w,\,b\,\in\mathbb R}\ \frac1n\sum_i\big(w\,X_i+b-Y_i\big)^2\qquad\text{(the third line is the sum, without the } \tfrac1n\text{: the same minimiser)}
   ```
 
 - **Trained weights by name**: `:data Wq=fit.attn0.Wq` gives a layer's tensor

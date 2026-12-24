@@ -47,6 +47,13 @@ rosen(d) = x
         y[0] = 1
 ```
 
+```math
+\begin{aligned}
+x_t&=x_{t-1}-0.008\,\big(-2\,(1-x_{t-1})-40\,x_{t-1}\,(y_{t-1}-x_{t-1}^2)\big)\\
+y_t&=y_{t-1}-0.008\cdot 20\,(y_{t-1}-x_{t-1}^2),\qquad x_0=-1,\ y_0=1,\qquad t=0,\dots,N
+\end{aligned}
+```
+
 Things to know before class:
 
 - **This is the `b = 10` Rosenbrock function**, not the classic `b = 100`:
