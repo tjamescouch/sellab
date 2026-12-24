@@ -1,6 +1,7 @@
 """The gallery's page is a REPL on sel2metal's browser build. It must offer
-every row of the manifest: solved in the tab with a stated time, or drawn
-from the tensors exported here with the reason it is not solved."""
+every row of the manifest, and hold none back: one with a measured time
+says it, one without carries a warning and the tensors exported here to
+show if the solve fails or is stopped."""
 import json
 import pathlib
 
@@ -27,15 +28,16 @@ def test_every_row_of_the_manifest_is_offered():
     assert {r["name"] for r in rows} <= offered
 
 
-def test_an_example_is_solved_with_a_time_or_shown_with_a_reason():
+def test_an_example_has_a_time_or_a_warning_and_tensors_to_fall_back_on():
     for e in _examples():
         assert e["section"] and e["about"], e["name"]
         assert e["program"].endswith(".sel"), e["name"]
         if "seconds" in e:
             assert e["seconds"] >= 0 and e["program"].endswith(".sel"), e["name"]
-            assert "why" not in e
+            assert "warn" not in e
         else:
-            assert e["why"], e["name"]
+            # not held back: it runs with a warning, and falls back to these
+            assert e["warn"] and e["label"], e["name"]
             index = EXAMPLES / "viewer" / e["data"] / "index.json"
             entries = json.loads(index.read_text())["entries"]
             assert entries, e["name"]
