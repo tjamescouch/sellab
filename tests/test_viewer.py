@@ -51,8 +51,13 @@ def test_an_example_with_a_figure_script_names_one_that_exists():
     """The page puts the script under the program; it is sellab's own, in
     figures.txt, the one run_one.py draws the gallery's pictures from."""
     import re
-    drawn = set(re.findall(r"^## (\w+)", (EXAMPLES / "figures.txt").read_text(), flags=re.M))
+    def drawn(path):
+        return set(re.findall(r"^## (\w+)", path.read_text(), flags=re.M))
+    files = {"../figures.txt": drawn(EXAMPLES / "figures.txt"),
+             "./figures.txt": drawn(EXAMPLES / "viewer" / "figures.txt")}
     with_script = [e for e in _examples() if "script" in e]
     assert len(with_script) >= 60
     for e in with_script:
-        assert e["script"] == "../figures.txt" and e["name"] in drawn, e["name"]
+        assert e["name"] in files[e["script"]], e["name"]
+    # the viewer's own file only fills gaps: sellab's script wins where there is one
+    assert not files["./figures.txt"] & files["../figures.txt"]

@@ -23,5 +23,7 @@ here), built with Emscripten 7.0.5. To refresh: build there with
 An entry with `script` gets its picture from sellab's own figure script:
 the page reads that example's section of `../figures.txt` and puts it in
 the box under the program, and Run plays it (`:panel`, `:add`, `:figure`).
+An example sellab has no script for gets one from `figures.txt` here, in the
+same language.
 
 Locally: `python -m http.server` in `examples/`, then `localhost:8000/viewer/`.

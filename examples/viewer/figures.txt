@@ -1,0 +1,14 @@
+Figure scripts for the examples that have none in ../figures.txt: the same
+language, read by the page only.
+
+## soapfilm
+area
+:panel the film's height over the frame ; x ; y ; equal
+:add image u(x, y) ; x=0..1, y=0..1 ; bar
+:add lines u(x, y) ; x=0..1, y=0..1 ; levels=14
+:panel the frame it hangs from, and the film across the middle ; x ; height
+:add curve g(x, 0) ; x=0..1 ; as the edge y = 0
+:add curve u(x, 0.25) ; x=0..1 ; as y = 0.25
+:add curve u(x, 0.5) ; x=0..1 ; as y = 0.5
+:add curve u(x, 0.75) ; x=0..1 ; as y = 0.75
+:figure
