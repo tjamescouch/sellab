@@ -15,6 +15,7 @@ def _examples():
 
 def test_the_page_and_the_module_it_loads_are_there():
     for name in ["index.html", "repl.mjs", "session.mjs", "pretty.mjs", "plots.mjs", "worker.mjs",
+                 "figure.mjs", "figure-script.mjs",
                  "sel2metal.mjs", "sel2metal-wasm.mjs", "sel2metal-wasm.wasm",
                  "sel2metal-webgpu.mjs", "sel2metal-webgpu.wasm", "THIRD-PARTY-NOTICES.md"]:
         assert (VIEWER / name).stat().st_size > 0, name
@@ -44,3 +45,14 @@ def test_an_example_has_a_time_or_a_warning_and_tensors_to_fall_back_on():
             for entry in entries:
                 if "file" in entry:
                     assert (index.parent / entry["file"]).exists(), entry["file"]
+
+
+def test_an_example_with_a_figure_script_names_one_that_exists():
+    """The page puts the script under the program; it is sellab's own, in
+    figures.txt, the one run_one.py draws the gallery's pictures from."""
+    import re
+    drawn = set(re.findall(r"^## (\w+)", (EXAMPLES / "figures.txt").read_text(), flags=re.M))
+    with_script = [e for e in _examples() if "script" in e]
+    assert len(with_script) >= 60
+    for e in with_script:
+        assert e["script"] == "../figures.txt" and e["name"] in drawn, e["name"]
