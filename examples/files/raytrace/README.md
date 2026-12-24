@@ -54,7 +54,7 @@ picture[i: 0..side-1, j: 0..side-1] = shade(cx, cy, cz, r, cr, sky(0.04, 0.05))[
 
 </details>
 
-**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=raytrace)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+**[Open it in the browser](https://tjamescouch.github.io/sellab/examples/viewer/?ex=raytrace)** -- solved in the tab where the browser build can, otherwise its exported tensors: re-window, re-slice and scrub them.
 
 ## the artifact walk
 

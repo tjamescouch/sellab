@@ -173,7 +173,7 @@ fz(x, z) = (r3(f4)(q) / q * (5 (z / q)^3 - 3 z / q))^2 where q = sqrt(x^2 + z^2)
 
 </details>
 
-**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=aufbau)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+**[Open it in the browser](https://tjamescouch.github.io/sellab/examples/viewer/?ex=aufbau)** -- solved in the tab where the browser build can, otherwise its exported tensors: re-window, re-slice and scrub them.
 
 ## the artifact walk
 

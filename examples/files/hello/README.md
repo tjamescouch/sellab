@@ -54,7 +54,7 @@ lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
 
 </details>
 
-**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=hello)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+**[Open it in the browser](https://tjamescouch.github.io/sellab/examples/viewer/?ex=hello)** -- solved in the tab where the browser build can, otherwise its exported tensors: re-window, re-slice and scrub them.
 
 ## the artifact walk
 
