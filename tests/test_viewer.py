@@ -30,6 +30,7 @@ def test_every_row_of_the_manifest_is_offered():
 def test_an_example_is_solved_with_a_time_or_shown_with_a_reason():
     for e in _examples():
         assert e["section"] and e["about"], e["name"]
+        assert e["program"].endswith(".sel"), e["name"]
         if "seconds" in e:
             assert e["seconds"] >= 0 and e["program"].endswith(".sel"), e["name"]
             assert "why" not in e
