@@ -1,0 +1,13 @@
+build: fir8_q2_12
+format: Q2.12 (14 bits, 12 fraction bits)
+float check: register y, max_error 0.02
+stream: 301 samples, last 8 samples zero
+
+result: built
+max_error_vs_sel: 0.000714859  (bound 0.02)
+max_error_vs_float: 0.000714859  (2.93 LSB)
+solved taps h: 0.080000, 0.150000, 0.220000, 0.260000, 0.220000, 0.150000, 0.080000, 0.030000
+taps in the datapath (times 2^-12): 328, 614, 901, 1065, 901, 614, 328, 123
+
+notes:
+(none)
