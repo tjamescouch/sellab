@@ -5,7 +5,7 @@
 value and every solved unknown is listed and can be opened in a viewer.
 
 Everything here except `examples.json` and this file is copied, unchanged,
-from sel2metal's `web/` at commit `7dcf9ed` (`repl.html` is `index.html`
+from sel2metal's `web/` at commit `ee31c28` (`repl.html` is `index.html`
 here), built with Emscripten 7.0.5. To refresh: build there with
 `make WASM=1 web` and `make WASM=1 WEBGPU=1 web`, then copy the same files.
 `THIRD-PARTY-NOTICES.md` covers what the two `.wasm` files contain.
@@ -19,5 +19,9 @@ here), built with Emscripten 7.0.5. To refresh: build there with
   measured time, expected to be refused, may run out of memory). If it
   fails or is stopped, the page draws the tensors in `../files/<name>/data/`
   that sellab exported.
+
+An entry with `script` gets its picture from sellab's own figure script:
+the page reads that example's section of `../figures.txt` and puts it in
+the box under the program, and Run plays it (`:panel`, `:add`, `:figure`).
 
 Locally: `python -m http.server` in `examples/`, then `localhost:8000/viewer/`.

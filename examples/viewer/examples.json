@@ -6,7 +6,8 @@
   "data": "../files/frontier/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/frontier/frontier.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "merton",
@@ -15,7 +16,8 @@
   "data": "../files/merton/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/merton/hjb.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "wiener",
@@ -24,84 +26,96 @@
   "data": "../files/wiener/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wiener/hedge.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "arbitrage",
   "section": "Geometry and motion",
   "about": "free money in a table of currency quotes, or the fair prices that prove there is none.",
   "seconds": 0.0,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/arbitrage/arbitrage.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/arbitrage/arbitrage.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "elastica",
   "section": "Geometry and motion",
   "about": "Euler buckling as a constrained selection: above λ c = π² the straight rod is a constrained…",
   "seconds": 0.0,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/elastica/elastica.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/elastica/elastica.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "catenoid",
   "section": "Geometry and motion",
   "about": "the soap film between two rings, swept across the Goldschmidt exchange to the existence limit; past it the…",
   "seconds": 0.1,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/catenoid/catenoid.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/catenoid/catenoid.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "nosecone",
   "section": "Geometry and motion",
   "about": "the oldest problem in the calculus of variations, with the famous flat-nose shoulder solved as a scalar…",
   "seconds": 0.1,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nosecone/nosecone.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nosecone/nosecone.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "tsp",
   "section": "Geometry and motion",
   "about": "the travelling salesman by annealed elastic net: a continuous relaxation of a combinatorial problem,…",
   "seconds": 0.1,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tsp/tsp.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tsp/tsp.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "heavyfilm",
   "section": "Geometry and motion",
   "about": "a soap film under gravity, loaded until no film can hang; SEL certifies k = 1.99 and refuses 2.00.",
   "seconds": 0.2,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/heavyfilm/heavyfilm.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/heavyfilm/heavyfilm.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "routes",
   "section": "Geometry and motion",
   "about": "homotopy classes as starts: one functional, four seeded selections, three stable routes.",
   "seconds": 0.2,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/routes/routes.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/routes/routes.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "allencahn",
   "section": "Geometry and motion",
   "about": "two phases forced to meet: the bridge is certified positive-definite, and the bare double well's u = 0…",
   "seconds": 0.4,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/allencahn/allencahn.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/allencahn/allencahn.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "nurbs",
   "section": "Geometry and motion",
   "about": "rational NURBS surface fitting in one argmin: optimise a 7x6 bicubic control net and its rational weights…",
   "seconds": 0.9,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nurbs/nurbs.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nurbs/nurbs.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "schwarz",
   "section": "Geometry and motion",
   "about": "differentiable marching tetrahedra, no lookup table: minimise the area of the extracted surface and triply…",
   "seconds": 6.7,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schwarz/schwarz.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schwarz/schwarz.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "dualcontour",
   "section": "Geometry and motion",
   "about": "an isosurface as one argmin: every cell's vertex is the least-squares point of its crossing-edge tangent…",
   "seconds": 39.0,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dualcontour/dualcontour.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dualcontour/dualcontour.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "curves",
@@ -110,7 +124,8 @@
   "data": "../files/curves/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/curves/brachistochrone.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "geodesic",
@@ -119,7 +134,8 @@
   "data": "../files/geodesic/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/geodesic/bump.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "paths",
@@ -128,7 +144,8 @@
   "data": "../files/paths/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/paths/paths.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "swarm",
@@ -137,7 +154,8 @@
   "data": "../files/swarm/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/swarm/swarm.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "teapot",
@@ -155,14 +173,16 @@
   "data": "../files/transport/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transport/transport.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "denoise",
   "section": "Imaging",
   "about": "the denoising family, one line apart; L1 fidelity shrugs off the impulses that pockmark every L2 method.",
   "seconds": 0.6,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/denoise/denoise.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/denoise/denoise.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "thinfilm",
@@ -178,7 +198,8 @@
   "data": "../files/color/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/color/upsample.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "ct",
@@ -187,7 +208,8 @@
   "data": "../files/ct/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ct/ct.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "dicom",
@@ -214,42 +236,48 @@
   "data": "../files/xray/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/xray/xray.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "lqr",
   "section": "Learning",
   "about": "finite-horizon optimal control as one argmin: a double integrator driven to the origin, the trajectory…",
   "seconds": 0.1,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/lqr/lqr.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/lqr/lqr.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "kan",
   "section": "Learning",
   "about": "a 27-parameter Kolmogorov–Arnold network recovers every part of exp(sin(pi x) + y²) as a readable curve.",
   "seconds": 1.4,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/kan/kan.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/kan/kan.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "overdrive",
   "section": "Learning",
   "about": "a Tube Screamer-style op-amp diode clipper, the whole cycle as one KCL least-squares selection with a…",
   "seconds": 3.6,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/overdrive/overdrive.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/overdrive/overdrive.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "schmitt",
   "section": "Learning",
   "about": "a plain inverting gate and a Schmitt trigger on the same slow noisy ramp, both gate ODEs solved whole; the…",
   "seconds": 5.9,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schmitt/schmitt.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schmitt/schmitt.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "bec",
   "section": "Learning",
   "about": "a Bose-Einstein condensate: the ground state of the Gross-Pitaevskii energy in a trap.",
   "seconds": 83.0,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bec/bec.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bec/bec.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "circuit",
@@ -258,7 +286,8 @@
   "data": "../files/circuit/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/circuit/bridge.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "codec",
@@ -267,7 +296,8 @@
   "data": "../files/codec/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/codec/codec.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "diffusion",
@@ -276,7 +306,8 @@
   "data": "../files/diffusion/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/diffusion/ddpm.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "grpo",
@@ -285,7 +316,8 @@
   "data": "../files/grpo/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/grpo/grpo.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "hello",
@@ -294,7 +326,8 @@
   "data": "../files/hello/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hello/shakespeare.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "modern",
@@ -303,7 +336,8 @@
   "data": "../files/modern/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/modern/modern.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "pll",
@@ -321,7 +355,8 @@
   "data": "../files/router/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/router/router.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "slowrl",
@@ -348,7 +383,8 @@
   "data": "../files/tline/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tline/coax.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "transformer",
@@ -357,7 +393,8 @@
   "data": "../files/transformer/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transformer/transformer.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "video",
@@ -366,7 +403,8 @@
   "data": "../files/video/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/video/video.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "zoo",
@@ -382,63 +420,72 @@
   "section": "Physics and PDEs",
   "about": "chemical equilibrium without writing a reaction: methane and steam settle at the composition with the…",
   "seconds": 0.0,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/reforming/reforming.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/reforming/reforming.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "ring",
   "section": "Physics and PDEs",
   "about": "sixteen coupled sites in a circle: the state of least energy, and every other level, from one eigen solve.",
   "seconds": 0.0,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ring/ring.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ring/ring.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "bell",
   "section": "Physics and PDEs",
   "about": "the bead-loaded string: three eigenmodes by deflation, the witness objective is ½ω², and the solved…",
   "seconds": 0.1,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bell/bell.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bell/bell.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "choreo",
   "section": "Physics and PDEs",
   "about": "three bodies, one curve: the figure-eight as a strict local minimum of the action, seed-selected. Fourier…",
   "seconds": 0.1,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/choreo/choreo.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/choreo/choreo.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "pendulum",
   "section": "Physics and PDEs",
   "about": "an ODE as an argmin.",
   "seconds": 0.1,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pendulum/pendulum.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pendulum/pendulum.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "schrodinger",
   "section": "Physics and PDEs",
   "about": "eigenstates as selections: argmin ⟨ψ|H|ψ⟩ st ‖ψ‖ = 1, excited states by one more constraint.",
   "seconds": 0.1,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schrodinger/schrodinger.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schrodinger/schrodinger.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "vortex",
   "section": "Physics and PDEs",
   "about": "the Burgers–Rott vortex family of the 3D Navier–Stokes equations, at three viscosities.",
   "seconds": 0.1,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/vortex/vortex.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/vortex/vortex.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "blowup",
   "section": "Physics and PDEs",
   "about": "finite-time blow-up of u t = u xx + u³: profile and quantized eigenvalue solved jointly.",
   "seconds": 0.2,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/blowup/blowup.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/blowup/blowup.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "hydrogen",
   "section": "Physics and PDEs",
   "about": "the real atom: solve the radial functional, then read off the experiments by unit conversion alone.",
   "seconds": 0.2,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hydrogen/hydrogen.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hydrogen/hydrogen.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "soapfilm",
@@ -452,35 +499,40 @@
   "section": "Physics and PDEs",
   "about": "a 2×10⁻¹⁷ tunnelling splitting read off float64 witnesses: Herring's boundary-flux formula as one sel…",
   "seconds": 0.2,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tunneling/tunneling.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tunneling/tunneling.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "qbounce",
   "section": "Physics and PDEs",
   "about": "a neutron bouncing on a mirror under gravity: quantum states tens of micrometres tall, the system the ILL…",
   "seconds": 0.4,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/qbounce/qbounce.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/qbounce/qbounce.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "solitons",
   "section": "Physics and PDEs",
   "about": "four solitons from high energy physics, solved as classical fields, each the least-energy field with its…",
   "seconds": 1.2,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/solitons/solitons.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/solitons/solitons.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "stokes",
   "section": "Physics and PDEs",
   "about": "least dissipation st div(u) = 0 : a constraint on a continuum.",
   "seconds": 2.8,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stokes/stokes.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stokes/stokes.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "aufbau",
   "section": "Physics and PDEs",
   "about": "the shells, and why 4s fills before 3d: one selection per (n, l), orthogonal to the states below;…",
   "seconds": 12.0,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/aufbau/aufbau.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/aufbau/aufbau.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "h2plus",
@@ -489,7 +541,8 @@
   "data": "../files/h2plus/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/h2plus/h2plus.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "helium",
@@ -499,7 +552,8 @@
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/helium/helium.sel",
   "label": "long: over 40 s",
   "atLeast": 40,
-  "warn": "This is a long solve: it had not finished after 40 seconds on an M3 Ultra, and how long it takes is not known."
+  "warn": "This is a long solve: it had not finished after 40 seconds on an M3 Ultra, and how long it takes is not known.",
+  "script": "../figures.txt"
  },
  {
   "name": "maxwell",
@@ -509,7 +563,8 @@
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/maxwell/maxwell.sel",
   "label": "long: over 40 s",
   "atLeast": 40,
-  "warn": "This is a long solve: it had not finished after 40 seconds on an M3 Ultra, and how long it takes is not known."
+  "warn": "This is a long solve: it had not finished after 40 seconds on an M3 Ultra, and how long it takes is not known.",
+  "script": "../figures.txt"
  },
  {
   "name": "nls3d",
@@ -518,7 +573,8 @@
   "data": "../files/nls3d/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nls3d/nls3d.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "orbitals",
@@ -528,7 +584,8 @@
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/orbitals/orbitals.sel",
   "label": "long: over 40 s",
   "atLeast": 40,
-  "warn": "This is a long solve: it had not finished after 40 seconds on an M3 Ultra, and how long it takes is not known."
+  "warn": "This is a long solve: it had not finished after 40 seconds on an M3 Ultra, and how long it takes is not known.",
+  "script": "../figures.txt"
  },
  {
   "name": "trefoil",
@@ -538,7 +595,8 @@
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/trefoil/trefoil.sel",
   "label": "long: over 40 s",
   "atLeast": 40,
-  "warn": "This is a long solve: it had not finished after 40 seconds on an M3 Ultra, and how long it takes is not known."
+  "warn": "This is a long solve: it had not finished after 40 seconds on an M3 Ultra, and how long it takes is not known.",
+  "script": "../figures.txt"
  },
  {
   "name": "turing",
@@ -547,28 +605,32 @@
   "data": "../files/turing/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/turing/turing.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  },
  {
   "name": "optimizers",
   "section": "Solvers and machinery",
   "about": "optimizers written in SEL ( via rule(step) ), raced down the Rosenbrock valley.",
   "seconds": 0.0,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/optimizers/optimizers.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/optimizers/optimizers.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "wells",
   "section": "Solvers and machinery",
   "about": "twelve starts, twelve certified answers, three valleys: what a certificate does and does not say.",
   "seconds": 0.0,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wells/wells.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wells/wells.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "chirp",
   "section": "Solvers and machinery",
   "about": "the residuals of a one-mode fit name the mode it is missing; the second fit leaves only the ripple.",
   "seconds": 0.1,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/chirp/chirp.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/chirp/chirp.sel",
+  "script": "../figures.txt"
  },
  {
   "name": "bilevel",
@@ -577,6 +639,7 @@
   "data": "../files/bilevel/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bilevel/hypertune.sel",
   "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "script": "../figures.txt"
  }
 ]
