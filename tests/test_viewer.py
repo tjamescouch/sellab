@@ -15,7 +15,7 @@ def _examples():
 
 def test_the_page_and_the_module_it_loads_are_there():
     for name in ["index.html", "repl.mjs", "session.mjs", "pretty.mjs", "plots.mjs", "worker.mjs",
-                 "figure.mjs", "figure-script.mjs",
+                 "figure.mjs", "figure-script.mjs", "data.mjs",
                  "sel2metal.mjs", "sel2metal-wasm.mjs", "sel2metal-wasm.wasm",
                  "sel2metal-webgpu.mjs", "sel2metal-webgpu.wasm", "THIRD-PARTY-NOTICES.md"]:
         assert (VIEWER / name).stat().st_size > 0, name
