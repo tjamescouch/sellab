@@ -33,6 +33,13 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 # why the default picture is the answer, for a program with no `picture`
+# pictures made from someone else's photograph say whose it is
+HOPPER = ("Photo credit: the portrait is the official U.S. Navy photograph of "
+          "Commodore Grace M. Hopper by James S. Davis, 20 January 1984 (Naval "
+          "History and Heritage Command, NH 96919-KN), in the public domain, as "
+          "bundled with matplotlib.")
+CREDITS = {"codec": HOPPER, "video": HOPPER}
+
 REASONS = json.loads((HERE / "defaults.json").read_text())
 TIMEOUT = 900                       # per example; slow solves fail honestly
 RAW = "https://raw.githubusercontent.com/tjamescouch/sel/main/examples"
@@ -272,6 +279,8 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
             out.append(f"*{head}* — [the pictures](files/{name}/README.md) "
                        f"(default{walk}, and the handcrafted figure)  ")
             out.append(f"*{ev}*")
+            if name in CREDITS:
+                out += ["", CREDITS[name]]
         else:
             out.append(f"**{r['status']}** -- {r.get('why') or ''} "
                        f"([the row](files/{name}/README.md))")
@@ -313,6 +322,8 @@ def build_example_md(r: dict, repo: pathlib.Path) -> str:
                        f"{REASONS.get(name) or r.get('why')}*  ")
         out.append(f"*{(r.get('evidence') or '').replace('|', chr(92) + '|')}*")
         out.append("")
+        if name in CREDITS:
+            out += [CREDITS[name], ""]
     else:
         out.append(f"**{r['status']}** -- {r.get('why') or ''}")
         out.append("")

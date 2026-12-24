@@ -3056,6 +3056,8 @@ att(g, r) = E[(x, y) ~ Dte] at(x, g, r)
 *solved `flow`; the program's own `picture` definition drew it* — [the pictures](files/video/README.md) (default, 5 artifact renders, and the handcrafted figure)  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
 
+Photo credit: the portrait is the official U.S. Navy photograph of Commodore Grace M. Hopper by James S. Davis, 20 January 1984 (Naval History and Heritage Command, NH 96919-KN), in the public domain, as bundled with matplotlib.
+
 | sel, by hand | sellab, by the code below |
 |---|---|
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/video/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/video/video.png" width="440" alt="video, drawn by its sel example"></a> | <a href="files/video/README.md"><img src="files/video/view-0.png" width="440" alt="video, drawn by sellab"></a> |
@@ -3448,6 +3450,8 @@ dens(x, y) = u(x, y)^2 + v(x, y)^2
 
 *solved `elbo`; the program's own `picture` definition drew it* — [the pictures](files/codec/README.md) (default, 8 artifact renders, and the handcrafted figure)  
 *argmin elbo: objective 621.721 via adam(0.002, 12000), no convergence verdict (fixed budget)*
+
+Photo credit: the portrait is the official U.S. Navy photograph of Commodore Grace M. Hopper by James S. Davis, 20 January 1984 (Naval History and Heritage Command, NH 96919-KN), in the public domain, as bundled with matplotlib.
 
 | sel, by hand | sellab, by the code below |
 |---|---|

@@ -9,6 +9,8 @@
 *solved `flow`; the program's own `picture` definition drew it*  
 *argmin flow: objective 0.00388162 via lbfgs, converged*
 
+Photo credit: the portrait is the official U.S. Navy photograph of Commodore Grace M. Hopper by James S. Davis, 20 January 1984 (Naval History and Heritage Command, NH 96919-KN), in the public domain, as bundled with matplotlib.
+
 ## a closer look
 
 A few more lines each, typed into the same session. The text is what sellab answered.
