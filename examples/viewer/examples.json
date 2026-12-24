@@ -290,7 +290,8 @@
   "data": "../files/codec/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/codec/codec.sel",
   "script": "../figures.txt",
-  "seconds": 10
+  "label": "its data was exported reduced: refused",
+  "warn": "Its image and weights were exported at half their width, so they are not bound and the program is refused for want of them; the exported tensors are shown."
  },
  {
   "name": "diffusion",
