@@ -5,9 +5,8 @@
   "about": "Markowitz portfolio selection: the frontier traced by one sweep of constrained argmins.",
   "data": "../files/frontier/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/frontier/frontier.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 0.2
  },
  {
   "name": "merton",
@@ -25,8 +24,8 @@
   "about": "selections under a Wiener process: a variance-optimal hedge rediscovers Black–Scholes from sampled paths…",
   "data": "../files/wiener/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wiener/hedge.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "label": "long: not finished in 150 s",
+  "warn": "It did not finish in 150 s on an M3 Ultra when tried; its exported tensors are shown if you stop it.",
   "script": "../figures.txt"
  },
  {
@@ -143,9 +142,8 @@
   "about": "pathfinding as a selection: the cost-to-goal field is one argmax (the LP dual of shortest path), and A,…",
   "data": "../files/paths/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/paths/paths.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 7
  },
  {
   "name": "swarm",
@@ -153,9 +151,8 @@
   "about": "24 agents crossing a ring under 15,732 pairwise separation constraints; the crossing becomes a vortex.",
   "data": "../files/swarm/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/swarm/swarm.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 67
  },
  {
   "name": "teapot",
@@ -163,8 +160,8 @@
   "about": "a teapot with no mesh: distance formulas welded by a soft minimum, and the renderer is sel too.",
   "data": "../files/teapot/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/teapot/teapot.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "label": "runs out of memory here",
+  "warn": "Its data is bound, but the solve ran out of memory in the tab when tried; its exported tensors are shown when it fails."
  },
  {
   "name": "transport",
@@ -172,8 +169,8 @@
   "about": "entropic optimal transport by its concave dual: 4,000 duals against a 3.96-million-entry kernel in ~2 s.",
   "data": "../files/transport/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transport/transport.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "label": "long: not finished in 150 s",
+  "warn": "It did not finish in 150 s on an M3 Ultra when tried; its exported tensors are shown if you stop it.",
   "script": "../figures.txt"
  },
  {
@@ -207,9 +204,8 @@
   "about": "computed tomography: Beer–Lambert, the Radon transform, filtered backprojection, and the argmin that…",
   "data": "../files/ct/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ct/ct.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 27
  },
  {
   "name": "dicom",
@@ -217,8 +213,8 @@
   "about": "the ct program, byte for byte, on a real DICOM slice, virtually re-scanned with Poisson noise (research…",
   "data": "../files/dicom/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dicom/../ct/ct.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "label": "long: not finished in 150 s",
+  "warn": "It did not finish in 150 s on an M3 Ultra when tried; its exported tensors are shown if you stop it."
  },
  {
   "name": "raytrace",
@@ -226,8 +222,7 @@
   "about": "a ray tracer run backwards: from the pixels to the ball's centre, radius and colour, and what a picture…",
   "data": "../files/raytrace/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/raytrace/raytrace.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "seconds": 0.4
  },
  {
   "name": "xray",
@@ -235,9 +230,8 @@
   "about": "X-ray spectrometry by attenuation: recover a 120 kVp tube spectrum from 23 transmission readings (NIST…",
   "data": "../files/xray/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/xray/xray.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 3.8
  },
  {
   "name": "lqr",
@@ -295,9 +289,8 @@
   "about": "a VAE trained on one image's own 32x32 patches, shipped decoder and all: the four-line ELBO uses the…",
   "data": "../files/codec/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/codec/codec.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 10
  },
  {
   "name": "diffusion",
@@ -305,9 +298,8 @@
   "about": "class-conditional DDPM from a 10-line residual MLP, trained twice: 8×8 pixels, and 32×32 images carried by…",
   "data": "../files/diffusion/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/diffusion/ddpm.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 15
  },
  {
   "name": "grpo",
@@ -315,9 +307,8 @@
   "about": "GRPO in 25 lines; the flat rows where the policy never finds the answer are the sparse-reward story.",
   "data": "../files/grpo/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/grpo/grpo.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 1.4
  },
  {
   "name": "hello",
@@ -325,8 +316,8 @@
   "about": "the first program: a bigram of Shakespeare, and what it learned.",
   "data": "../files/hello/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hello/shakespeare.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "label": "needs a text file: refused",
+  "warn": "It reads a text file that a browser tab does not have: the solver refuses it, and its exported tensors are shown.",
   "script": "../figures.txt"
  },
  {
@@ -335,8 +326,8 @@
   "about": "a modern Transformer block: tied embeddings, RoPE, grouped-query attention; one head locks onto exactly j…",
   "data": "../files/modern/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/modern/modern.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "label": "needs a text file: refused",
+  "warn": "It reads a text file that a browser tab does not have: the solver refuses it, and its exported tensors are shown.",
   "script": "../figures.txt"
  },
  {
@@ -345,8 +336,7 @@
   "about": "a phase-locked loop twice over: the loop gains tuned by differentiating through the whole loop, lock-in…",
   "data": "../files/pll/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pll/pll.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "seconds": 0.4
  },
  {
   "name": "router",
@@ -354,8 +344,8 @@
   "about": "attention that routes: a pooled block summary picks WHERE to look, exact attention does the reading; top-1…",
   "data": "../files/router/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/router/router.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "label": "needs a text file: refused",
+  "warn": "It reads a text file that a browser tab does not have: the solver refuses it, and its exported tensors are shown.",
   "script": "../figures.txt"
  },
  {
@@ -364,8 +354,8 @@
   "about": "a slow pathway: the routing table is data, no gradient flows through it; GRPO moves it on the model's own…",
   "data": "../files/slowrl/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/slowrl/slowrl.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "label": "needs a text file: refused",
+  "warn": "It reads a text file that a browser tab does not have: the solver refuses it, and its exported tensors are shown."
  },
  {
   "name": "stories",
@@ -373,8 +363,8 @@
   "about": "a transformer learns English in minutes: 1.4M parameters on TinyStories, trained as one argmin.",
   "data": "../files/stories/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stories/stories.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "label": "long: not finished in 150 s",
+  "warn": "It did not finish in 150 s on an M3 Ultra when tried; its exported tensors are shown if you stop it."
  },
  {
   "name": "tline",
@@ -392,8 +382,8 @@
   "about": "a causal LM in 30 lines; attention finds the one position that matters.",
   "data": "../files/transformer/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transformer/transformer.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
+  "label": "needs a text file: refused",
+  "warn": "It reads a text file that a browser tab does not have: the solver refuses it, and its exported tensors are shown.",
   "script": "../figures.txt"
  },
  {
@@ -402,9 +392,8 @@
   "about": "next-frame prediction, the codec example's sequel: Horn and Schunck's 1981 optical-flow energy stated…",
   "data": "../files/video/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/video/video.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 3.3
  },
  {
   "name": "zoo",
@@ -412,8 +401,7 @@
   "about": "nine post-training methods: eight share one reward-vs-KL frontier, reference-free SimPO sits below it.",
   "data": "../files/zoo/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/zoo/policy_gradient.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does."
+  "seconds": 0.5
  },
  {
   "name": "reforming",
@@ -605,9 +593,8 @@
   "about": "Gray–Scott reaction–diffusion: two coupled recurrences, 3,500 steps as one scan.",
   "data": "../files/turing/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/turing/turing.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 39
  },
  {
   "name": "optimizers",
@@ -639,8 +626,7 @@
   "about": "differentiating through a solver: the ridge penalty tuned by gradient, not a grid.",
   "data": "../files/bilevel/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bilevel/hypertune.sel",
-  "label": "needs files: may be refused",
-  "warn": "It uses a file or names that its Python driver supplies, which a browser tab does not have: the solver is expected to refuse it, and its exported tensors are shown if it does.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 0.1
  }
 ]
