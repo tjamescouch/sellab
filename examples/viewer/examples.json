@@ -492,7 +492,8 @@
   "section": "Physics and PDEs",
   "about": "the minimal surface pinned to a wavy wire. The whole problem is three lines.",
   "seconds": 0.2,
-  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/soapfilm/soapfilm.sel"
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/soapfilm/soapfilm.sel",
+  "script": "./figures.txt"
  },
  {
   "name": "tunneling",
