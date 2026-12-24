@@ -1,0 +1,506 @@
+[
+ {
+  "name": "frontier",
+  "section": "Finance and stochastics",
+  "about": "Markowitz portfolio selection: the frontier traced by one sweep of constrained argmins.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/frontier/data"
+ },
+ {
+  "name": "merton",
+  "section": "Finance and stochastics",
+  "about": "one stochastic control problem solved in path space, by the HJB equation, and in closed form.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/merton/data"
+ },
+ {
+  "name": "wiener",
+  "section": "Finance and stochastics",
+  "about": "selections under a Wiener process: a variance-optimal hedge rediscovers Black–Scholes from sampled paths…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/wiener/data"
+ },
+ {
+  "name": "arbitrage",
+  "section": "Geometry and motion",
+  "about": "free money in a table of currency quotes, or the fair prices that prove there is none.",
+  "seconds": 0.0,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/arbitrage/arbitrage.sel"
+ },
+ {
+  "name": "elastica",
+  "section": "Geometry and motion",
+  "about": "Euler buckling as a constrained selection: above λ c = π² the straight rod is a constrained…",
+  "seconds": 0.0,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/elastica/elastica.sel"
+ },
+ {
+  "name": "catenoid",
+  "section": "Geometry and motion",
+  "about": "the soap film between two rings, swept across the Goldschmidt exchange to the existence limit; past it the…",
+  "seconds": 0.1,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/catenoid/catenoid.sel"
+ },
+ {
+  "name": "nosecone",
+  "section": "Geometry and motion",
+  "about": "the oldest problem in the calculus of variations, with the famous flat-nose shoulder solved as a scalar…",
+  "seconds": 0.1,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nosecone/nosecone.sel"
+ },
+ {
+  "name": "tsp",
+  "section": "Geometry and motion",
+  "about": "the travelling salesman by annealed elastic net: a continuous relaxation of a combinatorial problem,…",
+  "seconds": 0.1,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tsp/tsp.sel"
+ },
+ {
+  "name": "heavyfilm",
+  "section": "Geometry and motion",
+  "about": "a soap film under gravity, loaded until no film can hang; SEL certifies k = 1.99 and refuses 2.00.",
+  "seconds": 0.2,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/heavyfilm/heavyfilm.sel"
+ },
+ {
+  "name": "routes",
+  "section": "Geometry and motion",
+  "about": "homotopy classes as starts: one functional, four seeded selections, three stable routes.",
+  "seconds": 0.2,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/routes/routes.sel"
+ },
+ {
+  "name": "allencahn",
+  "section": "Geometry and motion",
+  "about": "two phases forced to meet: the bridge is certified positive-definite, and the bare double well's u = 0…",
+  "seconds": 0.4,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/allencahn/allencahn.sel"
+ },
+ {
+  "name": "nurbs",
+  "section": "Geometry and motion",
+  "about": "rational NURBS surface fitting in one argmin: optimise a 7x6 bicubic control net and its rational weights…",
+  "seconds": 0.9,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nurbs/nurbs.sel"
+ },
+ {
+  "name": "schwarz",
+  "section": "Geometry and motion",
+  "about": "differentiable marching tetrahedra, no lookup table: minimise the area of the extracted surface and triply…",
+  "seconds": 6.7,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schwarz/schwarz.sel"
+ },
+ {
+  "name": "dualcontour",
+  "section": "Geometry and motion",
+  "about": "an isosurface as one argmin: every cell's vertex is the least-squares point of its crossing-edge tangent…",
+  "seconds": 39.0,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dualcontour/dualcontour.sel"
+ },
+ {
+  "name": "curves",
+  "section": "Geometry and motion",
+  "about": "three variational classics, each one argmin over a function unknown.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/curves/data"
+ },
+ {
+  "name": "geodesic",
+  "section": "Geometry and motion",
+  "about": "the metric tensor is the program: a fan of 24 geodesics as one selection; swap one line and the same fan…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/geodesic/data"
+ },
+ {
+  "name": "paths",
+  "section": "Geometry and motion",
+  "about": "pathfinding as a selection: the cost-to-goal field is one argmax (the LP dual of shortest path), and A,…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/paths/data"
+ },
+ {
+  "name": "swarm",
+  "section": "Geometry and motion",
+  "about": "24 agents crossing a ring under 15,732 pairwise separation constraints; the crossing becomes a vortex.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/swarm/data"
+ },
+ {
+  "name": "teapot",
+  "section": "Geometry and motion",
+  "about": "a teapot with no mesh: distance formulas welded by a soft minimum, and the renderer is sel too.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/teapot/data"
+ },
+ {
+  "name": "transport",
+  "section": "Geometry and motion",
+  "about": "entropic optimal transport by its concave dual: 4,000 duals against a 3.96-million-entry kernel in ~2 s.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/transport/data"
+ },
+ {
+  "name": "denoise",
+  "section": "Imaging",
+  "about": "the denoising family, one line apart; L1 fidelity shrugs off the impulses that pockmark every L2 method.",
+  "seconds": 0.6,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/denoise/denoise.sel"
+ },
+ {
+  "name": "thinfilm",
+  "section": "Imaging",
+  "about": "the colours of a soap film: interference at 36 wavelengths, as a 512 by 512 picture",
+  "seconds": 1.7,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/thinfilm/thinfilm.sel"
+ },
+ {
+  "name": "color",
+  "section": "Imaging",
+  "about": "spectral upsampling for rendering: the smoothest reflectance in [0, 1] whose three tristimulus integrals…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/color/data"
+ },
+ {
+  "name": "ct",
+  "section": "Imaging",
+  "about": "computed tomography: Beer–Lambert, the Radon transform, filtered backprojection, and the argmin that…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/ct/data"
+ },
+ {
+  "name": "dicom",
+  "section": "Imaging",
+  "about": "the ct program, byte for byte, on a real DICOM slice, virtually re-scanned with Poisson noise (research…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/dicom/data"
+ },
+ {
+  "name": "raytrace",
+  "section": "Imaging",
+  "about": "a ray tracer run backwards: from the pixels to the ball's centre, radius and colour, and what a picture…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/raytrace/data"
+ },
+ {
+  "name": "xray",
+  "section": "Imaging",
+  "about": "X-ray spectrometry by attenuation: recover a 120 kVp tube spectrum from 23 transmission readings (NIST…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/xray/data"
+ },
+ {
+  "name": "lqr",
+  "section": "Learning",
+  "about": "finite-horizon optimal control as one argmin: a double integrator driven to the origin, the trajectory…",
+  "seconds": 0.1,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/lqr/lqr.sel"
+ },
+ {
+  "name": "kan",
+  "section": "Learning",
+  "about": "a 27-parameter Kolmogorov–Arnold network recovers every part of exp(sin(pi x) + y²) as a readable curve.",
+  "seconds": 1.4,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/kan/kan.sel"
+ },
+ {
+  "name": "overdrive",
+  "section": "Learning",
+  "about": "a Tube Screamer-style op-amp diode clipper, the whole cycle as one KCL least-squares selection with a…",
+  "seconds": 3.6,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/overdrive/overdrive.sel"
+ },
+ {
+  "name": "schmitt",
+  "section": "Learning",
+  "about": "a plain inverting gate and a Schmitt trigger on the same slow noisy ramp, both gate ODEs solved whole; the…",
+  "seconds": 5.9,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schmitt/schmitt.sel"
+ },
+ {
+  "name": "bec",
+  "section": "Learning",
+  "about": "a Bose-Einstein condensate: the ground state of the Gross-Pitaevskii energy in a trap",
+  "seconds": 83.0,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bec/bec.sel"
+ },
+ {
+  "name": "circuit",
+  "section": "Learning",
+  "about": "four steps into SPICE territory, each one selection: Maxwell's minimum-heat theorem for a resistor ladder,…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/circuit/data"
+ },
+ {
+  "name": "codec",
+  "section": "Learning",
+  "about": "a VAE trained on one image's own 32x32 patches, shipped decoder and all: the four-line ELBO uses the…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/codec/data"
+ },
+ {
+  "name": "diffusion",
+  "section": "Learning",
+  "about": "class-conditional DDPM from a 10-line residual MLP, trained twice: 8×8 pixels, and 32×32 images carried by…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/diffusion/data"
+ },
+ {
+  "name": "grpo",
+  "section": "Learning",
+  "about": "GRPO in 25 lines; the flat rows where the policy never finds the answer are the sparse-reward story.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/grpo/data"
+ },
+ {
+  "name": "hello",
+  "section": "Learning",
+  "about": "the first program: a bigram of Shakespeare, and what it learned.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/hello/data"
+ },
+ {
+  "name": "modern",
+  "section": "Learning",
+  "about": "a modern Transformer block: tied embeddings, RoPE, grouped-query attention; one head locks onto exactly j…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/modern/data"
+ },
+ {
+  "name": "pll",
+  "section": "Learning",
+  "about": "a phase-locked loop twice over: the loop gains tuned by differentiating through the whole loop, lock-in…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/pll/data"
+ },
+ {
+  "name": "router",
+  "section": "Learning",
+  "about": "attention that routes: a pooled block summary picks WHERE to look, exact attention does the reading; top-1…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/router/data"
+ },
+ {
+  "name": "slowrl",
+  "section": "Learning",
+  "about": "a slow pathway: the routing table is data, no gradient flows through it; GRPO moves it on the model's own…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/slowrl/data"
+ },
+ {
+  "name": "stories",
+  "section": "Learning",
+  "about": "a transformer learns English in minutes: 1.4M parameters on TinyStories, trained as one argmin.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/stories/data"
+ },
+ {
+  "name": "tline",
+  "section": "Learning",
+  "about": "the argmins hiding in the telegrapher's equations: the coax's Z0 as a ratio of two energy argmins…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/tline/data"
+ },
+ {
+  "name": "transformer",
+  "section": "Learning",
+  "about": "a causal LM in 30 lines; attention finds the one position that matters.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/transformer/data"
+ },
+ {
+  "name": "video",
+  "section": "Learning",
+  "about": "next-frame prediction, the codec example's sequel: Horn and Schunck's 1981 optical-flow energy stated…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/video/data"
+ },
+ {
+  "name": "zoo",
+  "section": "Learning",
+  "about": "nine post-training methods: eight share one reward-vs-KL frontier, reference-free SimPO sits below it.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/zoo/data"
+ },
+ {
+  "name": "reforming",
+  "section": "Physics and PDEs",
+  "about": "chemical equilibrium without writing a reaction: methane and steam settle at the composition with the…",
+  "seconds": 0.0,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/reforming/reforming.sel"
+ },
+ {
+  "name": "ring",
+  "section": "Physics and PDEs",
+  "about": "sixteen coupled sites in a circle: the state of least energy, and every other level, from one eigen solve.",
+  "seconds": 0.0,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/ring/ring.sel"
+ },
+ {
+  "name": "bell",
+  "section": "Physics and PDEs",
+  "about": "the bead-loaded string: three eigenmodes by deflation, the witness objective is ½ω², and the solved…",
+  "seconds": 0.1,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bell/bell.sel"
+ },
+ {
+  "name": "choreo",
+  "section": "Physics and PDEs",
+  "about": "three bodies, one curve: the figure-eight as a strict local minimum of the action, seed-selected. Fourier…",
+  "seconds": 0.1,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/choreo/choreo.sel"
+ },
+ {
+  "name": "pendulum",
+  "section": "Physics and PDEs",
+  "about": "an ODE as an argmin.",
+  "seconds": 0.1,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pendulum/pendulum.sel"
+ },
+ {
+  "name": "schrodinger",
+  "section": "Physics and PDEs",
+  "about": "eigenstates as selections: argmin ⟨ψ|H|ψ⟩ st ‖ψ‖ = 1, excited states by one more constraint.",
+  "seconds": 0.1,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schrodinger/schrodinger.sel"
+ },
+ {
+  "name": "vortex",
+  "section": "Physics and PDEs",
+  "about": "the Burgers–Rott vortex family of the 3D Navier–Stokes equations, at three viscosities.",
+  "seconds": 0.1,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/vortex/vortex.sel"
+ },
+ {
+  "name": "blowup",
+  "section": "Physics and PDEs",
+  "about": "finite-time blow-up of u t = u xx + u³: profile and quantized eigenvalue solved jointly.",
+  "seconds": 0.2,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/blowup/blowup.sel"
+ },
+ {
+  "name": "hydrogen",
+  "section": "Physics and PDEs",
+  "about": "the real atom: solve the radial functional, then read off the experiments by unit conversion alone.",
+  "seconds": 0.2,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hydrogen/hydrogen.sel"
+ },
+ {
+  "name": "soapfilm",
+  "section": "Physics and PDEs",
+  "about": "the minimal surface pinned to a wavy wire. The whole problem is three lines",
+  "seconds": 0.2,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/soapfilm/soapfilm.sel"
+ },
+ {
+  "name": "tunneling",
+  "section": "Physics and PDEs",
+  "about": "a 2×10⁻¹⁷ tunnelling splitting read off float64 witnesses: Herring's boundary-flux formula as one sel…",
+  "seconds": 0.2,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tunneling/tunneling.sel"
+ },
+ {
+  "name": "qbounce",
+  "section": "Physics and PDEs",
+  "about": "a neutron bouncing on a mirror under gravity: quantum states tens of micrometres tall, the system the ILL…",
+  "seconds": 0.4,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/qbounce/qbounce.sel"
+ },
+ {
+  "name": "solitons",
+  "section": "Physics and PDEs",
+  "about": "four solitons from high energy physics, solved as classical fields, each the least-energy field with its…",
+  "seconds": 1.2,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/solitons/solitons.sel"
+ },
+ {
+  "name": "stokes",
+  "section": "Physics and PDEs",
+  "about": "least dissipation st div(u) = 0 : a constraint on a continuum.",
+  "seconds": 2.8,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stokes/stokes.sel"
+ },
+ {
+  "name": "aufbau",
+  "section": "Physics and PDEs",
+  "about": "the shells, and why 4s fills before 3d: one selection per (n, l), orthogonal to the states below;…",
+  "seconds": 12.0,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/aufbau/aufbau.sel"
+ },
+ {
+  "name": "h2plus",
+  "section": "Physics and PDEs",
+  "about": "the simplest molecule: the proton separation is an unknown of the same selection as the wavefunction, so…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/h2plus/data"
+ },
+ {
+  "name": "helium",
+  "section": "Physics and PDEs",
+  "about": "the first unsolvable atom, to 2.7 microhartree: perimetric coordinates turn the three-body triangle into a…",
+  "why": "it did not finish in 40 seconds when timed, so it has no estimate yet",
+  "data": "../files/helium/data"
+ },
+ {
+  "name": "maxwell",
+  "section": "Physics and PDEs",
+  "about": "Maxwell's equations in tensor form: the field of a radiating dipole as one spacetime least-squares selection.",
+  "why": "it did not finish in 40 seconds when timed, so it has no estimate yet",
+  "data": "../files/maxwell/data"
+ },
+ {
+  "name": "nls3d",
+  "section": "Physics and PDEs",
+  "about": "3D supercritical NLS collapse: the complex profile and both nonlinear eigenvalues in one selection, three…",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/nls3d/data"
+ },
+ {
+  "name": "orbitals",
+  "section": "Physics and PDEs",
+  "about": "the s, p and d shells of an artificial atom, each a selection over a function of three variables.",
+  "why": "it did not finish in 40 seconds when timed, so it has no estimate yet",
+  "data": "../files/orbitals/data"
+ },
+ {
+  "name": "trefoil",
+  "section": "Physics and PDEs",
+  "about": "the potential of a charged knot: 3-D Poisson as an energy argmin.",
+  "why": "it did not finish in 40 seconds when timed, so it has no estimate yet",
+  "data": "../files/trefoil/data"
+ },
+ {
+  "name": "turing",
+  "section": "Physics and PDEs",
+  "about": "Gray–Scott reaction–diffusion: two coupled recurrences, 3,500 steps as one scan.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/turing/data"
+ },
+ {
+  "name": "optimizers",
+  "section": "Solvers and machinery",
+  "about": "optimizers written in SEL ( via rule(step) ), raced down the Rosenbrock valley.",
+  "seconds": 0.0,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/optimizers/optimizers.sel"
+ },
+ {
+  "name": "wells",
+  "section": "Solvers and machinery",
+  "about": "twelve starts, twelve certified answers, three valleys: what a certificate does and does not say.",
+  "seconds": 0.0,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wells/wells.sel"
+ },
+ {
+  "name": "chirp",
+  "section": "Solvers and machinery",
+  "about": "the residuals of a one-mode fit name the mode it is missing; the second fit leaves only the ripple.",
+  "seconds": 0.1,
+  "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/chirp/chirp.sel"
+ },
+ {
+  "name": "bilevel",
+  "section": "Solvers and machinery",
+  "about": "differentiating through a solver: the ridge penalty tuned by gradient, not a grid.",
+  "why": "it needs a file or names that its Python driver supplies, which a browser tab does not have",
+  "data": "../files/bilevel/data"
+ }
+]

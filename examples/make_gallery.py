@@ -235,11 +235,11 @@ def build_md(rows: list[dict], repo: pathlib.Path) -> str:
         "**And the tensors themselves ship alongside the pixels -- "
         "[the gallery is live](https://tjamescouch.github.io/sellab/examples/viewer/).** Each "
         "page's `data/` holds the walk as binaries plus an `index.json`, "
-        "and [`viewer/`](https://tjamescouch.github.io/sellab/examples/viewer/) is a dependency-free page "
-        "that draws them in the browser: re-window an image, scrub a "
-        "volume's cuts, read a curve off its real axis. Every example "
-        "opens on its own `picture` definition, the checked quantity, "
-        "never a flattering slice. (Locally: `python -m http.server` in "
+        "and [`viewer/`](https://tjamescouch.github.io/sellab/examples/viewer/) is a sel REPL in the "
+        "browser: it solves an example in the tab where the browser build "
+        "can, with a measured running time beside it, and otherwise draws "
+        "these exported tensors: re-window an image, scrub a volume's "
+        "cuts, read a curve. (Locally: `python -m http.server` in "
         "`examples/`, then `localhost:8000/viewer/`.)",
         "",
         f"{ok} of {len(rows)} examples draw a default picture. "
@@ -350,9 +350,10 @@ def build_example_md(r: dict, repo: pathlib.Path) -> str:
     if src_txt:
         out += paste_block(r, src_txt)
     if r.get("data"):
-        out.append(f"**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex={name})** "
-                   "-- exported as data, not pixels: re-window, re-slice "
-                   "and scrub them in the browser.")
+        out.append(f"**[Open it in the browser](https://tjamescouch.github.io/sellab/examples/viewer/?ex={name})** "
+                   "-- solved in the tab where the browser build can, "
+                   "otherwise its exported tensors: re-window, re-slice "
+                   "and scrub them.")
         out.append("")
     arts = r.get("artifacts") or []
     if arts:

@@ -64,7 +64,7 @@ used[i: 0..n-1, j: 0..n-1, k: 0..n-1] = +[e: 0..11] hit[i,j,k,e]
 
 </details>
 
-**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=dualcontour)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+**[Open it in the browser](https://tjamescouch.github.io/sellab/examples/viewer/?ex=dualcontour)** -- solved in the tab where the browser build can, otherwise its exported tensors: re-window, re-slice and scrub them.
 
 ## the artifact walk
 

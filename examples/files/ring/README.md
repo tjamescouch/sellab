@@ -58,7 +58,7 @@ pos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))
 
 </details>
 
-**[Open these tensors interactively](https://tjamescouch.github.io/sellab/examples/viewer/?ex=ring)** -- exported as data, not pixels: re-window, re-slice and scrub them in the browser.
+**[Open it in the browser](https://tjamescouch.github.io/sellab/examples/viewer/?ex=ring)** -- solved in the tab where the browser build can, otherwise its exported tensors: re-window, re-slice and scrub them.
 
 ## the artifact walk
 

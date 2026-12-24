@@ -5,8 +5,8 @@ show up with minimal effort: type a selection, type its name, see the
 matplotlib figure.
 
 **See it without installing anything: [the interactive gallery](https://tjamescouch.github.io/sellab/examples/viewer/)**
-— every example from sel's front page as live data in the browser, each
-opening on the quantity its tests check.
+— a sel REPL in the browser: type sel and it is solved in the tab, and
+every example from sel's front page is there to run or to look at.
 
 Two packages, one repo:
 
@@ -230,10 +230,12 @@ the runtime per point and is about 100x slower.
   ref ...` sweeps formats the way `:follow` sweeps constants.
 - Commands: `:plot`, `:refine`, `:follow`, `:fixed`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`, `:panel`, `:add`, `:figure`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:defs`, `:new`/`:reset`, `:dark`/`:light`, `:help`, `:q`/`:quit`/`:exit` (a strategy is just a line: `fit via adam(0.1, 500)`).
 - **The gallery is interactive — [live on GitHub Pages](https://tjamescouch.github.io/sellab/examples/viewer/)**:
-  `examples/viewer/` draws the gallery's exported tensors in the
-  browser with no plotting library and no build step — re-window an
-  image, scrub a volume's three cuts, read a curve off its real axis.
-  Every example opens on its own `picture` definition. (Locally:
+  `examples/viewer/` is a sel REPL that solves in the tab, on
+  [sel2metal](https://github.com/tjamescouch/sel2metal)'s browser build:
+  type sel, or pick an example, and every tensor it makes is listed and
+  can be re-windowed, cut three ways or read off as a curve. Examples
+  carry a measured running time and report while they solve; the ones a
+  browser cannot solve show the tensors exported here instead. (Locally:
   `python -m http.server` in `examples/`, open `localhost:8000/viewer/`.)
 - `:use <name>` binds a registered dataloader's dict -- the data an
   example's driver would have built. The built-in loaders cover sel's

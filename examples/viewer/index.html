@@ -1,504 +1,129 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>sellab — interactive gallery</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sel: a REPL in the browser</title>
 <style>
-  :root { color-scheme: dark; }
+  :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --raised: #222; --ink: #efefef;
+          --ink2: #9c9c9c; --line: #303030; --accent: #338ced; --good: #0aac23; --warn: #fbb315;
+          --bad: #dc3c3d; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #14161a; color: #d7dae0;
-         font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  a { color: #7ab8e8; text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .prose { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-           Helvetica, Arial, sans-serif; line-height: 1.55; }
-  header { padding: 16px 22px 12px; border-bottom: 1px solid #262a31; }
-  header h1 { margin: 0; font-size: 16px; font-weight: 600; }
-  header .desc { color: #b9c0cc; font-size: 13.5px; margin: 7px 0 0;
-                 max-width: 860px; }
-  header .evidence { color: #78808f; font-size: 12px; margin-top: 7px; }
-  header .links { font-size: 12px; margin-top: 7px; color: #4a515e; }
-  #app { display: flex; min-height: calc(100vh - 90px); }
-  #side { width: 250px; padding: 12px; border-right: 1px solid #262a31;
-          flex-shrink: 0; }
-  #side h3 { font-size: 11px; font-weight: 600; color: #697180;
-             text-transform: uppercase; letter-spacing: .06em;
-             margin: 6px 4px 8px; }
-  #side .entry { padding: 6px 9px; border-radius: 6px; cursor: pointer;
-                 margin-bottom: 3px; }
-  #side .entry:hover { background: #20242b; }
-  #side .entry.sel { background: #2a3140; color: #fff; }
-  #side .entry .k { white-space: nowrap; overflow: hidden;
-                    text-overflow: ellipsis; }
-  #side .entry .org { color: #697180; font-size: 11px; display: block;
-                      margin-top: 1px; }
-  #main { flex: 1; padding: 18px 24px 40px; min-width: 0; max-width: 1040px; }
-  canvas { background: #1a1d23; border-radius: 6px; display: block; }
-  .checked { border-left: 3px solid #3d6a52; background: #191f1c;
-             border-radius: 0 6px 6px 0; padding: 10px 14px;
-             margin: 0 0 16px; font-size: 13px; color: #b5c4ba;
-             max-width: 920px; }
-  .checked b { color: #8fd0a9; font-weight: 600; }
-  .controls { display: flex; gap: 18px; align-items: center; margin: 10px 0;
-              flex-wrap: wrap; color: #9aa2b0; font-size: 12px; }
-  .controls label { display: flex; gap: 7px; align-items: center; }
-  input[type=range] { width: 150px; accent-color: #7ab8e8; }
-  button { background: #242a33; color: #d7dae0; border: 1px solid #333a45;
-           border-radius: 5px; padding: 3px 10px; font: inherit;
-           font-size: 12px; cursor: pointer; }
-  button:hover { background: #2c3340; }
-  .mpr { display: flex; gap: 14px; flex-wrap: wrap; }
-  .mpr figure { margin: 0; }
-  .mpr figcaption { font-size: 11px; color: #8b93a0; margin-top: 4px; }
-  .sections { padding: 10px 22px 40px; max-width: 1480px; margin: 0 auto; }
-  .sections h2 { font-size: 13px; color: #8fa6c0; font-weight: 600;
-                 text-transform: uppercase; letter-spacing: .07em;
-                 border-bottom: 1px solid #262a31; padding-bottom: 6px;
-                 margin: 30px 0 14px; }
-  .jump { padding: 2px 0 0; font-size: 12px; color: #4a515e; }
-  .jump a { margin-right: 14px; }
-  .grid { display: grid; gap: 14px;
-          grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); }
-  .card { display: block; background: #191c22; border: 1px solid #22262e;
-          border-radius: 9px; overflow: hidden; }
-  .card:hover { border-color: #3a4556; text-decoration: none; }
-  .card img { width: 100%; height: 150px; object-fit: contain;
-              background: #fff; display: block; }
-  .card .pad { padding: 9px 11px 11px; }
-  .card .nm { color: #7ab8e8; font-weight: 600; }
-  .card .kd { color: #58606e; font-size: 11px; margin-left: 8px; }
-  .card .ds { color: #9aa2b0; font-size: 12px; display: -webkit-box;
-              -webkit-line-clamp: 3; -webkit-box-orient: vertical;
-              overflow: hidden; margin-top: 3px; line-height: 1.4; }
-  .crafted { margin-top: 22px; max-width: 920px; }
-  .crafted h4 { font-size: 11px; font-weight: 600; color: #697180;
-                text-transform: uppercase; letter-spacing: .06em;
-                margin: 0 0 8px; }
-  .crafted img { max-width: 100%; border-radius: 6px; background: #fff; }
-  .crafted .note { margin-top: 6px; }
-  .scalar { font-size: 20px; padding: 30px 10px; }
-  .note { color: #8b93a0; font-size: 12px; margin-top: 14px; }
-  details.program { margin-top: 20px; max-width: 920px; }
-  details.program summary { cursor: pointer; color: #9aa2b0; font-size: 12.5px; }
-  details.program pre { background: #1a1d23; border: 1px solid #262a31;
-      border-radius: 6px; padding: 12px 14px; overflow-x: auto;
-      font-size: 12.5px; line-height: 1.5; color: #c6cdd8; }
-  details.program pre .cm { color: #697180; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, sans-serif;
+         display: flex; flex-direction: column; }
+  code, pre, textarea, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  header { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 18px;
+           border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 600; }
+  header label { color: var(--ink2); font-size: 12px; display: flex; gap: 6px; align-items: center; }
+  select, button, textarea { font: inherit; color: var(--ink); background: var(--surface);
+                             border: 1px solid var(--line); border-radius: 6px; }
+  select, button { padding: 4px 9px; }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--raised); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button.on { border-color: var(--accent); color: #fff; background: #1c2f47; }
+  #main { flex: 1; display: flex; min-height: 0; }
+  #left { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #log { flex: 1; overflow-y: auto; padding: 14px 18px 6px; }
+  #entry { border-top: 1px solid var(--line); padding: 10px 18px 14px; display: flex; gap: 10px;
+           align-items: flex-end; }
+  #entry .mark { color: var(--accent); padding-bottom: 7px; }
+  #prompt { flex: 1; resize: none; padding: 7px 9px; min-height: 36px; max-height: 220px; }
+  #side { width: 400px; border-left: 1px solid var(--line); display: flex; flex-direction: column;
+          min-height: 0; }
+  #side h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink2);
+             margin: 12px 14px 6px; font-weight: 600; }
+  #tensors { overflow-y: auto; max-height: 34%; padding: 0 8px 8px; border-bottom: 1px solid var(--line); }
+  #tensors .none, #viewer .none { color: var(--ink2); padding: 4px 8px; font-size: 13px; }
+  .tensor { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left;
+            border: 0; background: none; padding: 4px 8px; border-radius: 5px; }
+  .tensor.on { background: #1c2f47; }
+  .tensor .of { color: var(--ink2); font-size: 12px; white-space: nowrap; }
+  #viewer { flex: 1; overflow: auto; padding: 0 14px 14px; }
+  .cell { margin: 0 0 18px; }
+  .cell > pre.src { margin: 0; white-space: pre-wrap; color: #cfd6e4; }
+  .cell > pre.src::before { content: "sel> "; color: var(--accent); }
+  .cell details.src summary { color: var(--ink2); cursor: pointer; }
+  .cell details.src pre { margin: 6px 0 0; white-space: pre-wrap; color: #cfd6e4; max-height: 320px; overflow: auto; }
+  .running { color: var(--ink2); margin: 6px 0; }
+  .running b { color: var(--ink); font-weight: 600; }
+  .message { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--bad); background: #221414;
+             border-radius: 0 6px 6px 0; white-space: pre-wrap; }
+  .message.plain { border-left-color: var(--line); background: var(--surface); }
+  .results { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: flex-start; }
+  .card > button { margin-top: 6px; font-size: 12px; }
+  .window { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; align-items: center;
+            font-size: 12px; color: var(--ink2); margin-top: 6px; max-width: 420px; }
+  .window input { accent-color: var(--accent); width: 100%; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+          margin: 8px 0; max-width: 640px; }
+  .card h3 { margin: 0; font-size: 13px; font-weight: 600; display: flex; gap: 10px; align-items: baseline;
+             flex-wrap: wrap; }
+  .card h3 .of { color: var(--ink2); font-weight: 400; font-size: 12px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 0 7px; border-radius: 9px; border: 1px solid; }
+  .badge.good { color: #53c556; } .badge.warn { color: var(--warn); } .badge.bad { color: #f0787a; }
+  .facts { color: var(--ink2); font-size: 12px; margin: 3px 0 0; }
+  .views { display: flex; gap: 6px; margin: 8px 0 2px; flex-wrap: wrap; }
+  .views button { font-size: 12px; padding: 2px 8px; }
+  .fig { position: relative; margin-top: 8px; }
+  .fig canvas { display: block; border-radius: 4px; max-width: 100%; }
+  .fig canvas.px { image-rendering: pixelated; }
+  .tip { position: absolute; z-index: 2; pointer-events: none; background: #000d; border: 1px solid var(--line);
+         border-radius: 5px; padding: 4px 8px; font-size: 12px; white-space: nowrap; }
+  .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink2); margin-bottom: 4px; }
+  .bar { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ink2); margin-top: 6px; }
+  .bar canvas { width: 180px; height: 9px; border-radius: 2px; }
+  .note { color: var(--ink2); font-size: 12px; margin-top: 4px; }
+  .hero { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cuts { display: flex; gap: 12px; flex-wrap: wrap; }
+  .cuts figure { margin: 0; }
+  .cuts figcaption { font-size: 11px; color: var(--ink2); }
+  .cuts input { width: 100%; accent-color: var(--accent); display: block; margin: 5px 0 2px; }
+  table.nums { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  table.nums td, table.nums th { padding: 1px 8px; text-align: right; border-bottom: 1px solid #262626; }
+  table.nums th { color: var(--ink2); font-weight: 400; }
+  pre.witness { margin: 6px 0 0; color: var(--ink2); white-space: pre-wrap; font-size: 12px; }
+  @media (max-width: 900px) { #main { flex-direction: column; } #side { width: auto; border-left: 0;
+    border-top: 1px solid var(--line); max-height: 45%; } }
 </style>
 </head>
 <body>
-<header><h1 id="title">sellab — interactive gallery</h1>
-<p class="desc prose" id="desc"></p>
-<div class="evidence" id="evidence"></div>
-<div class="links" id="links"></div></header>
-<div id="app"><nav id="side"></nav><main id="main"></main></div>
-<script>
-"use strict";
-/* The gallery's tensors with their story: what each example is (sel's
-   front page says it), what is checked (so a picture never claims more
-   than a test covers), the program itself, and the data -- drawn by
-   hand, no plotting library, no build step. Every page opens on the
-   example's own `picture`: the checked thing, never a flattering
-   slice. */
-
-const $ = (s) => document.querySelector(s);
-const params = new URLSearchParams(location.search);
-const EX = params.get("ex");
-const SEL = "https://github.com/tjamescouch/sel/blob/main/examples";
-const SEL_RAW = "https://raw.githubusercontent.com/tjamescouch/sel/main/examples";
-const HERE = "https://github.com/tjamescouch/sellab/blob/main/examples";
-
-/* ---------------------------------------------------------- palettes */
-const VIRIDIS = [[68,1,84],[72,40,120],[62,74,137],[49,104,142],[38,130,142],
-                 [31,158,137],[53,183,121],[109,205,89],[180,222,44],[253,231,37]];
-function lut(name) {
-  const t = new Uint8Array(256 * 3);
-  for (let i = 0; i < 256; i++) {
-    if (name === "gray") { t[3*i] = t[3*i+1] = t[3*i+2] = i; continue; }
-    const f = i / 255 * (VIRIDIS.length - 1), k = Math.min(VIRIDIS.length - 2, Math.floor(f)), u = f - k;
-    for (let c = 0; c < 3; c++)
-      t[3*i+c] = Math.round(VIRIDIS[k][c] * (1-u) + VIRIDIS[k+1][c] * u);
-  }
-  return t;
-}
-
-/* ------------------------------------------------------------- fetch */
-async function getJSON(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  return r.json();
-}
-async function getBin(url, dtype) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  const buf = await r.arrayBuffer();
-  return dtype === "uint8" ? new Uint8Array(buf) : new Float32Array(buf);
-}
-
-/* ------------------------------------------------------ axis drawing */
-function niceTicks(lo, hi, n = 6) {
-  if (!(hi > lo)) return [lo];
-  const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
-  const step = [1, 2, 5, 10].map(m => m * mag).find(s => s >= raw);
-  const out = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step)
-    out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
-  return out;
-}
-const fmt = (v) => Math.abs(v) >= 1e5 || (v !== 0 && Math.abs(v) < 1e-3)
-  ? v.toExponential(1) : +v.toPrecision(6) + "";
-
-/* --------------------------------------------------------- the curve */
-function drawCurve(parent, x, y, xlabel) {
-  const W = Math.min(860, parent.clientWidth || 860), H = 440;
-  const c = document.createElement("canvas");
-  c.width = W * 2; c.height = H * 2; c.style.width = W + "px"; c.style.height = H + "px";
-  parent.appendChild(c);
-  const g = c.getContext("2d"); g.scale(2, 2);
-  const ml = 64, mr = 16, mt = 14, mb = 42;
-  let lo = Infinity, hi = -Infinity, xlo = Infinity, xhi = -Infinity;
-  for (let i = 0; i < y.length; i++) {
-    if (isFinite(y[i])) { lo = Math.min(lo, y[i]); hi = Math.max(hi, y[i]); }
-    if (isFinite(x[i])) { xlo = Math.min(xlo, x[i]); xhi = Math.max(xhi, x[i]); }
-  }
-  if (hi === lo) { hi += 1; lo -= 1; }
-  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
-  const X = v => ml + (v - xlo) / (xhi - xlo || 1) * (W - ml - mr);
-  const Y = v => H - mb - (v - lo) / (hi - lo) * (H - mt - mb);
-  g.strokeStyle = "#2a2f38"; g.fillStyle = "#8b93a0"; g.font = "11px ui-monospace";
-  g.textAlign = "center";
-  for (const t of niceTicks(xlo, xhi)) {
-    g.beginPath(); g.moveTo(X(t), mt); g.lineTo(X(t), H - mb); g.stroke();
-    g.fillText(fmt(t), X(t), H - mb + 16);
-  }
-  g.textAlign = "right";
-  for (const t of niceTicks(lo, hi, 5)) {
-    g.beginPath(); g.moveTo(ml, Y(t)); g.lineTo(W - mr, Y(t)); g.stroke();
-    g.fillText(fmt(t), ml - 8, Y(t) + 4);
-  }
-  g.textAlign = "center";
-  g.fillText(xlabel || "i", (ml + W - mr) / 2, H - 8);
-  g.strokeStyle = "#7ab8e8"; g.lineWidth = 1.8; g.beginPath();
-  let pen = false;
-  for (let i = 0; i < y.length; i++) {
-    if (!isFinite(y[i]) || !isFinite(x[i])) { pen = false; continue; }
-    pen ? g.lineTo(X(x[i]), Y(y[i])) : g.moveTo(X(x[i]), Y(y[i])); pen = true;
-  }
-  g.stroke();
-}
-
-/* ------------------------------------------------- windowed 2D image */
-function paintSlice(c, data, W, H, wl, table, flipY) {
-  c.width = W; c.height = H;
-  const g = c.getContext("2d"), img = g.createImageData(W, H);
-  const lo = wl.c - wl.w / 2, s = 255 / (wl.w || 1e-30);
-  for (let r = 0; r < H; r++) {
-    const rr = flipY ? H - 1 - r : r;
-    for (let q = 0; q < W; q++) {
-      const v = data[rr * W + q];
-      const k = Math.max(0, Math.min(255, Math.round((v - lo) * s)));
-      const o = 4 * (r * W + q);
-      img.data[o] = table[3*k]; img.data[o+1] = table[3*k+1];
-      img.data[o+2] = table[3*k+2]; img.data[o+3] = 255;
-    }
-  }
-  g.putImageData(img, 0, 0);
-}
-
-function wlControls(parent, lo, hi, init, onchange) {
-  const box = document.createElement("div"); box.className = "controls";
-  const span = (hi - lo) || 1;
-  const state = { c: init ? init[0] : (lo + hi) / 2, w: init ? init[1] : span,
-                  cmap: null };
-  box.innerHTML = `
-    <label>window center <input type="range" id="wc" min="${lo}" max="${hi}"
-      step="${span/400}" value="${state.c}"></label>
-    <label>width <input type="range" id="ww" min="${span/200}" max="${span*1.5}"
-      step="${span/400}" value="${state.w}"></label>
-    <button id="cm">palette</button> <span id="wlv"></span>`;
-  parent.appendChild(box);
-  const tell = () => { box.querySelector("#wlv").textContent =
-    `c ${fmt(state.c)}  w ${fmt(state.w)}`; onchange(state); };
-  box.querySelector("#wc").oninput = e => { state.c = +e.target.value; tell(); };
-  box.querySelector("#ww").oninput = e => { state.w = +e.target.value; tell(); };
-  box.querySelector("#cm").onclick = () => {
-    state.cmap = state.cmap === "gray" ? "viridis" : "gray"; tell(); };
-  return { state, tell };
-}
-
-function drawImage2D(parent, e, data, defaults) {
-  const [H, W] = e.shape;
-  const hasAxes = !!e.axes;
-  const fig = document.createElement("div");
-  const c = document.createElement("canvas");
-  const maxW = Math.min(820, parent.clientWidth || 820);
-  const scale = Math.min(maxW / W, 560 / H, 8);
-  c.style.width = Math.round(W * scale) + "px";
-  c.style.height = Math.round(H * scale) + "px";
-  c.style.imageRendering = scale > 3 ? "pixelated" : "auto";
-  parent.appendChild(fig); fig.appendChild(c);
-  const cap = document.createElement("div"); cap.className = "note";
-  cap.textContent = hasAxes
-    ? `${e.axes[1].label || "x"}: [${fmt(e.axes[1].lo)}, ${fmt(e.axes[1].hi)}]   ${e.axes[0].label || "y"}: [${fmt(e.axes[0].lo)}, ${fmt(e.axes[0].hi)}]`
-    : `${H} x ${W}, index axes (i down, j across)`;
-  const ui = wlControls(fig, e.lo, e.hi, defaults.wl, (st) => {
-    paintSlice(c, data, W, H, st, lut(st.cmap || defaults.cmap), hasAxes);
-  });
-  fig.appendChild(cap);
-  ui.tell();
-}
-
-/* --------------------------------------------- rank-3: the MPR cuts */
-function drawVolume(parent, e, data, defaults) {
-  const [n0, n1, n2] = e.shape;
-  const dq = (v) => e.lo + (v / 255) * (e.hi - e.lo);  // uint8 back to units
-  const holder = document.createElement("div");
-  holder.className = "mpr"; parent.appendChild(holder);
-  const planes = [
-    { name: `axis 0 cut (${n1} x ${n2})`, n: n0, W: n2, H: n1,
-      pick: (k, out) => { for (let a = 0; a < n1; a++) for (let b = 0; b < n2; b++) out[a*n2+b] = dq(data[(k*n1+a)*n2+b]); } },
-    { name: `axis 1 cut (${n0} x ${n2})`, n: n1, W: n2, H: n0,
-      pick: (k, out) => { for (let a = 0; a < n0; a++) for (let b = 0; b < n2; b++) out[a*n2+b] = dq(data[(a*n1+k)*n2+b]); } },
-    { name: `axis 2 cut (${n0} x ${n1})`, n: n2, W: n1, H: n0,
-      pick: (k, out) => { for (let a = 0; a < n0; a++) for (let b = 0; b < n1; b++) out[a*n1+b] = dq(data[(a*n1+b)*n2+k]); } },
-  ];
-  const repaint = [];
-  const ui = wlControls(parent, e.lo, e.hi, defaults.wl,
-                        () => repaint.forEach(f => f()));
-  for (const p of planes) {
-    const fig = document.createElement("figure");
-    const c = document.createElement("canvas");
-    const scale = Math.min(280 / p.W, 280 / p.H, 6);
-    c.style.width = Math.round(p.W * scale) + "px";
-    c.style.height = Math.round(p.H * scale) + "px";
-    c.style.imageRendering = scale > 3 ? "pixelated" : "auto";
-    const cap = document.createElement("figcaption");
-    const sl = document.createElement("input");
-    sl.type = "range"; sl.min = 0; sl.max = p.n - 1;
-    sl.value = Math.floor(p.n / 2); sl.style.width = c.style.width;
-    const buf = new Float32Array(p.W * p.H);
-    const paint = () => {
-      p.pick(+sl.value, buf);
-      paintSlice(c, buf, p.W, p.H, ui.state,
-                 lut(ui.state.cmap || defaults.cmap), false);
-      cap.textContent = `${p.name} — slice ${sl.value}/${p.n - 1}`;
-    };
-    sl.oninput = paint; repaint.push(paint);
-    fig.append(c, sl, cap); holder.appendChild(fig);
-  }
-  ui.tell();
-}
-
-/* ------------------------------------------------------ the glosses */
-function gloss(e, row) {
-  if (e.role === "picture")
-    return "the program's own picture — the checked quantity";
-  const o = e.origin || "";
-  if (o.startsWith("solve")) {
-    const t = o.slice(6);
-    const part = e.key.includes(".") ? `\`${e.key.split(".").pop()}\`` : "it";
-    return `what solving \`${t}\` published: the unknown ${part}`;
-  }
-  if (o === "data") return "data the program binds";
-  return o;
-}
-const short = (o) => o === "data" ? "data"
-  : o && o.startsWith("solve") ? "solved" : (o || "");
-
-/* -------------------------------------------------------- the pages */
-async function showIndex() {
-  const m = await getJSON("../manifest.json");
-  $("#side").remove(); $("#main").remove();
-  $("#desc").textContent = "Every example from sel's gallery as live data: "
-    + "curves on their real axes, images with window/level, volumes you "
-    + "can scrub cut by cut. No plotting library — the tensors ship and "
-    + "the browser draws.";
-  $("#desc").classList.add("prose");
-  $("#evidence").textContent =
-    `built against sel ${m.sel_commit} — every page opens on the example's own picture, the quantity its tests check`;
-  $("#links").innerHTML =
-    `<a href="${HERE}/README.md">the gallery's README</a> · ` +
-    `<a href="${SEL}/README.md">sel's examples page</a>`;
-  const box = document.createElement("div"); box.className = "sections";
-  document.getElementById("app").appendChild(box);
-  const rows = m.rows.filter(r => r.status === "ok" && r.data);
-  const sections = [];                       // keep sel's section order
-  for (const r of rows) {
-    let s = sections.find(x => x.name === r.section);
-    if (!s) { s = { name: r.section, rows: [] }; sections.push(s); }
-    s.rows.push(r);
-  }
-  const slug = (t) => (t || "examples").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const nav = document.createElement("div"); nav.className = "jump";
-  nav.innerHTML = sections.map(s =>
-    `<a href="#${slug(s.name)}">${s.name || "examples"}</a>`).join("");
-  $("#links").after(nav);
-  for (const sec of sections) {
-    sec.rows.sort((a, b) => a.name.localeCompare(b.name));
-    const h = document.createElement("h2");
-    h.textContent = sec.name || "examples"; h.id = slug(sec.name);
-    box.appendChild(h);
-    const grid = document.createElement("div"); grid.className = "grid";
-    box.appendChild(grid);
-    for (const r of sec.rows) {
-      const a = document.createElement("a");
-      a.className = "card"; a.href = `?ex=${r.name}`;
-      const d = r.description || "";
-      a.innerHTML =
-        `<img loading="lazy" src="../files/${r.name}/${r.face || "default.png"}" alt="">` +
-        `<div class="pad"><span class="nm">${r.name}</span>` +
-        `<span class="kd">${r.kind || ""}</span>` +
-        `<span class="ds prose"></span></div>`;
-      a.querySelector(".ds").textContent = d;
-      grid.appendChild(a);
-    }
-  }
-}
-
-async function showExample() {
-  const idx = await getJSON(`../files/${EX}/data/index.json`);
-  let row = {};
-  try { row = (await getJSON("../manifest.json")).rows.find(r => r.name === EX) || {}; }
-  catch (err) { /* the story is a layer, not a need */ }
-  $("#title").innerHTML = `<a href="./">sellab</a> / ${EX}`;
-  if (row.description) $("#desc").textContent = row.description;
-  $("#evidence").textContent = row.evidence || row.why || "";
-  $("#links").innerHTML =
-    `<a href="${SEL}/files/${EX}/README.md">the sel example</a> · ` +
-    `<a href="${HERE}/files/${EX}/README.md">this row in the gallery</a> · ` +
-    `<a href="./">all examples</a>`;
-  const side = $("#side"), main = $("#main");
-  const defaults = { cmap: idx.cmap || "viridis",
-                     wl: idx.wl && idx.wl.length === 2 ? idx.wl : null };
-
-  async function open(e, el) {
-    side.querySelectorAll(".entry").forEach(x => x.classList.remove("sel"));
-    el.classList.add("sel");
-    main.innerHTML = "";
-    if (row.check) {
-      const cb = document.createElement("div"); cb.className = "checked prose";
-      cb.innerHTML = "<b>what is checked:</b> ";
-      cb.appendChild(document.createTextNode(row.check));
-      main.appendChild(cb);
-    }
-    const body = document.createElement("div");
-    main.appendChild(body);
-    if (e.error) { body.textContent = `cannot export: ${e.error}`; }
-    else if ("value" in e) {
-      const d = document.createElement("div"); d.className = "scalar";
-      d.textContent = `${e.key} = ${e.value}`; body.appendChild(d);
-    } else {
-      const data = await getBin(`../files/${EX}/data/${e.file}`, e.dtype);
-      if (e.shape.length === 1) {
-        let x;
-        if (e.x) x = await getBin(`../files/${EX}/data/${e.x}`, "float32");
-        else if (e.axes) {
-          x = new Float32Array(e.shape[0]);
-          const { lo, hi } = e.axes[0];
-          for (let i = 0; i < x.length; i++) x[i] = lo + i * (hi - lo) / (x.length - 1 || 1);
-        } else x = Float32Array.from(data, (_, i) => i);
-        const xlabel = e.role === "picture" ? (idx.xlabel || (e.x && "picture_x"))
-                     : (e.axes ? e.axes[0].label : null);
-        drawCurve(body, x, data, xlabel);
-      } else if (e.shape.length === 2) {
-        drawImage2D(body, e, data, defaults);
-      } else if (e.shape.length === 3) {
-        drawVolume(body, e, data, defaults);
-      } else {
-        body.textContent = `rank ${e.shape.length}: not drawn yet`;
-      }
-      const note = document.createElement("div"); note.className = "note";
-      note.textContent = `${gloss(e, row)} — ${e.shape.join(" x ")}, range [${fmt(e.lo)}, ${fmt(e.hi)}]`
-        + (e.dtype === "uint8" ? " (volume quantized to 8 bits for the page)" : "");
-      body.appendChild(note);
-    }
-    // the author's own figure, embedded: the full story without a
-    // click-through -- what run.py draws next to what you are scrubbing
-    if (row.crafted && !main.querySelector(".crafted")) {
-      const cf = document.createElement("div"); cf.className = "crafted";
-      cf.innerHTML = `<h4>the handcrafted figure</h4>` +
-        `<img loading="lazy" src="${SEL_RAW}/files/${EX}/${row.crafted}" ` +
-        `alt="the example's handcrafted figure">` +
-        `<div class="note">what the example's own run.py draws -- the ` +
-        `canvases above are the same tensors, live</div>`;
-      main.appendChild(cf);
-    }
-    // the program itself, from sel's repo
-    if (row.file && !main.querySelector("details.program")) {
-      const det = document.createElement("details"); det.className = "program";
-      det.innerHTML = `<summary>the program (${row.file} — paste it into sellab)</summary><pre>loading…</pre>`;
-      main.appendChild(det);
-      det.ontoggle = async () => {
-        if (!det.open || det.dataset.done) return;
-        det.dataset.done = "1";
-        try {
-          const r = await fetch(`${SEL_RAW}/files/${EX}/${row.file}`);
-          const txt = await r.text();
-          const pre = det.querySelector("pre"); pre.textContent = "";
-          for (const ln of txt.split("\n")) {
-            const sp = document.createElement("span");
-            if (ln.trimStart().startsWith("--")) sp.className = "cm";
-            sp.textContent = ln + "\n";
-            pre.appendChild(sp);
-          }
-        } catch (err) {
-          det.querySelector("pre").textContent = `could not fetch: ${err.message}`;
-        }
-      };
-    }
-  }
-
-  const h3 = document.createElement("h3");
-  h3.textContent = "the artifact walk";
-  side.appendChild(h3);
-  let first = null, def = null, asked = null;
-  for (const e of idx.entries) {
-    const el = document.createElement("div"); el.className = "entry";
-    el.innerHTML = `<span class="k">${e.key}</span><span class="org">${short(e.origin)}${e.shape && e.shape.length ? " · " + e.shape.join("x") : ""}</span>`;
-    el.onclick = () => { open(e, el);
-      history.replaceState(null, "", `?ex=${EX}&k=${encodeURIComponent(e.key)}`); };
-    side.appendChild(el);
-    if (!first) { first = [e, el]; }
-    if (e.key === idx.default) def = [e, el];
-    if (e.key === params.get("k")) asked = [e, el];
-  }
-  const views = (row.views || []).filter(v => v.png);
-  if (views.length) {
-    const h = document.createElement("h3"); h.textContent = "a closer look";
-    side.appendChild(h);
-    for (const v of views) {
-      const el = document.createElement("div"); el.className = "entry";
-      const k = document.createElement("span"); k.className = "k";
-      k.textContent = v.figure ? "the gallery picture" : v.cmd.split("\n").pop().split(" ")[0]; el.appendChild(k);
-      el.onclick = () => {
-        side.querySelectorAll(".entry").forEach(x => x.classList.remove("sel"));
-        el.classList.add("sel"); main.innerHTML = "";
-        const pre = document.createElement("pre"); pre.textContent = v.cmd;
-        pre.style.whiteSpace = "pre-wrap";
-        const img = document.createElement("img");
-        img.src = `../files/${EX}/${v.png}`; img.alt = v.text;
-        img.style.maxWidth = "100%";
-        const note = document.createElement("div"); note.className = "note";
-        note.textContent = v.text;
-        main.append(pre, img, note);
-      };
-      side.appendChild(el);
-    }
-  }
-  if (idx.truncated) {
-    const el = document.createElement("div"); el.className = "entry org";
-    el.textContent = `… ${idx.truncated} more (walk capped)`;
-    side.appendChild(el);
-  }
-  const pick = asked || def || first;
-  if (pick) open(pick[0], pick[1]); else main.textContent = "nothing exported";
-}
-
-(EX ? showExample() : showIndex()).catch(err => {
-  $("#main").textContent = `cannot load: ${err.message} — serve the examples/ ` +
-    `directory (python -m http.server) rather than opening the file directly.`;
-});
-</script>
+<header>
+  <h1>sel, in this tab</h1>
+  <label>Example
+    <select id="example" aria-label="load an example"><option value="">choose one…</option></select>
+  </label>
+  <label>Backend
+    <select id="backend" aria-label="backend">
+      <option value="cpu">CPU, float64</option>
+      <option value="webgpu-f32">GPU, float32 (WebGPU)</option>
+    </select>
+  </label>
+  <button id="stop" disabled>Stop</button>
+  <button id="reset">Reset session</button>
+  <button id="helpb">Help</button>
+</header>
+<div id="main">
+  <div id="left">
+    <div id="log" aria-live="polite"></div>
+    <div id="entry">
+      <span class="mark mono">sel&gt;</span>
+      <textarea id="prompt" rows="1" spellcheck="false" autocomplete="off"
+                aria-label="sel input; Enter runs, Shift+Enter starts a new line"
+                placeholder="f = @[w: R] (w - 3)^2      Enter runs, Shift+Enter starts a new line, :help"></textarea>
+      <button id="go">Run</button>
+    </div>
+  </div>
+  <aside id="side">
+    <h2>Tensors in this session</h2>
+    <div id="tensors"><div class="none">Nothing yet. Every value and every solved unknown is listed here; click one to look at it.</div></div>
+    <h2 id="viewing">Viewer</h2>
+    <div id="viewer"><div class="none">Pick a tensor above.</div></div>
+  </aside>
+</div>
+<script type="module" src="./repl.mjs"></script>
 </body>
 </html>

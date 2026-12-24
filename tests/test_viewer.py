@@ -1,0 +1,43 @@
+"""The gallery's page is a REPL on sel2metal's browser build. It must offer
+every row of the manifest: solved in the tab with a stated time, or drawn
+from the tensors exported here with the reason it is not solved."""
+import json
+import pathlib
+
+EXAMPLES = pathlib.Path(__file__).resolve().parent.parent / "examples"
+VIEWER = EXAMPLES / "viewer"
+
+
+def _examples():
+    return json.loads((VIEWER / "examples.json").read_text())
+
+
+def test_the_page_and_the_module_it_loads_are_there():
+    for name in ["index.html", "repl.mjs", "session.mjs", "plots.mjs", "worker.mjs",
+                 "sel2metal.mjs", "sel2metal-wasm.mjs", "sel2metal-wasm.wasm",
+                 "sel2metal-webgpu.mjs", "sel2metal-webgpu.wasm", "THIRD-PARTY-NOTICES.md"]:
+        assert (VIEWER / name).stat().st_size > 0, name
+    assert (VIEWER / "sel2metal-wasm.wasm").read_bytes()[:4] == b"\0asm"
+    assert './repl.mjs' in (VIEWER / "index.html").read_text()
+
+
+def test_every_row_of_the_manifest_is_offered():
+    rows = json.loads((EXAMPLES / "manifest.json").read_text())["rows"]
+    offered = {e["name"] for e in _examples()}
+    assert {r["name"] for r in rows} <= offered
+
+
+def test_an_example_is_solved_with_a_time_or_shown_with_a_reason():
+    for e in _examples():
+        assert e["section"] and e["about"], e["name"]
+        if "seconds" in e:
+            assert e["seconds"] >= 0 and e["program"].endswith(".sel"), e["name"]
+            assert "why" not in e
+        else:
+            assert e["why"], e["name"]
+            index = EXAMPLES / "viewer" / e["data"] / "index.json"
+            entries = json.loads(index.read_text())["entries"]
+            assert entries, e["name"]
+            for entry in entries:
+                if "file" in entry:
+                    assert (index.parent / entry["file"]).exists(), entry["file"]
