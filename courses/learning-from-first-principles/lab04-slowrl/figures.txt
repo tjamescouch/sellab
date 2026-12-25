@@ -1,0 +1,49 @@
+## loss_by_round
+k = npz("handouts/slowrl_runs.npz", "round")
+a = npz("handouts/slowrl_runs.npz", "loss_learned")
+b = npz("handouts/slowrl_runs.npz", "loss_frozen")
+c = npz("handouts/slowrl_runs.npz", "loss_given")
+f = npz("handouts/slowrl_runs.npz", "floor")
+h = npz("handouts/slowrl_runs.npz", "chance")
+sp = npz("handouts/slowrl_runs.npz", "span_rounds")
+:panel held-out loss, round by round ; round ; loss (nats per character) ; ylim=0..2.0
+:add path a vs k ; as router learned: 0.834
+:add path b vs k ; as router frozen: 0.838
+:add path c vs k ; as router given the answer: 0.741
+:add path h vs sp ; as chance: 1.386 ; dashed
+:add path f vs sp ; as the floor: 0.349 ; dashed
+:figure
+
+## loss_by_position
+i = npz("handouts/slowrl_runs.npz", "position")
+a = npz("handouts/slowrl_runs.npz", "by_position_learned")
+b = npz("handouts/slowrl_runs.npz", "by_position_frozen")
+c = npz("handouts/slowrl_runs.npz", "by_position_given")
+f = npz("handouts/slowrl_runs.npz", "floor")
+h = npz("handouts/slowrl_runs.npz", "chance")
+sp = npz("handouts/slowrl_runs.npz", "span_positions")
+:panel router learned ; position in the window ; loss ; ylim=0..1.6
+:add path a vs i ; as after 8 rounds
+:add path f vs sp ; as the floor ; dashed
+:panel router frozen ; position in the window ; loss ; ylim=0..1.6
+:add path b vs i ; as after 8 rounds
+:add path f vs sp ; as the floor ; dashed
+:panel router given the answer ; position in the window ; loss ; ylim=0..1.6
+:add path c vs i ; as after 8 rounds
+:add path f vs sp ; as the floor ; dashed
+:figure
+
+## the_router
+k = npz("handouts/slowrl_runs.npz", "round")
+a = npz("handouts/slowrl_runs.npz", "weight_learned")
+b = npz("handouts/slowrl_runs.npz", "weight_frozen")
+i = npz("handouts/slowrl_runs.npz", "solvable")
+ra = npz("handouts/slowrl_runs.npz", "right_weight_learned")
+rb = npz("handouts/slowrl_runs.npz", "right_weight_frozen")
+:panel weight on the right block, by round ; round ; average weight ; ylim=0..1.05
+:add path a vs k ; as learned: 0.31 to 0.41
+:add path b vs k ; as frozen: 0.31
+:panel weight on the right block, by position ; position in the window ; weight after 8 rounds ; ylim=0..1.05
+:add path ra vs i ; as learned
+:add path rb vs i ; as frozen
+:figure
