@@ -1,0 +1,7 @@
+start at zero
+
+argmin kan: objective 1.89529 via lbfgs(8000)
+  converged in 2 iterations, gradient norm 3.80e-14
+  A = array(1, 2, 9)
+  B = array(1, 1, 9)
+  note: local search; convexity is not checked, so this may be a local optimum; the objective is not smooth (max), so the gradient test of convergence is unreliable -- check the solution directly
