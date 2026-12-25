@@ -1,0 +1,21 @@
+## caught_by_step
+k = npz("handouts/one_pass_runs.npz", "step")
+a = npz("handouts/one_pass_runs.npz", "caught_by_loud")
+b = npz("handouts/one_pass_runs.npz", "caught_by_quiet")
+n = npz("handouts/one_pass_runs.npz", "planted")
+sp = npz("handouts/one_pass_runs.npz", "span")
+:panel faults caught by each step, of 68 planted ; step of the testbench ; faults caught so far ; ylim=0..72
+:add path a vs k ; as the lab's stream: 50
+:add path b vs k ; as one sixteenth as loud: 49
+:add path n vs sp ; as planted: 68 ; dashed
+:figure
+
+## one_fault_two_streams
+k = npz("handouts/one_pass_runs.npz", "step")
+a = npz("handouts/one_pass_runs.npz", "difference_loud")
+b = npz("handouts/one_pass_runs.npz", "difference_quiet")
+:panel on the lab's stream ; step ; output, edited minus unedited (LSB) ; ylim=-1.5..1.5
+:add path a vs k ; as differs at 10 steps
+:panel one sixteenth as loud ; step ; output, edited minus unedited (LSB) ; ylim=-1.5..1.5
+:add path b vs k ; as differs at none
+:figure

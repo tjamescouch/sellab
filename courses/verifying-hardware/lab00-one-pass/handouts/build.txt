@@ -1,0 +1,6 @@
+fir8: built from fir.sel, Q2.10 in a 12-bit word, 301 steps
+  solved in software and baked in: h = [0.07999999613166188, 0.1500000014255904, 0.2200000001195368, 0.26 ...
+  against SEL's own float answer: off by at most 0.00257 (the sidecar allows 0.02)
+  multipliers or tables: 9
+  wrote out/fir8.v, out/fir8_tb.v, out/fir8_report.json, out/fir8_traces.npz
+  Icarus Verilog version 13.0 (v13_0): the Verilog and the integer reference agree on every bit of 301 steps
