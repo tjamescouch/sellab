@@ -1,0 +1,27 @@
+## more_steps
+budget = npz("handouts/hello_runs.npz", "budget")
+tr = npz("handouts/hello_runs.npz", "train")
+he = npz("handouts/hello_runs.npz", "held")
+fl = npz("handouts/hello_runs.npz", "floor")
+un = npz("handouts/hello_runs.npz", "unseen")
+:panel surprise per character against the step budget ; steps allowed ; cross-entropy, nats ; logx, ylim=2.44..2.56
+:add path he vs budget ; as held-out tenth
+:add path tr vs budget ; as training part
+:add path fl vs budget ; as the floor, by counting ; dashed
+:panel on the 187 held-out pairs never seen in training ; steps allowed ; cross-entropy, nats ; logx
+:add path un vs budget ; as unseen pairs
+:figure
+
+## two_rows
+nx = npz("handouts/hello_runs.npz", "next")
+tm = npz("handouts/hello_runs.npz", "row_t_model")
+tc = npz("handouts/hello_runs.npz", "row_t_counted")
+qm = npz("handouts/hello_runs.npz", "row_q_model")
+qc = npz("handouts/hello_runs.npz", "row_q_counted")
+:panel after 't': the table's row against the counts ; next character, by number ; probability
+:add path tc vs nx ; as counted in the training part
+:add points [nx, tm] ; size=22 ; as the table, 3000 steps
+:panel after 'q' ; next character, by number ; probability
+:add path qc vs nx ; as counted in the training part
+:add points [nx, qm] ; size=22 ; as the table, 3000 steps
+:figure
