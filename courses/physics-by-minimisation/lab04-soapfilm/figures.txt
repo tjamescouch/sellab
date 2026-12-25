@@ -1,0 +1,59 @@
+## slope_at_the_wire
+m = npz("handouts/soapfilm_runs.npz", "all_terms")
+s1 = npz("handouts/soapfilm_runs.npz", "slope_0.1")
+s2 = npz("handouts/soapfilm_runs.npz", "slope_0.2")
+s4 = npz("handouts/soapfilm_runs.npz", "slope_0.4")
+:panel the film's steepest slope where it meets the wavy wire ; terms each way ; slope ; ylim=0..13
+:add path s1 vs m ; as wire height 0.1
+:add path s2 vs m ; as wire height 0.2
+:add path s4 vs m ; as wire height 0.4
+:figure
+
+## two_wires
+n = npz("handouts/soapfilm_runs.npz", "terms")
+m = npz("handouts/soapfilm_runs.npz", "all_terms")
+a2 = npz("handouts/soapfilm_runs.npz", "area_change_0.2")
+h2 = npz("handouts/soapfilm_runs.npz", "height_change_0.2")
+c2 = npz("handouts/soapfilm_runs.npz", "curvature_0.2")
+a4 = npz("handouts/soapfilm_runs.npz", "area_change_0.4")
+h4 = npz("handouts/soapfilm_runs.npz", "height_change_0.4")
+c4 = npz("handouts/soapfilm_runs.npz", "curvature_0.4")
+:panel wire height 0.2 ; terms each way ; size ; logy, ylim=0.0000000001..10
+:add path c2 vs m ; as largest mean curvature
+:add path h2 vs n ; as height: difference from 24 terms
+:add path a2 vs n ; as area: difference from 24 terms
+:panel wire height 0.4 ; terms each way ; size ; logy, ylim=0.0000000001..10
+:add path c4 vs m ; as largest mean curvature
+:add path h4 vs n ; as height: difference from 24 terms
+:add path a4 vs n ; as area: difference from 24 terms
+:figure
+
+## at_the_wire
+y = npz("handouts/soapfilm_runs.npz", "near_y")
+p6 = npz("handouts/soapfilm_runs.npz", "profile_0.4_6")
+p14 = npz("handouts/soapfilm_runs.npz", "profile_0.4_14")
+p24 = npz("handouts/soapfilm_runs.npz", "profile_0.4_24")
+q6 = npz("handouts/soapfilm_runs.npz", "profile_0.2_6")
+q14 = npz("handouts/soapfilm_runs.npz", "profile_0.2_14")
+q24 = npz("handouts/soapfilm_runs.npz", "profile_0.2_24")
+:panel wire height 0.2: the film leaving the wire, at x = 0.75 ; distance from the wire ; height ; ylim=-0.21..-0.05
+:add path q6 vs y ; as 6 terms
+:add path q14 vs y ; as 14 terms
+:add path q24 vs y ; as 24 terms ; dashed
+:panel wire height 0.4, at x = 0.75 ; distance from the wire ; height ; ylim=-0.42..-0.1
+:add path p6 vs y ; as 6 terms
+:add path p14 vs y ; as 14 terms
+:add path p24 vs y ; as 24 terms ; dashed
+:figure
+
+## where
+f = npz("handouts/soapfilm_runs.npz", "film")
+h = npz("handouts/soapfilm_runs.npz", "curvature_map_14")
+k = npz("handouts/soapfilm_runs.npz", "curvature_map_24")
+:panel the film's height, wire 0.4, 14 terms ; x ; y ; equal, bare
+:add image f ; range=-0.4..0.4, cmap=RdBu
+:panel size of its mean curvature, 14 terms ; x ; y ; equal, bare
+:add image h ; range=0..0.5, cmap=gray
+:panel the same, 24 terms ; x ; y ; equal, bare
+:add image k ; range=0..0.5, cmap=gray
+:figure
