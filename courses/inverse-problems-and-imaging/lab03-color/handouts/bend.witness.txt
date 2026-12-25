@@ -1,0 +1,6 @@
+least total bending
+
+argmin upsample: objective 10.4436 via newton
+  converged in 27 iterations, gradient norm 1.09e-08, constraint violation 6.17e-12
+  R = <function variable R: Chebyshev degree 23 on [0, 1]>
+  note: local search; convexity is not checked, so this may be a local optimum

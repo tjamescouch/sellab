@@ -1,0 +1,36 @@
+## four_spectra
+t = npz("handouts/color_runs.npz", "t")
+a = npz("handouts/color_runs.npz", "spectrum_slope")
+b = npz("handouts/color_runs.npz", "spectrum_size")
+c = npz("handouts/color_runs.npz", "spectrum_bend")
+d = npz("handouts/color_runs.npz", "spectrum_half")
+wx = npz("handouts/color_runs.npz", "weight_x")
+wy = npz("handouts/color_runs.npz", "weight_y")
+wz = npz("handouts/color_runs.npz", "weight_z")
+:panel four spectra with the same three numbers ; wavelength, scaled 0 to 1 ; reflectance ; ylim=-0.05..1.3
+:add path a vs t ; as least slope, as given
+:add path b vs t ; as least size
+:add path c vs t ; as least bending
+:add path d vs t ; as nearest one half
+:panel the three weightings that make a colour ; wavelength, scaled 0 to 1 ; weight
+:add path wx vs t ; as first number
+:add path wy vs t ; as second number
+:add path wz vs t ; as third number
+:figure
+
+## other_lights
+t = npz("handouts/color_runs.npz", "t")
+lw = npz("handouts/color_runs.npz", "light_warm")
+lc = npz("handouts/color_runs.npz", "light_cool")
+ls = npz("handouts/color_runs.npz", "light_spiky")
+a = npz("handouts/color_runs.npz", "spectrum_slope")
+d = npz("handouts/color_runs.npz", "spectrum_half")
+wz = npz("handouts/color_runs.npz", "weight_z")
+:panel three lights the program was never shown ; wavelength, scaled 0 to 1 ; brightness ; ylim=0..2.5
+:add path lw vs t ; as warm
+:add path lc vs t ; as cool
+:add path ls vs t ; as spiky
+:panel the third number, under the spiky light ; wavelength, scaled 0 to 1 ; weight x light x reflectance
+:add path wz * ls * a vs t ; as least slope: total 0.0406
+:add path wz * ls * d vs t ; as nearest one half: total 0.0337
+:figure

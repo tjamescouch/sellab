@@ -1,0 +1,6 @@
+least total size
+
+argmin upsample: objective 0.180999 via newton
+  converged in 24 iterations, gradient norm 3.58e-16, constraint violation 6.22e-10
+  R = <function variable R: Chebyshev degree 23 on [0, 1]>
+  note: local search; convexity is not checked, so this may be a local optimum

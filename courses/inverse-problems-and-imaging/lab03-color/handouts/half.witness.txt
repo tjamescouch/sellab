@@ -1,0 +1,6 @@
+nearest to one half everywhere
+
+argmin upsample: objective 0.0568928 via newton
+  converged in 25 iterations, gradient norm 7.24e-10, constraint violation 1.83e-10
+  R = <function variable R: Chebyshev degree 23 on [0, 1]>
+  note: local search; convexity is not checked, so this may be a local optimum; equation residual over t: 0..1: RMS 0.24 against terms of size 0.5 -- NOT satisfied (best fit only)
