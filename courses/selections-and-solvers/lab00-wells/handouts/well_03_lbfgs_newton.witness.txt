@@ -1,0 +1,7 @@
+well via lbfgs >> newton start x: -3.0, y: 3.0
+
+argmin well: objective 1.20768 via lbfgs >> newton
+  converged in 1 iterations, gradient norm 1.94e-10
+  x = -3.77361
+  y = 3.0189
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked

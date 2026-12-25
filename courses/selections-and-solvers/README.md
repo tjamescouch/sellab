@@ -1,0 +1,24 @@
+# Selections and Solvers
+
+The foundation course for the laboratory sequences built on [sel](https://github.com/tjamescouch/sel) and [sellab](https://github.com/tjamescouch/sellab). A selection states what is wanted as the minimiser of something; a solver goes looking for it. This course is about the gap between the two: what a solver's report claims, what it leaves unsaid, and how a picture of the problem closes part of the distance.
+
+**The one claim it teaches:** "converged" is a local claim, and the picture tells you whether it was the right valley.
+
+**Audience:** advanced undergraduates or first-year graduate students who will use an optimiser in their own work. No prior SEL is required.
+
+**It is the prerequisite for the other courses.** The branches (physics by minimisation, inverse problems and imaging, circuits and control, learning from first principles) and the hardware course each assume students can read an answer's claim about itself and know to check it.
+
+## Labs
+
+| Lab | Title | Length | Focus |
+|---|---|---:|---|
+| [Lab 00](lab00-wells/README.md) | Thirteen answers to one question | 90 min | What `converged` says and does not, starts and methods, saddles, a grid of 441 starts, checking an answer against the landscape (`wells.sel`) |
+
+## Topics slated for later labs
+
+Not yet written. Each names the example in sel's gallery it would start from:
+
+- **Three update rules, one valley (`optimizers`):** a method is a choice, and the path it takes shows in the picture
+- **A fit that converged and is wrong (`chirp`):** a converged one-mode fit leaves structure in what it leaves over; the residual is the picture
+- **A selection inside a selection (`bilevel`):** an outer problem whose objective is the answer to an inner one, and what each level's report covers
+- **A model as a selection (`hello`):** the same reading of an answer, when the unknowns are too many to draw

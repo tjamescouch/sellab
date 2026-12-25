@@ -1,0 +1,50 @@
+## five_answers
+:load handouts/wells.sel
+seg0 = npz("wells_runs.npz", "seg0")
+seg1 = npz("wells_runs.npz", "seg1")
+seg2 = npz("wells_runs.npz", "seg2")
+seg3 = npz("wells_runs.npz", "seg3")
+seg4 = npz("wells_runs.npz", "seg4")
+spots = npz("wells_runs.npz", "spots")
+:panel one landscape, five solves, each from its start to where it stopped ; x ; y ; equal
+:add image V(x, y) ; x=-5.5..5.5, y=-5.5..5.5
+:add lines V(x, y) ; x=-5.5..5.5, y=-5.5..5.5 ; levels=18
+:add path seg0 ; as from (1, 0.8)
+:add path seg1 ; as from (-1, 1)
+:add path seg2 ; as from (0, -1)
+:add path seg3 ; as from (-3, 3)
+:add path seg4 ; as from (0, 0)
+:add points spots ; size=46 ; as every answer found in this lab
+:panel a cut along y = 1 ; x ; V(x, 1)
+:add curve V(x, 1.0) ; x=-5.5..5.5 ; as V(x, 1)
+:figure
+
+## which_valley
+:load handouts/wells.sel
+a0 = npz("wells_runs.npz", "to0_lbfgs_newton")
+a1 = npz("wells_runs.npz", "to1_lbfgs_newton")
+a2 = npz("wells_runs.npz", "to2_lbfgs_newton")
+a3 = npz("wells_runs.npz", "far_lbfgs_newton")
+n0 = npz("wells_runs.npz", "to0_newton")
+n1 = npz("wells_runs.npz", "to1_newton")
+n2 = npz("wells_runs.npz", "to2_newton")
+n3 = npz("wells_runs.npz", "far_newton")
+n4 = npz("wells_runs.npz", "saddle_newton")
+:panel each start, by where lbfgs >> newton stopped ; start x ; start y ; equal, ylim=-3.3..5.6
+:add points a0 ; size=26 ; as the deepest valley, V = -2.07
+:add points a1 ; size=26 ; as the second, V = -1.90
+:add points a2 ; size=26 ; as the third, V = -1.66
+:add points a3 ; size=26 ; as a minimum further out
+:panel the same starts, newton alone ; start x ; start y ; equal, ylim=-3.3..5.6
+:add points n0 ; size=26 ; as the deepest valley
+:add points n1 ; size=26 ; as the second
+:add points n2 ; size=26 ; as the third
+:add points n3 ; size=26 ; as a minimum further out
+:add points n4 ; size=26 ; as a saddle: not converged
+:figure
+
+## landscape_check
+:load handouts/wells.sel
+well via lbfgs >> newton start x: -1.0, y: 1.0
+well
+:landscape well ; -3..3, -3..3
