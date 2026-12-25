@@ -1,0 +1,40 @@
+## three_steps
+:load handouts/learn.sel
+aim = npz("lms_runs.npz", "aim")
+fast = npz("lms_runs.npz", "c16_20")
+mid = npz("lms_runs.npz", "c16_05")
+slow = npz("lms_runs.npz", "c16_01")
+slowf = npz("lms_runs.npz", "f01")
+:panel the first weight, in Q8.16 ; clock ; w[0]
+:add curve aim ; as the weight being learned
+:add curve fast ; as step 0.2
+:add curve mid ; as step 0.05
+:add curve slow ; as step 0.01
+:panel two distances, step 0.01 ; clock ; distance ; logy
+:add curve abs(slow - aim) ; as chip to the weight being learned
+:add curve abs(slow - slowf) + 0.0000001 ; as chip to the float run
+:figure
+
+## the_floor
+:load handouts/learn.sel
+aim = npz("lms_runs.npz", "aim")
+f20 = npz("lms_runs.npz", "f20")
+c10 = npz("lms_runs.npz", "c10_20")
+c12 = npz("lms_runs.npz", "c12_20")
+c14 = npz("lms_runs.npz", "c14_20")
+c16 = npz("lms_runs.npz", "c16_20")
+:panel how close the first weight gets, step 0.2 ; clock ; |w[0] - the weight being learned| ; logy, xlim=0..299, ylim=0.000000001..1
+:add curve abs(f20 - aim) + 0.0000000001 ; as float
+:add curve abs(c10 - aim) + 0.0000000001 ; as Q4.10
+:add curve abs(c12 - aim) + 0.0000000001 ; as Q4.12
+:add curve abs(c14 - aim) + 0.0000000001 ; as Q4.14
+:add curve abs(c16 - aim) + 0.0000000001 ; as Q8.16
+:panel the first 80 clocks ; clock ; w[0] ; xlim=0..80, ylim=0..0.7
+:add curve aim ; as the weight being learned
+:add curve f20 ; as float
+:add curve c10 ; as Q4.10
+:figure
+
+## compare_q8_16
+:use handouts/lms4_q8_16_lr05_traces.npz
+:compare w__0 ; float_w__0

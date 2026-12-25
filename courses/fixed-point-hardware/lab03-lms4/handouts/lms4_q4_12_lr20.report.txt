@@ -1,0 +1,13 @@
+build: lms4_q4_12_lr20
+format: Q4.12 (16 bits, 12 fraction bits)
+step size lr: 0.2
+float check: the weights, max_error 0.005
+clocks: 601; the weights being learned change at clock 300
+
+result: built
+max_error_vs_float: w__0 0.000578028, w__1 0.000438852, w__2 0.000483067, w__3 0.000504684
+weights at the last clock: -0.399902, 0.700195, -0.199951, 0.299805
+growing: none
+
+notes:
+(none)
