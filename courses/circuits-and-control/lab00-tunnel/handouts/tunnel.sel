@@ -1,0 +1,7 @@
+Vb = 1.02
+Rb = 10.0
+v0 = 0.1
+
+tunnel = @[v: R] v^4 / 4 - 0.5 * v^3 + 0.3 * v^2 + (v - Vb)^2 / (2 * Rb)
+
+tunnel via newton start v: v0

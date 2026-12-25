@@ -1,0 +1,15 @@
+# Circuits and Control
+
+A laboratory course built on [sel](https://github.com/tjamescouch/sel) and [sellab](https://github.com/tjamescouch/sellab). A circuit's operating point minimises a function of its voltages; a controller's gains or its whole control sequence minimise a cost. Written as selections, both can be drawn as landscapes, and what goes wrong with them shows there.
+
+**The one claim it teaches:** a circuit or controller is a selection, and its failure modes show in the landscape.
+
+**Audience:** advanced undergraduates or first-year graduate students in electrical engineering, control or applied mathematics.
+
+**Prerequisite:** [Selections and Solvers](../selections-and-solvers/README.md).
+
+## Labs
+
+| Lab | Title | Length | Focus |
+|---|---|---:|---|
+| [Lab 00](lab00-tunnel/README.md) | Two operating points, and which one you get | 90 min | A tunnel diode: two certified answers, the start that separates them, and a circuit that picks by history where the solver picks by start (`tunnel.sel`) |

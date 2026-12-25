@@ -1,0 +1,4 @@
+argmin tunnel: objective 0.041445 via newton
+  converged in 7 iterations, gradient norm 4.45e-13
+  v = 0.3
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked
