@@ -1,0 +1,13 @@
+build: fir8_q2_4
+format: Q2.4 (6 bits, 4 fraction bits)
+float check: register y, max_error 0.25
+stream: 301 samples, last 8 samples zero
+
+result: built
+max_error_vs_sel: 0.192527  (bound 0.25)
+max_error_vs_float: 0.192527  (3.08 LSB)
+solved taps h: 0.080000, 0.150000, 0.220000, 0.260000, 0.220000, 0.150000, 0.080000, 0.030000
+taps in the datapath (times 2^-4): 1, 2, 4, 4, 4, 2, 1, 0
+
+notes:
+note: fir8_q2_4: [0.03000000165775649] round(s) to zero in Q2.4; the float checks judge the result

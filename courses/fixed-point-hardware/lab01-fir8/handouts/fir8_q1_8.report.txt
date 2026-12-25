@@ -1,0 +1,7 @@
+build: fir8_q1_8
+format: Q1.8 (9 bits, 8 fraction bits)
+float check: register y, max_error 0.02
+stream: 301 samples, last 8 samples zero
+
+result: REFUSED
+message: stream 'x' reaches 0.9996060565703964, which does not fit Q1.8; refusing the build

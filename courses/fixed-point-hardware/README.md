@@ -9,12 +9,12 @@ A graduate-level laboratory sequence on fixed-point arithmetic and hardware comp
 | Lab | Title | Length | Focus |
 |---|---|---:|---|
 | [Lab 00](lab00-rosenbrock/README.md) | One program, ten word formats | 90 min | Refusals vs. passing builds, register stalling, growing error gaps, and the stall law (`rosen.sel`) |
+| [Lab 01](lab01-fir8/README.md) | The taps were right | 90 min | Solved constants and the constants the word can hold, three refusals, error in LSBs and its three sources, a passing build with a tap at zero (`fir.sel`) |
 
 ## Topics slated for later labs
 
-Not yet written; noted in Lab 00's instructor notes as natural follow-ons:
+Not yet written:
 
-- **FIR filter (`fir8`):** solved constants, stream-tail refusal, tap recovery vs. datapath error
 - **Inverted pendulum (`pend16`):** runtime register overflow refusal
 - **Adaptive learner (`lms4`):** weights-as-registers in fixed point
 - **Decision margin (XOR):** a right classification hiding a wrong margin

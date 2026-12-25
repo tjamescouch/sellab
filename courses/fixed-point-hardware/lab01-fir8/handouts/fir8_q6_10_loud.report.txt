@@ -1,0 +1,7 @@
+build: fir8_q6_10_loud
+format: Q6.10 (16 bits, 10 fraction bits)
+float check: register y, max_error 0.02
+stream: 301 samples, last sample 0.5
+
+result: REFUSED
+message: 'fir8_q6_10_loud' reads 'x' up to 8 steps back, and SEL indexes a stream cyclically where the hardware's pre-history is zeros: the last 7 samples of 'x' must be zero for the two answers to agree on every step

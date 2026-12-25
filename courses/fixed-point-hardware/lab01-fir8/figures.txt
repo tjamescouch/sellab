@@ -1,0 +1,42 @@
+## output_and_gap
+:load handouts/fir.sel
+x = npz("fir_data.npz", "x")
+target = npz("fir_data.npz", "target")
+:use handouts
+:panel the filter's output ; clock ; y ; xlim=0..60
+:add curve float_y ; as float
+:add curve y8 ; as Q2.8
+:add curve y4 ; as Q2.4, bound loosened
+:panel gap to the float run ; clock ; |y - float| ; logy
+:add curve abs(y4 - float_y) ; as Q2.4
+:add curve abs(y8 - float_y) ; as Q2.8
+:add curve abs(y12 - float_y) ; as Q2.12
+:add curve abs(y16 - float_y) ; as Q4.16
+:figure
+
+## taps_as_built
+:load handouts/fir.sel
+x = npz("fir_data.npz", "x")
+target = npz("fir_data.npz", "target")
+fit
+q4[i: 0..7] = floor(16 fit[i] + 0.5) / 16
+q8[i: 0..7] = floor(256 fit[i] + 0.5) / 256
+tap[i: 0..7] = i
+gain(c, w) = sqrt((+[i: 0..7] c[i] cos(w i))^2 + (+[i: 0..7] c[i] sin(w i))^2)
+:panel the taps ; tap ; value
+:add points [tap, fit] ; size=110 ; as solved
+:add points [tap, q8] ; size=50 ; as in Q2.8
+:add points [tap, q4] ; size=22 ; as in Q2.4
+:panel what each filter passes ; frequency, radians a sample ; gain
+:add curve gain(fit, w) ; w=0..3.1416 ; as solved
+:add curve gain(q8, w) ; w=0..3.1416 ; as in Q2.8
+:add curve gain(q4, w) ; w=0..3.1416 ; as in Q2.4
+:figure
+
+## compare_q2_8
+:load handouts/fir.sel
+x = npz("fir_data.npz", "x")
+target = npz("fir_data.npz", "target")
+:use handouts
+hw[t: 0..T] = y8[t]
+:compare hw ; fir(x, fit)

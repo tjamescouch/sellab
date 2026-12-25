@@ -4,7 +4,7 @@ Graduate-level laboratory courses built around [sel](https://github.com/tjamesco
 
 | Course | Focus | Labs |
 |---|---|---:|
-| [Fixed-Point Hardware with SEL](fixed-point-hardware/README.md) | Fixed-point word formats, refusals, stalling, and RTL compilation with `sel2rtl` | 1 |
+| [Fixed-Point Hardware with SEL](fixed-point-hardware/README.md) | Fixed-point word formats, refusals, stalling, solved constants, and RTL compilation with `sel2rtl` | 2 |
 
 ## Layout
 

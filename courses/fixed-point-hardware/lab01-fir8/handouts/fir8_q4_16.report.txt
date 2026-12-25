@@ -1,0 +1,13 @@
+build: fir8_q4_16
+format: Q4.16 (20 bits, 16 fraction bits)
+float check: register y, max_error 0.02
+stream: 301 samples, last 8 samples zero
+
+result: built
+max_error_vs_sel: 3.3179e-05  (bound 0.02)
+max_error_vs_float: 3.3179e-05  (2.17 LSB)
+solved taps h: 0.080000, 0.150000, 0.220000, 0.260000, 0.220000, 0.150000, 0.080000, 0.030000
+taps in the datapath (times 2^-16): 5243, 9830, 14418, 17039, 14418, 9830, 5243, 1966
+
+notes:
+note: fir8_q4_16: a 20-bit multiply costs 4 18x18 blocks on ECP5 (plus adders); 18 bits or fewer costs one -- a narrower word helps wherever the float check still passes its bound

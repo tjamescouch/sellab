@@ -1,0 +1,7 @@
+build: fir8_q2_7
+format: Q2.7 (9 bits, 7 fraction bits)
+float check: register y, max_error 0.02
+stream: 301 samples, last 8 samples zero
+
+result: REFUSED
+message: the fixed-point 'y' drifts 0.0231 from the float run of the same graph (bound 0.02); refusing the build
