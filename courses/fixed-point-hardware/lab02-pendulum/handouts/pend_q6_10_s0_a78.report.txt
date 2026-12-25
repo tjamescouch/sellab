@@ -1,0 +1,8 @@
+build: pend_q6_10_s0_a78
+format: Q6.10 (16 bits, 10 fraction bits)
+float check: register th, max_error 0.3
+released at 0.78 rad; not shoved
+clocks: 385
+
+result: REFUSED
+message: the fixed-point 'th' drifts 1.16 from the float run of the same graph (bound 0.3); refusing the build
