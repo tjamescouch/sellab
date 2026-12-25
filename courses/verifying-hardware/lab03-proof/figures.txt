@@ -1,0 +1,22 @@
+## random_finds
+n = npz("handouts/proof_runs.npz", "tried")
+a = npz("handouts/proof_runs.npz", "found_one")
+b = npz("handouts/proof_runs.npz", "found_two")
+:panel what random inputs find, side by side ; random clocks tried ; clocks at which the outputs differed ; logx, ylim=-10..250
+:add path a vs n ; as wrong on one input word: 228 in a million
+:add path b vs n ; as wrong on the same word twice running: 0
+:figure
+
+## leaves_the_word
+k = npz("handouts/proof_runs.npz", "step")
+e = npz("handouts/proof_runs.npz", "exact")
+h = npz("handouts/proof_runs.npz", "hardware")
+hi = npz("handouts/proof_runs.npz", "top")
+lo = npz("handouts/proof_runs.npz", "bottom")
+sp = npz("handouts/proof_runs.npz", "span")
+:panel an input held at 1.7 for twelve samples ; step ; output ; ylim=-3.8..2.6
+:add path e vs k ; as the float answer: peaks at 2.023
+:add path h vs k ; as the hardware: goes to -1.976
+:add path hi vs sp ; as the limits of the word ; dashed
+:add path lo vs sp ; dashed
+:figure

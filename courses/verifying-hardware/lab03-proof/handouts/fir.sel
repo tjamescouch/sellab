@@ -1,0 +1,9 @@
+T = 300
+K = 7
+
+fir(x, h) = y
+  where y[t: 0..T] = 0.0 * y[t-1] + (+[i: 0..K] (h[i] * x[t-1-i]))
+        y[0] = 0
+
+fit = @[h: [8]] (+[t] ((target[t] - fir(x, h)[t])^2)) / T
+fit via lbfgs
