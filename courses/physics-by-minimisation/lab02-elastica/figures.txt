@@ -1,0 +1,24 @@
+## pitchfork
+ld = npz("handouts/elastica_runs.npz", "sweep")
+a2 = npz("handouts/elastica_runs.npz", "amp_2")
+a20 = npz("handouts/elastica_runs.npz", "amp_20")
+el = npz("handouts/elastica_runs.npz", "exact_load")
+ea = npz("handouts/elastica_runs.npz", "exact_amp")
+:panel how far the rod bends, against the load ; load ; largest angle (radians) ; xlim=9..14, ylim=-0.05..1.8
+:add path a2 vs ld ; as 2 terms
+:add path a20 vs ld ; as 20 terms
+:add path ea vs el ; as exact ; dashed
+:figure
+
+## shapes
+xa = npz("handouts/elastica_runs.npz", "x_10.5_20")
+ya = npz("handouts/elastica_runs.npz", "y_10.5_20")
+xb = npz("handouts/elastica_runs.npz", "x_12.5_20")
+yb = npz("handouts/elastica_runs.npz", "y_12.5_20")
+xc = npz("handouts/elastica_runs.npz", "x_12.5_2")
+yc = npz("handouts/elastica_runs.npz", "y_12.5_2")
+:panel the rod's shape ; along the load ; across ; xlim=0..1, ylim=-0.05..0.45
+:add path ya vs xa ; as load 10.5, 20 terms
+:add path yb vs xb ; as load 12.5, 20 terms
+:add path yc vs xc ; as load 12.5, 2 terms
+:figure

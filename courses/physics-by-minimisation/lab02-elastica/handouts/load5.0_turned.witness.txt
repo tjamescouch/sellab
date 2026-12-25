@@ -1,0 +1,6 @@
+lam = 5.0, cheb(20), start th: turned, turned(s) = 3.0
+
+argmin elastica: objective -5 via newton
+  converged in 118 iterations, gradient norm 1.95e-09, constraint violation 1.85e-10
+  th = <function variable th: Chebyshev degree 19 on [0, 1]>
+  note: local search; convexity is not checked, so this may be a local optimum

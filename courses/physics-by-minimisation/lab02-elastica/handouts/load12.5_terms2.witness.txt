@@ -1,0 +1,6 @@
+lam = 12.5, cheb(2)
+
+argmin elastica: objective 12.4832 via newton
+  converged in 24 iterations, gradient norm 9.18e-09, constraint violation 2.78e-17
+  th = <function variable th: Chebyshev degree 1 on [0, 1]>
+  note: local search; convexity is not checked, so this may be a local optimum; the Chebyshev series for 'th' is not resolved (its trailing coefficients are not small) -- raise disc th: cheb(...) and quad N
