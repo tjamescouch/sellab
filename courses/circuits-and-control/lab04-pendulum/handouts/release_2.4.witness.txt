@@ -1,0 +1,6 @@
+release 2.4: th0 = 2.4, disc th: cheb(48)
+
+argmin swing: objective 1.47931e-07 via newton
+  converged in 12 iterations, gradient norm 6.36e-11, constraint violation 1.42e-14
+  th = <function variable th: Chebyshev degree 47 on [0, 20]>
+  note: local search; convexity is not checked, so this may be a local optimum; equation residual over t: 0..20: RMS 8.6e-05 against terms of size 0.51 -- satisfied
