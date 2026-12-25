@@ -1,0 +1,25 @@
+## three_states
+x = npz("handouts/schrodinger_runs.npz", "x")
+ex = npz("handouts/schrodinger_runs.npz", "exact")
+a = npz("handouts/schrodinger_runs.npz", "state_6")
+b = npz("handouts/schrodinger_runs.npz", "state_12")
+c = npz("handouts/schrodinger_runs.npz", "state_24")
+:panel the ground state from three sizes of basis ; position ; wavefunction ; ylim=-0.25..1.05
+:add path a vs x ; as 6 terms: energy 1.136
+:add path b vs x ; as 12 terms: energy 0.536
+:add path c vs x ; as 24 terms: energy 0.500002
+:add path ex vs x ; as exact: energy 0.5 ; dashed
+:figure
+
+## two_errors
+n = npz("handouts/schrodinger_runs.npz", "terms")
+ee = npz("handouts/schrodinger_runs.npz", "energy_error")
+se = npz("handouts/schrodinger_runs.npz", "state_error")
+wn = npz("handouts/schrodinger_runs.npz", "well_terms")
+wg = npz("handouts/schrodinger_runs.npz", "well_gap")
+:panel the harmonic well: two errors ; terms in the polynomial ; error ; logy, ylim=0.0000000000000001..10
+:add path ee vs n ; as error in the energy
+:add path se vs n ; as largest error in the wavefunction
+:panel the double well: the gap between two energies ; terms in the polynomial ; energy difference ; ylim=0.04..0.065
+:add path wg vs wn ; as difference of the two lowest energies
+:figure

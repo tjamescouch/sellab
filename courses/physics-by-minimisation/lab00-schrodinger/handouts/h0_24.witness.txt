@@ -1,0 +1,6 @@
+disc u0: cheb(24)
+
+argmin h0: objective 0.500002 via newton
+  converged in 9 iterations, gradient norm 3.19e-12, constraint violation 2.13e-14
+  u0 = <function variable u0: Chebyshev degree 23 on [-6, 6]>
+  note: local search; convexity is not checked, so this may be a local optimum
