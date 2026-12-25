@@ -1,0 +1,16 @@
+Rm = 30.0
+half = Rm / 2.0
+env(r) = r * (Rm - r) / half^2
+rad(w)  = \r. env(r) * w(r)
+drad(w) = \r. '[r] rad(w)(r)
+sk1(r) = exp(-r)
+sk2(r) = (1.0 - r / 2.0) * exp(-r / 2.0)
+
+h1s = @[w1: R -> R] int[r: 0.0..Rm] (0.5 * drad(w1)(r)^2 - (r * (Rm - r)^2 / half^4) * w1(r)^2)
+  st int[r: 0.0..Rm] rad(w1)(r)^2 = 1
+h1s via newton disc w1: cheb(24) quad 96 start w1: sk1
+
+h2s = @[w2: R -> R] int[r: 0.0..Rm] (0.5 * drad(w2)(r)^2 - (r * (Rm - r)^2 / half^4) * w2(r)^2)
+  st int[r: 0.0..Rm] rad(w2)(r)^2 = 1,
+     int[r: 0.0..Rm] rad(w2)(r) * rad(w1)(r) = 0
+h2s via newton disc w2: cheb(24) quad 96 start w2: sk2
