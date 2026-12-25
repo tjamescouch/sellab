@@ -1,0 +1,7 @@
+start d: 0.9, ls: 2.7
+
+argmin match: objective 0.422383 via newton
+  NOT converged in 5 iterations, gradient norm 1.36e-13
+  d = 7.07692
+  ls = -1.5708
+  note: the gradient vanishes but this is a saddle point, not a minimum: the Hessian has a negative curvature direction -- try seeds 0..9 or an explicit start (start x: v0 on the strategy line)

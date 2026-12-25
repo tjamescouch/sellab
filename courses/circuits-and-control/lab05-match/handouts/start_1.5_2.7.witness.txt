@@ -1,0 +1,7 @@
+start d: 1.5, ls: 2.7
+
+argmin match: objective 1.37943e-25 via newton
+  converged in 10 iterations, gradient norm 1.04e-12
+  d = -0.3454
+  ls = -0.529098
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked
