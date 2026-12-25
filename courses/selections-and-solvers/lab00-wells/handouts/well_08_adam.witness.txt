@@ -1,0 +1,7 @@
+well via adam(0.05, 400) start x: 1.0, y: 0.8
+
+argmin well: objective -2.06734 via adam(0.05, 400)
+  ran 400 steps, gradient norm 9.51e-10
+  x = 1.08214
+  y = 1.09993
+  note: stochastic: fresh noise every step; objective and gradient norm are measured on the full data with fixed noise

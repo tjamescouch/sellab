@@ -4,6 +4,7 @@ Graduate-level laboratory courses built around [sel](https://github.com/tjamesco
 
 | Course | Focus | Labs |
 |---|---|---:|
+| [Selections and Solvers](selections-and-solvers/README.md) | The foundation: what a solver's report claims, starts and methods, and checking an answer against a picture | 1 |
 | [Fixed-Point Hardware with SEL](fixed-point-hardware/README.md) | Fixed-point word formats, refusals, stalling, solved constants, learning on the chip, a classifier's margins, and RTL compilation with `sel2rtl` | 5 |
 
 ## Layout
@@ -17,5 +18,5 @@ courses/
       README.md            # instructor guide, schedule, exercises, grading
       figures.txt          # sellab REPL recipes for the lab's figures (checked in CI)
       <driver>.py          # reproducible script with pinned results
-      handouts/            # source, report files, traces (*_traces.npz), and PNGs
+      handouts/            # source, what the tools printed, data for the figures, and PNGs
 ```

@@ -1,0 +1,7 @@
+well via newton start x: 3.0, y: 3.0
+
+argmin well: objective -1.66315 via newton
+  converged in 14 iterations, gradient norm 1.21e-13
+  x = -1.38733
+  y = 0.91222
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked
