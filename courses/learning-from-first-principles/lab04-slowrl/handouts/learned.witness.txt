@@ -1,0 +1,4 @@
+learned, last round
+
+argmin fit: objective 0.829298 via adam(0.01, 250)
+  ran 250 steps, gradient norm 1.36e-01

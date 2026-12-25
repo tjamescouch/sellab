@@ -8,7 +8,7 @@ Graduate-level laboratory courses built around [sel](https://github.com/tjamesco
 | [Physics by Minimisation](physics-by-minimisation/README.md) | Functions as unknowns: what a basis can and cannot express, and how to check it | 6 |
 | [Inverse Problems and Imaging](inverse-problems-and-imaging/README.md) | Reconstruction as a selection: what a fit leaves over, what the data do not determine, what a denoiser removes, and where the error lives | 5 |
 | [Circuits and Control](circuits-and-control/README.md) | Circuits and controllers as selections: operating points, memory, limits, ties, and failures read off the landscape | 6 |
-| [Learning from First Principles](learning-from-first-principles/README.md) | Models written out in a few lines, trained, and then opened and read | 4 |
+| [Learning from First Principles](learning-from-first-principles/README.md) | Models written out in a few lines, trained, and then opened and read | 5 |
 | [Fixed-Point Hardware with SEL](fixed-point-hardware/README.md) | Fixed-point word formats, refusals, stalling, solved constants, learning on the chip, a classifier's margins, and RTL compilation with `sel2rtl` | 5 |
 
 ## Layout
