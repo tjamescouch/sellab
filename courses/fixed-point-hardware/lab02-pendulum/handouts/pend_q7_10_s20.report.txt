@@ -1,0 +1,15 @@
+build: pend_q7_10_s20
+format: Q7.10 (17 bits, 10 fraction bits)
+float check: register th, max_error 0.3
+released at 0.6 rad; shoved with torque 20 for clocks 256 to 263
+clocks: 385
+
+result: built
+max_error_vs_sel: 0.00393838  (bound 0.3)
+max_error_vs_float: th 0.00393838, om 0.00960653, u 0.0840941
+stalled: th at clock 335, om at clock 342, u at clock 343
+
+notes:
+note: pend_q7_10_s20: 'th' stopped changing at clock 335 of 385 while the float run of the same graph moved a further 0.00461 (5 LSB of Q7.10): its update is below one LSB; more fraction bits or a larger step would follow it
+note: pend_q7_10_s20: 'om' stopped changing at clock 342 of 385 while the float run of the same graph moved a further 0.00686 (7 LSB of Q7.10): its update is below one LSB; more fraction bits or a larger step would follow it
+note: pend_q7_10_s20: 'u' stopped changing at clock 343 of 385 while the float run of the same graph moved a further 0.00458 (5 LSB of Q7.10): its update is below one LSB; more fraction bits or a larger step would follow it

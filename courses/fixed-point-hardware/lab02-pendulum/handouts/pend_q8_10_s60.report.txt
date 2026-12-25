@@ -1,0 +1,8 @@
+build: pend_q8_10_s60
+format: Q8.10 (18 bits, 10 fraction bits)
+float check: register th, max_error 0.3
+released at 0.6 rad; shoved with torque 60 for clocks 256 to 263
+clocks: 385
+
+result: REFUSED
+message: the fixed-point 'th' drifts 27.6 from the float run of the same graph (bound 0.3); refusing the build

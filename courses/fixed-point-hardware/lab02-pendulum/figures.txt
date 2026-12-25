@@ -1,0 +1,51 @@
+## shoved
+:load handouts/pend.sel
+fth = npz("pend_runs.npz", "fth20")
+bth = npz("pend_runs.npz", "bth20")
+wth = npz("pend_runs.npz", "wth20")
+fu = npz("pend_runs.npz", "fu20")
+bu = npz("pend_runs.npz", "bu20")
+wu = npz("pend_runs.npz", "wu20")
+:panel the angle after a shove of 20 ; clock ; angle from upright, rad ; xlim=240..385
+:add curve fth ; as float
+:add curve bth ; as Q7.10, built
+:add curve wth ; as Q6.10, refused
+:panel the torque the controller asks for ; clock ; u ; xlim=250..290
+:add curve fu ; as float
+:add curve bu ; as Q7.10, built
+:add curve wu ; as Q6.10, refused
+:figure
+
+## before_the_clip
+:load handouts/pend.sel
+care
+:data l1=care.l1
+:data l2=care.l2
+:data l3=care.l3
+K1 = l1 l2 / r
+K2 = (l2 l2 + l3 l3) / r
+a10 = npz("pend_runs.npz", "fth10")
+b10 = npz("pend_runs.npz", "fom10")
+a20 = npz("pend_runs.npz", "fth20")
+b20 = npz("pend_runs.npz", "fom20")
+a30 = npz("pend_runs.npz", "fth30")
+b30 = npz("pend_runs.npz", "fom30")
+pre10[t: 0..T+1] = 0 - 16 - K1 a10[t] - K2 b10[t]
+pre20[t: 0..T+1] = 0 - 16 - K1 a20[t] - K2 b20[t]
+pre30[t: 0..T+1] = 0 - 16 - K1 a30[t] - K2 b30[t]
+edge6[t: 0..T+1] = 0 - 32
+edge7[t: 0..T+1] = 0 - 64
+:panel the value before the clip, float run ; clock ; -16 - K1 th - K2 om ; xlim=240..320, ylim=-70..5
+:add curve pre10 ; as shove 10
+:add curve pre20 ; as shove 20
+:add curve pre30 ; as shove 30
+:add curve edge6 ; as lowest value of Q6
+:add curve edge7 ; as lowest value of Q7
+:panel the same, from the release ; clock ; -16 - K1 th - K2 om ; xlim=0..60, ylim=-70..5
+:add curve pre20 ; as any shove
+:add curve edge6 ; as lowest value of Q6
+:figure
+
+## compare_q7_10
+:use handouts/pend_q7_10_s20_traces.npz
+:compare th ; float_th

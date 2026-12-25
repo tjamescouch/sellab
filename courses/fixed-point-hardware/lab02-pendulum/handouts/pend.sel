@@ -1,0 +1,21 @@
+T = 384
+r = 0.5
+
+A  = [[0, 1], [9.81, -0.2]]
+At = [[0, 9.81], [1, -0.2]]
+B  = [[0], [1]]
+Bt = [[0, 1]]
+Q  = [[10, 0], [0, 1]]
+
+care = @[l1: R, l2: R, l3: R]
+  mean((At P + P A - (P B) (Bt P) / r + Q)^2)
+  where P = [[l1 * l1, l1 * l2], [l1 * l2, l2 * l2 + l3 * l3]]
+care via lbfgs >> newton start l1: 20.0 start l2: 5.0 start l3: 2.5
+
+pend(d, l1, l2, l3) = th
+  where th[t: 0..T] = th[t-1] + om[t-1] / 32
+        om[t: 0..T] = om[t-1] + (9.81 * sin(th[t-1]) - 0.2 * om[t-1] + d[t-1] + relu(16 - l1 * l2 / r * th[t-1] - (l2 * l2 + l3 * l3) / r * om[t-1]) - relu(0 - 16 - l1 * l2 / r * th[t-1] - (l2 * l2 + l3 * l3) / r * om[t-1]) - 16) / 32
+        u[t: 0..T] = 0.0 * u[t-1] + relu(16 - l1 * l2 / r * th[t-1] - (l2 * l2 + l3 * l3) / r * om[t-1]) - relu(0 - 16 - l1 * l2 / r * th[t-1] - (l2 * l2 + l3 * l3) / r * om[t-1]) - 16
+        th[0] = 0.6
+        om[0] = 0
+        u[0] = 0
