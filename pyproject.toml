@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sellab"
-version = "0.3.1"
+version = "0.4.0"
 description = "A REPL for sel where the matplotlib figures show up with minimal effort"
 readme = "README.md"
 requires-python = ">=3.10"
