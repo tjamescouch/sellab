@@ -1,0 +1,9 @@
+one via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5
+
+argmin one: objective 4.46772 via lbfgs >> newton
+  converged in 1 iterations, gradient norm 1.50e-14
+  a = 1.17605
+  b = 0.00343496
+  d = 0.216017
+  w = 2.60381
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked; the objective is a sum of squares, zero only where every squared term vanishes: it is 4.5, a residual 0.8 of its size at the start -- a best fit, not a solution of them

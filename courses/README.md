@@ -4,7 +4,7 @@ Graduate-level laboratory courses built around [sel](https://github.com/tjamesco
 
 | Course | Focus | Labs |
 |---|---|---:|
-| [Selections and Solvers](selections-and-solvers/README.md) | The foundation: what a solver's report claims, starts and methods, and budgets and update rules, and checking an answer against a picture | 2 |
+| [Selections and Solvers](selections-and-solvers/README.md) | The foundation: what a solver's report claims, starts and methods, and budgets and update rules, what a fit leaves over, and checking an answer against a picture | 3 |
 | [Fixed-Point Hardware with SEL](fixed-point-hardware/README.md) | Fixed-point word formats, refusals, stalling, solved constants, learning on the chip, a classifier's margins, and RTL compilation with `sel2rtl` | 5 |
 
 ## Layout

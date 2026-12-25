@@ -1,0 +1,13 @@
+two via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5, p: 0.0, q: 0.3, e: 0.15, z: 5.0
+
+argmin two: objective 0.127132 via lbfgs >> newton
+  converged in 6 iterations, gradient norm 6.16e-10
+  a = 1.00216
+  b = 0.000317485
+  d = 0.180266
+  w = 2.6001
+  p = 0.00248149
+  q = 0.419965
+  e = 0.120422
+  z = 5.099
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked; the objective is a sum of squares, zero only where every squared term vanishes: it is 0.13, a residual 0.2 of its size at the start -- a best fit, not a solution of them
