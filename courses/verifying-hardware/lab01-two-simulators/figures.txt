@@ -1,0 +1,21 @@
+## register_race
+k = npz("handouts/two_simulators_runs.npz", "clock")
+d = npz("handouts/two_simulators_runs.npz", "d")
+a = npz("handouts/two_simulators_runs.npz", "q_icarus")
+b = npz("handouts/two_simulators_runs.npz", "q_owaveform")
+:panel Icarus Verilog ; falling clock edge ; value ; ylim=0..13
+:add path d vs k ; as the input d
+:add path a vs k ; as the register q
+:panel owaveform ; falling clock edge ; value ; ylim=0..13
+:add path d vs k ; as the input d
+:add path b vs k ; as the register q
+:figure
+
+## counter_start
+t = npz("handouts/two_simulators_runs.npz", "time")
+a = npz("handouts/two_simulators_runs.npz", "n_default")
+b = npz("handouts/two_simulators_runs.npz", "n_2012")
+:panel one counter, one testbench, clock starts high ; time ; the counter's value ; ylim=0..8
+:add path a vs t ; as Icarus Verilog, and owaveform 0.2.0: 7
+:add path b vs t ; as Icarus Verilog with -g2012: 6
+:figure
