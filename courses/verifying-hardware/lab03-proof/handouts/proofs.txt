@@ -1,0 +1,23 @@
+== the proof on the fault 'one input word'
+FAILED: sat
+
+== the proof on the fault 'the same word twice running'
+FAILED: sat
+
+== no overflow, x within 1
+no overflow: proved for every stream inside the sidecar's bounds, of any length (headroom 0 bits)
+
+== no overflow, x within 1.5
+no overflow: proved for every stream inside the sidecar's bounds, of any length (headroom 0 bits)
+
+== no overflow, x within 1.7
+no overflow: not proved. the interval of 'y' never closes under abs-sum (interval) reasoning -- either the register can truly drift under an adversarial in-range stream (a learner's weights, an integrator), or bounding it needs an invariant that carries correlations between registers, which intervals cannot; either way the honest guarantee stays the float-shadow check on the build's own stream
+
+== no overflow, x within 2
+no overflow: refused. the declared bound of 'x' does not fit Q2.10: the word holds [-2.0, 1.9990234375] -- the proof would cover the wrapped values, not the program (F106)
+
+== no overflow, no promise
+no overflow: not checked, the sidecar gives no formal.bounds for its streams
+
+== sel2rtl build on the stream that goes to 1.7
+fir8: REFUSED. the fixed-point 'y' drifts 4 from the float run of the same graph (bound 0.02); refusing the build

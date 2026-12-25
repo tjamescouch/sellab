@@ -10,7 +10,7 @@ Graduate-level laboratory courses built around [sel](https://github.com/tjamesco
 | [Circuits and Control](circuits-and-control/README.md) | Circuits and controllers as selections: operating points, memory, limits, ties, and failures read off the landscape | 6 |
 | [Learning from First Principles](learning-from-first-principles/README.md) | Models written out in a few lines, trained, and then opened and read | 5 |
 | [Fixed-Point Hardware with SEL](fixed-point-hardware/README.md) | Fixed-point word formats, refusals, stalling, solved constants, learning on the chip, a classifier's margins, and RTL compilation with `sel2rtl` | 5 |
-| [Verifying Hardware](verifying-hardware/README.md) | What a pass is made of: planted faults, a second simulator, a program as the reference, and proofs | 3 |
+| [Verifying Hardware](verifying-hardware/README.md) | What a pass is made of: planted faults, a second simulator, a program as the reference, and proofs | 4 |
 
 ## Layout
 
