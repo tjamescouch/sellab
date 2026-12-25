@@ -1,0 +1,19 @@
+omega = 0.0
+g = 80.0
+L = 6.0
+
+bec = @[u: (R, R) -> R, v: (R, R) -> R]
+  int[x: -L..L, y: -L..L] (
+    0.5 * (dx(u)(x, y)^2 + dy(u)(x, y)^2 + dx(v)(x, y)^2 + dy(v)(x, y)^2)
+    + 0.5 * (x^2 + y^2) * (u(x, y)^2 + v(x, y)^2)
+    + 0.5 * g * (u(x, y)^2 + v(x, y)^2)^2
+    - omega * (u(x, y) * (x * dy(v)(x, y) - y * dx(v)(x, y))
+               - v(x, y) * (x * dy(u)(x, y) - y * dx(u)(x, y)))
+  )
+  st int[x: -L..L, y: -L..L] (u(x, y)^2 + v(x, y)^2) = 1
+
+su(x, y) = exp(-(x^2 + y^2) / 4)
+sv(x, y) = 0 x
+
+bec via lbfgs >> newton disc u: cheb(16, 16), v: cheb(16, 16) quad 30
+  start u: su, v: sv

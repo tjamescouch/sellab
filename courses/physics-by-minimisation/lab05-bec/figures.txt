@@ -1,0 +1,30 @@
+## four_boxes
+a = npz("handouts/bec_runs.npz", "density_2.5")
+b = npz("handouts/bec_runs.npz", "density_3.5")
+c = npz("handouts/bec_runs.npz", "density_4.5")
+d = npz("handouts/bec_runs.npz", "density_6.0")
+:panel box half-width 2.5: energy 3.4541 ; x ; y ; equal, bare
+:add image a ; range=0..0.065, cmap=gray
+:panel 3.5: energy 3.5355 ; x ; y ; equal, bare
+:add image b ; range=0..0.065, cmap=gray
+:panel 4.5: energy 3.5642 ; x ; y ; equal, bare
+:add image c ; range=0..0.065, cmap=gray
+:panel 6: energy 3.5655 ; x ; y ; equal, bare
+:add image d ; range=0..0.065, cmap=gray
+:figure
+
+## through_the_middle
+xa = npz("handouts/bec_runs.npz", "x_2.5")
+ca = npz("handouts/bec_runs.npz", "cut_2.5")
+xb = npz("handouts/bec_runs.npz", "x_3.5")
+cb = npz("handouts/bec_runs.npz", "cut_3.5")
+xc = npz("handouts/bec_runs.npz", "x_4.5")
+cc = npz("handouts/bec_runs.npz", "cut_4.5")
+xd = npz("handouts/bec_runs.npz", "x_6.0")
+cd = npz("handouts/bec_runs.npz", "cut_6.0")
+:panel the cloud's density along a line through its centre ; x ; density ; ylim=0..0.075
+:add path ca vs xa ; as box half-width 2.5
+:add path cb vs xb ; as 3.5
+:add path cc vs xc ; as 4.5
+:add path cd vs xd ; as 6 ; dashed
+:figure
