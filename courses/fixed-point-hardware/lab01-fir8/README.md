@@ -53,7 +53,7 @@ fit via lbfgs
 ```math
 y_t=\sum_{i=0}^{7}h_i\,x_{t-1-i},\quad y_0=0,
 \qquad
-h^\star=\operatorname*{arg\,min}_{h\in\mathbb{R}^8}\ \frac{1}{T}\sum_{t}\big(\mathrm{target}_t-y_t(h)\big)^2
+h^\star=\arg\min_{h\in\mathbb{R}^8}\ \frac{1}{T}\sum_{t}\big(\mathrm{target}_t-y_t(h)\big)^2
 ```
 
 Things to know before class:

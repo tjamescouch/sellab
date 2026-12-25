@@ -64,7 +64,7 @@ pend(d, l1, l2, l3) = th
 \begin{aligned}
 &A^{\mathsf T}P+PA-\tfrac{1}{r}\,PBB^{\mathsf T}P+Q=0,\qquad P=LL^{\mathsf T},\qquad K=\tfrac{1}{r}B^{\mathsf T}P=\tfrac{1}{r}\big[\,l_1l_2,\ \ l_2^2+l_3^2\,\big]\\[4pt]
 &v_t=K_1\theta_{t-1}+K_2\,\omega_{t-1},\qquad
-u_t=\operatorname{relu}(16-v_t)-\operatorname{relu}(-16-v_t)-16\\[4pt]
+u_t=\mathrm{relu}(16-v_t)-\mathrm{relu}(-16-v_t)-16\\[4pt]
 &\theta_t=\theta_{t-1}+\tfrac{1}{32}\,\omega_{t-1},\qquad
 \omega_t=\omega_{t-1}+\tfrac{1}{32}\big(9.81\sin\theta_{t-1}-0.2\,\omega_{t-1}+d_{t-1}+u_t\big)
 \end{aligned}

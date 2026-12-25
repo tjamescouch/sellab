@@ -52,8 +52,8 @@ loss  = E[(x, y) ~ Dte] xent(model x, y)
 
 ```math
 \begin{aligned}
-\text{fit}&=\operatorname*{arg\,min}_{W\in\mathbb{R}^{65\times 65}}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\big[-\log \operatorname{softmax}(W_x)_y\big]\\[4pt]
-\text{loss}&=\mathbb{E}_{(x,y)\sim D_{\mathrm{te}}}\big[-\log \operatorname{softmax}(W_x)_y\big]
+\text{fit}&=\arg\min_{W\in\mathbb{R}^{65\times 65}}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\big[-\log \mathrm{softmax}(W_x)_y\big]\\[4pt]
+\text{loss}&=\mathbb{E}_{(x,y)\sim D_{\mathrm{te}}}\big[-\log \mathrm{softmax}(W_x)_y\big]
 \end{aligned}
 ```
 

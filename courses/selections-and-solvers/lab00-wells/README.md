@@ -52,7 +52,7 @@ well via lbfgs >> newton start x: 1.0, y: 0.8
 V(x,y)={}&0.08\,(x^2+y^2)+0.45\,\sin(2.1x)\cos(2.1y)
 -1.6\,e^{-((x-1.2)^2+(y-0.9)^2)}-1.4\,e^{-((x+1.3)^2+(y-1.0)^2)}\\
 &-1.3\,e^{-((x-0.2)^2+(y+1.4)^2)}+0.55\,\cos\!\big(1.7\sqrt{x^2+y^2+0.2}\big)\\[4pt]
-\text{well}={}&\operatorname*{arg\,min}_{(x,y)\in\mathbb{R}^2}\ V(x,y)
+\text{well}={}&\arg\min_{(x,y)\in\mathbb{R}^2}\ V(x,y)
 \end{aligned}
 ```
 
