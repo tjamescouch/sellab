@@ -1,0 +1,11 @@
+Rm = 4.0, cheb(24)
+
+argmin h1s: objective -0.483265 via newton
+  converged in 13 iterations, gradient norm 1.43e-10, constraint violation 4.31e-12
+  w1 = <function variable w1: Chebyshev degree 23 on [0, 4]>
+  note: local search; convexity is not checked, so this may be a local optimum
+
+argmin h2s: objective 0.420236 via newton
+  converged in 338 iterations, gradient norm 2.41e-08, constraint violation 5.59e-10
+  w2 = <function variable w2: Chebyshev degree 23 on [0, 4]>
+  note: local search; convexity is not checked, so this may be a local optimum

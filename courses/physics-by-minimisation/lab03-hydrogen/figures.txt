@@ -1,0 +1,24 @@
+## two_errors
+b = npz("handouts/hydrogen_runs.npz", "box")
+e1 = npz("handouts/hydrogen_runs.npz", "err_1s")
+e2 = npz("handouts/hydrogen_runs.npz", "err_2s")
+:panel energy error against the size of the box, 24 terms ; edge of the box (Bohr radii) ; error in the energy (Hartree) ; logx, logy, ylim=0.0000000001..2
+:add path e1 vs b ; as ground state (1s)
+:add path e2 vs b ; as first excited state (2s)
+:figure
+
+## squeezed
+re = npz("handouts/hydrogen_runs.npz", "r_exact")
+ue = npz("handouts/hydrogen_runs.npz", "u2s_exact")
+ra = npz("handouts/hydrogen_runs.npz", "r_6")
+ua = npz("handouts/hydrogen_runs.npz", "u2s_6")
+rb = npz("handouts/hydrogen_runs.npz", "r_12")
+ub = npz("handouts/hydrogen_runs.npz", "u2s_12")
+rc = npz("handouts/hydrogen_runs.npz", "r_30")
+uc = npz("handouts/hydrogen_runs.npz", "u2s_30")
+:panel the first excited state in three boxes ; distance from the nucleus (Bohr radii) ; radial wavefunction ; ylim=-0.9..0.75
+:add path ua vs ra ; as box of 6: energy +0.013
+:add path ub vs rb ; as box of 12: energy -0.121
+:add path uc vs rc ; as box of 30: energy -0.125
+:add path ue vs re ; as exact: energy -0.125 ; dashed
+:figure

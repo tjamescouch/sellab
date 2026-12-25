@@ -1,0 +1,11 @@
+Rm = 240.0, cheb(24)
+
+argmin h1s: objective -0.441478 via newton
+  converged in 26 iterations, gradient norm 1.35e-11, constraint violation 1.70e-12
+  w1 = <function variable w1: Chebyshev degree 23 on [0, 240]>
+  note: local search; convexity is not checked, so this may be a local optimum; the Chebyshev series for 'w1' is not resolved (its trailing coefficients are not small) -- raise disc w1: cheb(...) and quad N
+
+argmin h2s: objective -0.12029 via newton
+  converged in 35 iterations, gradient norm 2.61e-10, constraint violation 1.32e-10
+  w2 = <function variable w2: Chebyshev degree 23 on [0, 240]>
+  note: local search; convexity is not checked, so this may be a local optimum; the Chebyshev series for 'w2' is not resolved (its trailing coefficients are not small) -- raise disc w2: cheb(...) and quad N
