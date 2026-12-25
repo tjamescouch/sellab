@@ -1,0 +1,67 @@
+## loss_by_step
+t = npz("handouts/diffusion_runs.npz", "step")
+a = npz("handouts/diffusion_runs.npz", "by_step_200")
+b = npz("handouts/diffusion_runs.npz", "by_step_2000")
+c = npz("handouts/diffusion_runs.npz", "by_step_6000")
+o = npz("handouts/diffusion_runs.npz", "one")
+sp = npz("handouts/diffusion_runs.npz", "span")
+:panel the loss on unseen examples, step by step ; step number (0: almost no noise; 39: almost all noise) ; mean squared error ; ylim=0..1.2
+:add path a vs t ; as 200 training steps: average 0.229
+:add path b vs t ; as 2000: average 0.138
+:add path c vs t ; as 6000: average 0.132
+:add path o vs sp ; as always answering zero ; dashed
+:figure
+
+## noisy_inputs
+n0 = npz("handouts/diffusion_runs.npz", "noisy_0")
+n5 = npz("handouts/diffusion_runs.npz", "noisy_5")
+n20 = npz("handouts/diffusion_runs.npz", "noisy_20")
+n39 = npz("handouts/diffusion_runs.npz", "noisy_39")
+:panel step 0: 0.01% noise ; x ; y ; equal, bare
+:add image n0 ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel step 5: 9% noise ; x ; y ; equal, bare
+:add image n5 ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel step 20: 76% noise ; x ; y ; equal, bare
+:add image n20 ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel step 39: 99.6% noise ; x ; y ; equal, bare
+:add image n39 ; range=-1.5..1.5, cmap=gray, origin=upper
+:figure
+
+## made_pictures
+real_plus = npz("handouts/diffusion_runs.npz", "real_plus")
+real_cross = npz("handouts/diffusion_runs.npz", "real_cross")
+real_box = npz("handouts/diffusion_runs.npz", "real_box")
+real_ring = npz("handouts/diffusion_runs.npz", "real_ring")
+made_2000_plus = npz("handouts/diffusion_runs.npz", "made_2000_plus")
+made_2000_cross = npz("handouts/diffusion_runs.npz", "made_2000_cross")
+made_2000_box = npz("handouts/diffusion_runs.npz", "made_2000_box")
+made_2000_ring = npz("handouts/diffusion_runs.npz", "made_2000_ring")
+made_200_plus = npz("handouts/diffusion_runs.npz", "made_200_plus")
+made_200_cross = npz("handouts/diffusion_runs.npz", "made_200_cross")
+made_200_box = npz("handouts/diffusion_runs.npz", "made_200_box")
+made_200_ring = npz("handouts/diffusion_runs.npz", "made_200_ring")
+:panel a real plus ; x ; y ; equal, bare
+:add image real_plus ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel a real cross ; x ; y ; equal, bare
+:add image real_cross ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel a real box ; x ; y ; equal, bare
+:add image real_box ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel a real ring ; x ; y ; equal, bare
+:add image real_ring ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel 2000 steps: plus ; x ; y ; equal, bare
+:add image made_2000_plus ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel 2000 steps: cross ; x ; y ; equal, bare
+:add image made_2000_cross ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel 2000 steps: box ; x ; y ; equal, bare
+:add image made_2000_box ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel 2000 steps: ring ; x ; y ; equal, bare
+:add image made_2000_ring ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel 200 steps: plus ; x ; y ; equal, bare
+:add image made_200_plus ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel 200 steps: cross ; x ; y ; equal, bare
+:add image made_200_cross ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel 200 steps: box ; x ; y ; equal, bare
+:add image made_200_box ; range=-1.5..1.5, cmap=gray, origin=upper
+:panel 200 steps: ring ; x ; y ; equal, bare
+:add image made_200_ring ; range=-1.5..1.5, cmap=gray, origin=upper
+:figure
