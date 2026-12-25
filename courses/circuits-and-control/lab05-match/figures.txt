@@ -1,0 +1,15 @@
+## many_valleys
+:load handouts/match.sel
+match
+:landscape match ; 0..6.28, 0..3.14
+
+## off_frequency
+f = npz("handouts/match_runs.npz", "freq")
+a = npz("handouts/match_runs.npz", "match_0")
+b = npz("handouts/match_runs.npz", "match_1")
+u = npz("handouts/match_runs.npz", "unmatched")
+:panel two exact matches, away from the design frequency ; frequency, as a multiple of the design frequency ; fraction of the amplitude reflected ; ylim=0..1.25
+:add path a vs f ; as d = 1.933, ls = 0.529
+:add path b vs f ; as d = 2.796, ls = 2.612
+:add path u vs f ; as no stub at all ; dashed
+:figure
