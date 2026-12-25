@@ -13,3 +13,4 @@ A laboratory course built on [sel](https://github.com/tjamescouch/sel) and [sell
 | Lab | Title | Length | Focus |
 |---|---|---:|---|
 | [Lab 00](lab00-kan/README.md) | A model you can read | 90 min | A three-edge network that recovers the parts of a formula: what reading it shows, what four different starts agree and disagree on, a start that learns nothing, and where the model stops being right (`kan.sel`) |
+| [Lab 01](lab01-diffusion/README.md) | One loss, forty problems | 90 min | A ten-line diffusion denoiser: its loss against a trivial baseline, on unseen data, and split by step (0.02 to 1.08); and the pictures it makes, judged three ways that do not move together (`ddpm.sel`) |

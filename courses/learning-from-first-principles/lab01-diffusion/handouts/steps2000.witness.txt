@@ -1,0 +1,4 @@
+adam(0.003, 2000)
+
+argmin fit: objective 0.10325 via adam(0.003, 2000)
+  ran 2000 steps, gradient norm 1.48e-01
