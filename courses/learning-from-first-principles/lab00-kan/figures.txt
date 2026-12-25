@@ -1,0 +1,55 @@
+## three_edges
+s = npz("handouts/kan_runs.npz", "s")
+ex = npz("handouts/kan_runs.npz", "edge_x_as_written")
+ey = npz("handouts/kan_runs.npz", "edge_y_as_written")
+t = npz("handouts/kan_runs.npz", "outer_t_as_written")
+o = npz("handouts/kan_runs.npz", "outer_as_written")
+:panel the edge that reads x ; x ; edge output
+:add path ex vs s ; as learned
+:panel the edge that reads y ; y ; edge output
+:add path ey vs s ; as learned
+:panel the edge that reads their sum ; sum of the two inner edges ; network output
+:add path o vs t ; as learned
+:figure
+
+## four_starts
+s = npz("handouts/kan_runs.npz", "s")
+a = npz("handouts/kan_runs.npz", "edge_x_as_written")
+b = npz("handouts/kan_runs.npz", "edge_x_start_2")
+c = npz("handouts/kan_runs.npz", "edge_x_start_3")
+d = npz("handouts/kan_runs.npz", "edge_x_start_4")
+ta = npz("handouts/kan_runs.npz", "outer_t_as_written")
+oa = npz("handouts/kan_runs.npz", "outer_as_written")
+tc = npz("handouts/kan_runs.npz", "outer_t_start_3")
+oc = npz("handouts/kan_runs.npz", "outer_start_3")
+:panel the edge that reads x, from four starts ; x ; edge output
+:add path a vs s ; as as written
+:add path b vs s ; as start 2
+:add path c vs s ; as start 3
+:add path d vs s ; as start 4
+:panel the outer edge, from two of them ; sum of the two inner edges ; network output
+:add path oa vs ta ; as as written
+:add path oc vs tc ; as start 3
+:figure
+
+## outside
+k = npz("handouts/kan_runs.npz", "scales")
+a = npz("handouts/kan_runs.npz", "by_scale_as_written")
+b = npz("handouts/kan_runs.npz", "by_scale_start_2")
+:panel error on unseen points, as they are pushed outward ; how far out, as a multiple of the training range ; mean squared error ; logy, ylim=0.0000001..100
+:add path a vs k ; as as written
+:add path b vs k ; as start 2
+:figure
+
+## fewer_terms
+s = npz("handouts/kan_runs.npz", "s")
+a = npz("handouts/kan_runs.npz", "edge_x_as_written")
+b = npz("handouts/kan_runs.npz", "edge_x_5_terms")
+c = npz("handouts/kan_runs.npz", "edge_x_3_terms")
+z = npz("handouts/kan_runs.npz", "edge_x_start_at_zero")
+:panel the edge that reads x, as the model shrinks ; x ; edge output
+:add path a vs s ; as 9 terms: loss 1.6e-06
+:add path b vs s ; as 5 terms: loss 0.0017
+:add path c vs s ; as 3 terms: loss 0.082
+:add path z vs s ; as 9 terms from a start at zero: loss 1.9 ; dashed
+:figure
