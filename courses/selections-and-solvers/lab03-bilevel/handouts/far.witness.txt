@@ -1,0 +1,7 @@
+start `l: 100000.0`
+
+argmin tune: objective 216.762 via lbfgs
+  converged in 1 iterations, gradient norm 1.35e-07
+  inner argmin R: via newton, converged in 2 iterations, gradient norm 1.95e-14
+  l = 100000
+  note: local search; convexity is not checked, so this may be a local optimum; a feasible point next to this one has objective 216.761952 against 216.762089 here, so this is not a local optimum -- the tests passed on a tolerance (check the objective's units or scale) or at a flat point; try another start or rescale; gradients pass through inner selections by implicit differentiation; the simple bounds are enforced by L-BFGS-B projection
