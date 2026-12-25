@@ -1,0 +1,42 @@
+## reward_by_round
+k = npz("handouts/grpo_runs.npz", "round")
+a = npz("handouts/grpo_runs.npz", "reward_as_written")
+b = npz("handouts/grpo_runs.npz", "reward_no_penalty")
+c = npz("handouts/grpo_runs.npz", "reward_penalty_over_10")
+d = npz("handouts/grpo_runs.npz", "reward_groups_of_16")
+:panel average reward, round by round ; round ; average reward ; ylim=0..1.05
+:add path a vs k ; as as written: 0.70
+:add path c vs k ; as penalty / 10: 0.78
+:add path d vs k ; as groups of 16: 0.88
+:add path b vs k ; as no penalty: 0.98
+:figure
+
+## thirty_two_prompts
+n = npz("handouts/grpo_runs.npz", "rank")
+a = npz("handouts/grpo_runs.npz", "final_as_written")
+b = npz("handouts/grpo_runs.npz", "final_no_penalty")
+c = npz("handouts/grpo_runs.npz", "final_penalty_over_10")
+d = npz("handouts/grpo_runs.npz", "final_groups_of_16")
+:panel the 32 prompts, lowest first ; prompt, in order of final probability ; probability of the right answer ; ylim=0..1.05
+:add path a vs n ; as as written
+:add path c vs n ; as penalty / 10
+:add path d vs n ; as groups of 16
+:add path b vs n ; as no penalty
+:figure
+
+## one_prompt
+k = npz("handouts/grpo_runs.npz", "round")
+s1 = npz("handouts/grpo_runs.npz", "trace_stuck")
+s2 = npz("handouts/grpo_runs.npz", "trace_stuck_tenth")
+s3 = npz("handouts/grpo_runs.npz", "trace_stuck_free")
+w0 = npz("handouts/grpo_runs.npz", "start")
+sp = npz("handouts/grpo_runs.npz", "span")
+:panel prompt 30: with and without the penalty ; round ; probability of the right answer ; ylim=0..1.05
+:add path s3 vs k ; as no penalty
+:add path s1 vs k ; as as written
+:add path w0 vs sp ; as where it started: 1/16 ; dashed
+:panel prompt 30, close up ; round ; probability of the right answer ; ylim=0.04..0.12
+:add path s1 vs k ; as penalty 0.04
+:add path s2 vs k ; as penalty 0.004 ; dashed
+:add path w0 vs sp ; as 1/16 ; dashed
+:figure
