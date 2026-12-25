@@ -78,3 +78,17 @@ def test_volume_quantizes_against_its_recorded_range(tmp_path):
     export_walk(r2, tmp_path)
     kept = {p.name for p in tmp_path.glob("*.bin")}
     assert all("vol" not in k for k in kept)
+
+
+def test_a_decimated_tensor_records_the_shape_it_was_sampled_from(tmp_path):
+    """A matrix wider than the cap is written as every k-th entry; the index
+    must say so, or a reader (the viewer binds exported data back into a
+    program) takes the sample for the tensor."""
+    from types import SimpleNamespace
+    from sellab._export import _entry
+    big = SimpleNamespace(value=np.arange(3 * 1024.0).reshape(3, 1024), origin="data", axes=None)
+    e, _ = _entry(0, "data.X", big, tmp_path)
+    assert e["shape"] == [3, 512] and e["of"] == [3, 1024]
+    small = SimpleNamespace(value=np.arange(3 * 512.0).reshape(3, 512), origin="data", axes=None)
+    e, _ = _entry(1, "data.Y", small, tmp_path)
+    assert e["shape"] == [3, 512] and "of" not in e

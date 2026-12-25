@@ -50,8 +50,13 @@ def _entry(i, key, art, out_dir):
     if v.ndim == 0:
         e["value"] = float(v)
         return e, 0
+    full = list(v.shape)
     v = _decimate(v)
     e["shape"] = list(v.shape)
+    if e["shape"] != full:
+        # what is written is every k-th entry: say so, so that a reader
+        # does not take the sample for the tensor
+        e["of"] = full
     finite = v[np.isfinite(v)]
     lo = float(finite.min()) if finite.size else 0.0
     hi = float(finite.max()) if finite.size else 1.0
