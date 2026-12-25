@@ -1,0 +1,6 @@
+fit via rule(gd) steps 8000 start p: p0
+
+argmin fit: objective 1.37293e-05 via rule(gd)
+  ran 8000 steps, gradient norm 3.32e-03
+  p = [0.996298, 0.992594]
+  note: stochastic: fresh noise every step; objective and gradient norm are measured on the full data with fixed noise

@@ -1,0 +1,6 @@
+fit via lbfgs start p: p0
+
+argmin fit: objective 7.00301e-22 via lbfgs
+  converged in 43 iterations, gradient norm 9.93e-10
+  p = [1, 1]
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked

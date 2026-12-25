@@ -1,0 +1,38 @@
+## three_paths
+:load handouts/optimizers.sel
+lg[k: 0..500] = lo(xg[k])
+lm[k: 0..500] = lo(xm[k])
+ls[k: 0..500] = lo(xs[k])
+goal[i: 0..0, j: 0..1] = 1.0
+:panel three rules, 500 steps each, from (-1.5, 1.8) ; p[0] ; p[1] ; xlim=-2..2, ylim=-0.6..3.4
+:add image log(lo([a, b]) + 0.001) ; a=-2..2, b=-0.6..3.4
+:add lines log(lo([a, b]) + 0.001) ; a=-2..2, b=-0.6..3.4 ; levels=14
+:add path xg ; as plain descent
+:add path xm ; as momentum
+:add path xs ; as sign of the gradient
+:add points goal ; size=60 ; as the minimum, (1, 1)
+:panel the objective along each path ; step ; lo ; logy
+:add curve lg ; as plain descent
+:add curve lm ; as momentum
+:add curve ls ; as sign of the gradient
+:figure
+
+## more_steps
+:load handouts/optimizers.sel
+budget = npz("optimizers_runs.npz", "budget")
+gg = npz("optimizers_runs.npz", "grad_gd")
+gm = npz("optimizers_runs.npz", "grad_mom")
+gs = npz("optimizers_runs.npz", "grad_sgn")
+loop = npz("optimizers_runs.npz", "loop")
+goal[i: 0..0, j: 0..1] = 1.0
+:panel the gradient where each rule stood, against its budget ; steps allowed ; gradient norm ; logx, logy
+:add path gg vs budget ; as plain descent
+:add path gm vs budget ; as momentum
+:add path gs vs budget ; as sign of the gradient
+:panel the sign rule's last 40 steps ; p[0] ; p[1] ; xlim=0.7..1.02, ylim=0.5..1.02
+:add image log(lo([a, b]) + 0.001) ; a=0.7..1.02, b=0.5..1.02
+:add lines log(lo([a, b]) + 0.001) ; a=0.7..1.02, b=0.5..1.02 ; levels=10
+:add path loop ; as steps 461 to 500
+:add points loop ; size=40
+:add points goal ; size=60 ; as the minimum, (1, 1)
+:figure
