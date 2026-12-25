@@ -5,7 +5,7 @@
 **Length:** 90 minutes.
 **Audience:** advanced undergraduates or first-year graduate students who will use an optimiser in their own work: numerical methods, physics, statistics, machine learning, control.
 **Prerequisites:** students can read a gradient and know what a minimum is. No prior SEL.
-**Tested against:** sel at commit `49f054a`, from a working checkout; sellab 0.3.1 for the figures; Python 3.11.9, numpy 2.4.6. Every number in this lab was produced by the driver in section 9 on 2026-12-24.
+**Tested against:** sel at commit `49f054a` (a working checkout) and at `b264961` (its main branch), with the same results on both; sellab 0.3.1 for the figures; Python 3.11.9, numpy 2.4.6. Every number in this lab was produced by the driver in section 9 on 2026-12-24.
 
 ---
 
