@@ -1,0 +1,7 @@
+fit   via adam(0.05, 30) batch 1024
+
+argmin fit: objective 2.89532 via adam(0.05, 30)
+  ran 30 steps, gradient norm 4.30e-02
+  bigram0.Wt = array(65, 65)
+  note: stochastic: fresh noise every step and minibatches of 1024; objective and gradient norm are measured on the full data with fixed noise
+loss = 2.90915

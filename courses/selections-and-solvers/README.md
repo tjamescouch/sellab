@@ -16,9 +16,8 @@ The foundation course for the laboratory sequences built on [sel](https://github
 | [Lab 01](lab01-optimizers/README.md) | Five hundred steps | 90 min | What `ran N steps` says and does not, three hand-written update rules, budgets, a rule that loops, reading the gradient (`optimizers.sel`) |
 | [Lab 02](lab02-chirp/README.md) | What the fit left over | 90 min | A fit that is converged, the same from every start, and wrong about what it measured; leftovers against time and by frequency; a model's failure against a solver's (`chirp.sel`) |
 | [Lab 03](lab03-bilevel/README.md) | A selection inside a selection | 90 min | Two levels and two reports, a penalty chosen on validation points, a flat stretch that passes for a minimum, the wrong points, how far the answer moves with the points (`hypertune.sel`) |
+| [Lab 04](lab04-hello/README.md) | Four thousand unknowns | 90 min | A model too large to draw: a floor found by counting, the answer against a direct count, held-out points, and a training floor that is the worst answer on them (`shakespeare.sel`) |
 
-## Topics slated for later labs
+## After this course
 
-Not yet written. Each names the example in sel's gallery it would start from:
-
-- **A model as a selection (`hello`):** the same reading of an answer, when the unknowns are too many to draw
+The four branch courses and the hardware course each start from here. Each assumes students ask of any answer: what does it claim, what was it shown, and what would the picture say.
