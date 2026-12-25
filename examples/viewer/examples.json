@@ -24,9 +24,8 @@
   "about": "selections under a Wiener process: a variance-optimal hedge rediscovers Black–Scholes from sampled paths…",
   "data": "../files/wiener/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wiener/hedge.sel",
-  "label": "long: not finished in 150 s",
-  "warn": "It did not finish in 150 s on an M3 Ultra when tried; its exported tensors are shown if you stop it.",
-  "script": "../figures.txt"
+  "script": "../figures.txt",
+  "seconds": 153.0
  },
  {
   "name": "arbitrage",
@@ -169,9 +168,10 @@
   "about": "entropic optimal transport by its concave dual: 4,000 duals against a 3.96-million-entry kernel in ~2 s.",
   "data": "../files/transport/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transport/transport.sel",
-  "label": "long: not finished in 150 s",
-  "warn": "It did not finish in 150 s on an M3 Ultra when tried; its exported tensors are shown if you stop it.",
-  "script": "../figures.txt"
+  "label": "long: not finished in 7 min",
+  "warn": "It did not finish in 7 minutes on an M3 Ultra when tried, and how long it takes is not known; its exported tensors are shown if you stop it.",
+  "script": "../figures.txt",
+  "atLeast": 420
  },
  {
   "name": "denoise",
@@ -213,8 +213,9 @@
   "about": "the ct program, byte for byte, on a real DICOM slice, virtually re-scanned with Poisson noise (research…",
   "data": "../files/dicom/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/dicom/../ct/ct.sel",
-  "label": "long: not finished in 150 s",
-  "warn": "It did not finish in 150 s on an M3 Ultra when tried; its exported tensors are shown if you stop it."
+  "label": "long: not finished in 7 min",
+  "warn": "It did not finish in 7 minutes on an M3 Ultra when tried, and how long it takes is not known; its exported tensors are shown if you stop it.",
+  "atLeast": 420
  },
  {
   "name": "raytrace",
@@ -269,7 +270,7 @@
   "name": "bec",
   "section": "Learning",
   "about": "a Bose-Einstein condensate: the ground state of the Gross-Pitaevskii energy in a trap.",
-  "seconds": 83.0,
+  "seconds": 169.0,
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bec/bec.sel",
   "script": "../figures.txt"
  },
@@ -371,8 +372,9 @@
   "about": "a transformer learns English in minutes: 1.4M parameters on TinyStories, trained as one argmin.",
   "data": "../files/stories/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stories/stories.sel",
-  "label": "long: not finished in 150 s",
-  "warn": "It did not finish in 150 s on an M3 Ultra when tried; its exported tensors are shown if you stop it."
+  "label": "long: not finished in 7 min",
+  "warn": "It did not finish in 7 minutes on an M3 Ultra when tried, and how long it takes is not known; its exported tensors are shown if you stop it.",
+  "atLeast": 420
  },
  {
   "name": "tline",
@@ -549,9 +551,9 @@
   "about": "the first unsolvable atom, to 2.7 microhartree: perimetric coordinates turn the three-body triangle into a…",
   "data": "../files/helium/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/helium/helium.sel",
-  "label": "long: over 40 s",
-  "atLeast": 40,
-  "warn": "This is a long solve: it had not finished after 40 seconds on an M3 Ultra, and how long it takes is not known.",
+  "label": "long: not finished in 7 min",
+  "atLeast": 420,
+  "warn": "It did not finish in 7 minutes on an M3 Ultra when tried, and how long it takes is not known; its exported tensors are shown if you stop it.",
   "script": "../figures.txt"
  },
  {
@@ -560,9 +562,9 @@
   "about": "Maxwell's equations in tensor form: the field of a radiating dipole as one spacetime least-squares selection.",
   "data": "../files/maxwell/data",
   "program": "https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/maxwell/maxwell.sel",
-  "label": "long: over 40 s",
-  "atLeast": 40,
-  "warn": "This is a long solve: it had not finished after 40 seconds on an M3 Ultra, and how long it takes is not known.",
+  "label": "long: not finished in 7 min",
+  "atLeast": 420,
+  "warn": "It did not finish in 7 minutes on an M3 Ultra when tried, and how long it takes is not known; its exported tensors are shown if you stop it.",
   "script": "../figures.txt"
  },
  {
