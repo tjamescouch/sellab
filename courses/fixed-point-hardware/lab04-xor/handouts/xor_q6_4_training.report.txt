@@ -1,0 +1,11 @@
+build: xor_q6_4_training
+format: Q6.4 (10 bits, 4 fraction bits)
+float check: both logits and the class, max_error 0.5
+stream: 76 points, the training set
+
+result: built
+max_error_vs_float: logit 0 0.43722, logit 1 0.437225, class 0
+constants that round to zero: -0.0178
+
+notes:
+note: xor_q6_4_training: [-0.01779012790905502] round(s) to zero in Q6.4; the float checks judge the result

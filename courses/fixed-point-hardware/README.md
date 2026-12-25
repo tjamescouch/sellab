@@ -12,9 +12,4 @@ A graduate-level laboratory sequence on fixed-point arithmetic and hardware comp
 | [Lab 01](lab01-fir8/README.md) | The taps were right | 90 min | Solved constants and the constants the word can hold, three refusals, error in LSBs and its three sources, a passing build with a tap at zero (`fir.sel`) |
 | [Lab 02](lab02-pendulum/README.md) | The registers all fit | 90 min | A refusal that names a symptom, integer bits sized from the arithmetic and not the registers, a pass as a statement about one stream (`pend.sel`) |
 | [Lab 03](lab03-lms4/README.md) | The chip that learns | 90 min | Weights as registers, the error a build reports against how well it learned, step size as a word-size decision, the floor about an LSB from the target (`learn.sel`) |
-
-## Topics slated for later labs
-
-Not yet written:
-
-- **Decision margin (XOR):** a right classification hiding a wrong margin
+| [Lab 04](lab04-xor/README.md) | Seventy-six out of seventy-six | 90 min | A right class with a wrong margin, the class as part of the check, one network on two streams, counting the inputs at risk from the float run (`xor.sel`) |
