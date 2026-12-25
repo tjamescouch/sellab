@@ -1,0 +1,4 @@
+argmin lqr: objective 85.7382 via newton
+  converged in 32 iterations, gradient norm 1.64e-07, constraint violation 6.71e-11
+  u = array(40, 1)
+  note: local search; convexity is not checked, so this may be a local optimum

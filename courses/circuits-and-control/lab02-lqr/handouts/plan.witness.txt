@@ -1,0 +1,4 @@
+argmin lqr: objective 69.2179 via newton
+  converged in 2 iterations, gradient norm 4.94e-13
+  u = array(40, 1)
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked
