@@ -14,11 +14,11 @@ The foundation course for the laboratory sequences built on [sel](https://github
 |---|---|---:|---|
 | [Lab 00](lab00-wells/README.md) | Thirteen answers to one question | 90 min | What `converged` says and does not, starts and methods, saddles, a grid of 441 starts, checking an answer against the landscape (`wells.sel`) |
 | [Lab 01](lab01-optimizers/README.md) | Five hundred steps | 90 min | What `ran N steps` says and does not, three hand-written update rules, budgets, a rule that loops, reading the gradient (`optimizers.sel`) |
+| [Lab 02](lab02-chirp/README.md) | What the fit left over | 90 min | A fit that is converged, the same from every start, and wrong about what it measured; leftovers against time and by frequency; a model's failure against a solver's (`chirp.sel`) |
 
 ## Topics slated for later labs
 
 Not yet written. Each names the example in sel's gallery it would start from:
 
-- **A fit that converged and is wrong (`chirp`):** a converged one-mode fit leaves structure in what it leaves over; the residual is the picture
 - **A selection inside a selection (`bilevel`):** an outer problem whose objective is the answer to an inner one, and what each level's report covers
 - **A model as a selection (`hello`):** the same reading of an answer, when the unknowns are too many to draw

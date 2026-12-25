@@ -1,0 +1,38 @@
+## one_mode
+:load handouts/chirp.sel
+f1 = npz("chirp_runs.npz", "fit_one")
+r1 = npz("chirp_runs.npz", "left_one")
+:panel one mode: the signal and the fit ; t ; y
+:add points [t, y] ; size=14 ; as signal
+:add path f1 vs t ; as fit, converged
+:panel what the fit leaves over ; t ; signal less fit ; ylim=-0.5..0.5
+:add path r1 vs t ; as leftover, rms 0.167
+:figure
+
+## what_is_left
+:load handouts/chirp.sel
+freq = npz("chirp_runs.npz", "freq")
+s1 = npz("chirp_runs.npz", "strength_one")
+s2 = npz("chirp_runs.npz", "strength_two")
+r1 = npz("chirp_runs.npz", "left_one")
+r2 = npz("chirp_runs.npz", "left_two")
+:panel how strongly each leftover swings, by frequency ; frequency, rad/s ; strength
+:add path s1 vs freq ; as after one mode
+:add path s2 vs freq ; as after two modes
+:panel the two leftovers on one scale ; t ; signal less fit ; ylim=-0.5..0.5
+:add path r1 vs t ; as after one mode, rms 0.167
+:add path r2 vs t ; as after two modes, rms 0.028
+:figure
+
+## wrong_valley
+:load handouts/chirp.sel
+freq = npz("chirp_runs.npz", "freq")
+s2 = npz("chirp_runs.npz", "strength_two")
+s17 = npz("chirp_runs.npz", "strength_two_z17")
+r17 = npz("chirp_runs.npz", "left_two_z17")
+:panel two modes, second frequency started at 17: what is left ; t ; signal less fit ; ylim=-0.5..0.5
+:add path r17 vs t ; as leftover, rms 0.165
+:panel its strength by frequency, against the fit as given ; frequency, rad/s ; strength
+:add path s17 vs freq ; as started at 17
+:add path s2 vs freq ; as started at 5, as given
+:figure
