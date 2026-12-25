@@ -1,0 +1,85 @@
+== round_once.v, the lab's stream, bit-exact
+fir8: the reference is fir.sel in Q2.10, 301 steps; it is within 0.00257 of SEL's own float answer
+  wrote out/fir8_golden_tb.v, out/fir8_in_x.hex, out/fir8_want_y.hex
+  my_fir must give y within 0 LSB (0), 0 clock(s) late
+  Icarus Verilog version 13.0 (v13_0): my_fir does NOT agree. 157 mismatches in 301 steps, worst difference 2 LSB
+    MISMATCH y at step 2: got -218 want -219
+    MISMATCH y at step 4: got -232 want -233
+    MISMATCH y at step 8: got -236 want -237
+    MISMATCH y at step 10: got -304 want -305
+
+== round_once.v, one sixteenth as loud, bit-exact
+fir8: the reference is fir.sel in Q2.10, 301 steps; it is within 0.00238 of SEL's own float answer
+  wrote out/fir8_golden_tb.v, out/fir8_in_x.hex, out/fir8_want_y.hex
+  my_fir must give y within 0 LSB (0), 0 clock(s) late
+  Icarus Verilog version 13.0 (v13_0): my_fir does NOT agree. 165 mismatches in 301 steps, worst difference 2 LSB
+    MISMATCH y at step 5: got -11 want -12
+    MISMATCH y at step 6: got -11 want -9
+    MISMATCH y at step 7: got -16 want -17
+    MISMATCH y at step 10: got -19 want -18
+
+== truncate.v, the lab's stream, bit-exact
+fir8: the reference is fir.sel in Q2.10, 301 steps; it is within 0.00257 of SEL's own float answer
+  wrote out/fir8_golden_tb.v, out/fir8_in_x.hex, out/fir8_want_y.hex
+  my_fir must give y within 0 LSB (0), 0 clock(s) late
+  Icarus Verilog version 13.0 (v13_0): my_fir does NOT agree. 173 mismatches in 301 steps, worst difference 3 LSB
+    MISMATCH y at step 6: got -177 want -176
+    MISMATCH y at step 7: got -248 want -247
+    MISMATCH y at step 8: got -236 want -237
+    MISMATCH y at step 9: got -279 want -278
+
+== truncate.v, one sixteenth as loud, bit-exact
+fir8: the reference is fir.sel in Q2.10, 301 steps; it is within 0.00238 of SEL's own float answer
+  wrote out/fir8_golden_tb.v, out/fir8_in_x.hex, out/fir8_want_y.hex
+  my_fir must give y within 0 LSB (0), 0 clock(s) late
+  Icarus Verilog version 13.0 (v13_0): my_fir does NOT agree. 183 mismatches in 301 steps, worst difference 3 LSB
+    MISMATCH y at step 0: got -5 want -4
+    MISMATCH y at step 3: got -15 want -14
+    MISMATCH y at step 4: got -15 want -14
+    MISMATCH y at step 6: got -11 want -9
+
+== typo.v, the lab's stream, bit-exact
+fir8: the reference is fir.sel in Q2.10, 301 steps; it is within 0.00257 of SEL's own float answer
+  wrote out/fir8_golden_tb.v, out/fir8_in_x.hex, out/fir8_want_y.hex
+  my_fir must give y within 0 LSB (0), 0 clock(s) late
+  Icarus Verilog version 13.0 (v13_0): my_fir does NOT agree. 283 mismatches in 301 steps, worst difference 10 LSB
+    MISMATCH y at step 1: got -163 want -171
+    MISMATCH y at step 2: got -213 want -219
+    MISMATCH y at step 3: got -238 want -233
+    MISMATCH y at step 4: got -234 want -233
+
+== typo.v, one sixteenth as loud, bit-exact
+fir8: the reference is fir.sel in Q2.10, 301 steps; it is within 0.00238 of SEL's own float answer
+  wrote out/fir8_golden_tb.v, out/fir8_in_x.hex, out/fir8_want_y.hex
+  my_fir must give y within 0 LSB (0), 0 clock(s) late
+  Icarus Verilog version 13.0 (v13_0): my_fir does NOT agree. 179 mismatches in 301 steps, worst difference 2 LSB
+    MISMATCH y at step 1: got -10 want -11
+    MISMATCH y at step 2: got -13 want -14
+    MISMATCH y at step 3: got -15 want -14
+    MISMATCH y at step 4: got -15 want -14
+
+== one_late.v, the lab's stream, bit-exact
+fir8: the reference is fir.sel in Q2.10, 301 steps; it is within 0.00257 of SEL's own float answer
+  wrote out/fir8_golden_tb.v, out/fir8_in_x.hex, out/fir8_want_y.hex
+  my_fir must give y within 0 LSB (0), 0 clock(s) late
+  Icarus Verilog version 13.0 (v13_0): my_fir does NOT agree. 299 mismatches in 301 steps, worst difference 316 LSB
+    MISMATCH y at step 0: got 0 want -68
+    MISMATCH y at step 1: got -68 want -171
+    MISMATCH y at step 2: got -171 want -219
+    MISMATCH y at step 3: got -218 want -233
+
+== one_late.v, one sixteenth as loud, bit-exact
+fir8: the reference is fir.sel in Q2.10, 301 steps; it is within 0.00238 of SEL's own float answer
+  wrote out/fir8_golden_tb.v, out/fir8_in_x.hex, out/fir8_want_y.hex
+  my_fir must give y within 0 LSB (0), 0 clock(s) late
+  Icarus Verilog version 13.0 (v13_0): my_fir does NOT agree. 279 mismatches in 301 steps, worst difference 20 LSB
+    MISMATCH y at step 0: got 0 want -4
+    MISMATCH y at step 1: got -4 want -11
+    MISMATCH y at step 2: got -11 want -14
+    MISMATCH y at step 5: got -14 want -12
+
+== one_late.v, the lab's stream, tolerance 2, --latency 1
+fir8: the reference is fir.sel in Q2.10, 301 steps; it is within 0.00257 of SEL's own float answer
+  wrote out/fir8_golden_tb.v, out/fir8_in_x.hex, out/fir8_want_y.hex
+  my_fir must give y within 2 LSB (0.00195), 1 clock(s) late
+  Icarus Verilog version 13.0 (v13_0): my_fir agrees on all 300 steps; worst difference 2 LSB (0.00195)
