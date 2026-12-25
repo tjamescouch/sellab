@@ -1,0 +1,27 @@
+## bounce
+t = npz("handouts/schmitt_runs.npz", "t")
+vin = npz("handouts/schmitt_runs.npz", "vin")
+pl = npz("handouts/schmitt_runs.npz", "plain")
+sc = npz("handouts/schmitt_runs.npz", "schmitt_staged")
+:panel one slow noisy ramp, two gates ; time, one cycle ; volts ; ylim=-0.3..4.6
+:add path vin vs t ; as the input
+:add path pl vs t ; as plain gate
+:add path sc vs t ; as Schmitt trigger
+:panel the first edge, close up ; time ; volts ; xlim=0.22..0.34, ylim=-0.3..4.6
+:add path vin vs t ; as the input
+:add path pl vs t ; as plain gate
+:add path sc vs t ; as Schmitt trigger
+:figure
+
+## wrong_history
+t = npz("handouts/schmitt_runs.npz", "t")
+cold = npz("handouts/schmitt_runs.npz", "schmitt_cold")
+st2 = npz("handouts/schmitt_runs.npz", "schmitt_staged")
+tr = npz("handouts/schmitt_runs.npz", "true_schmitt")
+:panel the trigger, solved from the default start ; time, one cycle ; volts ; ylim=-0.5..5.6
+:add path cold vs t ; as solved cold: residual 0.43
+:add path tr vs t ; as the equation, integrated ; dashed
+:panel the trigger, started from the plain gate's answer ; time, one cycle ; volts ; ylim=-0.5..5.6
+:add path st2 vs t ; as solved staged: residual 0.000026
+:add path tr vs t ; as the equation, integrated ; dashed
+:figure
