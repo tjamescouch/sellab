@@ -5,7 +5,7 @@
 **Length:** 90 minutes.
 **Audience:** advanced undergraduates or first-year graduate students who will use an optimiser in their own work.
 **Prerequisites:** [lab 00](../lab00-wells/README.md). Students know what `converged` claims.
-**Tested against:** sel at commit `49f054a` (a working checkout) and at `b264961` (its main branch), with the same results on both; sellab 0.3.1 for the figures; Python 3.11.9, numpy 2.4.6. Every number in this lab was produced by the driver in section 9 on 2026-12-24.
+**Tested against:** sel at commit `49f054a` (a working checkout) and at `b264961` (its main branch), with the same numbers on both and one difference in wording, given in the instructor notes; sellab 0.3.1 for the figures; Python 3.11.9, numpy 2.4.6. Every number in this lab was produced by the driver in section 9 on 2026-12-24.
 
 ---
 
@@ -260,6 +260,7 @@ One page, using the table in section 3.
 - **"Plain descent arrives" means on these budgets.** At 32000 steps its gradient is `1.9e-9`. No test was applied, and sel still reports `ran 32000 steps`.
 - **Momentum's count of 242 rising steps** comes from the recurrence `xm`, evaluated in an exploratory run on the same sel; the driver does not pin it. The values at steps 50 and 100 are from the same run.
 - **The note about noise** is what sel attaches to any method that runs a fixed number of steps. This program has no noise. The point for the class is the first line: `ran 500 steps`.
+- **sel's main branch says more in the `lbfgs` note.** At `b264961` the note continues: "the objective is a sum of squares, zero only where every squared term vanishes: it is 7e-22, a residual 5e-12 of its size at the start -- they all do". The handout was written by the working checkout and lacks that clause. The other thirteen files are identical on both. If your students' sel prints the longer note, it is a gift: here sel does say something about the whole landscape, and it is worth asking how it could.
 - **`rule` cannot be chained.** `fit via rule(mom) >> newton` is refused ("'rule' cannot be chained with >>"). To finish a hand-written rule with a certifying method, students must start the second method from where the first stood.
 - **The contour pictures use `log(lo + 0.001)`** so that the valley floor is visible; the objective itself spans six orders of magnitude over the frame.
 
