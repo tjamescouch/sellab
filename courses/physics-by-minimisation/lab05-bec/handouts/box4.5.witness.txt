@@ -1,0 +1,7 @@
+L = 4.5
+
+argmin bec: objective 3.56417 via lbfgs >> newton
+  converged in 102 iterations, gradient norm 8.58e-07, constraint violation 6.87e-11
+  u = <function variable u: Chebyshev 16x16 on [-4.5, 4.5] x [-4.5, 4.5]>
+  v = <function variable v: Chebyshev 16x16 on [-4.5, 4.5] x [-4.5, 4.5]>
+  note: local search; convexity is not checked, so this may be a local optimum
