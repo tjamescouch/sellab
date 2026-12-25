@@ -1,0 +1,6 @@
+a = 0.4, disc v: cheb(24, 24)
+
+argmin area: objective 1.16234 via lbfgs(100) >> newton
+  converged in 8 iterations, gradient norm 3.62e-13
+  v = <function variable v: Chebyshev 24x24 on [0, 1] x [0, 1]>
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked

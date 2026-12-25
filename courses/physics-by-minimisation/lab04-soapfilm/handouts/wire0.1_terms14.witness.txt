@@ -1,0 +1,6 @@
+a = 0.1, disc v: cheb(14, 14)
+
+argmin area: objective 1.015 via lbfgs(100) >> newton
+  converged in 4 iterations, gradient norm 1.22e-14
+  v = <function variable v: Chebyshev 14x14 on [0, 1] x [0, 1]>
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked

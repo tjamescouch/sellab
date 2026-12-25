@@ -1,0 +1,6 @@
+a = 0.4, disc v: cheb(6, 6)
+
+argmin area: objective 1.16363 via lbfgs(100) >> newton
+  converged in 2 iterations, gradient norm 1.96e-11
+  v = <function variable v: Chebyshev 6x6 on [0, 1] x [0, 1]>
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked; the Chebyshev series for 'v' is not resolved (its trailing coefficients are not small) -- raise disc v: cheb(...) and quad N
