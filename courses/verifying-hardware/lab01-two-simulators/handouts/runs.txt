@@ -1,0 +1,24 @@
+== register.v + register_tb.v, Icarus Verilog
+REGISTER FAIL: 5 errors
+== register.v + register_tb.v, Icarus Verilog, -g2012
+REGISTER FAIL: 5 errors
+== register.v + register_tb.v, owaveform
+REGISTER OK: q is one clock behind d
+== register.v + register_tb_fixed.v, Icarus Verilog
+REGISTER OK: q is one clock behind d
+== register.v + register_tb_fixed.v, Icarus Verilog, -g2012
+REGISTER OK: q is one clock behind d
+== register.v + register_tb_fixed.v, owaveform
+REGISTER OK: q is one clock behind d
+== counter.v + counter_tb.v, Icarus Verilog
+COUNTER FAIL: counted 7, want 6
+== counter.v + counter_tb.v, Icarus Verilog, -g2012
+COUNTER OK: 6 rising edges by time 62
+== counter.v + counter_tb.v, owaveform
+COUNTER FAIL: counted 7, want 6
+== counter.v + counter_tb_low.v, Icarus Verilog
+COUNTER OK: 6 rising edges by time 62
+== counter.v + counter_tb_low.v, Icarus Verilog, -g2012
+COUNTER OK: 6 rising edges by time 62
+== counter.v + counter_tb_low.v, owaveform
+COUNTER OK: 6 rising edges by time 62

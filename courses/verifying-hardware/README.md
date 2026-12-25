@@ -15,3 +15,4 @@ A laboratory course built on [sel2rtl](https://github.com/tjamescouch/sel2rtl) a
 | Lab | Title | Length | Focus |
 |---|---|---:|---|
 | [Lab 00](lab00-one-pass/README.md) | Fifty of sixty-eight | 90 min | What a passing testbench compared; 68 planted faults, of which it catches 50; the 18 it misses sorted into harmless, unobservable and unobserved; a real fault that a quieter stream lets through (`fir.sel`) |
+| [Lab 01](lab01-two-simulators/README.md) | Two answers to one file | 90 min | A register that fails in Icarus Verilog and passes in owaveform, a counter that counts 7 or 6 by a flag, the one line responsible in each testbench, and the generated testbench on which three runs and 68 planted faults agree |
