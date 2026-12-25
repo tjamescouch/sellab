@@ -1,0 +1,41 @@
+## four_pictures
+truth = npz("handouts/ct_runs.npz", "truth")
+a = npz("handouts/ct_runs.npz", "tv_0.003")
+b = npz("handouts/ct_runs.npz", "tv_0.1")
+c = npz("handouts/ct_runs.npz", "tv_3.0")
+:panel the phantom ; ; ; bare, equal
+:add image truth ; range=0..0.1, cmap=gray
+:panel penalty 0.003: misfit 1.25 ; ; ; bare, equal
+:add image a ; range=0..0.1, cmap=gray
+:panel penalty 0.1: misfit 2.20 ; ; ; bare, equal
+:add image b ; range=0..0.1, cmap=gray
+:panel penalty 3: misfit 26.41 ; ; ; bare, equal
+:add image c ; range=0..0.1, cmap=gray
+:figure
+
+## misfit_and_error
+ltv = npz("handouts/ct_runs.npz", "ltv")
+mis = npz("handouts/ct_runs.npz", "misfit")
+mt = npz("handouts/ct_runs.npz", "misfit_truth")
+err = npz("handouts/ct_runs.npz", "error")
+:panel misfit against the penalty ; TV penalty ; misfit, 1 = photon noise alone ; logx, logy
+:add path mis vs ltv ; as the seven reconstructions
+:add path mt vs ltv ; as the phantom itself: 2.46 ; dashed
+:panel error against the phantom ; TV penalty ; rms error, thousandths ; logx
+:add path err vs ltv ; as the seven reconstructions
+:figure
+
+## what_is_left
+la = npz("handouts/ct_runs.npz", "left_tv_0.003")
+lb = npz("handouts/ct_runs.npz", "left_tv_0.1")
+lt = npz("handouts/ct_runs.npz", "left_truth")
+lc = npz("handouts/ct_runs.npz", "left_tv_3.0")
+:panel left over, penalty 0.003 ; detector bin ; view
+:add image la ; range=-4..4, cmap=coolwarm
+:panel penalty 0.1 ; detector bin ; view
+:add image lb ; range=-4..4, cmap=coolwarm
+:panel the phantom itself ; detector bin ; view
+:add image lt ; range=-4..4, cmap=coolwarm
+:panel penalty 3 ; detector bin ; view
+:add image lc ; range=-4..4, cmap=coolwarm
+:figure
