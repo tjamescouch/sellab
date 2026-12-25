@@ -50,8 +50,8 @@ tune via lbfgs
 
 ```math
 \begin{aligned}
-R(\lambda)&=\operatorname*{arg\,min}_{w\in\mathbb{R}^5}\ \lVert y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\rVert^2+\lambda\,\lVert w\rVert^2\\[4pt]
-\text{tune}&=\operatorname*{arg\,min}_{\lambda\ge 0}\ \lVert y_{\mathrm{va}}-X_{\mathrm{va}}\,R(\lambda)\rVert^2
+R(\lambda)&=\arg\min_{w\in\mathbb{R}^5}\ \lVert y_{\mathrm{tr}}-X_{\mathrm{tr}}\,w\rVert^2+\lambda\,\lVert w\rVert^2\\[4pt]
+\text{tune}&=\arg\min_{\lambda\ge 0}\ \lVert y_{\mathrm{va}}-X_{\mathrm{va}}\,R(\lambda)\rVert^2
 \end{aligned}
 ```
 

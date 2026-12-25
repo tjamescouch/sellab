@@ -41,8 +41,8 @@ xor(x) = [y[0], y[1], top(y)]
 ```
 
 ```math
-y=W_2\,\operatorname{relu}(W_1x+b_1)+b_2,\qquad x\in[-1,1]^2,\quad W_1\in\mathbb{R}^{4\times 2},\quad W_2\in\mathbb{R}^{2\times 4},
-\qquad \text{class}=\operatorname*{arg\,max}_k\,y_k
+y=W_2\,\mathrm{relu}(W_1x+b_1)+b_2,\qquad x\in[-1,1]^2,\quad W_1\in\mathbb{R}^{4\times 2},\quad W_2\in\mathbb{R}^{2\times 4},
+\qquad \text{class}=\arg\max_k\,y_k
 ```
 
 Things to know before class:

@@ -67,10 +67,10 @@ picture = xm
 ```math
 \begin{aligned}
 \ell(p)&=(1-p_0)^2+100\,(p_1-p_0^2)^2,\qquad g(p)=\nabla_p\,\ell(p),\qquad
-\text{fit}=\operatorname*{arg\,min}_{p\in\mathbb{R}^2}\ \ell(p)\\[4pt]
+\text{fit}=\arg\min_{p\in\mathbb{R}^2}\ \ell(p)\\[4pt]
 \text{plain descent:}\quad x_k&=x_{k-1}-0.0015\,g(x_{k-1})\\
 \text{momentum:}\quad m_k&=0.95\,m_{k-1}+g(x_{k-1}),\qquad x_k=x_{k-1}-0.0015\,m_k\\
-\text{sign:}\quad m_k&=0.9\,m_{k-1}+g(x_{k-1}),\qquad x_k=x_{k-1}-0.01\,\operatorname{sign}(m_k)
+\text{sign:}\quad m_k&=0.9\,m_{k-1}+g(x_{k-1}),\qquad x_k=x_{k-1}-0.01\,\mathrm{sign}(m_k)
 \end{aligned}
 ```
 

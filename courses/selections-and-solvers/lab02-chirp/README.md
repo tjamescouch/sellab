@@ -53,8 +53,8 @@ two via lbfgs >> newton start a: 1.0, b: 0.0, d: 0.15, w: 2.5, p: 0.0, q: 0.3, e
 \begin{aligned}
 y_i&=e^{-0.18\,t_i}\cos(2.6\,t_i)+0.42\,e^{-0.12\,t_i}\sin(5.1\,t_i)+0.04\,\sin(17\,t_i)\\
 m_i(a,b,d,w)&=e^{-d\,t_i}\big(a\cos(w\,t_i)+b\sin(w\,t_i)\big)\\[4pt]
-\text{one}&=\operatorname*{arg\,min}_{a,b,d,w}\ \sum_i\big(y_i-m_i(a,b,d,w)\big)^2\\
-\text{two}&=\operatorname*{arg\,min}_{a,b,d,w,\,p,q,e,z}\ \sum_i\big(y_i-m_i(a,b,d,w)-m_i(p,q,e,z)\big)^2
+\text{one}&=\arg\min_{a,b,d,w}\ \sum_i\big(y_i-m_i(a,b,d,w)\big)^2\\
+\text{two}&=\arg\min_{a,b,d,w,\,p,q,e,z}\ \sum_i\big(y_i-m_i(a,b,d,w)-m_i(p,q,e,z)\big)^2
 \end{aligned}
 ```
 
