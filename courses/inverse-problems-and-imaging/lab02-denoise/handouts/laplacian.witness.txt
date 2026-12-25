@@ -1,0 +1,4 @@
+argmin laplacian: objective 46.8369 via lbfgs
+  converged in 145 iterations, gradient norm 2.06e-06
+  u = array(48, 48)
+  note: local search; convexity is not checked, so this may be a local optimum; a search for a saddle found none, but there are too many unknowns to rule one out

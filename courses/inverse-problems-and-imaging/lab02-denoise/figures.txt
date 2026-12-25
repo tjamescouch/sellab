@@ -1,0 +1,32 @@
+## three_cleaned
+clean = npz("handouts/denoise_runs.npz", "clean")
+noisy = npz("handouts/denoise_runs.npz", "noisy")
+a = npz("handouts/denoise_runs.npz", "tikhonov")
+b = npz("handouts/denoise_runs.npz", "tv")
+c = npz("handouts/denoise_runs.npz", "l1_tv")
+:panel clean ; ; ; bare, equal
+:add image clean ; range=0..1, cmap=gray
+:panel noisy ; ; ; bare, equal
+:add image noisy ; range=0..1, cmap=gray
+:panel tikhonov: error 0.132 ; ; ; bare, equal
+:add image a ; range=0..1, cmap=gray
+:panel tv: error 0.074 ; ; ; bare, equal
+:add image b ; range=0..1, cmap=gray
+:panel l1_tv: error 0.042 ; ; ; bare, equal
+:add image c ; range=0..1, cmap=gray
+:figure
+
+## what_was_removed
+n = npz("handouts/denoise_runs.npz", "noise")
+a = npz("handouts/denoise_runs.npz", "removed_tikhonov")
+b = npz("handouts/denoise_runs.npz", "removed_tv")
+c = npz("handouts/denoise_runs.npz", "removed_l1_tv")
+:panel the noise itself ; ; ; bare, equal
+:add image n ; range=-0.4..0.4, cmap=coolwarm
+:panel removed by tikhonov ; ; ; bare, equal
+:add image a ; range=-0.4..0.4, cmap=coolwarm
+:panel removed by tv ; ; ; bare, equal
+:add image b ; range=-0.4..0.4, cmap=coolwarm
+:panel removed by l1_tv ; ; ; bare, equal
+:add image c ; range=-0.4..0.4, cmap=coolwarm
+:figure

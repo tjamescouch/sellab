@@ -14,3 +14,4 @@ A laboratory course built on [sel](https://github.com/tjamescouch/sel) and [sell
 |---|---|---:|---|
 | [Lab 00](lab00-ct/README.md) | The smallest residual is not the best picture | 90 min | Tomography from photon counts: misfit against error, over- and under-fitting, a leftover map read as a picture, a model that is itself approximate (`ct.sel`) |
 | [Lab 01](lab01-xray/README.md) | Clean residuals, six different answers | 90 min | A spectrum from 23 transmission readings: fits that all match the data, what holds still when the penalty changes and what does not (`xray.sel`) |
+| [Lab 02](lab02-denoise/README.md) | What the denoiser took away | 90 min | Five denoisers differing in one term: the removed part drawn as a picture, compared with the noise in flat regions, at edges and at spikes (`denoise.sel`) |

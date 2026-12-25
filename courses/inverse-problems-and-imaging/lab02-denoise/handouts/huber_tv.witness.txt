@@ -1,0 +1,4 @@
+argmin huber_tv: objective 43.1269 via lbfgs
+  converged in 52 iterations, gradient norm 4.05e-07
+  u = array(48, 48)
+  note: local search; convexity is not checked, so this may be a local optimum; a search for a saddle found none, but there are too many unknowns to rule one out
