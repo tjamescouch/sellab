@@ -165,7 +165,11 @@
    "lo": -3.809164524078369,
    "hi": 3.7145018577575684,
    "dtype": "float32",
-   "file": "12-data.Xin.bin"
+   "file": "12-data.Xin.bin",
+   "of": [
+    8192,
+    72
+   ]
   },
   {
    "key": "data.Yeps",
@@ -178,7 +182,11 @@
    "lo": -3.8397328853607178,
    "hi": 3.967623710632324,
    "dtype": "float32",
-   "file": "13-data.Yeps.bin"
+   "file": "13-data.Yeps.bin",
+   "of": [
+    8192,
+    64
+   ]
   },
   {
    "key": "data.Din",
