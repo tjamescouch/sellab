@@ -1,0 +1,6 @@
+H = 1.6, quad 256
+
+argmin catenoid: objective 6.28323 via lbfgs(600) >> newton
+  NOT converged in 100 iterations, gradient norm 1.17e-02
+  v = <function variable v: Chebyshev degree 27 on [-1, 1]>
+  note: local search; convexity is not checked, so this may be a local optimum

@@ -1,0 +1,6 @@
+H = 1.2, quad 64
+
+argmin catenoid: objective 6.99964 via lbfgs(600) >> newton
+  converged in 1 iterations, gradient norm 1.42e-14
+  v = <function variable v: Chebyshev degree 27 on [-1, 1]>
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked

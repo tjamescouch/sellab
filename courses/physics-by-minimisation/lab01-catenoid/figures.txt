@@ -1,0 +1,29 @@
+## area_against_separation
+h = npz("handouts/catenoid_runs.npz", "H")
+a = npz("handouts/catenoid_runs.npz", "area_64")
+b = npz("handouts/catenoid_runs.npz", "area_256")
+he = npz("handouts/catenoid_runs.npz", "H_exact")
+ae = npz("handouts/catenoid_runs.npz", "area_exact")
+hs = npz("handouts/catenoid_runs.npz", "H_span")
+td = npz("handouts/catenoid_runs.npz", "two_disks")
+:panel the reported area of the film, at seven separations ; distance between the rings ; area ; ylim=0..8.5
+:add path a vs h ; as reported, 64 quadrature points
+:add path b vs h ; as reported, 256 quadrature points
+:add path ae vs he ; as closed form, where a film exists ; dashed
+:add path td vs hs ; as two flat disks: 6.283 ; dashed
+:figure
+
+## profiles
+z1 = npz("handouts/catenoid_runs.npz", "z_1.0")
+r1 = npz("handouts/catenoid_runs.npz", "r_1.0_64")
+z2 = npz("handouts/catenoid_runs.npz", "z_1.3")
+r2 = npz("handouts/catenoid_runs.npz", "r_1.3_64")
+z3 = npz("handouts/catenoid_runs.npz", "z_1.4")
+r3 = npz("handouts/catenoid_runs.npz", "r_1.4_64")
+r4 = npz("handouts/catenoid_runs.npz", "r_1.4_256")
+:panel the film's radius along its axis ; position along the axis ; radius ; ylim=0..1.25
+:add path r1 vs z1 ; as rings 1.0 apart: certified
+:add path r2 vs z2 ; as rings 1.3 apart: certified
+:add path r3 vs z3 ; as rings 1.4 apart, 64 points: NOT converged
+:add path r4 vs z3 ; as rings 1.4 apart, 256 points: NOT converged ; dashed
+:figure
