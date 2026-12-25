@@ -5,7 +5,7 @@ Graduate-level laboratory courses built around [sel](https://github.com/tjamesco
 | Course | Focus | Labs |
 |---|---|---:|
 | [Selections and Solvers](selections-and-solvers/README.md) | The foundation: what a solver's report claims, starts and methods, and budgets and update rules, what a fit leaves over, nested selections, a model too large to draw, and checking an answer against a picture | 5 |
-| [Physics by Minimisation](physics-by-minimisation/README.md) | Functions as unknowns: what a basis can and cannot express, and how to check it | 1 |
+| [Physics by Minimisation](physics-by-minimisation/README.md) | Functions as unknowns: what a basis can and cannot express, and how to check it | 2 |
 | [Inverse Problems and Imaging](inverse-problems-and-imaging/README.md) | Reconstruction as a selection: what a fit leaves over, what the data do not determine, what a denoiser removes, and where the error lives | 5 |
 | [Circuits and Control](circuits-and-control/README.md) | Circuits and controllers as selections: operating points, memory, limits, ties, and failures read off the landscape | 6 |
 | [Fixed-Point Hardware with SEL](fixed-point-hardware/README.md) | Fixed-point word formats, refusals, stalling, solved constants, learning on the chip, a classifier's margins, and RTL compilation with `sel2rtl` | 5 |

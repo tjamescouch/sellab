@@ -13,3 +13,4 @@ A laboratory course built on [sel](https://github.com/tjamescouch/sel) and [sell
 | Lab | Title | Length | Focus |
 |---|---|---:|---|
 | [Lab 00](lab00-schrodinger/README.md) | Every basis gives a certified answer | 90 min | A quantum ground state from 6 to 48 terms: energies that approach from above, an energy that converges twice as fast as its wavefunction, and checking without the exact answer (`schrodinger.sel`) |
+| [Lab 01](lab01-catenoid/README.md) | An area below the least possible | 90 min | A soap film between two rings pulled past the point where it exists: a certified film that is not the smallest surface, an impossible area from a coarse integration rule, and a bound that needs no solver (`catenoid.sel`) |

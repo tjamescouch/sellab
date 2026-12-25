@@ -1,0 +1,6 @@
+H = 1.4, quad 256
+
+argmin catenoid: objective 6.28326 via lbfgs(600) >> newton
+  NOT converged in 1 iterations, gradient norm 1.32e-06
+  v = <function variable v: Chebyshev degree 27 on [-1, 1]>
+  note: local search; convexity is not checked, so this may be a local optimum; the integral is under-resolved: the objective is 6.28326 with the current quadrature but not even finite with twice the points -- the iterate has structure between the quadrature nodes; raise quad N in the strategy
