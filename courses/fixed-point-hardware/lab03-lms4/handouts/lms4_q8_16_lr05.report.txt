@@ -1,0 +1,14 @@
+build: lms4_q8_16_lr05
+format: Q8.16 (24 bits, 16 fraction bits)
+step size lr: 0.05
+float check: the weights, max_error 0.005
+clocks: 601; the weights being learned change at clock 300
+
+result: built
+max_error_vs_float: w__0 6.18027e-05, w__1 6.40217e-05, w__2 7.97796e-05, w__3 8.22384e-05
+weights at the last clock: -0.396179, 0.695892, -0.202026, 0.294571
+growing: w__2
+
+notes:
+note: lms4_q8_16_lr05: the gap between 'w__2' and the float run of the same graph is growing: 3.64e-05, 5.71e-05, 6.84e-05, 7.98e-05 by quarter of the run (5 LSB of Q8.16 in the last); the error reported holds for a run of this length
+note: lms4_q8_16_lr05: a 24-bit multiply costs 4 18x18 blocks on ECP5 (plus adders); 18 bits or fewer costs one -- a narrower word helps wherever the float check still passes its bound

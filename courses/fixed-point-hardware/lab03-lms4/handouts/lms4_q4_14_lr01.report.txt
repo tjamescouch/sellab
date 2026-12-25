@@ -1,0 +1,13 @@
+build: lms4_q4_14_lr01
+format: Q4.14 (18 bits, 14 fraction bits)
+step size lr: 0.01
+float check: the weights, max_error 0.005
+clocks: 601; the weights being learned change at clock 300
+
+result: built
+max_error_vs_float: w__0 0.00058884, w__1 0.000673849, w__2 0.000370963, w__3 0.000470537
+weights at the last clock: -0.151428, 0.388672, -0.112671, 0.080383
+growing: w__1
+
+notes:
+note: lms4_q4_14_lr01: the gap between 'w__1' and the float run of the same graph is growing: 0.000115, 0.000171, 0.00046, 0.000674 by quarter of the run (11 LSB of Q4.14 in the last); the error reported holds for a run of this length

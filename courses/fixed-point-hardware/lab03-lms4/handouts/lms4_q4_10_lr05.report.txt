@@ -1,0 +1,8 @@
+build: lms4_q4_10_lr05
+format: Q4.10 (14 bits, 10 fraction bits)
+step size lr: 0.05
+float check: the weights, max_error 0.005
+clocks: 601; the weights being learned change at clock 300
+
+result: REFUSED
+message: the fixed-point 'w__1' drifts 0.005 from the float run of the same graph (bound 0.005); refusing the build
