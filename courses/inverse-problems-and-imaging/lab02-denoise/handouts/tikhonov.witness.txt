@@ -1,0 +1,4 @@
+argmin tikhonov: objective 57.4271 via lbfgs
+  converged in 46 iterations, gradient norm 5.69e-07
+  u = array(48, 48)
+  note: local search; convexity is not checked, so this may be a local optimum; a search for a saddle found none, but there are too many unknowns to rule one out
