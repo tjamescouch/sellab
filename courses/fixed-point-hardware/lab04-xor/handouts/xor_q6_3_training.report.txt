@@ -1,0 +1,7 @@
+build: xor_q6_3_training
+format: Q6.3 (9 bits, 3 fraction bits)
+float check: both logits and the class, max_error 0.5
+stream: 76 points, the training set
+
+result: REFUSED
+message: the fixed-point 'y__0' drifts 1.18 from the float run of the same graph (bound 0.5); refusing the build

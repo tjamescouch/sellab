@@ -1,0 +1,11 @@
+build: xor_q6_8_grid_loose
+format: Q6.8 (14 bits, 8 fraction bits)
+float check: both logits and the class, max_error 5
+stream: 1681 points, a 41 by 41 grid over the input square
+
+result: built
+max_error_vs_float: logit 0 0.0431068, logit 1 0.0497698, class 1
+constants that round to zero: none
+
+notes:
+(none)

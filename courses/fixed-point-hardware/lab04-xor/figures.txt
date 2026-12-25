@@ -1,0 +1,36 @@
+## where_it_changes
+:load handouts/xor.sel
+W1 = npz("xor_weights.npz", "W1")
+b1 = npz("xor_weights.npz", "b1")
+W2 = npz("xor_weights.npz", "W2")
+b2 = npz("xor_weights.npz", "b2")
+margin(a, b) = xor([a, b])[1] - xor([a, b])[0]
+zero = npz("xor_maps.npz", "zero")
+one = npz("xor_maps.npz", "one")
+other4 = npz("xor_maps.npz", "other4")
+other6 = npz("xor_maps.npz", "other6")
+:panel the float network's margin, and the 76 training points ; x[0] ; x[1] ; equal
+:add image margin(a, b) ; a=-1..1, b=-1..1
+:add points zero ; size=18 ; as class 0
+:add points one ; size=18 ; as class 1
+:panel grid points the chip gives the other class ; x[0] ; x[1] ; equal
+:add image margin(a, b) ; a=-1..1, b=-1..1
+:add points other4 ; size=34 ; as Q6.4, 24 points
+:add points other6 ; size=10 ; as Q6.6, 10 points
+:figure
+
+## two_margins
+fm = npz("handouts/xor_maps.npz", "float")
+c4 = npz("handouts/xor_maps.npz", "chip4")
+:panel every grid point ; margin in the float run ; margin in Q6.4 ; equal
+:add points [fm, c4] ; size=4 ; as one grid point
+:add curve m ; m=-20..20 ; as equal margins
+:panel near zero ; margin in the float run ; margin in Q6.4 ; equal, xlim=-1.5..1.5, ylim=-1.5..1.5
+:add points [fm, c4] ; size=14 ; as one grid point
+:add curve m ; m=-1.5..1.5 ; as equal margins
+:add curve 0 m ; m=-1.5..1.5 ; as margin zero
+:figure
+
+## compare_q6_12
+:use handouts/xor_q6_12_training_traces.npz
+:compare y__0 ; float_y__0

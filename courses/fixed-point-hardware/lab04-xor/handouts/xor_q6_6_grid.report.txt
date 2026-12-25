@@ -1,0 +1,7 @@
+build: xor_q6_6_grid
+format: Q6.6 (12 bits, 6 fraction bits)
+float check: both logits and the class, max_error 0.5
+stream: 1681 points, a 41 by 41 grid over the input square
+
+result: REFUSED
+message: the fixed-point 'y__2' drifts 1 from the float run of the same graph (bound 0.5); refusing the build

@@ -1,0 +1,11 @@
+build: xor_q6_5_grid_loose
+format: Q6.5 (11 bits, 5 fraction bits)
+float check: both logits and the class, max_error 5
+stream: 1681 points, a 41 by 41 grid over the input square
+
+result: built
+max_error_vs_float: logit 0 0.31546, logit 1 0.335523, class 1
+constants that round to zero: none
+
+notes:
+note: xor_q6_5_grid_loose: 'y__2' stopped changing at clock 1658 of 1681 while the float run of the same graph moved a further 1 (32 LSB of Q6.5): its update is below one LSB; more fraction bits or a larger step would follow it
