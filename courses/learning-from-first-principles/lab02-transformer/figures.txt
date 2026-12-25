@@ -1,0 +1,27 @@
+## loss_by_position
+i = npz("handouts/transformer_runs.npz", "position")
+a = npz("handouts/transformer_runs.npz", "by_position_as_written")
+b = npz("handouts/transformer_runs.npz", "by_position_no_mask")
+c = npz("handouts/transformer_runs.npz", "by_position_no_positions")
+f = npz("handouts/transformer_runs.npz", "floor")
+h = npz("handouts/transformer_runs.npz", "chance")
+sp = npz("handouts/transformer_runs.npz", "span")
+:panel held-out loss at each position in the window ; position in the window ; loss (nats per character) ; ylim=0..2.3
+:add path a vs i ; as as written: average 0.437
+:add path b vs i ; as no mask: average 0.031
+:add path c vs i ; as no positions: average 0.999
+:add path h vs sp ; as chance: 1.386 ; dashed
+:add path f vs sp ; as the floor: 0.349 ; dashed
+:figure
+
+## where_it_looks
+a = npz("handouts/transformer_runs.npz", "attention_as_written")
+b = npz("handouts/transformer_runs.npz", "attention_no_mask")
+c = npz("handouts/transformer_runs.npz", "attention_no_positions")
+:panel as written ; position looked at ; position asking ; equal, bare
+:add image a ; range=0..1, cmap=gray, origin=upper
+:panel no mask ; position looked at ; position asking ; equal, bare
+:add image b ; range=0..1, cmap=gray, origin=upper
+:panel no positions ; position looked at ; position asking ; equal, bare
+:add image c ; range=0..1, cmap=gray, origin=upper
+:figure
