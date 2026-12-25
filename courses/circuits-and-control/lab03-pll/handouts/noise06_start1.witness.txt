@@ -1,0 +1,6 @@
+start k: [0.02, 0.001]
+
+argmin tune: objective 0.0399526 via lbfgs
+  converged in 25 iterations, gradient norm 1.09e-10
+  k = [0.141793, 0.00338996]
+  note: local search; convexity is not checked, so this may be a local optimum; the simple bounds are enforced by L-BFGS-B projection

@@ -1,0 +1,6 @@
+start k: [0.05, 0.25]
+
+argmin tune: objective 119151 via lbfgs
+  NOT converged in 7 iterations, gradient norm 8.72e+05
+  k = [0.0500004, 0.25]
+  note: local search; convexity is not checked, so this may be a local optimum; the simple bounds are enforced by L-BFGS-B projection; stopped early: the objective stopped decreasing before the gradient became small
