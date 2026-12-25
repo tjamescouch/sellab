@@ -1,0 +1,4 @@
+argmin schmitt: objective 0.43422 via lbfgs(1500) >> newton
+  NOT converged in 4 iterations, gradient norm 5.09e-15
+  h = <function variable h: Chebyshev degree 255 on [0, 1]>
+  note: local search; convexity is not checked, so this may be a local optimum; the integral is under-resolved: the objective is 0.43422 with the current quadrature but 0.434214 with twice the points -- raise it with quad N in the strategy; equation residual over t: 0..1: RMS 0.66 against terms of size 3.3 -- NOT satisfied (best fit only)

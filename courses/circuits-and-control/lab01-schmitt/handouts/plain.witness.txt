@@ -1,0 +1,4 @@
+argmin plain: objective 5.88794e-05 via lbfgs(1500) >> newton
+  converged in 2 iterations, gradient norm 2.40e-14
+  h = <function variable h: Chebyshev degree 255 on [0, 1]>
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked; equation residual over t: 0..1: RMS 0.0077 against terms of size 3.3 -- NOT satisfied (best fit only)

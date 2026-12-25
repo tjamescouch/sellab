@@ -13,3 +13,4 @@ A laboratory course built on [sel](https://github.com/tjamescouch/sel) and [sell
 | Lab | Title | Length | Focus |
 |---|---|---:|---|
 | [Lab 00](lab00-tunnel/README.md) | Two operating points, and which one you get | 90 min | A tunnel diode: two certified answers, the start that separates them, and a circuit that picks by history where the solver picks by start (`tunnel.sel`) |
+| [Lab 01](lab01-schmitt/README.md) | A gate that bounces, a trigger that remembers, and a solve that got the history wrong | 90 min | Waveforms as selections: a stationary point of the residual that is not a solution, flagged by its report and its value, and cured by a start with the right history (`schmitt.sel`) |
