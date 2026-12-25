@@ -1,0 +1,22 @@
+## two_valleys
+:load handouts/pll.sel
+tune
+:landscape tune ; 0..0.6, 0..0.04
+
+## from_zero
+:load handouts/pll.sel
+k0 = [0.0, 0.0]
+tune
+:landscape tune ; 0..0.3, 0..0.04
+
+## three_loops
+k = npz("handouts/pll_runs.npz", "step")
+a = npz("handouts/pll_runs.npz", "err_06_0")
+b = npz("handouts/pll_runs.npz", "err_06_2")
+c = npz("handouts/pll_runs.npz", "err_06_5")
+:panel two certified loops ; step ; phase error ; ylim=-1.6..1.6
+:add path b vs k ; as from (0, 0): gains (0.0063, 0.0237)
+:add path a vs k ; as from (0.2, 0.01): gains (0.1418, 0.0034)
+:panel a loop that never locked ; step ; phase error
+:add path c vs k ; as from (0.05, 0.25): where it started
+:figure
