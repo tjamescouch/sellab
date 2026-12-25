@@ -1,0 +1,15 @@
+# Inverse Problems and Imaging
+
+A laboratory course built on [sel](https://github.com/tjamescouch/sel) and [sellab](https://github.com/tjamescouch/sellab). In an inverse problem the answer is one kind of thing (a picture) and the data are another (counts, projections, blurred samples). A selection states the reconstruction as the picture that best explains the data under a model and a penalty.
+
+**The one claim it teaches:** a fit that looks right can still leave structure in its residuals.
+
+**Audience:** advanced undergraduates or first-year graduate students in imaging, medical physics, signal processing or applied mathematics.
+
+**Prerequisite:** [Selections and Solvers](../selections-and-solvers/README.md).
+
+## Labs
+
+| Lab | Title | Length | Focus |
+|---|---|---:|---|
+| [Lab 00](lab00-ct/README.md) | The smallest residual is not the best picture | 90 min | Tomography from photon counts: misfit against error, over- and under-fitting, a leftover map read as a picture, a model that is itself approximate (`ct.sel`) |

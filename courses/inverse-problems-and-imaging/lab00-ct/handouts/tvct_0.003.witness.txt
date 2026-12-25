@@ -1,0 +1,7 @@
+ltv = 0.003
+tvct via lbfgs
+
+argmin tvct: objective 0.345537 via lbfgs
+  NOT converged in 201 iterations, gradient norm 1.64e-06
+  x = array(48, 48)
+  note: local search; convexity is not checked, so this may be a local optimum; the objective is not smooth (abs, max), so the gradient test of convergence is unreliable -- check the solution directly; the simple bounds are enforced by L-BFGS-B projection; stopped early: the objective stopped decreasing before the gradient became small

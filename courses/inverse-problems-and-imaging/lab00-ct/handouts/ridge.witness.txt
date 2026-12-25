@@ -1,0 +1,6 @@
+ridge via newton
+
+argmin ridge: objective 6.60092 via newton
+  converged in 2 iterations, gradient norm 5.03e-13
+  x = array(48, 48)
+  note: a strict local minimum: the Hessian at the solution is positive definite; global optimality is still not checked
