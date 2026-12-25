@@ -1,0 +1,41 @@
+## two_errors
+:load handouts/hypertune.sel
+l = npz("ridge_runs.npz", "l")
+etr = npz("ridge_runs.npz", "mse_train")
+eva = npz("ridge_runs.npz", "mse_val")
+ctune = npz("ridge_runs.npz", "chosen_tune")
+ctrain = npz("ridge_runs.npz", "chosen_train")
+cfar = npz("ridge_runs.npz", "chosen_far")
+:panel the inner fit's error on two sets of points ; penalty l ; mean squared error ; logx, xlim=0.01..100000, ylim=0..5.5
+:add path etr vs l ; as the 24 training points
+:add path eva vs l ; as the 60 validation points
+:add points ctune ; size=70 ; as chosen on validation: l = 71.3
+:add points cfar ; size=70 ; as started at 100000: stayed there
+:panel the validation error near its minimum ; penalty l ; mean squared error ; logx, xlim=5..100000, ylim=3.45..3.65
+:add path eva vs l ; as the 60 validation points
+:add points ctune ; size=70 ; as l = 71.3
+:add points cfar ; size=70 ; as l = 100000
+:figure
+
+## which_points
+:load handouts/hypertune.sel
+l = npz("ridge_runs.npz", "l")
+eva = npz("ridge_runs.npz", "mse_val")
+ea = npz("ridge_runs.npz", "mse_half_a")
+eb = npz("ridge_runs.npz", "mse_half_b")
+efr = npz("ridge_runs.npz", "mse_fresh")
+ctune = npz("ridge_runs.npz", "chosen_tune")
+ca = npz("ridge_runs.npz", "chosen_half_a")
+cb = npz("ridge_runs.npz", "chosen_half_b")
+best = npz("ridge_runs.npz", "best_fresh")
+:panel the same curve from each half of the validation points ; penalty l ; mean squared error ; logx, xlim=1..100000, ylim=2..5.5
+:add path ea vs l ; as the first 30
+:add path eb vs l ; as the last 30
+:add path eva vs l ; as all 60
+:add points ca ; size=60 ; as chosen: 52.1
+:add points cb ; size=60 ; as chosen: 140.9
+:add points ctune ; size=60 ; as chosen: 71.3
+:panel the error on 2000 fresh points ; penalty l ; mean squared error ; logx, xlim=0.01..100000, ylim=2.3..3.7
+:add path efr vs l ; as 2000 fresh points
+:add points best ; size=60 ; as best on fresh points: 35.5
+:figure

@@ -1,0 +1,7 @@
+as given
+
+argmin tune: objective 209.693 via lbfgs
+  converged in 15 iterations, gradient norm 7.13e-09
+  inner argmin R: via newton, converged in 2 iterations, gradient norm 2.62e-14
+  l = 71.3212
+  note: local search; convexity is not checked, so this may be a local optimum; gradients pass through inner selections by implicit differentiation; the simple bounds are enforced by L-BFGS-B projection

@@ -1,0 +1,10 @@
+Xtr = npz("ridge_data.npz", "Xtr")
+ytr = npz("ridge_data.npz", "ytr")
+Xva = npz("ridge_data.npz", "Xva")
+yva = npz("ridge_data.npz", "yva")
+
+R(l) = @[w: [5]] ||ytr - Xtr w||^2 + l ||w||^2
+R via newton
+
+tune = @[l >= 0] ||yva - Xva R(l)||^2
+tune via lbfgs

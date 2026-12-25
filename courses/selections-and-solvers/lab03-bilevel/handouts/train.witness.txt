@@ -1,0 +1,7 @@
+the training points in the outer selection
+
+argmin tune: objective 30.5558 via lbfgs
+  converged in 0 iterations, gradient norm 4.33e-15
+  inner argmin R: via newton, converged in 2 iterations, gradient norm 1.03e-14
+  l = 0
+  note: local search; convexity is not checked, so this may be a local optimum; gradients pass through inner selections by implicit differentiation; the simple bounds are enforced by L-BFGS-B projection
