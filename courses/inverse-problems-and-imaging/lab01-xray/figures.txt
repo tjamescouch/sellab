@@ -1,0 +1,32 @@
+## clean_leftovers
+r = npz("handouts/xray_runs.npz", "reading")
+a = npz("handouts/xray_runs.npz", "left_30")
+b = npz("handouts/xray_runs.npz", "left_3000")
+c = npz("handouts/xray_runs.npz", "left_100000")
+t = npz("handouts/xray_runs.npz", "left_truth")
+:panel what each fit leaves, reading by reading ; reading: 13 aluminium, then 10 copper ; leftover, in units of the noise ; ylim=-3..3
+:add path a vs r ; as smoothing 30
+:add path b vs r ; as smoothing 3000
+:add path c vs r ; as smoothing 100000
+:panel what the true spectrum leaves ; reading: 13 aluminium, then 10 copper ; leftover, in units of the noise ; ylim=-3..3
+:add path t vs r ; as the true spectrum
+:figure
+
+## six_spectra
+kev = npz("handouts/xray_runs.npz", "E")
+tr = npz("handouts/xray_runs.npz", "truth")
+a = npz("handouts/xray_runs.npz", "spectrum_30")
+b = npz("handouts/xray_runs.npz", "spectrum_3000")
+c = npz("handouts/xray_runs.npz", "spectrum_100000")
+lam = npz("handouts/xray_runs.npz", "lam")
+sh = npz("handouts/xray_runs.npz", "share")
+sht = npz("handouts/xray_runs.npz", "share_truth")
+:panel three recovered spectra and the true one ; photon energy, keV ; spectrum
+:add path a vs kev ; as smoothing 30
+:add path b vs kev ; as smoothing 3000
+:add path c vs kev ; as smoothing 100000
+:add path tr vs kev ; as true ; dashed
+:panel the K-line share against the smoothing ; smoothing ; share of beam energy in the K lines ; logx, ylim=0..0.3
+:add path sh vs lam ; as six fits
+:add path sht vs lam ; as true: 0.100 ; dashed
+:figure

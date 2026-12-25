@@ -1,0 +1,7 @@
+lam = 10000.0
+
+argmin fit: objective 0.473325 via lbfgs >> lbfgs >> newton >> newton
+  converged in 101 iterations, gradient norm 2.40e-09, constraint violation 3.71e-10
+  p = array(109,)
+  b = 0.955008
+  note: local search; convexity is not checked, so this may be a local optimum
