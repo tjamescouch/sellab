@@ -1,0 +1,29 @@
+## two_windows
+truth = npz("handouts/dicom_runs.npz", "truth")
+tv = npz("handouts/dicom_runs.npz", "tv_0.024")
+:panel the slice, wide window ; ; ; bare, equal
+:add image truth ; range=-1000..1200, cmap=gray, origin=upper
+:panel total variation, wide window ; ; ; bare, equal
+:add image tv ; range=-1000..1200, cmap=gray, origin=upper
+:panel the slice, soft-tissue window ; ; ; bare, equal
+:add image truth ; range=-160..240, cmap=gray, origin=upper
+:panel total variation, soft-tissue window ; ; ; bare, equal
+:add image tv ; range=-160..240, cmap=gray, origin=upper
+:figure
+
+## error_by_tissue
+truth = npz("handouts/dicom_runs.npz", "truth")
+tv = npz("handouts/dicom_runs.npz", "tv_0.024")
+pen = npz("handouts/dicom_runs.npz", "penalty")
+ea = npz("handouts/dicom_runs.npz", "err_all")
+es = npz("handouts/dicom_runs.npz", "err_soft")
+el = npz("handouts/dicom_runs.npz", "err_lung")
+eb = npz("handouts/dicom_runs.npz", "err_bone")
+:panel error by tissue, against the penalty ; total-variation penalty ; error, Hounsfield units ; logx, ylim=0..150
+:add path ea vs pen ; as whole slice
+:add path es vs pen ; as soft tissue
+:add path el vs pen ; as lung
+:add path eb vs pen ; as bone
+:panel where the error is, at penalty 0.024 ; ; ; bare, equal
+:add image tv - truth ; range=-150..150, cmap=coolwarm, origin=upper
+:figure

@@ -1,0 +1,4 @@
+argmin tvct: objective 0.238403 via lbfgs
+  converged in 174 iterations, gradient norm 3.28e-07
+  x = array(64, 64)
+  note: local search; convexity is not checked, so this may be a local optimum; a search for a saddle along the constraints found none, but there are too many unknowns to rule one out; the objective is not smooth (abs, max), so the gradient test of convergence is unreliable -- check the solution directly; the simple bounds are enforced by L-BFGS-B projection
