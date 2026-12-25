@@ -1,0 +1,27 @@
+## where_the_cart_goes
+k = npz("handouts/lqr_runs.npz", "step")
+a = npz("handouts/lqr_runs.npz", "pos_plan")
+b = npz("handouts/lqr_runs.npz", "pos_clipped_2")
+c = npz("handouts/lqr_runs.npz", "pos_bounded_2")
+d = npz("handouts/lqr_runs.npz", "pos_clipped_1")
+e = npz("handouts/lqr_runs.npz", "pos_bounded_1")
+:panel an actuator that delivers at most 2 ; step ; position ; ylim=-0.2..2.6
+:add path a vs k ; as the plan as given: cost 69
+:add path b vs k ; as the plan, clipped: cost 235
+:add path c vs k ; as solved with the limit: cost 73
+:panel an actuator that delivers at most 1 ; step ; position ; ylim=-0.2..2.6
+:add path a vs k ; as the plan as given: cost 69
+:add path d vs k ; as the plan, clipped: cost 783
+:add path e vs k ; as solved with the limit: cost 86
+:figure
+
+## the_forces
+k = npz("handouts/lqr_runs.npz", "force_step")
+a = npz("handouts/lqr_runs.npz", "force_plan")
+b = npz("handouts/lqr_runs.npz", "force_clipped_2")
+c = npz("handouts/lqr_runs.npz", "force_bounded_2")
+:panel the forces, with a limit of 2 ; step ; force ; xlim=0..25, ylim=-4.2..2.2
+:add path a vs k ; as the plan as given
+:add path b vs k ; as the plan, clipped
+:add path c vs k ; as solved with the limit
+:figure
