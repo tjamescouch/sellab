@@ -1,0 +1,33 @@
+## near_the_top
+t = npz("handouts/pendulum_runs.npz", "t")
+a = npz("handouts/pendulum_runs.npz", "solved_3.0")
+at = npz("handouts/pendulum_runs.npz", "true_3.0")
+b = npz("handouts/pendulum_runs.npz", "solved_3.14")
+bt = npz("handouts/pendulum_runs.npz", "true_3.14")
+:panel released at 3.0: residual 0.0000015 ; time ; angle ; ylim=-2..4.6
+:add path a vs t ; as the selection's answer
+:add path at vs t ; as the equation, integrated ; dashed
+:panel released at 3.14: residual 0.000028 ; time ; angle ; ylim=-2..4.6
+:add path b vs t ; as the selection's answer
+:add path bt vs t ; as the equation, integrated ; dashed
+:figure
+
+## more_terms
+t = npz("handouts/pendulum_runs.npz", "t")
+g48 = npz("handouts/pendulum_runs.npz", "gap_3.14")
+g64 = npz("handouts/pendulum_runs.npz", "gap_3.14_64")
+g96 = npz("handouts/pendulum_runs.npz", "gap_3.14_96")
+:panel released at 3.14: distance from the integrated motion ; time ; gap, in radians ; logy, ylim=0.000000000001..100
+:add path g48 vs t ; as 48 terms
+:add path g64 vs t ; as 64 terms
+:add path g96 vs t ; as 96 terms
+:figure
+
+## zero_on_the_points
+t = npz("handouts/pendulum_runs.npz", "t")
+a = npz("handouts/pendulum_runs.npz", "solved_0.8_96_thin")
+at = npz("handouts/pendulum_runs.npz", "true_0.8")
+:panel released at 0.8, 96 terms, the integral as it was: residual below 1e-20 ; time ; angle ; ylim=-1..1.4
+:add path a vs t ; as the selection's answer
+:add path at vs t ; as the equation, integrated ; dashed
+:figure

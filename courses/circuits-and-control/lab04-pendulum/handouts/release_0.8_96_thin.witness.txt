@@ -1,0 +1,6 @@
+release 0.8, 96 terms, integral as it was: th0 = 0.8, disc th: cheb(96)
+
+argmin swing: objective 3.08782e-24 via newton
+  NOT converged in 6 iterations, gradient norm 6.50e-08, constraint violation 3.02e-14
+  th = <function variable th: Chebyshev degree 95 on [0, 20]>
+  note: local search; convexity is not checked, so this may be a local optimum; the integral is under-resolved: the objective is 3.08782e-24 with the current quadrature but 77328.5 with twice the points -- raise it with quad N in the strategy; equation residual over t: 0..20: RMS 3.9e-13 against terms of size 0.46 -- satisfied
