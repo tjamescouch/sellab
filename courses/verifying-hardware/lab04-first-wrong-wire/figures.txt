@@ -1,0 +1,25 @@
+## wrong_long_before
+k = npz("handouts/wrong_wire_runs.npz", "step")
+a = npz("handouts/wrong_wire_runs.npz", "p1_good")
+b = npz("handouts/wrong_wire_runs.npz", "p1_edited")
+g = npz("handouts/wrong_wire_runs.npz", "y_gap")
+hi = npz("handouts/wrong_wire_runs.npz", "half")
+lo = npz("handouts/wrong_wire_runs.npz", "minus_half")
+sp = npz("handouts/wrong_wire_runs.npz", "span")
+:panel the wire p_1 ; step ; value of p_1 ; ylim=-1500..2200
+:add path b vs k ; as edited module: wrong from step 0
+:add path a vs k ; as unedited module: always 0
+:add path hi vs sp ; as rounds to zero between these ; dashed
+:add path lo vs sp ; dashed
+:panel the output ; step ; edited output minus unedited (LSB) ; ylim=-1.5..2.2
+:add path g vs k ; as first differs at step 74
+:figure
+
+## one_suspect
+f = npz("handouts/wrong_wire_runs.npz", "fault")
+d = npz("handouts/wrong_wire_runs.npz", "differ")
+n = npz("handouts/wrong_wire_runs.npz", "named")
+:panel the 50 faults the testbench catches ; fault, fewest differing signals first ; signals ; ylim=0..48
+:add path d vs f ; as signals that differ by the end of the run
+:add path n vs f ; as suspects
+:figure
