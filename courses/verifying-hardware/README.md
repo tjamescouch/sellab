@@ -1,0 +1,17 @@
+# Verifying Hardware
+
+A laboratory course built on [sel2rtl](https://github.com/tjamescouch/sel2rtl) and [owaveform](https://github.com/tjamescouch/owaveform). The fixed-point course ended each lab with a build that passed. This course asks what a pass is made of: what was compared with what, on which inputs, by which tool, and what would have had to go wrong for the answer to be different.
+
+**The one claim it teaches:** two simulators agreeing is evidence; one simulator passing is not.
+
+**Audience:** advanced undergraduates or first-year graduate students in electrical engineering, computer engineering or computer science. Enough Verilog to read a module of wires and registers.
+
+**Prerequisite:** [Fixed-Point Hardware with SEL](../fixed-point-hardware/README.md), whose builds these labs check.
+
+**Tools:** sel2rtl, Icarus Verilog, yosys and z3 (z3 comes with sel2rtl), and from lab 01 on, Node and owaveform's packages. Each lab's guide lists the versions it was tested against.
+
+## Labs
+
+| Lab | Title | Length | Focus |
+|---|---|---:|---|
+| [Lab 00](lab00-one-pass/README.md) | Fifty of sixty-eight | 90 min | What a passing testbench compared; 68 planted faults, of which it catches 50; the 18 it misses sorted into harmless, unobservable and unobserved; a real fault that a quieter stream lets through (`fir.sel`) |

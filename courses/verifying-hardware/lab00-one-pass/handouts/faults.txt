@@ -1,0 +1,154 @@
+ 1  a constant off by one: 0 -> 1, the constant on r_y
+      the lab's stream: caught at step 74; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+ 2  a rounding term dropped: + 512 -> + 0 in p_1r
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: the same circuit
+ 3  a shift by 9, not 10: >>> 10 -> >>> 9 in p_1s
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+ 4  a shift that does not keep the sign: >>> -> >> in p_1s
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: the same circuit
+ 5  a constant off by one: 82 -> 83, the constant on in_x
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 37; the first 12 steps: caught at step 0
+ 6  a constant off by one: 82 -> 81, the constant on in_x
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 7; the first 12 steps: caught at step 0
+ 7  a rounding term dropped: + 512 -> + 0 in p_2r
+      the lab's stream: caught at step 1; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 1
+ 8  a shift by 9, not 10: >>> 10 -> >>> 9 in p_2s
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+ 9  a shift that does not keep the sign: >>> -> >> in p_2s
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: the same circuit
+10  a constant off by one: 154 -> 155, the constant on d_x_1
+      the lab's stream: caught at step 1; one sixteenth as loud: caught at step 167; the first 12 steps: caught at step 1
+11  a constant off by one: 154 -> 153, the constant on d_x_1
+      the lab's stream: caught at step 1; one sixteenth as loud: caught at step 9; the first 12 steps: caught at step 1
+12  a rounding term dropped: + 512 -> + 0 in p_3r
+      the lab's stream: caught at step 2; one sixteenth as loud: caught at step 2; the first 12 steps: caught at step 2
+13  a shift by 9, not 10: >>> 10 -> >>> 9 in p_3s
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+14  a shift that does not keep the sign: >>> -> >> in p_3s
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: the same circuit
+15  an add turned to a subtract: + -> - in q_4
+      the lab's stream: caught at step 1; one sixteenth as loud: caught at step 1; the first 12 steps: caught at step 1
+16  a constant off by one: 225 -> 226, the constant on d_x_2
+      the lab's stream: caught at step 3; one sixteenth as loud: caught at step 3; the first 12 steps: caught at step 3
+17  a constant off by one: 225 -> 224, the constant on d_x_2
+      the lab's stream: caught at step 2; one sixteenth as loud: caught at step 32; the first 12 steps: caught at step 2
+18  a rounding term dropped: + 512 -> + 0 in p_5r
+      the lab's stream: caught at step 3; one sixteenth as loud: caught at step 3; the first 12 steps: caught at step 3
+19  a shift by 9, not 10: >>> 10 -> >>> 9 in p_5s
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+20  a shift that does not keep the sign: >>> -> >> in p_5s
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: the same circuit
+21  a constant off by one: 266 -> 267, the constant on d_x_3
+      the lab's stream: caught at step 4; one sixteenth as loud: caught at step 21; the first 12 steps: caught at step 4
+22  a constant off by one: 266 -> 265, the constant on d_x_3
+      the lab's stream: caught at step 3; one sixteenth as loud: caught at step 7; the first 12 steps: caught at step 3
+23  a rounding term dropped: + 512 -> + 0 in p_6r
+      the lab's stream: caught at step 4; one sixteenth as loud: caught at step 6; the first 12 steps: caught at step 4
+24  a shift by 9, not 10: >>> 10 -> >>> 9 in p_6s
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+25  a shift that does not keep the sign: >>> -> >> in p_6s
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: the same circuit
+26  an add turned to a subtract: + -> - in q_7
+      the lab's stream: caught at step 3; one sixteenth as loud: caught at step 3; the first 12 steps: caught at step 3
+27  an add turned to a subtract: + -> - in q_8
+      the lab's stream: caught at step 2; one sixteenth as loud: caught at step 2; the first 12 steps: caught at step 2
+28  a constant off by one: 225 -> 226, the constant on d_x_4
+      the lab's stream: caught at step 5; one sixteenth as loud: caught at step 5; the first 12 steps: caught at step 5
+29  a constant off by one: 225 -> 224, the constant on d_x_4
+      the lab's stream: caught at step 4; one sixteenth as loud: caught at step 34; the first 12 steps: caught at step 4
+30  a rounding term dropped: + 512 -> + 0 in p_9r
+      the lab's stream: caught at step 5; one sixteenth as loud: caught at step 5; the first 12 steps: caught at step 5
+31  a shift by 9, not 10: >>> 10 -> >>> 9 in p_9s
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+32  a shift that does not keep the sign: >>> -> >> in p_9s
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: the same circuit
+33  a constant off by one: 154 -> 155, the constant on d_x_5
+      the lab's stream: caught at step 5; one sixteenth as loud: caught at step 171; the first 12 steps: caught at step 5
+34  a constant off by one: 154 -> 153, the constant on d_x_5
+      the lab's stream: caught at step 5; one sixteenth as loud: caught at step 13; the first 12 steps: caught at step 5
+35  a rounding term dropped: + 512 -> + 0 in p_10r
+      the lab's stream: caught at step 6; one sixteenth as loud: caught at step 6; the first 12 steps: caught at step 6
+36  a shift by 9, not 10: >>> 10 -> >>> 9 in p_10s
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+37  a shift that does not keep the sign: >>> -> >> in p_10s
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: the same circuit
+38  an add turned to a subtract: + -> - in q_11
+      the lab's stream: caught at step 5; one sixteenth as loud: caught at step 5; the first 12 steps: caught at step 5
+39  a constant off by one: 82 -> 83, the constant on d_x_6
+      the lab's stream: caught at step 6; one sixteenth as loud: caught at step 43; the first 12 steps: caught at step 6
+40  a constant off by one: 82 -> 81, the constant on d_x_6
+      the lab's stream: caught at step 6; one sixteenth as loud: caught at step 13; the first 12 steps: caught at step 6
+41  a rounding term dropped: + 512 -> + 0 in p_12r
+      the lab's stream: caught at step 7; one sixteenth as loud: caught at step 6; the first 12 steps: caught at step 7
+42  a shift by 9, not 10: >>> 10 -> >>> 9 in p_12s
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+43  a shift that does not keep the sign: >>> -> >> in p_12s
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: the same circuit
+44  a constant off by one: 31 -> 32, the constant on d_x_7
+      the lab's stream: caught at step 7; one sixteenth as loud: caught at step 16; the first 12 steps: caught at step 7
+45  a constant off by one: 31 -> 30, the constant on d_x_7
+      the lab's stream: caught at step 7; one sixteenth as loud: caught at step 31; the first 12 steps: caught at step 7
+46  a rounding term dropped: + 512 -> + 0 in p_13r
+      the lab's stream: caught at step 8; one sixteenth as loud: caught at step 8; the first 12 steps: caught at step 8
+47  a shift by 9, not 10: >>> 10 -> >>> 9 in p_13s
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+48  a shift that does not keep the sign: >>> -> >> in p_13s
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: the same circuit
+49  an add turned to a subtract: + -> - in q_14
+      the lab's stream: caught at step 7; one sixteenth as loud: caught at step 7; the first 12 steps: caught at step 7
+50  an add turned to a subtract: + -> - in q_15
+      the lab's stream: caught at step 6; one sixteenth as loud: caught at step 6; the first 12 steps: caught at step 6
+51  an add turned to a subtract: + -> - in q_16
+      the lab's stream: caught at step 4; one sixteenth as loud: caught at step 4; the first 12 steps: caught at step 4
+52  an add turned to a subtract: + -> - in q_17
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+53  the falling clock edge: posedge -> negedge
+      the lab's stream: caught at step 0; one sixteenth as loud: caught at step 0; the first 12 steps: caught at step 0
+54  the output's reset value: reset to 1, not 0, in r_y
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: not the same circuit
+55  a delay register's reset value: reset to 1, not 0, in d_x_1
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: not the same circuit
+56  a delay register's reset value: reset to 1, not 0, in d_x_2
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: not the same circuit
+57  a delay register's reset value: reset to 1, not 0, in d_x_3
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: not the same circuit
+58  a delay register's reset value: reset to 1, not 0, in d_x_4
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: not the same circuit
+59  a delay register's reset value: reset to 1, not 0, in d_x_5
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: not the same circuit
+60  a delay register's reset value: reset to 1, not 0, in d_x_6
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: not the same circuit
+61  a delay register's reset value: reset to 1, not 0, in d_x_7
+      the lab's stream: NOT CAUGHT; one sixteenth as loud: NOT CAUGHT; the first 12 steps: NOT CAUGHT
+      the proof: not the same circuit
+62  a delay register that never loads: d_x_1 keeps its value
+      the lab's stream: caught at step 1; one sixteenth as loud: caught at step 1; the first 12 steps: caught at step 1
+63  a delay register that never loads: d_x_2 keeps its value
+      the lab's stream: caught at step 2; one sixteenth as loud: caught at step 2; the first 12 steps: caught at step 2
+64  a delay register that never loads: d_x_3 keeps its value
+      the lab's stream: caught at step 3; one sixteenth as loud: caught at step 3; the first 12 steps: caught at step 3
+65  a delay register that never loads: d_x_4 keeps its value
+      the lab's stream: caught at step 4; one sixteenth as loud: caught at step 4; the first 12 steps: caught at step 4
+66  a delay register that never loads: d_x_5 keeps its value
+      the lab's stream: caught at step 5; one sixteenth as loud: caught at step 5; the first 12 steps: caught at step 5
+67  a delay register that never loads: d_x_6 keeps its value
+      the lab's stream: caught at step 6; one sixteenth as loud: caught at step 6; the first 12 steps: caught at step 6
+68  a delay register that never loads: d_x_7 keeps its value
+      the lab's stream: caught at step 7; one sixteenth as loud: caught at step 7; the first 12 steps: caught at step 7
