@@ -1,0 +1,26 @@
+## two_valleys
+v = npz("handouts/tunnel_runs.npz", "v")
+di = npz("handouts/tunnel_runs.npz", "diode_i")
+li = npz("handouts/tunnel_runs.npz", "load_i")
+a = npz("handouts/tunnel_runs.npz", "value_094")
+b = npz("handouts/tunnel_runs.npz", "value_102")
+c = npz("handouts/tunnel_runs.npz", "value_106")
+:panel the circuit: where the two currents agree ; diode voltage ; current ; xlim=0..1, ylim=0..0.12
+:add path di vs v ; as what the diode passes
+:add path li vs v ; as what the resistor supplies, battery 1.02
+:panel the same circuit as a landscape ; diode voltage ; co-content ; xlim=0..1, ylim=0.030..0.056
+:add path a vs v ; as battery 0.94
+:add path b vs v ; as battery 1.02
+:add path c vs v ; as battery 1.06
+:figure
+
+## history
+bat = npz("handouts/tunnel_runs.npz", "battery")
+up = npz("handouts/tunnel_runs.npz", "up")
+dn = npz("handouts/tunnel_runs.npz", "down")
+dp = npz("handouts/tunnel_runs.npz", "deep")
+:panel the diode voltage as the battery is turned up, then down ; battery voltage ; diode voltage ; ylim=0.1..1.0
+:add path up vs bat ; as battery going up
+:add path dn vs bat ; as battery coming down
+:add path dp vs bat ; as the deeper minimum ; dashed
+:figure
