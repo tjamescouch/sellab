@@ -1,24 +1,25 @@
 # gallery-and-courses
 
-driverless gallery replay pipeline, static browser WASM/WebGPU REPL and tensor viewer, and reproducible graduate laboratory courses.
+driverless gallery replay pipeline, zero-backend browser WASM/WebGPU REPL and tensor viewer, and reproducible graduate laboratory courses.
 
 ## state
 
-- `examples/manifest.json`, `examples/figures.txt`, `examples/views.json`, and `examples/files/<name>/` (rendered PNGs, per-example markdown pages, and `data/index.json` + `.bin` tensor walks)
-- `examples/viewer/`: static HTML/ES-module browser app bundling `sel2metal` WASM and WebGPU runtimes (`sel2metal-wasm.wasm`, `sel2metal-webgpu.wasm`) and `examples.json`
-- `courses/<course-slug>/lab<NN>-<topic>/`: instructor guides, `figures.txt` REPL recipes, reproducible Python drivers, and `handouts/` outputs across 7 courses (37 labs)
+- `examples/manifest.json`, `examples/figures.txt`, `examples/views.json`, and `examples/files/<name>/` (rendered PNGs, markdown pages, and `data/index.json` + `.bin` tensor walks)
+- `examples/viewer/`: static HTML/ES-module browser studio bundling `sel2metal` WASM and WebGPU runtimes and `examples.json`
+- `courses/<course-slug>/lab<NN>-<topic>/`: 7 graduate courses (37 labs) with instructor guides, `figures.txt` REPL recipes, reproducible drivers, and committed `handouts/` figures
 
 ## capabilities
 
-- replay every bare `.sel` program from `sel`'s example corpus line-by-line through [repl](repl.md) with no Python driver (`examples/run_one.py`, `examples/make_gallery.py`), recording default witness plots, `picture` plots (42 of 71 examples define inline `picture`; all 71 draw a default picture), `:panel`/`:add`/`:figure` scripts, diagnostic views, and exported binary artifact walks
-- run an interactive sel REPL and `:panel`/`:add`/`:figure` script player directly in the browser tab (`examples/viewer/index.html`) via `sel2metal` WASM/WebGPU, with interactive canvas curves, window/level image controls, and 3-axis MPR volume sliders [partial: examples too heavy or unsupported for in-browser `sel2metal` solving fall back to displaying the pre-exported `examples/files/<name>/data/` binary tensors; a 3D WebGL/Three.js volume orbit view is not implemented; WASM/WebGPU bundles are prebuilt snapshots copied manually from `sel2metal`]
-- replay every course lab's `figures.txt` recipe in a fresh headless `Repl` (`courses/replay.py --write` / `--check`), failing on any REPL error, missing figure, or missing committed handout PNG
+- replay every bare `.sel` program from `sel`'s example corpus line-by-line through [repl](repl.md) with zero per-example Python glue (`examples/run_one.py`, `examples/make_gallery.py`), emitting default witness plots, `picture` plots, `:panel`/`:add`/`:figure` scripts, diagnostic views, and binary artifact walks
+- run an interactive `.sel` REPL and `:panel`/`:add`/`:figure` player client-side in the browser (`examples/viewer/index.html`) via `sel2metal` WASM/WebGPU with canvas curves, window/level image sliders, and 3-axis MPR volume sliders [partial: examples too large or unsupported for in-tab `sel2metal` solving display pre-exported `examples/files/<name>/data/` binary tensors, 3D volume orbit rendering is not implemented, and WASM/WebGPU bundles are copied manually from `sel2metal`]
+- step through `courses/*/*/figures.txt` and arbitrary `.sel` notebooks interactively in the browser via a zero-backend notebook / WebGPU live transcript player with editable cells, per-step playback, and shareable URL state [not-implemented: zero-backend browser notebook / WebGPU live transcript player for interactive .sel figures]
+- replay all 37 course lab `figures.txt` recipes headlessly (`courses/replay.py --write` / `--check`), failing CI on any REPL error, empty figure, or missing handout PNG
 
 ## interfaces
 
 exposes:
 - `python examples/run_one.py <example_dir> <out.png>` and `python examples/make_gallery.py`
-- `examples/viewer/index.html` (served statically, supporting `?ex=<name>&k=<key>` deep links)
+- `examples/viewer/index.html` (static web app supporting `?ex=<name>&k=<key>` deep links)
 - `python courses/replay.py --write | --check [--only LAB,...]`
 
 depends on:
@@ -27,5 +28,5 @@ depends on:
 
 ## invariants
 
-- gallery rows execute through `Repl.feed` / `Repl.flush` identically to text pasted by a user; any failure in driverless mode is recorded honestly in `manifest.json`
-- every figure recipe in `courses/*/*/figures.txt` must execute without `Repl` errors and produce a non-empty figure under `courses/replay.py --check`
+- gallery programs feed through `Repl.feed` / `Repl.flush` identically to interactive user input, with any driverless failure recorded honestly in `manifest.json`
+- every `courses/*/*/figures.txt` recipe executes with zero `Repl` errors and produces a non-empty figure under `courses/replay.py --check`
