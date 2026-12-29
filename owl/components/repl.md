@@ -1,30 +1,25 @@
 # repl
 
-interactive terminal and programmatic command processor that drives a [session](session.md), renders figures via [selplot](selplot.md), and builds multi-panel layered figures.
+interactive terminal and programmatic command processor that drives a [session](session.md), renders evidence-stamped figures via [selplot](selplot.md), and composes multi-panel layered figures.
 
 ## state
 
-- active `Session`, multi-line continuation buffer (`_buf`, `_base`), last solved witness and name (`last_witness`, `last_name`), last rendered figure and error (`last_fig`, `last_error`)
-- display state: curve overlay mode (`hold`, `_hold_fig`, `_hold_axis`), in-progress multi-panel `Builder` (`_build`), artifact walk cursor (`_step_idx`), colormap override (`cmap`), window/level tuple (`wl`), and `-- xaxis:` label (`_xaxis`)
+- active `Session`, multiline continuation buffer, last solved witness and selection name, and last rendered figure or error
+- display state: `:hold` curve-overlay axes, active multi-panel figure builder, artifact walk cursor, colormap override, window/level range, and `-- xaxis:` label
 
 ## capabilities
 
-- accept pasted multi-statement sel files and indented continuation blocks (`feed`, `flush`, `loop`), matching `:load` semantics comments-and-all
-- solve and plot when a selection name is entered: prefer the program's own non-selection `picture` definition (paired with companion `picture_x` and `-- xaxis:` label when present) wrapped with witness evidence, falling back to `selplot.plot(w)` with a loud notice if `picture` errors, and stamping unconverged figures with a red warning banner
-- evaluate and print non-selection sel expressions entered at the prompt
-- execute colon commands:
-  - session & data: `:load`, `:data`, `:use`, `:start`, `:warm`, `:defs`, `:new`/`:reset`, `:help`, `:q`/`:quit`/`:exit`
-  - plotting & sweeps: `:plot` (witness subject, array expression, or 1D/2D ranged expression), `:hold [on|off]`, `:follow` (linear, list, or `(n log)` sweeps with `plot <expr>`, `ref <expr>`, and bracketed minimum annotation), `:refine`, `:fixed`, `:save`, `:dark`/`:light`, `:cmap`
-  - diagnostic views: `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud` (printing `extras["say"]` alongside the plot)
-  - artifact inspection: `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`
-  - multi-panel builder (`_figure.py`): `:panel title ; xlabel ; ylabel [; options]`, `:add <kind> ...` (sampling layers immediately from current session state across `curve`, `fill`, `path`, `points`, `bars`, `image`, `lines`, `stream`, `arrows`, `surface`, `floor`, `zero`, `levels`, `follow`, and `fixed`), and `:figure [title]`
-- keep GUI plot windows responsive during `input()` on POSIX terminals while ensuring `Ctrl-C` interrupts immediately and flushes pending pasted lines (`_prompt.py`)
-- stream a live terminal `Session` to the browser viewer over a local WebSocket (`:serve`) [not-implemented: noted as an open tier in `NOTES.md`; browser viewing currently uses exported static walks or in-tab WASM solving]
+- accept pasted multi-statement `.sel` files and indented continuation blocks (`feed`, `flush`, `loop`) with identical comment and `-- xaxis:` handling to `:load`
+- solve and plot when a selection name is entered: evaluate the program's non-selection `picture` definition (paired with `picture_x` and `-- xaxis:` when present) wrapped with witness evidence, fall back loudly to `selplot.plot(w)` if `picture` fails, and stamp unconverged figures with a red warning banner
+- evaluate and print non-selection `.sel` expressions entered at the prompt
+- execute colon commands across session management (`:load`, `:data`, `:use`, `:start`, `:warm`, `:defs`, `:new`/`:reset`, `:help`, `:q`/`:quit`/`:exit`), plotting and sweeps (`:plot`, `:hold`, `:follow`, `:refine`, `:fixed`, `:save`, `:dark`/`:light`, `:cmap`), diagnostic views (`:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`), artifact inspection (`:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`), and multi-panel figure construction (`:panel`, `:add`, `:figure`)
+- keep desktop GUI figure windows responsive while waiting at the POSIX terminal prompt, with immediate `Ctrl-C` interruption that flushes queued paste buffers
+- stream a live terminal `Session` to the browser viewer over a local WebSocket (`:serve`) [not-implemented: browser inspection currently uses static exported walks or client-side WASM/WebGPU solving]
 
 ## interfaces
 
 exposes:
-- `sellab` CLI entry point (`sellab [-h|--help] [-V|--version] [FILE.sel ...]`)
+- `sellab` CLI entrypoint (`sellab [-h|--help] [-V|--version] [FILE.sel ...]`)
 - `Repl(session=None)` with `r.feed(line)`, `r.flush()`, `r.command(line)`, `r.show(witness, subject=None)`, and `r.loop()`
 
 depends on:
@@ -32,7 +27,7 @@ depends on:
 
 ## invariants
 
-- typing a definition (`name = ...`) or strategy (`name via ...`) never triggers a solve; only referencing a selection or an expression reading it solves
-- `session.notes` (such as dropped or failed `:start` warnings) are always drained and printed immediately after the command or solve that triggered them
-- `:save` warns explicitly if the most recent solve errored so an earlier figure is never silently mistaken for the failed run's output
-- `:follow` marks an interior minimum star only when the minimum lies strictly inside the swept range (`0 < argmin < len - 1`), never at a boundary endpoint
+- entering a definition (`name = ...`) or strategy (`name via ...`) never triggers a solve; only evaluating a selection or an expression referencing it solves
+- `session.notes` are drained and printed immediately after every command or solve
+- `:save` warns explicitly when the preceding solve errored so an older figure is never mistaken for the failed run
+- `:follow` marks an interior minimum star only when `0 < argmin < len - 1`, never at a sweep endpoint
