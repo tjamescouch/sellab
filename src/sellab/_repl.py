@@ -88,7 +88,8 @@ sellab -- type sel, see the picture
   :cmap name             heatmap colormap (gray for a CT slice,
                          viridis is the default); :cmap default
   :defs                  list definitions
-  :new                   fresh session (definitions, data, witnesses gone)
+  :new                   fresh session: definitions, data, answers, :cmap, :wl,
+                         :hold and a half-built :panel figure all go
   :save [file.png]       save the last figure
   :dark / :light         figure background from here on
   :help                  this text
@@ -202,14 +203,7 @@ class Repl:
         elif cmd == "help":
             self.say(HELP)
         elif cmd in ("new", "reset"):
-            self.s = Session()
-            self._buf = []
-            self._base = 0
-            self.last_witness = self.last_name = None
-            self.last_fig = self.last_error = None
-            self._hold_fig = self._hold_axis = None
-            self._step_idx = -1
-            self._xaxis = None
+            self.__init__()
             self.say("fresh session")
         elif cmd == "defs":
             for key in self.s.order:
@@ -613,23 +607,10 @@ class Repl:
         pm = re.search(r"\bplot\s+(.+)$", rest)
         if pm:
             expr, rest = pm.group(1).strip(), rest[:pm.start()].strip()
-        if rest.startswith("[") and rest.endswith("]"):
-            values = [self._num(s) for s in rest[1:-1].split(",") if s.strip()]
-        else:
-            rm = re.match(r"(.+?)\.\.(.+?)(?:\((\d+)(\s+log)?\))?\s*$", rest)
-            if not rm:
-                self.say("usage: :follow <selection> <name> = a .. b (n [log]) [plot <expr>]")
-                return
-            a, b = self._num(rm.group(1)), self._num(rm.group(2))
-            n = int(rm.group(3) or 11)
-            if rm.group(4):
-                # a regularization path wants log spacing (research review)
-                if a <= 0 or b <= 0:
-                    self.say("log spacing needs positive endpoints")
-                    return
-                values = list(np.geomspace(a, b, n))
-            else:
-                values = list(np.linspace(a, b, n))
+        values = self._sweep_values(rest)
+        if values is None:
+            self.say("usage: :follow <selection> <name> = a .. b (n [log]) [plot <expr>]")
+            return
         import time
         t0 = time.time()
         try:
@@ -670,6 +651,23 @@ class Repl:
         self.last_fig = self._follow_fig(r)
         self.last_error = None
         self._pop(self.last_fig)
+
+    def _sweep_values(self, text: str):
+        """The values of `[1, 2, 5]`, `a..b (n)` or `a..b (n log)`; None when
+        the text is neither."""
+        import numpy as np
+        if text.startswith("[") and text.endswith("]"):
+            return [self._num(s) for s in text[1:-1].split(",") if s.strip()]
+        m = re.match(r"(.+?)\.\.(.+?)(?:\((\d+)(\s+log)?\))?\s*$", text)
+        if not m:
+            return None
+        a, b, n = self._num(m[1]), self._num(m[2]), int(m[3] or 11)
+        if not m[4]:
+            return list(np.linspace(a, b, n))
+        # a regularization path wants log spacing (research review)
+        if a <= 0 or b <= 0:
+            raise ValueError("log spacing needs positive endpoints")
+        return list(np.geomspace(a, b, n))
 
     def fixed_command(self, arg: str):
         from ._fixed import draw_fixed, draw_fixed_sweep, parse_fixed_command
@@ -725,8 +723,13 @@ class Repl:
         # is still falling at the end of the range is where the range stops,
         # not a minimum, and is not marked. The label goes under the point,
         # where the curve cannot be.
-        i = int(np.argmin(ys))
-        if 0 < i < len(ys) - 1:
+        # A stalled solve's value is not a point of the curve, so it neither
+        # is the minimum nor brackets one.
+        stands = [k for k, (y, c) in enumerate(zip(ys, r.converged))
+                  if c is not False and np.isfinite(y)]
+        at = int(np.argmin([ys[k] for k in stands])) if stands else 0
+        if 0 < at < len(stands) - 1:
+            i = stands[at]
             ax.plot([r.values[i]], [ys[i]], "*", color="#e07a1f", ms=14,
                     zorder=4)
             ax.annotate(f"min: {r.name} = {r.values[i]:g}, {ys[i]:.6g}",

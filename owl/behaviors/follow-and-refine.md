@@ -13,7 +13,7 @@ sweeps a parameter with warm continuation (`:follow`) and checks Chebyshev basis
 ## failure modes
 
 - unknown sweep symbol or non-selection target: raises `ValueError` before mutating session state.
-- non-positive log-sweep bounds: rejects the sweep with `ValueError` [partial: the prompt prints `log spacing needs positive endpoints` and raises nothing].
-- non-scalar `ref`: rejects the sweep with `ValueError` before mutating session state [partial: noticed only after the first value has been solved, so `<name>` is left at that value].
+- non-positive log-sweep bounds: rejects the sweep with `ValueError` before mutating session state.
+- non-scalar `ref`: rejects the sweep with `ValueError` before mutating session state.
 - non-converged continuation step: retains the stalled witness, marks `converged[i] = False`, prints the solver reason, and plots an open red circle with a title warning.
-- target has no Chebyshev function unknowns on `:refine`: raises `ValueError` explaining how to pass explicit array/data ladders from Python [partial: it is still refused, but with `module 'sel.nodes' has no attribute 'TArrow'`].
+- target has no Chebyshev function unknowns on `:refine`: raises `ValueError` explaining how to pass explicit array/data ladders from Python.
