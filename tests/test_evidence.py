@@ -164,7 +164,7 @@ def test_describe_keeps_the_caveats():
 def test_only_sel2rtls_own_refusal_is_a_refusal(monkeypatch):
     sl = pytest.importorskip("sel2rtl.slice")
     s = Session()
-    s.define("acc(d) = x where x[0] = 0; x[t+1] = x[t] + d[t]")
+    s.define("acc(d) = x\n  where x[t: 0..4] = x[t-1] + d[t-1]\n        x[0] = 0")
     s.set_data("d", np.zeros(4))
 
     def crash(*a, **k):
