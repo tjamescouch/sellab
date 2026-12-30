@@ -960,12 +960,12 @@ class Session:
                 f"'{name}' is neither (define it first: {name} = ...)")
         if target not in self.selections():
             raise ValueError(f"'{target}' is not a selection")
-        from selplot._inspect import standing
         rows = FollowResult(target=target, name=name, expr=expr, ref=ref)
         seed = None
         prev = self._witnesses.get(target)
         if prev is not None:
             seed = self._warm_start(prev)
+        from selplot._inspect import standing
         for v in values:
             v = float(v)
             if name in self.data:
