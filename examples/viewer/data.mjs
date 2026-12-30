@@ -28,6 +28,14 @@ export function literal(data, shape) {
   return shape.length === 0 ? num(data[0]) : nested(data, shape);
 }
 
+// an exported file's bytes as numbers; index entries are as sellab's _export.py writes them
+export function decode(e, buf) {
+  if (e.dtype !== "uint8") return new Float32Array(buf);
+  const top = e.levels ?? 255;
+  return Float64Array.from(new Uint8Array(buf),
+    (v) => (v === e.nonfinite ? NaN : e.lo + (e.hi - e.lo) * v / top));
+}
+
 export const MOST = 400000;       // numbers in one bound tensor; more is not bound
 
 // indexText: the text of index.json. defined: the names the program defines.
@@ -44,6 +52,7 @@ export async function bindings(indexText, defined, bin) {
       // the export writes every scalar as a real; a whole one is given as an
       // integer, since it may be a size or a subscript (n, T) and sel wants those whole
       const v = Number(e.value);
+      if (!Number.isFinite(v)) { left.push({ name, why: "it is not a finite number" }); continue; }
       lines.push(`${name} = ${Number.isInteger(v) && Math.abs(v) < 1e9 ? String(v) : e.value}`);
       names.push(name);
       continue;
@@ -53,12 +62,9 @@ export async function bindings(indexText, defined, bin) {
     // every k-th entry of something larger is not the tensor the program wants
     if (e.of) { left.push({ name, why: `it was exported reduced, ${e.shape.join(" × ")} of ${e.of.join(" × ")}` }); continue; }
     if (size > MOST) { left.push({ name, why: `it has ${size} numbers` }); continue; }
-    const buf = await bin(e.file);
-    let data;
-    if (e.dtype === "uint8") {
-      const q = new Uint8Array(buf);
-      data = Float64Array.from(q, (v) => e.lo + (e.hi - e.lo) * v / 255);
-    } else data = new Float32Array(buf);
+    const data = decode(e, await bin(e.file));
+    const bad = data.reduce((k, v) => k + !Number.isFinite(v), 0);
+    if (bad) { left.push({ name, why: `${bad} of its ${size} numbers are not finite` }); continue; }
     lines.push(`${name} = ${nested(data, e.shape)}`);
     names.push(name);
   }
