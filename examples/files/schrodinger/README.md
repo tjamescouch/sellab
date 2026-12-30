@@ -20,7 +20,7 @@ argmin w1: objective 0.948253 via newton, converged, violation 2.7e-13
 <img src="view-0.png" width="640">
 
 ```math
-\min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1
+\min_{u_n}\ \int_{-6}^{6}\Big(\tfrac12\,u_n'(x)^2+\tfrac12x^2\,u_n(x)^2\Big)\,dx\quad\text{s.t.}\quad\int_{-6}^{6}u_n^2=1,\quad\int_{-6}^{6}u_n\,u_j=0\ \ (j\lt n),\qquad n=0,1,2
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

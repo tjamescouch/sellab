@@ -20,7 +20,7 @@ argmin net: objective -0.855569 via lbfgs, converged
 <img src="view-0.png" width="640">
 
 ```math
-\min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}
+\min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)},\quad y_M=y_0\qquad\text{(an elastic net pulled onto the cities)}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
