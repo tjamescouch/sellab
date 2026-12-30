@@ -657,11 +657,16 @@ class Repl:
         the text is neither."""
         import numpy as np
         if text.startswith("[") and text.endswith("]"):
-            return [self._num(s) for s in text[1:-1].split(",") if s.strip()]
+            values = [self._num(s) for s in text[1:-1].split(",") if s.strip()]
+            if not values:
+                raise ValueError("a sweep needs at least one value")
+            return values
         m = re.match(r"(.+?)\.\.(.+?)(?:\((\d+)(\s+log)?\))?\s*$", text)
         if not m:
             return None
         a, b, n = self._num(m[1]), self._num(m[2]), int(m[3] or 11)
+        if n < 1:
+            raise ValueError("a sweep needs at least one value")
         if not m[4]:
             return list(np.linspace(a, b, n))
         # a regularization path wants log spacing (research review)

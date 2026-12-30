@@ -185,3 +185,75 @@ def test_new_starts_clean():
     r.feed(":add curve x ; x=0..1")
     r.feed(":figure")
     assert [ax.get_title() for ax in r.last_fig.axes] == ["new"]
+
+
+NET = """scale = 1.0
+xs[r: 0..31] = r / 16 - 1
+ys[r: 0..31] = xs[r]^2
+lin(n, m) ? W[m, n], b[m] = \\x. W x + b
+act(d) ? U[d, d] = \\x. tanh(U x)
+net = lin(1, 4) >> act(4) >> lin(4, 1)
+fit = @ +[r: 0..31] scale sum((net([xs[r]]) - ys[r])^2)
+fit via lbfgs(50)"""
+
+
+def _refused_follow(s, tmp_path):
+    s.follow("fit", "scale", [2.0, 3.0], ref="[scale, scale]")
+
+
+def _refused_follow_that_moves_nothing(s, tmp_path):
+    # the first value is the one the session has, so no program is rebuilt,
+    # and the reference solves `again`, which fits the same network
+    s.follow("fit", "scale", [1.0, 3.0], ref="[again, again]")
+
+
+def _refused_load(s, tmp_path):
+    path = tmp_path / "bad.sel"
+    path.write_text("scale = 7.0\nc = (1 +\n")
+    s.load(path)
+
+
+def _refused_define(s, tmp_path):
+    s.define("scale = 7.0\nc = (1 +")
+
+
+@pytest.mark.parametrize("refused", [_refused_follow, _refused_follow_that_moves_nothing,
+                                     _refused_load, _refused_define])
+def test_a_refused_change_leaves_a_fitted_network_as_it_was(refused, tmp_path):
+    s = Session()
+    s.define(NET)
+    s.define("again = @ +[r: 0..31] sum((net([xs[r]]) - 3)^2)\n"
+             "again via lbfgs(5)")
+    w = s.run("fit")
+    before = np.asarray(s.eval("net([0.5])"))
+    with pytest.raises(Exception):
+        refused(s, tmp_path)
+    assert np.array_equal(np.asarray(s.eval("net([0.5])")), before)
+    assert s._witnesses == {"fit": w}
+    # and it still stands after the next change that is accepted
+    s.define("other = 3")
+    assert np.array_equal(np.asarray(s.eval("net([0.5])")), before)
+
+
+def test_a_name_defined_later_is_accepted_by_try_define_too():
+    s = Session()
+    s.try_define("b = a + 1")
+    s.try_define("a = 1")
+    assert float(s.eval("b")) == 2.0
+
+
+@pytest.mark.parametrize("cmd", [":follow", ":add follow"])
+@pytest.mark.parametrize("rng", ["1..2 (0)", "1..2 (0 log)"])
+def test_a_sweep_over_no_values_is_refused(cmd, rng, capsys):
+    r = Repl()
+    r.s.define("a = 1\nfit = @[w: R] (w - a)^2")
+    r.feed(f"{cmd} fit a = {rng}")
+    assert "a sweep needs at least one value" in capsys.readouterr().out
+    assert r.s.blocks[("def", "a")] == "a = 1" and not r.s._witnesses
+
+
+def test_a_sweep_over_an_empty_list_is_refused(capsys):
+    r = Repl()
+    r.s.define("a = 1\nfit = @[w: R] (w - a)^2")
+    r.feed(":follow fit a = []")
+    assert "a sweep needs at least one value" in capsys.readouterr().out

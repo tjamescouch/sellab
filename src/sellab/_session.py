@@ -296,15 +296,20 @@ class Session:
     def _all_or_nothing(self):
         """What happens inside this block lands whole or not at all: on any
         failure every table of the session is what it was. The program is
-        rebuilt from them, because a live bind may have touched it."""
+        rebuilt from them, because a live bind may have touched it, and takes
+        a fitted network's weights from the program it had, which a solve in
+        here may have moved."""
         tables = ("blocks", "order", "data", "_witnesses", "_where_regs", "_starts",
                   "_user_starts", "_start_exprs", "_failed_starts", "artifacts", "notes")
         held = {t: getattr(self, t).copy() for t in tables}
-        held |= {"base_dir": self.base_dir, "config": self.config}
+        held |= {"base_dir": self.base_dir, "config": self.config, "_built": self._built}
+        weights = dict(self._built.ev.store.values) if self._built is not None else {}
         try:
             yield
         except BaseException:
             vars(self).update(held)
+            if self._built is not None:
+                self._built.ev.store.values.update(weights)
             self._program = None
             raise
 
@@ -325,7 +330,7 @@ class Session:
         defined in turn, so set_start can still find the via line;
         the last statement's key is returned. A block that does not parse
         changes nothing. One that parses may still name something that is
-        not defined yet; try_define checks that too."""
+        not defined yet; try_define takes it too."""
         from sel.parser import parse
         with self._all_or_nothing():
             key = self._define(block)

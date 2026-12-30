@@ -13,6 +13,7 @@ sweeps a parameter with warm continuation (`:follow`) and checks Chebyshev basis
 ## failure modes
 
 - unknown sweep symbol or non-selection target: raises `ValueError` before mutating session state.
+- a sweep over no values, `(0)` or `[]`: rejects the sweep with `ValueError` before mutating session state.
 - non-positive log-sweep bounds: rejects the sweep with `ValueError` before mutating session state.
 - non-scalar `ref`: rejects the sweep with `ValueError` before mutating session state.
 - non-converged continuation step: retains the stalled witness, marks `converged[i] = False`, prints the solver reason, and plots an open red circle with a title warning.
