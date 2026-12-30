@@ -138,7 +138,7 @@ def export_walk(repl, out_dir, cap=40, budget=8 << 20):
             fields, data = _pack(y)
             if len(data) > budget:
                 raise _OverBudget
-            said = " and ".join(repl._evidence_for("picture")[0].splitlines())
+            said = repl._read_from("picture")
             e = {"key": "picture", "origin": "program" + (f", from {said}" if said else ""),
                  "role": "picture", **fields}
             if y.ndim:

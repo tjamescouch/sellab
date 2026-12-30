@@ -37,8 +37,8 @@ next refresh, or a refresh undoes them (`tests/test_artifact_gaps.py` or
 - `repl.mjs`: reads an exported tensor with `decode`; `&k=` (`openExported`);
   `#live=` (`live.mjs`).
 - `plots.mjs`: the "from outside" view of a volume (`orbit.mjs`).
-- `index.html`: the link to the notebooks, the style of `canvas.orbit`, and
-  an empty icon.
+- `index.html`: the link to the notebooks, the style of `canvas.orbit`, the
+  style of `.tensor` (a long verdict wraps, it is not cut), and an empty icon.
 
 `examples.json` lists every row of `../manifest.json`:
 

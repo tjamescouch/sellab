@@ -231,7 +231,7 @@ def test_the_picture_of_a_stalled_solve_is_exported_with_its_verdict(tmp_path):
         export_walk(r, tmp_path)
         e = index(tmp_path)["entries"][0]
         assert e["role"] == "picture"
-        assert f"argmin {sel}" in e["origin"]
+        assert e["origin"].startswith(f"program, from {sel} (")
         assert ("NOT CONVERGED" in e["origin"]) == (sel == "bad")
     r.feed(":new")
     for ln in ("picture[i: 0..9] = i / 9", ""):

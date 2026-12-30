@@ -74,7 +74,8 @@
   .tensor { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left;
             border: 0; background: none; padding: 4px 8px; border-radius: 5px; }
   .tensor.on { background: #1c2f47; }
-  .tensor .of { color: var(--ink2); font-size: 12px; white-space: nowrap; }
+  .tensor .of { color: var(--ink2); font-size: 12px; text-align: right; flex: 0 1 auto; overflow-wrap: anywhere; }
+  .tensor > :first-child { flex: none; max-width: 50%; overflow-wrap: anywhere; }
   #viewer { flex: 1; overflow: auto; padding: 0 14px 14px; }
   .cell { margin: 0 0 18px; }
   .cell > pre.src { margin: 0; white-space: pre-wrap; color: #cfd6e4; }

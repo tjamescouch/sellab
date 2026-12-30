@@ -119,6 +119,7 @@ export class Notebook {
     this.traces = traces;
     this.files = new Map();
     this.sampled = new Map();
+    this.asked = new Map();                 // what a selection is made from -> its unknowns
   }
 
   // a new text for a cell: what later cells took from it is no longer known
@@ -134,10 +135,35 @@ export class Notebook {
   // held: Map name -> {text, short}, the numbers :data read from solves above.
   // What reads one, however far on, stands no better than that solve did.
   async exec(source, targets, held = new Map()) {
-    const message = misread(source, targets);
+    let message = misread(source, targets);
     if (message) return { ok: false, message };
-    const r = await this.sample(source, targets);
-    return r.ok ? { ...r, short: behind(source, targets, r.short, held) } : r;
+    const r = await this.sample(source, targets), text = spelt(source);
+    for (const { sel, path } of dotted(text, targets)) {
+      const w = named(await this.unknowns(text, sel, r.all), path);
+      if (w) message = message || refusal(sel, w);
+    }
+    if (message) return { ok: false, message };
+    return r.ok ? { ...r, short: behind(source, targets, r.short, held, r.solved) } : r;
+  }
+
+  // What selection `sel` solves for, by the solver's own answer: from `all`,
+  // what a run has just given, or else by solving it. Asked once for as long
+  // as nothing it is made from changes. [] when it is no selection.
+  async unknowns(source, sel, all) {
+    const made = [];
+    follow(source, [sel], (n, own) => { made.push(...own); return own.flatMap((e) => e.match(new RegExp(NAME, "g")) || []); });
+    const key = made.join("\n");
+    if (this.asked.has(key)) return this.asked.get(key);
+    let g = all && all.get(sel);
+    if (!g) {
+      if (!made.length || !/@|\barg(min|max)\b|\b(min|max)\s*\[/.test(made[0])) return [];
+      const r = await this.solve(source, [sel]);
+      g = r.ok && r.get(sel);
+      if (!g) return unknownsOf(source).get(sel) || [];
+    }
+    const own = (g.params || []).map((p) => p.name);
+    this.asked.set(key, own);
+    return own;
   }
 
   async sample(source, targets) {
@@ -146,26 +172,29 @@ export class Notebook {
       const program = source.replace(/^fig\d+_\w+(\[[^\]]*\])? = .*(\n[ \t].*)*\n?/gm, "");
       return own ? `${own[0]}\n${program}` : null;
     };
-    const have = new Map(), left = [], short = new Map();
+    const have = new Map(), left = [], short = new Map(), solved = new Map();
     for (const n of targets) {
       const k = /^fig\d+_\w+$/.test(n) ? key(n) : null;
       if (k && this.sampled.has(k)) {
         const g = this.sampled.get(k);
         have.set(n, g.value);
         g.short.forEach(([s, status]) => short.set(s, status));
+        g.solved.forEach(([s, own]) => solved.set(s, own));
       } else left.push(n);
     }
-    if (left.length === 0) return { ok: true, short, get: (n) => have.get(n) };
+    if (left.length === 0) return { ok: true, short, solved, get: (n) => have.get(n) };
     const r = await this.solve(source, left);
     if (!r.ok) return r;
     const now = [...(r.all || new Map())].map(([n, g]) => [n, judged(g).status]).filter(([, s]) => s && !SOLVED.has(s));
     now.forEach(([n, status]) => short.set(n, status));
+    const own = [...(r.all || new Map())].filter(([, g]) => g.params && g.params.length).map(([n, g]) => [n, g.params.map((p) => p.name)]);
+    own.forEach(([n, list]) => solved.set(n, list));
     if (this.sampled.size > 200) this.sampled.clear();
     for (const n of left) {
       const k = /^fig\d+_\w+$/.test(n) ? key(n) : null;
-      if (k && r.get(n)) this.sampled.set(k, { value: judged(r.get(n)), short: now });
+      if (k && r.get(n)) this.sampled.set(k, { value: judged(r.get(n)), short: now, solved: own });
     }
-    return { ok: true, short, get: (n) => have.get(n) || judged(r.get(n)) };
+    return { ok: true, short, solved, all: r.all, get: (n) => have.get(n) || judged(r.get(n)) };
   }
 
   async file(path, near) {
@@ -369,11 +398,13 @@ export class Notebook {
     take(session, list.filter(isDefinition));
     // a side that is one solve's unknown and nothing else is that tensor, as
     // at the prompt; anything more is an expression
-    const source = session.source(), solves = selectionsOf(source), sides = [["cmp_a", a], ["cmp_b", b]].map(([name, text]) => {
-      const [sel, ...path] = spelt(text).split("."), one = path.length && (solves.get(sel) || []).includes(path[0]);
-      return one ? { target: sel, pick: (g) => g.params.find((p) => p.name === path.join(".")) }
-        : { target: name, line: `${name} = ${text}\n`, pick: (g) => g };
-    });
+    const source = session.source(), text = spelt(source), told = unknownsOf(text), sides = [];
+    for (const [name, side] of [["cmp_a", a], ["cmp_b", b]]) {
+      const m = new RegExp(`^(${NAME})\\.(${NAME}(?:\\.${NAME})*)$`).exec(spelt(side).trim());
+      const one = m && ((told.get(m[1]) || []).includes(m[2]) || (await this.unknowns(text, m[1])).includes(m[2]));
+      sides.push(one ? { target: m[1], pick: (g) => g.params.find((p) => p.name === m[2]) }
+        : { target: name, line: `${name} = ${side}\n`, pick: (g) => g });
+    }
     const r = await this.exec(source + sides.map((s) => s.line || "").join(""), [...new Set(sides.map((s) => s.target))], held);
     if (!r.ok) throw new Error(r.message);
     const [x, y] = sides.map((s) => s.pick(r.get(s.target)));
@@ -387,8 +418,11 @@ export class Notebook {
     if (!n) throw new Error(`${a} and ${b} share no finite entry`);
     const say = (v) => String(+v.toPrecision(4));
     hooks.compare({ a, b, shape: x.shape, x: x.data, y: y.data, d });
+    // what no difference can be taken of, and is not the same either
+    const odd = d.filter((v, i) => !Number.isFinite(v) && !Object.is(x.data[i], y.data[i])).length;
     hooks.note(`${a} less ${b}: at most ${say(worst)}, RMS ${say(Math.sqrt(sum / n))}` +
-               (n < d.length ? `, over the ${n} of ${d.length} entries that are finite.` : "."));
+               (n < d.length ? `, over the ${n} of ${d.length} entries that are finite.` : ".") +
+               (odd ? ` NOT the same: ${odd} of ${d.length} entries are not finite on one side and different on the other, outside those numbers.` : ""));
     this.warn(r.short, hooks);
   }
 }
@@ -444,61 +478,87 @@ Notebook.prototype.landscape = async function landscape(session, arg, hooks, hel
 // θ and theta are one name to sel, and the module answers with the second
 const spelt = (text) => text.replace(/[\u0370-\u03ff]/g, (c) => ascii(c));
 
-// Map selection -> its unknowns, for each `name = @[...]` of a program
-function selectionsOf(source) {
-  const out = new Map();
-  for (const e of entries(spelt(source))) {
-    const head = new RegExp(`^(${NAME})\\s*=\\s*(?:@[+-]?|argmin|argmax)\\s*\\[`).exec(e);
-    if (!head) continue;
-    let depth = 1, inner = "";
-    for (let i = head[0].length; i < e.length; i += 1) {
-      if ("([".includes(e[i])) depth += 1;
-      else if (")]".includes(e[i])) depth -= 1;
-      if (!depth) break;
-      inner += depth === 1 ? e[i] : " ";
-    }
-    out.set(head[1], [...inner.matchAll(new RegExp(`(?:^|,)\\s*(${NAME})\\s*:`, "g"))].map((m) => m[1]));
+// `e` up to `at`, without what is closed by then: groups in parentheses, the
+// items of a list or a call before this one, earlier lines of a `where`. The
+// bracket of a binder stays, for what it names holds after it.
+function reach(e, at) {
+  const line = [...e.slice(0, at).matchAll(new RegExp(`(?:\\bwhere\\b|\\n)\\s*${NAME}\\s*(?:[(\\[][^)\\]]*[)\\]])?\\s*=(?!=)`, "g"))].pop();
+  const start = line ? line.index + line[0].length : 0, stack = [];
+  let out = "";
+  for (const ch of e.slice(start, at)) {
+    const top = stack[stack.length - 1];
+    if (ch === "(" || ch === "[") {
+      stack.push({ at: out.length, binder: ch === "[" && /([+*^%@]|@[+-]|\b(sum|prod|min|max|argmin|argmax|softmin|softmax|int|all|any|E))\s*$/.test(out) });
+      out += ch;
+    } else if (ch === ")" || ch === "]") {
+      const s = stack.pop();
+      out = s && !s.binder ? `${out.slice(0, s.at)}_` : out + ch;
+    } else if (ch === "," && top && !top.binder) out = out.slice(0, top.at + 1);
+    else out += ch;
   }
-  return out;
+  return { head: line ? line[0].replace(/^\s*(where\b)?\s*/, "") : "", text: out };
 }
 
 // Does the definition `e` give `name` a meaning of its own at `at`? As an
 // argument, an index of what it defines or a name in its `where`, everywhere
-// in it; as the variable of a binder or a lambda, from there on.
+// in it; as the variable of a binder or a lambda, as far as that reaches.
 function local(e, name, at) {
-  const head = new RegExp(`^${NAME}\\s*[(\\[]([^)\\]]*)[)\\]]\\s*=(?!=)`).exec(e);
-  if (head && new RegExp(`(^|,)\\s*${name}\\s*(:|,|$)`).test(head[1])) return true;
+  const mine = (text) => { const h = /^[^=]*?[(\[]([^)\]]*)[)\]]\s*=(?!=)/.exec(text); return h && new RegExp(`(^|,)\\s*${name}\\s*(:|,|$)`).test(h[1]); };
+  if (mine(e)) return true;
   const where = e.search(/\bwhere\b/);
   if (where >= 0 && new RegExp(`(\\bwhere|\\n|,)\\s*${name}\\s*([(\\[][^)\\]]*[)\\]])?\\s*=(?!=)`).test(e.slice(where))) return true;
-  return new RegExp(`[[,]\\s*${name}\\s*:|[\\\\λ][^.]*\\b${name}\\b[^.]*\\.|(\\b(sum|prod|min|max|softmin|softmax|int|all|any)|[+*_^%])\\[([^\\]]*,)?\\s*${name}\\s*[,\\]]`).test(e.slice(0, at));
+  const before = reach(e, at);
+  return !!mine(before.head) || new RegExp(`[[,]\\s*${name}\\s*[:~]|[\\\\λ][^.]*\\b${name}\\b[^.]*\\.|(\\b(sum|prod|min|max|softmin|softmax|int|all|any)|[+*_^%])\\[([^\\]]*,)?\\s*${name}\\s*[,\\]]`).test(before.text);
+}
+
+// The names `targets` need, and what is written of each: onName(name, its
+// definitions, comments left out) is called once for each and says what else
+// to follow.
+function follow(source, targets, onName) {
+  const defs = new Map(), todo = [...targets], seen = new Set();
+  for (const e of entries(source)) for (const n of names(e)) defs.set(n, [...(defs.get(n) || []), e.replace(/--.*/g, "")]);
+  while (todo.length) {
+    const n = todo.pop();
+    if (seen.has(n) || !defs.has(n)) continue;
+    seen.add(n);
+    todo.push(...onName(n, defs.get(n), defs));
+  }
 }
 
 // In sel a dot between two names is a product: with h = @[w: R] ..., h.w is
 // h times w, and h alone is w's value, so it comes to w squared. Read as "the
 // w of h", as :data and :compare read it, that is a wrong number, so where
-// `targets` need such an expression the notebook says so and does not solve.
-function misread(program, targets) {
-  const source = spelt(program);
-  const solves = selectionsOf(source), defs = new Map(), todo = [...targets], seen = new Set();
-  if (![...solves].some(([s, u]) => u.some((n) => source.includes(`${s}.${n}`)))) return "";
-  for (const e of entries(source)) for (const n of names(e)) defs.set(n, [...(defs.get(n) || []), e.replace(/--.*/g, "")]);
-  while (todo.length) {
-    const n = todo.pop();
-    if (seen.has(n)) continue;
-    seen.add(n);
-    for (const e of defs.get(n) || []) {
-      for (const m of e.matchAll(new RegExp(`(?<![A-Za-z0-9_\\\\λ])(${NAME})(?=\\.(${NAME}))`, "g"))) {
-        if ((solves.get(m[1]) || []).includes(m[2]) && !local(e, m[1], m.index)) {
-          const it = `${m[1]}.${m[2]}`;
-          return `${it} inside an expression is not the ${m[2]} that ${m[1]} solved for: in sel a dot between two names is a product. ` +
-            `Put  :data q = ${it}  in a cell above and use q. If the product is meant, write  ${m[1]} . ${m[2]}  with spaces.`;
-        }
+// `targets` need such an expression the notebook says so and shows nothing.
+// These are the dotted names they need, [{sel, path}]; which of them name an
+// unknown is for refusal() to say.
+function dotted(source, targets) {
+  const out = [], told = unknownsOf(source);
+  follow(source, targets, (n, own, defs) => {
+    const next = [], mine = told.get(n) || [];
+    for (const e of own) {
+      for (const m of e.matchAll(new RegExp(`(?<![A-Za-z0-9_\\\\λ])(${NAME})(?=\\.(${NAME}(?:\\.${NAME})*))`, "g"))) {
+        if (defs.has(m[1]) && !mine.includes(m[1]) && !local(e, m[1], m.index)) out.push({ sel: m[1], path: m[2] });
       }
       for (const [w] of e.matchAll(new RegExp(NAME, "g"))) {
-        todo.push(w);
-        for (const [s, u] of solves) if (u.includes(w)) todo.push(s);      // an unknown named alone
+        next.push(w);
+        for (const [s, u] of told) if (u.includes(w)) next.push(s);      // an unknown named alone
       }
     }
+    return next;
+  });
+  return out;
+}
+
+const named = (list, path) => (list || []).find((n) => path === n || path.startsWith(`${n}.`));
+const refusal = (sel, w) => `${sel}.${w} inside an expression is not the ${w} that ${sel} solved for: in sel a dot between two names is a product. ` +
+  `Put  :data q = ${sel}.${w}  in a cell above and use q. If the product is meant, write  ${sel} . ${w}  with spaces.`;
+
+// Refuse on what the text alone tells: "" when it tells of none.
+function misread(source, targets) {
+  const text = spelt(source), told = unknownsOf(text);
+  for (const { sel, path } of dotted(text, targets)) {
+    const w = named(told.get(sel), path);
+    if (w) return refusal(sel, w);
   }
   return "";
 }
@@ -507,26 +567,31 @@ function misread(program, targets) {
 // status. The module solves every selection that shares an unknown's name, so
 // what it solved is more than what was read. Through a name in `held` they
 // read an earlier solve, unless the name has been defined anew since.
-function behind(source, targets, short, held) {
+// solved: Map selection -> its unknowns, from the solver's own answers.
+function behind(program, targets, short, held, solved) {
   const out = new Map();
   if (!short.size && ![...held.values()].some((d) => d.short.size)) return out;
-  const defs = new Map(), todo = [...targets], seen = new Set(), unknowns = unknownsOf(source);
+  const source = spelt(program), unknowns = new Map([...unknownsOf(source), ...solved]);
   // one whose unknowns could not be made out: too much said, not too little
   for (const [n, status] of short) if (!unknowns.has(n)) out.set(n, status);
-  for (const e of entries(source)) for (const n of names(e)) defs.set(n, [...(defs.get(n) || []), e]);
-  while (todo.length) {
-    const n = todo.pop(), d = held.get(n);
-    if (seen.has(n) || !defs.has(n)) continue;
-    seen.add(n);
+  follow(source, targets.map(spelt), (n, own, defs) => {
+    const d = held.get(n), mine = new Set(unknowns.get(n)), next = [];
     if (short.has(n)) out.set(n, short.get(n));
-    const own = defs.get(n), mine = new Set(unknowns.get(n));
-    if (d && own.length === 1 && own[0].trim() === d.text.trim()) for (const [s, status] of d.short) out.set(s, status);
-    else for (const [word1, first, path] of own.join("\n").replace(/--.*/g, "").matchAll(/([A-Za-z_][A-Za-z0-9_]*)((?:\.[A-Za-z_][A-Za-z0-9_]*)*)/g)) {
-      todo.push(first);
-      // an unknown named without its selection
-      if (!path && !defs.has(word1) && !mine.has(word1)) for (const [s, u] of unknowns) if (u.includes(word1)) todo.push(s);
+    if (d && own.length === 1 && own[0].trim() === spelt(d.text).replace(/--.*/g, "").trim()) {
+      for (const [s, status] of d.short) out.set(s, status);
+      return next;
     }
-  }
+    for (const e of own) {
+      for (const m of e.matchAll(new RegExp(`(?<![A-Za-z0-9_])(${NAME})((?:\\.${NAME})*)`, "g"))) {
+        const [, first, path] = m;
+        if (mine.has(first) || local(e, first, m.index)) continue;
+        next.push(first);
+        // an unknown named without its selection
+        if (!path && !defs.has(first)) for (const [s, u] of unknowns) if (u.includes(first)) next.push(s);
+      }
+    }
+    return next;
+  });
   return out;
 }
 

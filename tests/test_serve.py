@@ -167,7 +167,8 @@ def test_a_value_says_which_solve_it_was_read_from(repl):
     assert page.tensor()["key"] == "bad.v"
     lines(repl, "v(0.5)")
     e = page.tensor()
-    assert e["key"] == "v(0.5)" and "bad" in e["origin"] and "NOT CONVERGED" in e["origin"], e
+    assert e["key"] == "v(0.5)"
+    assert e["origin"] == "value, from bad (NOT CONVERGED)"     # short: a list cuts what is long
     lines(repl, "half = v(0.5) / 2", "half")
     assert "NOT CONVERGED" in page.tensor()["origin"]
     lines(repl, "1 + 1")                    # reads no solve

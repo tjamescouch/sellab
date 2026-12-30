@@ -360,6 +360,70 @@ def test_a_dotted_unknown_is_told_from_a_product_wherever_the_solve_is_written()
 
 
 @node
+@pytest.mark.parametrize("solve", [
+    "h = @ (?w - 3)^2", "h = argmin (?w - 3)^2", "h = @[w] (w - 3)^2", "h = (@[w: R] (w - 3)^2)",
+    "h = min[w: R] (w - 3)^2"])
+def test_a_dotted_unknown_is_known_however_the_solve_is_written(solve):
+    r = prompt(solve, "h", ":data q = h.w")
+    want = float(np.asarray(r.s.data["q"]))
+    got = told([solve, ":compare h.w ; 3", "y = h.w", "y", ":data q = h.w", "q",
+                ":panel p\n:add curve h.w x ; x=0..1\n:figure"])
+    np.testing.assert_allclose(got[1]["sides"], [[want], [3]], atol=1e-6)
+    np.testing.assert_allclose(got[5]["values"]["q"], want, atol=1e-6)
+    assert not got[2]["values"] and not got[3]["values"] and not got[6]["layers"], got
+    for k in (3, 6):
+        assert ":data q = h.w" in got[k]["error"] + " ".join(got[k]["notes"]), got[k]
+
+
+@node
+def test_a_network_s_weight_is_an_unknown_by_the_solver_s_own_answer():
+    net = ("lin(n, m) ? W[m, n], b[m] = \\x. W x + b\nnet = lin(1, 1)\n"
+           "fit = @ sum((net([1.0]) - [2.0])^2) + sum((net([2.0]) - [3.0])^2)")
+    got = told([net, ":compare fit.lin0.b ; [1.0]", "y = fit.lin0.b", "y"])
+    np.testing.assert_allclose(got[1]["sides"], [[1], [1]], atol=1e-4)
+    assert ":data q = fit.lin0.b" in got[3]["error"] and not got[3]["values"], got
+
+
+BAD = "bad = @[v: R, w: R] (v - 1)^4 + (w - 2)^4 + v^2 w^2\nbad via lbfgs(1)"
+
+
+@node
+@pytest.mark.parametrize("program, ask, value, reads", [
+    ("far = @ (?w - 3)^2 + w^2", "far", 1.5, False),
+    ("g(w) = 2 w\ng3 = g(3)", "g3", 6, False),
+    ("t = +[w: 0..3] w", "t", 6, False),
+    ("k = 2 w\n  where w = 5", "k", 10, False),
+    ("s = (+[w: 0..3] w) + w", "s", None, True),         # the second w is bad's
+    ("s = [+[w: 0..3] w, w]", "s", None, True),
+    ("g(w) = 2 w\ns = g(w)", "s", None, True),
+    ("m = @[z: R] (z - w)^2", "m", None, True)])
+def test_a_stalled_solve_is_named_by_what_reads_it_only(program, ask, value, reads):
+    got = told([BAD, program, ask])[2]
+    assert not got["error"], got
+    assert ("NOT CONVERGED: bad" in " ".join(got["notes"])) == reads, got
+    if value is not None:
+        np.testing.assert_allclose(got["values"][ask], value, atol=1e-5)
+
+
+@node
+def test_a_dotted_unknown_after_a_binder_of_the_same_name_is_refused():
+    got = told([ONE, "y = (+[h: 1..3] h) + h.w", "y"])
+    assert all(":data q = h.w" in c["error"] for c in got[1:]), got
+
+
+@node
+def test_a_comparison_says_when_only_one_side_is_not_a_number():
+    got = told(["a = [1, 0/0, 3]\nb = [1, 2, 3]\nc = [1, 0/0, 3]", ":compare a ; b", ":compare a ; c"])
+    assert "NOT the same: 1 of 3 entries" in " ".join(got[1]["notes"])
+    assert "NOT the same" not in " ".join(got[2]["notes"])
+    r = prompt("a = [1, 0/0, 3]\nb = [1, 2, 3]")
+    said = []
+    r.say = lambda *a: said.append(" ".join(map(str, a)))
+    r.feed(":compare a ; b")
+    assert "NOT the same: 1 of 3" in " ".join(said)
+
+
+@node
 def test_a_landscape_says_when_a_better_point_is_in_view():
     got = run_node(SOLVER + r"""
       const well = "f = @[x: R, y: R] (x^2 - 1)^2 + 0.3 x + y^2\nf via newton start x: ";
@@ -438,6 +502,8 @@ def test_a_refresh_from_sel2metal_keeps_what_was_changed_here():
     lists what to carry over."""
     page_, repl, plots = ((VIEWER / n).read_text() for n in ("index.html", "repl.mjs", "plots.mjs"))
     assert 'href="./notebook.html"' in page_ and "canvas.orbit" in page_
+    of = re.search(r"\.tensor \.of \{[^}]*\}", page_).group(0)
+    assert "nowrap" not in of and "overflow-wrap" in of       # a verdict at the end of a line is not cut
     assert 'from "./live.mjs"' in repl and "openExported(asked, askedKey)" in repl
     assert 'from "./orbit.mjs"' in plots
 

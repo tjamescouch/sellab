@@ -66,22 +66,30 @@ function options(parts) {
   return { doms, opts, label };
 }
 
-// The unknowns of each selection in a program: Map name -> [unknown names]
+// The unknowns of each selection in a program: Map name -> [unknown names],
+// as far as its text tells: `@[w: R]`, `@[w]`, `?w`. What a network inside it
+// trains only the solver knows (its answer lists them in `params`).
 export function unknownsOf(source) {
-  const out = new Map();
-  const head = new RegExp(`^(${NAME})(?:\\([^)]*\\))?\\s*=\\s*(?:@\\+?|argmin|argmax)\\s*\\[`, "u");
-  for (const line of source.split("\n")) {
-    const h = head.exec(line);
+  const out = new Map(), all = entries(source).map((e) => e.replace(/--.*/g, ""));
+  const head = new RegExp(`^(${NAME})(?:\\([^)]*\\))?\\s*=(?!=)[\\s(]*(?:@[+-]?|arg(?:min|max)\\b)\\s*`, "u");
+  const defined = new Set(all.map((e) => (new RegExp(`^${NAME}`).exec(e) || [])[0]));
+  for (const e of all) {
+    const h = head.exec(e);
     if (!h) continue;
-    const open = h[0].length - 1;
-    let depth = 0, close = open;
-    for (; close < line.length; close += 1) {
-      if ("([".includes(line[close])) depth += 1;
-      else if (")]".includes(line[close])) { depth -= 1; if (depth === 0) break; }
+    const names = new Set([...e.matchAll(new RegExp(`\\?\\s*(${NAME})`, "g"))].map((m) => m[1]));
+    if (e[h[0].length] === "[") {
+      let depth = 0, close = h[0].length;
+      for (; close < e.length; close += 1) {
+        if ("([".includes(e[close])) depth += 1;
+        else if (")]".includes(e[close])) { depth -= 1; if (depth === 0) break; }
+      }
+      for (const b of outside(e.slice(h[0].length + 1, close), ",")) {
+        const m = new RegExp(`^(${NAME})\\s*(:|[<>=]|$)`, "u").exec(b);
+        // @[net] chooses what the definition of net leaves open
+        if (m && (m[2] === ":" || !defined.has(m[1]))) names.add(m[1]);
+      }
     }
-    const inner = line.slice(open + 1, close);
-    const names = outside(inner, ",").map((p) => new RegExp(`^(${NAME})\\s*:`, "u").exec(p)).filter(Boolean).map((m) => m[1]);
-    if (names.length) out.set(h[1], names);
+    if (names.size) out.set(h[1], [...names]);
   }
   return out;
 }

@@ -128,12 +128,11 @@ class Live:
                 for p in self.pages:
                     p.put(key, frames)
 
-    def value(self, session, text, array, evidence=""):
-        """A value the prompt was asked for; `update` sends it. `evidence` is
-        the line of the solve it was read from, verdict and all."""
+    def value(self, session, text, array, said=""):
+        """A value the prompt was asked for; `update` sends it. `said` names
+        the solves it was read from, each with its verdict."""
         if session is not self.session:
             self.values, self.session = {}, session
-        said = " and ".join(evidence.splitlines())
         self.values[text] = Artifact(text, array, origin="value" + (f", from {said}" if said else ""))
 
     def join(self) -> _Page:

@@ -695,9 +695,20 @@ class Repl:
         return w if local else p
 
     def _evidence_for(self, expr: str, bound=()):
-        """(evidence lines, warning) of every solve an expression reads,
-        directly or through the session's definitions; an unrelated one
-        borrows no verdict. `bound` names are the plot's own variables."""
+        """(evidence lines, warning) of every solve an expression reads."""
+        return self._claims(self._solves_read(expr, bound))
+
+    def _read_from(self, expr: str) -> str:
+        """What an expression's value was read from, short enough for a list:
+        `bad (NOT CONVERGED)`, the stalled ones first."""
+        from selplot._inspect import standing, verdict_of
+        found = sorted(self._solves_read(expr), key=lambda w: standing(w) is not False)
+        return ", ".join(f"{w.label} ({verdict_of(w)})" for w in found)
+
+    def _solves_read(self, expr: str, bound=()) -> list:
+        """Every solve an expression reads, directly or through the
+        session's definitions; an unrelated one is not among them. `bound`
+        names are the plot's own variables."""
         # an artifact's key names one solve's tensor, whoever has its name now
         keys = [k for k in re.findall(r"[A-Za-z_]\w*(?:\.\w+)+", expr) if k in self.s.artifacts]
         for k in keys:
@@ -708,7 +719,7 @@ class Repl:
         w = self.last_witness
         if w is not None and self._scope_for(expr, bound) is w:
             found.append(w)              # one of its own where-helpers
-        return self._claims({id(w): w for w in found}.values())
+        return list({id(w): w for w in found}.values())
 
     @staticmethod
     def _claims(witnesses):
@@ -1254,7 +1265,7 @@ class Repl:
             self.say(shown)
             if self.live is not None and arr is not None:
                 self.live.value(self.s, " ".join(text.split()), arr,
-                                self._evidence_for(text)[0])
+                                self._read_from(text))
         except Exception as e:
             self.last_error = str(e)
             self.say(f"error: {self._err_text(e)}")
