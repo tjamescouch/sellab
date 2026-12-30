@@ -10,6 +10,14 @@ here), built with Emscripten 7.0.5. To refresh: build there with
 `make WASM=1 web` and `make WASM=1 WEBGPU=1 web`, then copy the same files.
 `THIRD-PARTY-NOTICES.md` covers what the two `.wasm` files contain.
 
+Changed here since, and to be carried into sel2metal's `web/` before the
+next refresh, or a refresh undoes them (`tests/test_artifact_gaps.py` then
+fails):
+
+- `data.mjs`: `decode` reads the byte that marks an entry that is not
+  finite, and `bindings` leaves out what is not finite and says so.
+- `repl.mjs`: reads an exported tensor with `decode`.
+
 `examples.json` lists every row of `../manifest.json`:
 
 - with `seconds`: the figure is one run on the CPU module on an M3 Ultra,
