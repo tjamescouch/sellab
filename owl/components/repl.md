@@ -14,7 +14,7 @@ interactive terminal and programmatic command processor that drives a [session](
 - evaluate and print non-selection `.sel` expressions entered at the prompt
 - execute colon commands across session management (`:load`, `:data`, `:use`, `:start`, `:warm`, `:defs`, `:new`/`:reset`, `:help`, `:q`/`:quit`/`:exit`), plotting and sweeps (`:plot`, `:hold`, `:follow`, `:refine`, `:fixed`, `:save`, `:dark`/`:light`, `:cmap`), diagnostic views (`:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`), artifact inspection (`:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`), and multi-panel figure construction (`:panel`, `:add`, `:figure`)
 - keep desktop GUI figure windows responsive while waiting at the POSIX terminal prompt, with immediate `Ctrl-C` interruption that flushes queued paste buffers
-- stream a live terminal `Session` to the browser viewer over a local WebSocket (`:serve`) [not-implemented: browser inspection currently uses static exported walks or client-side WASM/WebGPU solving]
+- stream a live terminal `Session` to the browser viewer over a local WebSocket (`:serve [port|off]`), on 127.0.0.1 only, refusing any other Host or Origin and any socket without the token in the printed address; the page can look, not run; it needs a checkout of the repository, since the viewer is not in the installed package
 
 ## interfaces
 

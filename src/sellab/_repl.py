@@ -93,6 +93,8 @@ sellab -- type sel, see the picture
   :defs                  list definitions
   :new                   fresh session (definitions, data, witnesses gone)
   :save [file.png]       save the last figure
+  :serve [port|off]      show every tensor in the browser viewer as it is made,
+                         at an address on this machine only
   :dark / :light         figure background from here on
   :help                  this text
   :quit / :exit / :q     leave (so does ^C or ^D at the prompt)
@@ -107,6 +109,7 @@ class Repl:
     def __init__(self, session: Session | None = None):
         self.s = session or Session()
         self.last_witness = None
+        self.live = None            # :serve -- the browser viewer's server
         self.last_fixed = None      # the last single :fixed build, for :save x.v
         self.last_name = None
         self.last_fig = None
@@ -199,6 +202,17 @@ class Repl:
 
     # ------------------------------------------------------------- commands
     def command(self, line: str):
+        try:
+            self._command(line)
+        finally:
+            self._to_viewer()
+
+    def _to_viewer(self):
+        """What the last input made, if a viewer is watching (:serve)."""
+        if self.live is not None:
+            self.live.update(self.s)
+
+    def _command(self, line: str):
         cmd, _, arg = line[1:].partition(" ")
         arg = arg.strip()
         if cmd in ("q", "quit", "exit"):
@@ -215,6 +229,8 @@ class Repl:
             self._step_idx = -1
             self._xaxis = None
             self.say("fresh session")
+        elif cmd == "serve":
+            self._serve(arg)
         elif cmd == "defs":
             for key in self.s.order:
                 head, *rest = self.s.blocks[key].splitlines()
@@ -511,6 +527,29 @@ class Repl:
         if not a < b:
             raise ValueError(f"the range {a:g}..{b:g} is empty")
         return a, b
+
+    def _serve(self, arg: str):
+        from ._serve import Live
+        if arg == "off":
+            if self.live is None:
+                self.say("nothing is being served")
+                return
+            self.live.close()
+            self.live = None
+            self.say("the viewer is no longer served")
+            return
+        if arg and not (arg.isdigit() and int(arg) < 65536):
+            raise ValueError("usage: :serve [port|off]")
+        if self.live is None:
+            try:
+                self.live = Live(int(arg or 0))
+            except OSError as ex:
+                if isinstance(ex, FileNotFoundError):
+                    raise
+                raise ValueError(f"port {arg} cannot be used: {ex.strerror}") from None
+        elif arg and int(arg) != self.live.port:
+            raise ValueError(f"already served on port {self.live.port}: :serve off first")
+        self.say(f"open {self.live.url}\n(this machine only; every tensor shows there as it is made)")
 
     def _landscape_view(self, arg: str):
         from selplot import landscape_spec
@@ -1094,6 +1133,12 @@ class Repl:
     def handle(self, text: str):
         """One complete input. Raises Incomplete when a definition does
         not parse yet and deserves a continuation prompt."""
+        try:
+            self._handle(text)
+        finally:
+            self._to_viewer()               # what it made, even if it then failed
+
+    def _handle(self, text: str):
         text = text.rstrip()
         if not text:
             return
@@ -1149,6 +1194,8 @@ class Repl:
                               + (", ".join(bound) if bound else "none")
                               + "  (:data lists it)")
             self.say(shown)
+            if self.live is not None and arr is not None:
+                self.live.value(self.s, " ".join(text.split()), arr)
         except Exception as e:
             self.last_error = str(e)
             self.say(f"error: {self._err_text(e)}")
