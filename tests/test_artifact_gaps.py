@@ -63,6 +63,71 @@ def test_an_oblique_cut_along_an_axis_is_that_axis_slice(axis):
                            np.take(vol, vol.shape[axis] // 2 + d, axis))
 
 
+@pytest.mark.parametrize("shape", [(4, 6, 8), (5, 6, 7), (6, 5, 4), (2, 3, 2)])
+@pytest.mark.parametrize("axis", [0, 1, 2])
+@pytest.mark.parametrize("way", [1, -1, 2.5])
+def test_a_cut_along_an_axis_never_blends_two_slices(shape, axis, way, capsys):
+    r, vol = volume(shape)
+    n = shape[axis]
+    direction = [0.0, 0.0, 0.0]
+    direction[axis] = way
+    said = ", ".join(map(str, direction))
+    seen = set()
+    for d in range(-n, n + 1):
+        i = n // 2 + (d if way > 0 else -d)
+        if 0 <= i < n:
+            assert np.array_equal(oblique(vol, direction, d), np.take(vol, i, axis))
+        r.feed(f":slice across {said} {d}")                # clamps to the volume
+        i = min(max(i, 0), n - 1)
+        assert np.array_equal(shown(r), np.take(vol, i, axis))
+        seen.add(i)
+    assert seen == set(range(n))                           # every slice is reached
+    r.feed(f":slice across {said} 0")
+    zero = shown(r)
+    r.feed(f":slice axis {axis}")
+    assert np.array_equal(shown(r), zero)
+
+
+def labels(ax):
+    return ax.get_ylabel(), ax.get_xlabel()
+
+
+def test_a_slice_names_both_its_axes(capsys):
+    r, _ = volume()
+    for axis, want in ((0, ("axis 1", "axis 2")), (1, ("axis 0", "axis 2")),
+                       (2, ("axis 0", "axis 1"))):
+        r.feed(":slice off")
+        assert labels(r.last_fig.axes[axis]) == want       # the three-plane view
+        r.feed(f":slice axis {axis}")
+        assert labels(r.last_fig.axes[0]) == want
+    r.feed(":rotate")
+    r.feed(":slice axis 0")
+    assert labels(r.last_fig.axes[0]) == ("axis 1 (the array's axis 2)",
+                                          "axis 2 (the array's axis 0)")
+    r.feed(":slice across 0, 1, 1")
+    assert labels(r.last_fig.axes[0]) == ("voxels along (1, 0, 0)",
+                                          "voxels along (0, -0.707, 0.707)")
+
+
+def test_a_rank_4_slice_says_which_axes_it_counts(capsys):
+    r, vol = volume((2, 4, 5, 6))
+    r.feed(":slice axis 1 3")
+    said = capsys.readouterr().out
+    assert np.array_equal(shown(r), vol[1, :, 3, :])
+    assert "slice 3/4 along axis 1 (the array's axis 2)" in said
+    assert "at leading index (1,)" in said
+    assert labels(r.last_fig.axes[0]) == ("axis 0 (the array's axis 1)",
+                                          "axis 2 (the array's axis 3)")
+
+
+def test_a_solved_functions_slice_is_labelled_with_its_variables():
+    from sellab._image import Artifact, image
+    a = Artifact("f.u", np.zeros((3, 4, 5)))
+    a._value, a._axes = a.raw, [("x", 0, 1), ("y", 0, 1), ("z", 0, 1)]
+    a.cut, a.plane = 1, 1
+    assert labels(image(a)[0].axes[0]) == ("x (axis 0)", "z (axis 2)")
+
+
 def test_an_oblique_cut_of_a_linear_field_is_exact():
     i, j, k = np.indices((9, 12, 10)).astype(float)
     vol = 2 * i - 3 * j + 5 * k
@@ -123,7 +188,57 @@ def test_compare_takes_volumes_whole(shape):
     assert f"a[{', '.join(map(str, k))}]" in fig.axes[0].get_title()
 
 
+def test_compare_never_calls_a_partly_missing_side_identical():
+    for shape in ((12,), (3, 4), (2, 3, 4)):
+        a = np.arange(float(np.prod(shape))).reshape(shape)
+        b = a.copy()
+        b.flat[[3, 11]] = np.nan
+        for x, y in ((a, b), (b, a)):
+            fig, said = compare(x, y)
+            assert "NOT the same: 2 of" in said and "largest difference 0," in said
+            assert "2 of" in " ".join(ax.get_title() for ax in fig.axes)
+        # the same holes in both are the same
+        assert "NOT the same" not in compare(b, b)[1]
+        c = b.copy()
+        c.flat[3] = np.inf                                 # one kind against another
+        assert "NOT the same: 1 of" in compare(b, c)[1]
+        c = a.copy()
+        c.flat[3], c.flat[4] = -np.inf, 9.0
+        fig, said = compare(a, c)
+        assert "largest difference 5" in said and "NOT the same: 1 of" in said
+        assert all(np.isfinite(im.get_clim()).all() for ax in fig.axes for im in ax.images)
+
+
+def test_compare_draws_the_slice_with_the_holes_when_nothing_else_differs():
+    a = np.zeros((3, 4, 5))
+    b = a.copy()
+    b[2, 1, 1] = np.nan
+    fig, said = compare(a, b)
+    assert "drawn at the slice [2]" in said and "[2]" in fig.axes[0].get_title()
+
+
 # -------------------------------------------------------------------- export
+
+def test_the_picture_of_a_stalled_solve_is_exported_with_its_verdict(tmp_path):
+    r = Repl()
+    src = ("bad = @[v: R -> R] int[x: 0..1] (v(x) - exp(3 x))^2\nbad via lbfgs(1) disc v: cheb(8)\n"
+           "good = @[u: R -> R] int[x: 0..1] (u(x) - x)^2\ngood via newton disc u: cheb(8)\n"
+           "picture[i: 0..9] = {}(i / 9)")
+    for name, sel in (("v", "bad"), ("u", "good")):
+        r.feed(":new")
+        for ln in src.format(name).splitlines() + ["", sel]:
+            r.feed(ln)
+        export_walk(r, tmp_path)
+        e = index(tmp_path)["entries"][0]
+        assert e["role"] == "picture"
+        assert f"argmin {sel}" in e["origin"]
+        assert ("NOT CONVERGED" in e["origin"]) == (sel == "bad")
+    r.feed(":new")
+    for ln in ("picture[i: 0..9] = i / 9", ""):
+        r.feed(ln)
+    export_walk(r, tmp_path)
+    assert index(tmp_path)["entries"][0]["origin"] == "program"
+
 
 def index(d):
     def no(word):

@@ -133,7 +133,9 @@ def export_walk(repl, out_dir, cap=40, budget=8 << 20):
             fields, data = _pack(y)
             if len(data) > budget:
                 raise ValueError("over the budget")
-            e = {"key": "picture", "origin": "program", "role": "picture", **fields}
+            said = " and ".join(repl._evidence_for("picture")[0].splitlines())
+            e = {"key": "picture", "origin": "program" + (f", from {said}" if said else ""),
+                 "role": "picture", **fields}
             if y.ndim:
                 (out_dir / "picture.bin").write_bytes(data)
                 e["file"] = "picture.bin"

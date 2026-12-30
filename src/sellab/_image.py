@@ -15,6 +15,7 @@ matrix, a different through-plane axis for a volume).  A volume is cut across
 any axis, or across any direction (an oblique plane, interpolated).
 """
 import re
+import textwrap
 
 import numpy as np
 
@@ -97,11 +98,23 @@ class Artifact:
             return v
         return np.transpose(v, np.roll(np.arange(v.ndim), -(self.rot % v.ndim)))
 
-    def reach(self) -> int:
-        """How far an oblique cut can move from the centre and still meet
-        the volume, in whole voxels."""
-        half = (np.array(self.rotated().shape[-3:]) - 1) / 2
-        return int(np.floor(np.abs(_unit(self.normal)) @ half + 1e-9))
+    def reach(self) -> tuple[int, int]:
+        """How far an oblique cut can move from the centre, back and
+        forward, and still meet the volume, in whole voxels."""
+        shape, n = self.rotated().shape[-3:], _unit(self.normal)
+        far = np.abs(n) @ (np.array(shape) - 1) / 2
+        mid = _centre(shape, n)
+        return int(np.ceil(-far - mid - 1e-9)), int(np.floor(far - mid + 1e-9))
+
+    def axis_name(self, k: int) -> str:
+        """What axis `k` of the volume on show is. :slice counts the last
+        three axes as :rotate left them, so an axis that stands elsewhere in
+        the array says where."""
+        nd = self.value.ndim
+        own = (nd - 3 + k + self.rot) % nd
+        if self.axes and len(self.axes) == nd:
+            return f"{self.axes[own][0]} (axis {k})"
+        return f"axis {k}" + (f" (the array's axis {own})" if own != k else "")
 
 
 def _unit(normal) -> np.ndarray:
@@ -112,19 +125,34 @@ def _unit(normal) -> np.ndarray:
     return n / np.linalg.norm(n)
 
 
-def oblique(vol, normal, offset=0.0) -> np.ndarray:
-    """The plane across `normal` (in the volume's own axes, one voxel per
-    step on each), `offset` voxels from the centre, by linear interpolation.
-    NaN outside the volume. For a normal along an axis this is that axis's
-    slice; otherwise the picture's horizontal is the later axis, and its
-    vertical the earlier one, as nearly as the plane allows."""
-    vol, n = np.asarray(vol, dtype=np.float64), _unit(normal)
+def _centre(shape, n) -> float:
+    """Where distance 0 is along the unit direction `n`, from the volume's
+    exact middle. They differ only for a cut along an axis with an even
+    number of slices: its middle is between two, and 0 is then the slice
+    :slice calls the middle one."""
+    k = int(np.argmax(np.abs(n)))
+    return 0.5 * np.sign(n[k]) if abs(n[k]) == 1.0 and shape[k] % 2 == 0 else 0.0
+
+
+def _in_plane(n):
+    """The picture's vertical and horizontal, as unit steps in the volume."""
     # horizontal: the last axis the plane is not (nearly) square to
     k = next(k for k in (2, 1, 0) if abs(n[k]) < 0.9)
     across = np.eye(3)[k] - n[k] * n
     across /= np.linalg.norm(across)
     up = np.cross(n, across)
-    up *= np.sign(up[np.argmax(np.abs(up))])
+    return up * np.sign(up[np.argmax(np.abs(up))]), across
+
+
+def oblique(vol, normal, offset=0.0) -> np.ndarray:
+    """The plane across `normal` (in the volume's own axes, one voxel per
+    step on each), `offset` voxels from the centre, by linear interpolation.
+    NaN outside the volume. For a normal along an axis this is that axis's
+    slice, counted from its middle one (n // 2); otherwise the picture's horizontal is the later axis, and its
+    vertical the earlier one, as nearly as the plane allows."""
+    vol, n = np.asarray(vol, dtype=np.float64), _unit(normal)
+    up, across = _in_plane(n)
+    offset = offset + _centre(vol.shape, n)
     half = (np.array(vol.shape) - 1) / 2
     ru, ra = (int(np.floor(np.abs(d) @ half + 1e-9)) for d in (up, across))
     # an even side's centre is between two voxels: land on the voxels
@@ -205,6 +233,7 @@ def image(art: Artifact, cmap=None, wl=None):
     # rank 3 and up: multiplanar reformat of the LAST three axes at the
     # central leading indices -- three orthogonal central slices
     lead = tuple(s // 2 for s in v.shape[:-3])
+    extra = f" at leading index {lead}" if lead else ""
     vol = v[lead] if lead else v
     nz, ny, nx = vol.shape
     lo, hi = lohi if lohi else (float(np.nanmin(vol)), float(np.nanmax(vol)))
@@ -213,37 +242,49 @@ def image(art: Artifact, cmap=None, wl=None):
         # scroll mode: one slice, moved by :slice
         fig, ax = plt.subplots(figsize=(6.6, 5.2), dpi=120)
         if art.normal is not None:
-            far = art.reach()
-            k = art.cut = max(-far, min(int(art.cut), far))
+            back, far = art.reach()
+            k = art.cut = max(back, min(int(art.cut), far))
             flat = oblique(vol, art.normal, k)
             way = ", ".join(f"{c:g}" for c in art.normal)
-            where = f"oblique cut across ({way}), {k:+d} of {far} voxels from the centre"
-            ax.set_xlabel("voxels")
+            where = (f"oblique cut across ({way}), {k:+d} voxels from the centre "
+                     f"({back:+d} to {far:+d})")
+            for put, d in zip((ax.set_ylabel, ax.set_xlabel), _in_plane(_unit(art.normal))):
+                put(f"voxels along ({', '.join(f'{c + 0.0:.3g}' for c in d.round(6))})")
         else:
             n = vol.shape[art.plane]
             k = art.cut = max(0, min(int(art.cut), n - 1))
             flat = np.take(vol, k, axis=art.plane)
-            where = f"slice {k}/{n - 1}" + (f" along axis {art.plane}" if art.plane else "")
+            along = art.axis_name(art.plane)
+            where = f"slice {k}/{n - 1}" + (f" along {along}" if along != "axis 0" else "")
+            _name_axes(ax, art, art.plane)
         im = ax.imshow(flat, origin="lower", aspect="equal", cmap=cmap,
                        vmin=lo, vmax=hi)
         fig.colorbar(im, ax=ax, shrink=0.85)
-        fig.suptitle(f"{head}  {where} of {shape_s}\n"
+        said = textwrap.fill(f"{head}  {where} of {shape_s}{extra}", 80)
+        fig.suptitle(f"{said}\n"
                      "(:slice moves, :slice off for the MPR)", fontsize=10)
         fig.tight_layout()
-        return fig, f"{head}: {where} of {shape_s}"
-    cuts = [(vol[nz // 2, :, :], f"axis 0 = {nz // 2}"),
-            (vol[:, ny // 2, :], f"axis 1 = {ny // 2}"),
-            (vol[:, :, nx // 2], f"axis 2 = {nx // 2}")]
-    fig, axs = plt.subplots(1, 3, figsize=(11.4, 4.0), dpi=120)
-    for ax, (sl, lab) in zip(axs, cuts):
+        return fig, f"{head}: {where} of {shape_s}{extra}"
+    cuts = [(vol[nz // 2, :, :], f"{art.axis_name(0)} = {nz // 2}"),
+            (vol[:, ny // 2, :], f"{art.axis_name(1)} = {ny // 2}"),
+            (vol[:, :, nx // 2], f"{art.axis_name(2)} = {nx // 2}")]
+    fig, axs = plt.subplots(1, 3, figsize=(11.4, 4.0), dpi=120, layout="constrained")
+    for plane, (ax, (sl, lab)) in enumerate(zip(axs, cuts)):
+        _name_axes(ax, art, plane)
         im = ax.imshow(sl, origin="lower", aspect="equal", cmap=cmap,
                        vmin=lo, vmax=hi)
         ax.set_title(lab, fontsize=9)
     fig.colorbar(im, ax=list(axs), shrink=0.8)
-    extra = f" at leading index {lead}" if lead else ""
     fig.suptitle(f"{head}  MPR of {shape_s}{extra}"
                  "  (:rotate re-slices, :slice scrolls)", fontsize=10)
     return fig, f"{head}: MPR, {shape_s}"
+
+
+def _name_axes(ax, art, plane):
+    """Label a slice across `plane` with the two axes it shows."""
+    down, across = (art.axis_name(k) for k in range(3) if k != plane)
+    ax.set_ylabel(down, fontsize=9)
+    ax.set_xlabel(across, fontsize=9)
 
 
 def compare(a, b, names=("a", "b"), cmap=None, wl=None):
@@ -255,7 +296,9 @@ def compare(a, b, names=("a", "b"), cmap=None, wl=None):
     and a - b gets its own scale symmetric about zero. For two 1-D curves,
     both are drawn on shared axes beside their difference a - b. Two volumes
     are drawn at the slice (along the first axis of the last three) that holds
-    their largest difference; the numbers are over all of both."""
+    their largest difference; the numbers are over all of both. A difference
+    needs two finite numbers: where one side has none and the other is not the
+    same, the entry is counted and said apart."""
     import matplotlib.pyplot as plt
 
     a, b = (np.asarray(v, dtype=np.float64) for v in (a, b))
@@ -271,9 +314,10 @@ def compare(a, b, names=("a", "b"), cmap=None, wl=None):
     if a.ndim == 1:
         if a.shape != b.shape:
             raise ValueError(f"'{names[0]}' has length {a.size} but '{names[1]}' has length {b.size}")
-        d = a - b
+        d, odd = _difference(a, b)
         if not np.isfinite(d).any():
             raise ValueError("the two curves share no finite point")
+        gone = f"{int(odd.sum())} of {odd.size} points" if odd.any() else ""
         worst = float(np.nanmax(np.abs(d)))
         rms = float(np.sqrt(np.nanmean(d ** 2)))
         xs = np.arange(a.size)
@@ -287,30 +331,36 @@ def compare(a, b, names=("a", "b"), cmap=None, wl=None):
         axs[0].grid(True, alpha=0.25)
         axs[1].plot(xs, d, linewidth=1.4)
         axs[1].axhline(0.0, color="gray", linewidth=0.8, linestyle=":")
-        axs[1].set_title(f"{names[0]} - {names[1]}", fontsize=10)
+        axs[1].set_title(f"{names[0]} - {names[1]}"
+                         + (f"\n{gone} have no difference: not finite" if gone else ""),
+                         fontsize=10)
         axs[1].grid(True, alpha=0.25)
         for ax in axs:
             ax.title.set_parse_math(False)
         fig.tight_layout()
         return fig, (f"{names[0]} and {names[1]} ({a.size} points): "
-                     f"largest difference {worst:.4g}, RMS {rms:.4g}")
+                     f"largest difference {worst:.4g}, RMS {rms:.4g}" + _apart(gone))
     if a.shape != b.shape:
         raise ValueError(f"'{names[0]}' is {'x'.join(map(str, a.shape))} but "
                          f"'{names[1]}' is {'x'.join(map(str, b.shape))}")
-    with np.errstate(invalid="ignore"):
-        d = a - b
+    d, odd = _difference(a, b)
     if not np.isfinite(d).any():
         raise ValueError("the two images share no finite pixel")
     if wl:
         lo, hi = wl[0] - wl[1] / 2.0, wl[0] + wl[1] / 2.0
     else:
-        lo = float(min(np.nanmin(a), np.nanmin(b)))
-        hi = float(max(np.nanmax(a), np.nanmax(b)))
+        lo = float(min(v[np.isfinite(v)].min() for v in (a, b)))
+        hi = float(max(v[np.isfinite(v)].max() for v in (a, b)))
     worst = float(np.nanmax(np.abs(d)))
     rms = float(np.sqrt(np.nanmean(d ** 2)))
-    at = ""
+    gone = f"{int(odd.sum())} of {odd.size} entries" if odd.any() else ""
+    at = why = ""
     if d.ndim > 2:
         k = np.unravel_index(int(np.nanargmax(np.abs(d))), d.shape)[:-2]
+        why = "that holds the largest"
+        if gone and worst == 0:              # the holes are the only difference
+            k = np.unravel_index(int(np.argmax(odd.sum(axis=(-2, -1)))), d.shape[:-2])
+            why = "with the most entries that are not finite on one side"
         a, b, d = a[k], b[k], d[k]
         at = f"[{', '.join(map(str, k))}]"
     fig, axs = plt.subplots(1, 3, figsize=(13.2, 4.2), dpi=120)
@@ -321,12 +371,28 @@ def compare(a, b, names=("a", "b"), cmap=None, wl=None):
         fig.colorbar(im, ax=ax, shrink=0.8)
     im = axs[2].imshow(d, origin="lower", aspect="equal", cmap="RdBu_r",
                        vmin=-(worst or 1.0), vmax=worst or 1.0)
-    axs[2].set_title(f"{names[0]}{at} - {names[1]}{at}  (own scale)", fontsize=10)
+    axs[2].set_title(f"{names[0]}{at} - {names[1]}{at}  (own scale)"
+                     + (f"\n{gone} have no difference: not finite" if gone else ""),
+                     fontsize=10)
     fig.colorbar(im, ax=axs[2], shrink=0.8)
     for ax in axs:
         ax.title.set_parse_math(False)
     fig.tight_layout()
     return fig, (f"{names[0]} and {names[1]}, both shown over [{lo:g}, {hi:g}]: "
                  f"largest difference {worst:.4g}, RMS {rms:.4g}"
-                 + (f" over the whole of both, drawn at the slice {at} "
-                    "that holds the largest" if at else ""))
+                 + (f" over the whole of both, drawn at the slice {at} {why}" if at else "")
+                 + _apart(gone))
+
+
+def _difference(a, b):
+    """a - b where both are finite and NaN elsewhere, and a mask of the
+    entries that are not finite on one side and not the same on the other."""
+    both = np.isfinite(a) & np.isfinite(b)
+    d = np.full(a.shape, np.nan)
+    np.subtract(a, b, out=d, where=both)
+    return d, ~both & (a != b) & ~(np.isnan(a) & np.isnan(b))
+
+
+def _apart(gone: str) -> str:
+    return (f"; NOT the same: {gone} are not finite on one side and different "
+            "on the other, outside those numbers") if gone else ""
