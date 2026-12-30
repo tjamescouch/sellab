@@ -32,4 +32,4 @@ depends on:
 - `:save` warns explicitly when the preceding solve errored so an older figure is never mistaken for the failed run
 - `:follow` marks an interior minimum star only when `0 < argmin < len - 1`, never at a sweep endpoint
 - `:follow` never stars a point whose solve did not converge [not-implemented: the star goes to the lowest value, stalled or not]
-- `:new` clears definitions, data, witnesses, starts, artifacts, and the `-- xaxis:` label [unclear: should it also clear the colormap, the window/level, `:hold`, and a half-built `:panel` figure? all four survive it today, so an old panel joins the next `:figure`]
+- `:new` starts clean: it clears definitions, data, witnesses, starts, artifacts, the `-- xaxis:` label, the colormap, the window/level, `:hold`, and any half-built `:panel` figure [not-implemented: the colormap, window/level, `:hold`, and half-built figure survive it, so an old panel joins the next `:figure`]
