@@ -950,9 +950,16 @@ class Session:
             # a re-solve (a warm retry, a changed start) moves the
             # published values: whatever chained on them re-solves
             replaced.out_of_date = True
-            lapsed |= self._dependents(name) - {name}
+            lapsed |= self._dependents(name) - {name} - self._weights.below(fit)
         self._lapse(lapsed)
+        self._mark()
         return w
+
+    def _mark(self):
+        """Say of every answer in force which networks have moved under it."""
+        if self._weights.mark():
+            for label, w in self._witnesses.items():
+                self._record_artifacts(label, w)
 
     def _lapse(self, labels):
         """Solves that rested on what a new answer has just replaced."""
@@ -972,6 +979,7 @@ class Session:
         fit = self._weights.standing.get(w.label)
         if fit is not None and any(self._weights.made.get(k) is not fit for k in fit.trained):
             self._lapse(self._weights.put(fit))
+            self._mark()
         p = self.program
         self._witnesses[w.label] = self._witnesses.pop(w.label)
         for name, val in (getattr(w, "values", None) or {}).items():
@@ -1196,9 +1204,7 @@ class Session:
             raise ValueError(f"'{name}' is not a selection; there are: {known}")
         if levels < 2:
             raise ValueError("refine needs at least 2 levels")
-        node = p[name].node
-        held = self._names_in(name) - {name} - {b.name for b in node.binds}
-        if not node.bare and self._weights.networks(held):
+        if self._weights.untrained_by(name):
             raise ValueError(f"'{name}' reads a network it does not train, and a refinement "
                              "solves in programs of its own, where that is untrained")
 

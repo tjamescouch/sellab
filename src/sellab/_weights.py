@@ -45,6 +45,7 @@ class Weights:
 
     def restore(self, held):
         vars(self).update(held)
+        self.mark()
 
     # -------------------------------------------------------------- the gate
     def read(self, store, slot):
@@ -66,9 +67,13 @@ class Weights:
     def stands(self, fit) -> bool:
         return self.standing.get(fit.label) is fit
 
-    def refusal(self, key) -> str:
+    def _name(self, key) -> str:
+        """The smallest definition that weight is in."""
         names = [n for n, held in self.holds.items() if any(k == key for k, _ in held)]
-        net = min(names, key=lambda n: len(self.holds[n]), default="a network")
+        return min(names, key=lambda n: len(self.holds[n]), default="a network")
+
+    def refusal(self, key) -> str:
+        net = self._name(key)
         label = self.made[key].label
         if label not in self.session.selections():
             return (f"{net} was fitted by {label}, which is no longer a selection: "
@@ -149,10 +154,11 @@ class Weights:
                 if fit is None or self.stands(fit) or fit.label == solving:
                     continue
                 if solving is not None and (fit.label in s._running
-                                            or solving in self._below(fit)):
+                                            or solving in self.below(fit)):
                     free.add(key)
-                    s.notes.append(f"{solving} and {fit.label} rest on each other: "
-                                   f"{solving} starts again from {n} untrained")
+                    note = (f"{solving} and {fit.label} rest on each other: "
+                            f"{solving} starts again from {n} untrained")
+                    s.notes += [note] * (note not in s.notes)
                 elif fit.label not in s.selections():
                     raise OutOfDate(self.refusal(key))
                 else:
@@ -165,7 +171,7 @@ class Weights:
             node.bare or any(b.name in self.session.names() for b in node.binds))
 
     @staticmethod
-    def _below(fit) -> set[str]:
+    def below(fit) -> set[str]:
         """The labels of the fits this one rests on, however far down."""
         out, todo = set(), [fit]
         while todo:
@@ -232,9 +238,38 @@ class Weights:
         self.standing[fit.label] = fit
         self.made.update(dict.fromkeys(moved, fit))
         self.forget()
-        below = self._below(fit)
+        below = self.below(fit)
         return {u for u, f in self.standing.items() if u != fit.label and u not in below
                 and moved & set(f.rests)}
+
+    def mark(self) -> bool:
+        """Write on each witness in force, as `moved`, the weights it read that
+        another solve has changed since: [(network, that solve's label)]. Only
+        one of two fits that rest on each other can outlive that. Did any
+        witness's list change?"""
+        import numpy as np
+
+        changed = False
+        for fit in self.standing.values():
+            moved = {}
+            for k, old in fit.rests.items():
+                now = self.made.get(k)
+                if now is None or now is old or not self.stands(now):
+                    continue                         # as it was, or solved again when read
+                if old is None or not np.array_equal(old.trained[k], now.trained[k]):
+                    moved[self._name(k), now.label] = True
+            changed |= list(moved) != getattr(fit.witness, "moved", [])
+            fit.witness.moved = list(moved)
+        return changed
+
+    def untrained_by(self, label: str) -> bool:
+        """Does this solve read a weight that it does not train? By the record
+        of the solve itself, so that no name or helper it goes through counts."""
+        if not self.networks({label}):
+            return False
+        if label not in self.standing:
+            self.session.run(label)
+        return bool(self.standing[label].rests)
 
     def resting_on(self, label: str) -> set[str]:
         """The solves in force that read a weight this one made."""

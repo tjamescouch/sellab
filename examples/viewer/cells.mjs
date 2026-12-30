@@ -24,16 +24,20 @@ const SOLVED = new Set(["evaluated", "stationary", "eigen", "saddle", "root"]);
 export const NO_VERDICT = "no convergence verdict (fixed budget)";
 const judged = (g) => (g && g.status === "not converged" && /(^|>>)\s*(adam|sgd)\b[^>]*$/.test(g.solver || "")
   ? { ...g, status: NO_VERDICT } : g);
+// solved, but a later fit has changed a network it was solved from
+const SINCE = "solved before ";
+const moved = (status) => !!status && status.startsWith(SINCE);
 // is this status a warning?
-export const unsolved = (status) => !!status && !SOLVED.has(status) && status !== NO_VERDICT;
+export const unsolved = (status) => !!status && !SOLVED.has(status) && status !== NO_VERDICT && !moved(status);
 
 // What the reader is told of the solves behind a picture: "" when all is well.
 // short: Map selection -> status, those SOLVED left out.
 function remark(short) {
-  const all = [...short], bad = all.filter(([, s]) => unsolved(s)), open = all.filter(([, s]) => !unsolved(s));
+  const all = [...short], bad = all.filter(([, s]) => unsolved(s)), open = all.filter(([, s]) => s === NO_VERDICT);
   return [
     bad.length && `NOT CONVERGED: ${bad.map(([n, s]) => (s === "not converged" ? n : `${n} (${s})`)).join(", ")}. What is made from it is where the search stopped, not a solution.`,
     open.length && `No convergence verdict (fixed budget): ${open.map(([n]) => n).join(", ")}.`,
+    ...all.filter(([, s]) => moved(s)).map(([n, s]) => `OUT OF DATE: ${n} was ${s} changed a network it reads, and was not solved again.`),
   ].filter(Boolean).join(" ");
 }
 
@@ -151,17 +155,24 @@ export class Notebook {
   // SOLVED left out. They follow the numbers. A fit writes weights, and each
   // weight keeps the record of the fit that wrote it last; what is computed
   // takes the records of the weights and the solves it read, as they stood
-  // when it read them. `all` is in the order the solver finished them.
+  // when it read them. `all` is in the order the solver finished them. A solve
+  // that read a weight which a later fit has written, as when two networks are
+  // fitted on each other, is not SOLVED any more to what reads it from there on.
   async verdicts(text, targets, all, held) {
     const own = new Map([...all].map(([n, g]) => [n, judged(g).status]).filter(([, s]) => s && !SOLVED.has(s)));
     const out = new Map(targets.map((t) => [t, new Map()]));
-    if (!own.size && ![...held.values()].some((d) => d.short.size)) return out;
     const trains = (g) => (g.params || []).map((p) => p.name).filter((n) => n.includes("."));
     const solves = [...all].filter(([, g]) => g.params && g.params.length), defs = definedIn(text);
+    // By names: does m read a network that n fits and m does not? Not by the
+    // weights m lists, for those of a network not yet fitted are among them.
+    const under = (m, n) => fitted(defs, n).some((x) => networks(defs, [m], mentions).includes(x) && !fitted(defs, m).includes(x));
+    if (!own.size && ![...held.values()].some((d) => d.short.size) && !solves.some(([m], i) => solves.slice(i + 1).some(([n]) => under(m, n)))) return out;
     const unknowns = new Map([...unknownsOf(text), ...solves.map(([n, g]) => [n, g.params.map((p) => p.name)])]);
     const ask = solves.some(([, g]) => trains(g).length)
       ? [...new Set([...solves.map(([n]) => n), ...targets])].filter((n) => reached(defs, [n]).some((m) => LAYER.test(defs.get(m)[0]))) : [];
     const reads = await this.weights(text, ask, all);
+    // `@ body` writes all it reads
+    const writes = (n) => ((defs.get(n) || []).map(chooser).some((c) => c && c.binds === null) && reads.get(n)) || fitted(defs, n);
     const weights = new Map(), done = new Map();      // weight -> record; solve -> record
     const record = (n, wrote = []) => {
       const got = readBy(text, n, { own, unknowns, held, done });
@@ -170,11 +181,15 @@ export class Notebook {
       }
       return got;
     };
-    for (const [n, g] of solves) {
-      const got = record(n, trains(g));
+    solves.forEach(([n, g], i) => {
+      const mine = trains(g).length ? writes(n) : [], got = record(n, mine);
+      for (const [m] of solves.slice(0, i)) {
+        const read = reads.get(m);
+        if (!done.get(m).has(m) && under(m, n) && (!read || mine.some((w) => read.includes(w)))) done.get(m).set(m, SINCE + n);
+      }
       done.set(n, got);
-      for (const w of trains(g)) weights.set(w, got);
-    }
+      for (const w of mine) weights.set(w, got);
+    });
     for (const t of targets) {
       out.set(t, new Map(done.get(t) || record(t)));
       // one whose unknowns could not be made out: too much said, not too little
@@ -183,8 +198,11 @@ export class Notebook {
     return out;
   }
 
-  // The weights each of `names` reads, by the solver's own answer: Map name ->
-  // [weight], null where it gave none. A selection that names no unknown
+  // The networks each of `names` reads weights of, by the solver's own answer:
+  // Map name -> [network, or the weight itself where a function made it], null
+  // where it gave none. The solver numbers its layers by the order a program
+  // comes to them, which is another in the next program, so each network is
+  // asked for its own weights beside the rest. A selection that names no unknown
   // solves for every weight its body reads and lists them, so each expression
   // is made the body of one, which is left where it starts. The solves in
   // `all` stand in it as the numbers they came to.
@@ -208,14 +226,21 @@ export class Notebook {
       return `${head ? `probe${k}_of${of} = ${head.body.replace(/\?\s*(?=[A-Za-z_])/g, "")}\n` : ""}` +
         `probe${k}_ = @ sum(${head ? `probe${k}_of${call}` : n}) + (?probe_u - 1)^2\nprobe${k}_ via adam(0.0, 1)`;
     };
+    const nets = networks(defs, names, mentions).filter((x) => !networks(defs, [x], mentions).length);
+    const own = nets.map((x, k) => `probe${k}_net = @[${x}] (?probe_v - 1)^2\nprobe${k}_net via adam(0.0, 1)`);
     const run = async (which) => {
-      const program = [...base, ...which.map(probe)].join("\n");
+      const program = [...base, ...which.map(probe), ...own].join("\n");
       if (!this.probed.has(program)) {
         if (this.probed.size > 200) this.probed.clear();
-        const r = await this.solve(program, which.map((_, k) => `probe${k}_`));
-        this.probed.set(program, which.map((_, k) => {
-          const g = r.ok && r.get(`probe${k}_`);
+        const r = await this.solve(program, [...which.map((_, k) => `probe${k}_`), ...nets.map((_, k) => `probe${k}_net`)]);
+        const listed = (n) => {
+          const g = r.ok && r.get(n);
           return g && g.params && g.params.length ? g.params.map((p) => p.name).filter((p) => p.includes(".")) : null;
+        };
+        const of = new Map(nets.flatMap((x, k) => (listed(`probe${k}_net`) || []).map((w) => [w, x])));
+        this.probed.set(program, which.map((_, k) => {
+          const got = listed(`probe${k}_`);
+          return got && [...new Set(got.map((w) => of.get(w) || w))];
         }));
       }
       return this.probed.get(program);
@@ -225,10 +250,7 @@ export class Notebook {
       got = [];
       for (const n of names) got.push((await run([n]))[0]);
     }
-    // a weight goes by its layer's place in the program; were a solve to make
-    // a layer of its own, the places would not be the same here
-    const same = names.every((n, k) => !got[k] || !solved.has(n) || solved.get(n).params.every((p) => !p.name.includes(".") || got[k].includes(p.name)));
-    return new Map(names.map((n, k) => [n, same ? got[k] : null]));
+    return new Map(names.map((n, k) => [n, got[k]]));
   }
 
   // The solves named in a cell above that trained a network `targets` read,
@@ -395,7 +417,8 @@ export class Notebook {
     for (let more = true; more;) {
       more = false;
       for (const e of below) {
-        const own = [owner(spelt(e)), ...names(spelt(e)), ...[...unknownsOf(spelt(e)).values()].flat()];
+        // `@[net]` does not give the net that a cell above defines, it changes it
+        const own = [owner(spelt(e)), ...names(spelt(e)), ...[...unknownsOf(spelt(e)).values()].flat().filter((n) => !above.has(n))];
         if (taken.has(e) || !own.some((n) => used.has(n))) continue;
         taken.add(e);
         mentions(spelt(e)).forEach((n) => used.add(n));
@@ -508,7 +531,7 @@ export class Notebook {
     if (!r.ok) throw new Error(r.message);
     hooks.values(targets.map((n) => ({ ...r.get(n), name: n })).filter((v) => v.data));
     // a selection's own card has its status on it
-    this.warn(new Map([...r.short].filter(([n]) => !targets.includes(n))), hooks);
+    this.warn(new Map([...r.short].filter(([n, s]) => !targets.includes(n) || moved(s))), hooks);
   }
 
   async compare(session, list, a, b, hooks, held) {
@@ -686,14 +709,16 @@ function chooser(e) {
 // else, `@[net]` for a network's weights, `@` for all that its body reads.
 const leavesNets = (c) => c.binds !== null && outside(c.binds, ",").every((b) => new RegExp(`^\\s*${NAME}\\s*[:<>=]`).test(b));
 
+const anyWord = (e) => e.match(new RegExp(NAME, "g")) || [];
+
 // every name `targets` could come to, by any word of what defines them
-function reached(defs, targets) {
+function reached(defs, targets, words = anyWord) {
   const seen = new Set(), todo = [...targets];
   while (todo.length) {
     const n = todo.pop();
     if (seen.has(n) || !defs.has(n)) continue;
     seen.add(n);
-    for (const e of defs.get(n)) todo.push(...(e.match(new RegExp(NAME, "g")) || []));
+    for (const e of defs.get(n)) todo.push(...words(e));
   }
   return [...seen];
 }
@@ -701,10 +726,19 @@ function reached(defs, targets) {
 // The names among those that hold weights: `net = lin(1, 4)`, and not lin, nor
 // a function or a solve. More than are read, perhaps, and never fewer: it
 // says which fits to run, not whose verdict counts.
-function networks(defs, targets) {
-  const layered = (n) => reached(defs, [n]).some((m) => LAYER.test(defs.get(m)[0]));
-  return reached(defs, targets).filter((n) => !targets.includes(n) &&
+function networks(defs, targets, words = anyWord) {
+  const layered = (n) => reached(defs, [n], words).some((m) => LAYER.test(defs.get(m)[0]));
+  return reached(defs, targets, words).filter((n) => !targets.includes(n) &&
     !defs.get(n).some((e) => LAYER.test(e) || chooser(e) || new RegExp(`^${NAME}\\s*\\(`).test(e)) && layered(n));
+}
+
+// The networks that fit n writes the weights of, by the names it gives, each
+// as those it is made of: with `net = l1 >> l2` they are l1 and l2.
+function fitted(defs, n) {
+  const c = defs.has(n) && defs.get(n).map(chooser).find(Boolean);
+  const chosen = c && c.binds !== null ? outside(c.binds, ",").map((b) => b.trim()).filter((b) => BARE.test(b)) : null;
+  const all = chosen ? [...new Set([...chosen, ...networks(defs, chosen, mentions)])] : networks(defs, [n], mentions);
+  return all.filter((x) => !networks(defs, [x], mentions).length);
 }
 
 // The module computes a target where it is written, with the weights of the

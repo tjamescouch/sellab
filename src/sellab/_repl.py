@@ -330,6 +330,7 @@ class Repl:
             self.s.set_data(name.strip(), value, reads)
             path = self._path_of(val)
             self.say(f"data {name.strip()} bound" + (f": {path}" if path else ""))
+            self._say_moved(reads)
         elif cmd == "use":
             from . import _data
             if not arg:
@@ -1057,6 +1058,16 @@ class Repl:
             Repl._stamp(fig, STALLED)
         return fig
 
+    def _say_moved(self, witnesses):
+        """With a value: which of the solves it was read from no longer have
+        the network they were solved from."""
+        from selplot._inspect import moved, upstream
+        self._drain_notes()
+        for label, net, other in dict.fromkeys(
+                (u.label, *m) for w in witnesses for u in (w, *upstream(w)) for m in moved(u, w)):
+            self.say(f"!! {label} and {other} rest on each other, and {other} has refitted {net} "
+                     f"since {label} was solved: name {label} to solve it again")
+
     def _drain_notes(self):
         for note in self.s.notes:
             self.say("!!", note)
@@ -1259,7 +1270,9 @@ class Repl:
         if bare in self.s.names() and bare in self.s.selections():
             import time
             t0 = time.time()
-            w = self.s.run(bare)
+            # by name, one whose network has moved is solved again; a plot of it is not
+            old = self.s._witnesses.get(bare)
+            w = self.s.run(bare, start={} if getattr(old, "moved", None) else None)
             self._drain_notes()
             self.last_witness, self.last_name = w, bare
             from selplot._inspect import verdict_of
@@ -1303,6 +1316,7 @@ class Repl:
                               + (", ".join(bound) if bound else "none")
                               + "  (:data lists it)")
             self.say(shown)
+            self._say_moved(self._solves_read(text))
             if self.live is not None and arr is not None:
                 self.live.value(self.s, " ".join(text.split()), arr,
                                 self._read_from(text), self._solves_read(text))

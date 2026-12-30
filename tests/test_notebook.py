@@ -515,6 +515,62 @@ def test_a_fit_writes_only_the_weights_it_solves_for():
     assert all(silent(c) for c in got), got
 
 
+MUTUAL = [LINE + "\nnet2 = lin(1, 1)",
+          "a1 = @[net] sum((net2(net([1.0])) - [1.0])^2) + sum((net([2.0]) - [3.0])^2)\na1 via lbfgs(300)",
+          "b1 = @[net2] sum((net2(net([1.0])) - [1.0])^2) + sum((net2(net([2.0])) - [4.0])^2)\nb1 via lbfgs(300)"]
+
+
+def older(cell):
+    """Which solve the cell says is out of date."""
+    return re.findall(r"OUT OF DATE: (\w+) was solved before (\w+)", " ".join(cell["notes"]))
+
+
+@node
+@pytest.mark.parametrize("probes", [True, False])
+@pytest.mark.parametrize("first, last, own", [("a1", "b1", "net2"), ("b1", "a1", "net")])
+def test_two_networks_fitted_on_each_other_say_which_fit_is_the_older(first, last, own, probes):
+    whole, other = "net2(net([2.0]))[0]", {"net": "net2", "net2": "net"}[own]
+    nets, *fits = MUTUAL
+    fits.sort(key=lambda f: not f.startswith(first))          # they run as they are written
+    got = told([nets, fits[0], first, f"p = {whole}", "p", fits[1], last, f"y = {whole}", "y",
+                ":panel p\n:add curve net2(net([x]))[0] ; x=0..2\n:figure", f":compare [{whole}, 1.0] ; [4.0, 1.0]",
+                "far = @[z: R] (z - y)^2", "far", f"n = {other}([2.0])[0]", "n", f"m = {own}([2.0])[0]", "m",
+                "c = 3", "c"], probes)
+    assert not any(c["error"] for c in got), got
+    assert not older(got[4])                                  # above the second fit
+    for k in (8, 9, 10, 12, 14):
+        assert older(got[k]) == [(first, last)], (k, got[k])
+    assert older(got[16]) == ([] if probes else [(first, last)])   # the newer fit's own network
+    assert not older(got[18])
+
+
+@node
+def test_a_refit_below_a_fit_that_read_the_network_leaves_that_one_out_of_date():
+    net2 = LINE + "\nnet2 = lin(1, 1)"
+    more = EASY.replace("easy", "more").replace("3.0", "7.0")
+    ask = ["y = net2(net([3.0]))[0]", "y", "n = net([3.0])[0]", "n"]
+    got = told([net2, EASY, TOP, "easy", "top", *ask])
+    assert not any(older(c) for c in got), got                # a chain, fitted from the bottom up
+    got = told([net2, EASY, TOP, more, "easy", "top", "more", *ask])
+    assert older(got[8]) == [("top", "more")] and not older(got[10]), got
+    # the first fit of the one network read nothing that the second changed
+    got = told([net2, EASY, more, "easy", "more", ":data W = easy.lin0.W", "v = W[0, 0]", "v"])
+    assert silent(got[5]) and silent(got[7]) and not older(got[5]) + older(got[7]), got
+
+
+@node
+def test_a_verdict_goes_to_the_network_its_fit_trained():
+    # the solver numbers layers by the order it meets them, which the text decides
+    stall = TOP.replace(")^2", ")^4").replace("lbfgs(200)", "lbfgs(1)")
+    cells = [LINE + "\nnet2 = lin(1, 1)", EASY, stall, "easy", "top",
+             "n = net([3.0])[0]", "n", "m = net2([3.0])[0]", "m", ":compare [net2([1.0])[0], net([1.0])[0]] ; [1.0, 2.0]"]
+    got = told(cells)
+    assert silent(got[6]) and says(got[8], "top") and says(got[9], "top"), got
+    for swap in ("net = lin(1, 1)\nnet2", "net2 = lin(1, 1)\nnet"):
+        got = told([LINE.replace("net = lin(1, 1)", swap + " = lin(1, 1)"), *cells[1:]])
+        assert silent(got[6]) and says(got[8], "top"), got
+
+
 @node
 def test_a_layer_s_own_name_is_not_the_global_of_that_name():
     two = LINE + "\nnet2 = lin(1, 1)"

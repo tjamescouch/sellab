@@ -324,3 +324,126 @@ def test_what_solves_in_a_program_of_its_own_refuses_a_fitted_network():
         s.refine("u")
     with pytest.raises(ValueError, match="weights of a network"):
         s.fixed("h(q)", "Q8.8")
+
+
+FITTED = "easy = @[{}] +[i: 0..k-1] (pred(1.0 i) - 2 i)^2\neasy via lbfgs(200)"
+
+
+@pytest.mark.parametrize("defs, trained", [
+    ("", "net"),
+    ("n2 = net", "n2"),                                    # by another name
+    ("n2 = net\nn3 = n2", "n3"),
+    ("l1 = lin(1, 1)\nl2 = lin(1, 1)\nnet = l1 >> l2", "net"),
+    ("l1 = lin(1, 1)\nl2 = lin(1, 1)\nnet = l1 >> l2", "l1, l2"),
+])
+def test_a_fit_that_trains_its_network_through_a_helper_can_be_refined(defs, trained):
+    s = session(LINE.split("\nnet")[0], *([] if "net =" in defs else ["net = lin(1, 1)"]),
+                *defs.split("\n") if defs else [], "k = 4", "pred(x) = net([x])[0]", FITTED.format(trained))
+    r = s.refine("easy", k=[4, 5])
+    assert "resolved" in str(r)
+    assert at(s, "pred(3.0)") == near(6)
+
+
+@pytest.mark.parametrize("trained", ["l1", "l2"])
+def test_a_fit_of_one_layer_of_two_cannot_be_refined(trained):
+    s = session(LINE.split("\nnet")[0], "l1 = lin(1, 1)", "l2 = lin(1, 1)", "net = l1 >> l2", "k = 4",
+                "pred(x) = net([x])[0]", FITTED.format(trained))
+    with pytest.raises(ValueError, match="reads a network it does not train"):
+        s.refine("easy", k=[4, 5])
+
+
+def test_a_solve_that_reads_a_network_through_a_helper_cannot_be_refined():
+    s = session(LINE, "h(x) = net([x])[0]", "far = @[z: R] (z - k h(3.0))^2", "k = 1.0")
+    with pytest.raises(ValueError, match="reads a network it does not train"):
+        s.refine("far", k=[1, 2])
+
+
+# Two lines, each fitted through the other: a1 wants net(2) = 3 and net2(net(1))
+# = t, b1 wants net2(net(1)) = t and net2(net(2)) = 4.
+MUTUAL = [LINE.split("\nt =")[0], "net2 = lin(1, 1)", "t = 2.0",
+          "a1 = @[net] sum((net2(net([1.0])) - [t])^2) + sum((net([2.0]) - [3.0])^2)\na1 via lbfgs(300)",
+          "b1 = @[net2] sum((net2(net([1.0])) - [t])^2) + sum((net2(net([2.0])) - [4.0])^2)\nb1 via lbfgs(300)"]
+BOTH = "net2(net([2.0]))[0]"
+MOVED = "b1 and a1 rest on each other, and a1 has refitted net since b1 was solved"
+
+
+def moved():
+    """The prompt after a change that both fits have to follow: b1 is solved
+    first, and then a1 moves the network that b1 was solved from."""
+    r = prompt(*MUTUAL, "a1", "b1", "t = 1.0")
+    said = feed(r, BOTH)
+    assert abs(float(said.split("\n")[0]) - 4) > 1, said       # not what b1 asks for
+    assert MOVED in said
+    return r
+
+
+def test_a_value_says_when_a_network_has_moved_under_the_fit_it_reads():
+    r = moved()
+    for _ in range(2):                                         # each time it is read
+        assert MOVED in feed(r, BOTH)
+    assert MOVED in feed(r, "net2([1.0])[0]")
+    assert "rest on each other" not in feed(r, "net([2.0])[0]")    # a1 is the newer, and is met
+    assert "rest on each other" not in feed(r, "t + 1")
+
+
+def test_every_other_reader_says_so_too(tmp_path):
+    r = moved()
+    word = "a1 has refitted net since"
+    key = next(k for k in r.s.artifacts if k.startswith("b1.") and k.endswith(".W")
+               and r.s.artifacts[k].stale is None)
+    assert MOVED in feed(r, f":data K = {key}")
+    assert word in r.s.artifacts["data.K"].origin and word in r.s.artifacts[key].origin
+    assert word in feed(r, f":compare [{BOTH}, 1.0] ; [4.0, 1.0]")
+    for line in (f":plot net2(net([x]))[0] ; x=0..2", ":plot b1", f":hist [{BOTH}, 1.0, 2.0]"):
+        r.last_fig = None
+        feed(r, line)
+        fig = r.last_fig
+        text = " ".join([t.get_text() for t in fig.texts]
+                        + [ax.get_title() + ax.get_title(loc="left") for ax in fig.axes])
+        assert word in " ".join(text.split()), line            # the title is wrapped
+    r.feed("far = @[z: R] (z - net2([1.0])[0])^2")
+    assert f"converged, but reads b1 (converged, but {word})" in feed(r, "far")
+    assert word in r._read_from(BOTH)                          # what :serve sends with a value
+
+
+def test_a_fit_named_again_is_solved_again_from_the_network_that_moved():
+    r = moved()
+    assert "converged" in feed(r, "b1") and at(r.s, BOTH) == near(4)
+    said = feed(r, BOTH)                                       # now a1 is the older
+    assert "a1 and b1 rest on each other, and b1 has refitted net2" in said and MOVED not in said
+    assert set(r.s._witnesses) == {"a1", "b1"}                 # and nothing solved by itself
+    for _ in range(4):
+        feed(r, "a1")
+        feed(r, "b1")
+    # each is solved from the other as it stands: there is nothing more to say
+    assert "rest on each other" not in feed(r, BOTH)
+    assert at(r.s, BOTH) == near(4) and at(r.s, "net([2.0])[0]") == near(3)
+
+
+def test_reading_and_drawing_solve_no_mutual_fit_again():
+    r = moved()
+    held = dict(r.s._witnesses)
+    for line in (BOTH, ":plot b1", ":plot a1", BOTH, f":plot net2(net([x]))[0] ; x=0..2"):
+        feed(r, line)
+    assert r.s._witnesses == held
+
+
+def test_fits_that_do_not_rest_on_each_other_say_nothing():
+    r = prompt(LINE, TOP, "easy", "top", "t = 1.0")
+    assert "rest on each other" not in feed(r, TOP3)
+    r.feed(fit(7.0))
+    for line in ("more", "top", TOP3, "easy", TOP3):
+        assert "rest on each other" not in feed(r, line), line
+
+
+def test_an_undone_edit_takes_back_what_was_said_of_a_fit():
+    r = moved()
+    before = {n: list(w.moved) for n, w in r.s._witnesses.items()}
+    assert before == {"a1": [], "b1": [("net", "a1")]}
+    with pytest.raises(RuntimeError):
+        with r.s._all_or_nothing():
+            a1 = r.s._witnesses["a1"]
+            r.s.run("b1", start={})
+            assert a1.moved == [("net2", "b1")]
+            raise RuntimeError
+    assert {n: list(w.moved) for n, w in r.s._witnesses.items()} == before
