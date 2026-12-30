@@ -1,0 +1,304 @@
+"""The browser notebook, the volume seen from outside, and the viewer's deep
+links. What has no page in it is run by Node; the pages are opened in a
+headless Chrome where there is one."""
+import functools
+import http.server
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import threading
+
+import numpy as np
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+VIEWER = ROOT / "examples" / "viewer"
+sys.path.insert(0, str(VIEWER))
+import make_courses  # noqa: E402
+
+node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+CHROME = next((p for p in [
+    os.environ.get("CHROME_BIN"), shutil.which("google-chrome"), shutil.which("chromium"),
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if p and os.path.exists(p)), None)
+
+
+def run_node(script, *args, timeout=120):
+    r = subprocess.run(["node", "--input-type=module", "-e", script, *map(str, args)],
+                       capture_output=True, text=True, timeout=timeout)
+    assert r.returncode == 0, r.stderr[-2000:]
+    return json.loads(r.stdout)
+
+
+# the solver as the page's worker runs it, with no worker
+SOLVER = f"""
+import fs from "node:fs";
+const V = "{VIEWER.as_uri()}/";
+const {{ run, values }} = await import(V + "sel2metal.mjs");
+const {{ Notebook, split, parts, encode, decode }} = await import(V + "cells.mjs");
+let solves = 0;
+const exec = async (source, targets) => {{
+  solves += 1;
+  const got = new Map(), w = JSON.parse(await run(source, targets.join(", "), {{ onProgress: (p) => {{
+    if (p.done) got.set(p.result.name, {{ ...p.result, data: p.value, params: (p.result.params || []).map((q, k) => ({{ ...q, data: p.params[k] }})) }});
+  }} }}));
+  if (!w.ok) return {{ ok: false, message: w.message }};
+  for (let i = 0; i < w.results.length; i += 1) {{
+    if (!got.has(w.results[i].name)) got.set(w.results[i].name, {{ ...w.results[i], data: await values(i), params: [] }});
+  }}
+  return {{ ok: true, get: (n) => got.get(n), all: got }};
+}};
+const from = (dir) => async (path) => {{
+  try {{ const b = fs.readFileSync(dir + path); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }} catch {{ return null; }}
+}};
+const seen = () => {{
+  const s = {{ values: {{}}, notes: [], panels: 0, layers: 0, missing: [], compared: 0 }};
+  s.hooks = {{ stopped: () => false, note: (t) => s.notes.push(t), compare: () => {{ s.compared += 1; }},
+    values: (l) => l.forEach((v) => {{ s.values[v.name] = Array.from(v.data); }}),
+    figure: (f) => {{ s.panels = f.panels.length; s.layers = f.panels.reduce((n, p) => n + p.layers.length, 0);
+                      s.missing = [...f.missing, ...f.skipped]; }} }};
+  return s;
+}};
+"""
+
+
+def test_the_list_of_recipes_is_what_the_courses_hold():
+    assert json.loads((VIEWER / "courses.json").read_text()) == make_courses.courses()
+    listed = {lab["lab"] for lab in make_courses.courses()}
+    there = {f"{p.parent.parent.name}/{p.parent.name}" for p in (ROOT / "courses").glob("*/*/figures.txt")}
+    assert there - listed == make_courses.LEFT_OUT
+
+
+@node
+def test_npz_files_are_read_as_numpy_wrote_them(tmp_path):
+    a = {
+        "f8": np.random.default_rng(0).normal(size=(3, 4)), "f4": np.float32([1.5, -2.25]),
+        "i8": np.arange(6).reshape(2, 3), "fortran": np.asfortranarray(np.arange(24.0).reshape(2, 3, 4)),
+        "flag": np.array([True, False]), "one": np.float64(3.25), "n": np.int64(7), "big": np.array([1.0, 2.0], dtype=">f8"),
+        "_meta": np.array('{"width": 24}'),
+    }
+    np.savez(tmp_path / "plain.npz", **a)
+    np.savez_compressed(tmp_path / "packed.npz", **a)
+    for name in ("plain", "packed"):
+        got = run_node(f"""
+          import fs from "node:fs"; import {{ read }} from "{(VIEWER / 'npz.mjs').as_uri()}";
+          const b = fs.readFileSync(process.argv[1]);
+          const z = await read(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+          console.log(JSON.stringify(Object.fromEntries(Object.entries(z).map(([k, v]) => [k, {{ shape: v.shape, text: v.text, data: v.data && Array.from(v.data) }}]))));
+        """, tmp_path / f"{name}.npz")
+        assert set(got) == set(a)
+        assert json.loads(got["_meta"]["text"]) == {"width": 24}
+        for k in set(a) - {"_meta"}:
+            assert got[k]["shape"] == list(np.shape(a[k])), k
+            assert got[k]["data"] == np.asarray(a[k], dtype=float).ravel().tolist(), k
+
+
+@node
+def test_numbers_keep_every_digit_on_the_way_into_sel():
+    x = [0.1, 1 / 3, -2e-300, 5e-320, 1e300, float("inf"), float("nan"), 3.0]
+    got = run_node(SOLVER + f"""
+      const {{ literal }} = await import(V + "npz.mjs");
+      const x = Float64Array.of(0.1, 1 / 3, -2e-300, 5e-320, 1e300, Infinity, NaN, 3);
+      const r = await exec(`x = ${{literal({{ data: x, shape: [8] }})}}\\n`, ["x"]);
+      console.log(JSON.stringify(Array.from(r.get("x").data, String)));
+    """)
+    np.testing.assert_array_equal(np.array([float(v.replace("Infinity", "inf")) for v in got]), x)
+
+
+@node
+def test_a_text_divides_into_cells():
+    got = run_node(SOLVER + r"""
+      const text = "-- about\nN = 3\n\nf = @[w: R]\n  (w - N)^2\nf via newton\n\nf\n:panel a ; x\n:add curve sin(x) ; x=0..1\n:panel b\n:add curve cos(x) ; x=0..1\n:figure\n:compare f ; g\n";
+      console.log(JSON.stringify(split(text)));
+    """)
+    assert got == ["-- about\nN = 3", "f = @[w: R]\n  (w - N)^2\nf via newton", "f",
+                   ":panel a ; x\n:add curve sin(x) ; x=0..1", ":panel b\n:add curve cos(x) ; x=0..1\n:figure",
+                   ":compare f ; g"]
+
+
+@node
+def test_a_cell_sees_the_cells_above_as_they_are_written_now():
+    got = run_node(SOLVER + r"""
+      const nb = new Notebook(["N = 3", "f = @[w: R] (w - N)^2", "f", "y = 2 f"], { fetchFile: async () => null, exec });
+      const ask = async (k) => { const s = seen(); await nb.run(k, s.hooks); return s; };
+      const out = [(await ask(2)).values.f];
+      nb.edit(0, "N = 5");
+      out.push((await ask(2)).values.f, (await ask(0)).notes);
+      // a plain program, that names nothing alone, has its values shown
+      const plain = new Notebook(["a = b + 1", "b = 2"], { fetchFile: async () => null, exec });
+      const s = seen(); await plain.run(0, s.hooks); out.push(s.values);
+      let said = ""; const wrong = new Notebook(["c = nowhere + 1"], { fetchFile: async () => null, exec });
+      try { await wrong.run(0, seen().hooks); } catch (e) { said = e.message; }
+      out.push(said);
+      console.log(JSON.stringify(out));
+    """)
+    assert len(got[0]) == 1 and got[2] == ["Defined N."]
+    assert got[3] == {"a": [3]}
+    assert "nowhere" in got[4]
+
+
+@node
+def test_a_notebook_survives_its_own_link():
+    got = run_node(SOLVER + r"""
+      const cells = ["x = [1.0, 2.0]  -- π ≤ 4", "", ":panel a ; x\n:add curve sin(x) ; x=0..1"];
+      const packed = await encode(cells);
+      let said = ""; try { await decode(packed.slice(0, 12)); } catch (e) { said = "refused"; }
+      console.log(JSON.stringify([/^[\w-]+$/.test(packed), await decode(packed), said, cells]));
+    """)
+    assert got[0] is True and got[1] == got[3] and got[2] == "refused"
+
+
+@node
+def test_every_recipe_offered_draws_all_it_asks_for():
+    """Each section stepped through a cell at a time, on the module the page
+    loads. One cannot be: sel2metal does not take (P B) (Bt P), a column
+    times a row, so the pendulum's Riccati solve is refused and the curves
+    made from it are named as missing."""
+    got = run_node(SOLVER + r"""
+      const out = {};
+      for (const L of JSON.parse(fs.readFileSync(new URL(V + "courses.json")))) {
+        const dir = new URL(V + "../../courses/" + L.lab + "/").pathname;
+        for (const [name, text] of Object.entries(parts(fs.readFileSync(dir + "figures.txt", "utf8")))) {
+          const nb = new Notebook(split(text), { exec, traces: L.traces, fetchFile: from(dir) });
+          const s = seen(), errors = [];
+          for (let k = 0; k < nb.cells.length; k += 1) { try { await nb.run(k, s.hooks); } catch (e) { errors.push(String(e.message)); } }
+          out[`${L.lab}#${name}`] = { text, errors, panels: s.panels, layers: s.layers, missing: s.missing, compared: s.compared,
+                                      notes: s.notes.filter((n) => /not in the browser|not here|Could not|unknown/.test(n)) };
+        }
+      }
+      console.log(JSON.stringify(out));
+    """, timeout=900)
+    refused = got.pop("fixed-point-hardware/lab02-pendulum#before_the_clip")
+    assert any("cannot apply tensor" in e for e in refused["errors"])
+    assert refused["missing"] and refused["panels"] == 2
+    assert len(got) >= 80 - 1 - 10
+    for name, r in got.items():
+        text = r["text"]
+        assert not r["errors"] and not r["missing"] and not r["notes"], (name, r)
+        if ":compare" in text:
+            assert r["compared"] == 1, name
+        elif ":landscape" in text:
+            assert (r["panels"], r["layers"]) == (1, 3), name
+        else:
+            assert r["panels"] == len(re.findall(r"^:panel", text, flags=re.M)), name
+            assert r["layers"] >= len(re.findall(r"^:add", text, flags=re.M)), name
+
+
+@node
+def test_a_figure_says_when_its_solve_did_not_converge():
+    got = run_node(SOLVER + r"""
+      const out = [];
+      for (const n of [2, 500]) {
+        const nb = new Notebook([`f = @[w: R, z: R] (1 - w)^2 + 100 (z - w^2)^2\nf via lbfgs(${n}) start w: -1.2, z: 1.0`, "f",
+          ":panel p\n:add curve f.w * x ; x=0..1", ":panel q\n:add curve w * x ; x=0..1\n:figure"], { fetchFile: async () => null, exec });
+        const s = seen(); s.hooks.note = (t) => s.notes.push(t);
+        for (const k of [2, 3]) { s.notes.length = 0; await nb.run(k, s.hooks); out.push([...s.notes]); }
+      }
+      console.log(JSON.stringify(out));
+    """)
+    assert any("NOT CONVERGED: f" in n for n in got[1]), got
+    assert not any("NOT CONVERGED" in n for n in got[3]), got
+
+
+@node
+def test_a_landscape_says_when_a_better_point_is_in_view():
+    got = run_node(SOLVER + r"""
+      const well = "f = @[x: R, y: R] (x^2 - 1)^2 + 0.3 x + y^2\nf via newton start x: ";
+      const out = [];
+      for (const at of ["1.0", "-1.0"]) {
+        const s = seen(), nb = new Notebook([`${well}${at}, y: 0.1`, ":landscape f ; -2..2, -1..1"], { fetchFile: async () => null, exec });
+        await nb.run(1, s.hooks);
+        out.push(s.notes[0]);
+      }
+      console.log(JSON.stringify(out));
+    """)
+    assert got[0].startswith("A lower point is in view") and got[1].startswith("Nothing lower")
+
+
+@node
+def test_a_volume_is_seen_from_outside_and_can_be_turned():
+    v = np.random.default_rng(1).normal(size=(6, 6, 6))
+    got = run_node(f"""
+      import {{ project, axes }} from "{(VIEWER / 'orbit.mjs').as_uri()}";
+      import {{ viewsFor }} from "{(VIEWER / 'plots.mjs').as_uri()}";
+      const v = Float64Array.from(JSON.parse(process.argv[1]));
+      const size = 60, half = Math.hypot(6, 6, 6) / 2;
+      // the pixel over the middle of entry (row, col) of the face looked at
+      const at = (z) => Array.from({{ length: 36 }}, (_, k) => {{
+        const y = 2.5 - Math.floor(k / 6), x = k % 6 - 2.5;
+        return z[Math.floor((1 - y / half) / 2 * size) * size + Math.floor((x / half + 1) / 2 * size)];
+      }});
+      console.log(JSON.stringify({{ views: viewsFor([6, 6, 6], 216), front: at(project(v, [6, 6, 6], 0, 0, size, 0.25)),
+        side: at(project(v, [6, 6, 6], Math.PI / 2, 0, size, 0.25)), axes: axes(0.7, -0.3) }}));
+    """, json.dumps(v.ravel().tolist()))
+    assert "from outside" in got["views"]
+
+    def furthest(a, axis):
+        i = np.abs(a).argmax(axis=axis)
+        return np.take_along_axis(a, np.expand_dims(i, axis), axis).squeeze(axis)
+    # upright is the first index; across is the third, then, a quarter turn on, the second
+    np.testing.assert_allclose(np.reshape(got["front"], (6, 6)), furthest(v, 1)[::-1])
+    np.testing.assert_allclose(np.reshape(got["side"], (6, 6)), furthest(v, 2)[::-1, ::-1])
+    r = np.array(got["axes"])
+    np.testing.assert_allclose(r @ r.T, np.eye(3), atol=1e-12)
+
+
+def test_the_notebook_offers_the_backends_the_prompt_does():
+    def offered(name):
+        return re.findall(r'<option value="(cpu|webgpu[^"]*)"', (VIEWER / name).read_text())
+    assert offered("notebook.html") == offered("index.html") == ["cpu", "webgpu-f32"]
+    assert 'backend: $("backend").value' in (VIEWER / "notebook.mjs").read_text()
+
+
+def test_a_refresh_from_sel2metal_keeps_what_was_changed_here():
+    """index.html, repl.mjs and plots.mjs are copies; README.md beside them
+    lists what to carry over."""
+    page_, repl, plots = ((VIEWER / n).read_text() for n in ("index.html", "repl.mjs", "plots.mjs"))
+    assert 'href="./notebook.html"' in page_ and "canvas.orbit" in page_
+    assert 'from "./live.mjs"' in repl and "openExported(asked, askedKey)" in repl
+    assert 'from "./orbit.mjs"' in plots
+
+
+# ---- the pages themselves ----
+
+@pytest.fixture(scope="module")
+def site():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
+                          ".mjs": "text/javascript", ".wasm": "application/wasm"}
+
+        def log_message(self, *a):
+            pass
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}/examples/viewer/"
+    server.shutdown()
+    server.server_close()
+
+
+def page(url, tmp_path):
+    r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
+                        f"--user-data-dir={tmp_path}", "--virtual-time-budget=15000", "--dump-dom", url],
+                       capture_output=True, text=True, timeout=120)
+    return re.sub(r"<style>.*?</style>", "", r.stdout, flags=re.S)
+
+
+@pytest.mark.skipif(CHROME is None, reason="needs Chrome")
+def test_a_deep_link_opens_the_tensor_it_names(site, tmp_path):
+    whole = page(site + "?ex=orbitals&k=p2.up", tmp_path / "a")
+    assert "Viewer: p2.up" in whole and "49 × 49 × 49" in whole and ">from outside<" in whole
+    # the end of a key is enough, and an unknown one says what there is
+    assert "Viewer: p2.up" in page(site + "?ex=orbitals&k=up", tmp_path / "b")
+    wrong = page(site + "?ex=orbitals&k=nothing", tmp_path / "c")
+    assert "orbitals exported no tensor called nothing" in wrong and "p2.up" in wrong
+
+
+@pytest.mark.skipif(CHROME is None, reason="needs Chrome")
+def test_a_notebook_link_opens_its_cells_and_runs_nothing(site, tmp_path):
+    got = page(site + "notebook.html#lab=physics-by-minimisation%2Flab05-bec&fig=four_boxes&at=2", tmp_path)
+    assert got.count('<section class="cell') == 5
+    assert "Run to cell 2, where this link was made" in got
+    assert "Next: cell 1 of 5" in got and "Done in" not in got

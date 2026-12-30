@@ -11,15 +11,17 @@ driverless gallery replay pipeline, zero-backend browser WASM/WebGPU REPL and te
 ## capabilities
 
 - replay every bare `.sel` program from `sel`'s example corpus line-by-line through [repl](repl.md) with zero per-example Python glue (`examples/run_one.py`, `examples/make_gallery.py`), emitting default witness plots, `picture` plots, `:panel`/`:add`/`:figure` scripts, diagnostic views, and binary artifact walks
-- run an interactive `.sel` REPL and `:panel`/`:add`/`:figure` player client-side in the browser (`examples/viewer/index.html`) via `sel2metal` WASM/WebGPU with canvas curves, window/level image sliders, and 3-axis MPR volume sliders [partial: examples too large or unsupported for in-tab `sel2metal` solving display pre-exported `examples/files/<name>/data/` binary tensors, 3D volume orbit rendering is not implemented, and WASM/WebGPU bundles are copied manually from `sel2metal`]
-- step through `courses/*/*/figures.txt` and arbitrary `.sel` notebooks interactively in the browser via a zero-backend notebook / WebGPU live transcript player with editable cells, per-step playback, and shareable URL state [not-implemented: zero-backend browser notebook / WebGPU live transcript player for interactive .sel figures]
+- run an interactive `.sel` REPL and `:panel`/`:add`/`:figure` player client-side in the browser (`examples/viewer/index.html`) via `sel2metal` WASM/WebGPU with canvas curves, window/level image sliders, 3-axis MPR volume sliders, and an orbit view of a volume from outside, turned by drag or arrow keys [partial: examples too large or unsupported for in-tab `sel2metal` solving display pre-exported `examples/files/<name>/data/` binary tensors, and WASM/WebGPU bundles are copied manually from `sel2metal`]
+- step through `courses/*/*/figures.txt` and arbitrary `.sel` notebooks interactively in the browser via a zero-backend notebook / WebGPU live transcript player with editable cells, per-step playback, and shareable URL state (`examples/viewer/notebook.html`) [partial: CI steps every recipe through the CPU module only, WebGPU being checked by hand on two; the four labs about language models are not offered; `fixed-point-hardware/lab02-pendulum` `before_the_clip` lacks the curves from its Riccati solve because `sel2metal` refuses `(P B) (Bt P)`]
+- a notebook cell sees the text of the cells above it and nothing else, a figure drawn from a solve that did not converge says `NOT CONVERGED`, and opening a link never runs a cell
 - replay all 37 course lab `figures.txt` recipes headlessly (`courses/replay.py --write` / `--check`), 91 figures in all, failing CI on any REPL error, empty figure, or missing handout PNG; `--check` does not compare the drawing with the committed PNG
 
 ## interfaces
 
 exposes:
 - `python examples/run_one.py <example_dir> <out.png>` and `python examples/make_gallery.py`
-- `examples/viewer/index.html` (static web app supporting `?ex=<name>&k=<key>` deep links) [partial: `?ex=` opens the example; `&k=` is ignored]
+- `examples/viewer/index.html` (static web app supporting `?ex=<name>&k=<key>` deep links; `&k=` opens that exported tensor)
+- `examples/viewer/notebook.html` (`#lab=<course>/<lab>&fig=<section>&at=<cell>` or `#cells=<packed cells>`)
 - `python courses/replay.py --write | --check [--only LAB,...]`
 
 depends on:

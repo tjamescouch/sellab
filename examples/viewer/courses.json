@@ -1,0 +1,362 @@
+[
+ {
+  "lab": "circuits-and-control/lab00-tunnel",
+  "title": "Circuits and control, lab 00: two operating points, and which one you get",
+  "sections": [
+   "two_valleys",
+   "history"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "circuits-and-control/lab01-schmitt",
+  "title": "Circuits and control, lab 01: a gate that bounces, a trigger that remembers, and a solve that got the history wrong",
+  "sections": [
+   "bounce",
+   "wrong_history"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "circuits-and-control/lab02-lqr",
+  "title": "Circuits and control, lab 02: an optimal plan, and the actuator you did not mention",
+  "sections": [
+   "where_the_cart_goes",
+   "the_forces"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "circuits-and-control/lab03-pll",
+  "title": "Circuits and control, lab 03: tuning a loop, and a certified answer on the edge of a cliff",
+  "sections": [
+   "two_valleys",
+   "from_zero",
+   "three_loops"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "circuits-and-control/lab04-pendulum",
+  "title": "Circuits and control, lab 04: a small residual next to a saddle",
+  "sections": [
+   "near_the_top",
+   "more_terms",
+   "zero_on_the_points"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "circuits-and-control/lab05-match",
+  "title": "Circuits and control, lab 05: two perfect matches, and what the objective did not ask",
+  "sections": [
+   "many_valleys",
+   "off_frequency"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "fixed-point-hardware/lab00-rosenbrock",
+  "title": "SEL lab 00: one program, ten word formats",
+  "sections": [
+   "stall_and_gap",
+   "valley",
+   "compare_q8_16"
+  ],
+  "traces": [
+   "handouts/rosen_q7_13_traces.npz",
+   "handouts/rosen_q7_17_traces.npz",
+   "handouts/rosen_q8_12_traces.npz",
+   "handouts/rosen_q8_16_traces.npz",
+   "handouts/rosen_q8_20_traces.npz",
+   "handouts/rosen_q8_24_traces.npz",
+   "handouts/rosen_q8_26_traces.npz",
+   "handouts/rosen_q8_28_traces.npz"
+  ]
+ },
+ {
+  "lab": "fixed-point-hardware/lab01-fir8",
+  "title": "SEL lab 01: the taps were right",
+  "sections": [
+   "output_and_gap",
+   "taps_as_built",
+   "compare_q2_8"
+  ],
+  "traces": [
+   "handouts/fir8_q2_10_traces.npz",
+   "handouts/fir8_q2_12_traces.npz",
+   "handouts/fir8_q2_14_traces.npz",
+   "handouts/fir8_q2_4_traces.npz",
+   "handouts/fir8_q2_8_traces.npz",
+   "handouts/fir8_q4_16_traces.npz",
+   "handouts/fir8_q6_10_traces.npz"
+  ]
+ },
+ {
+  "lab": "fixed-point-hardware/lab02-pendulum",
+  "title": "SEL lab 02: the registers all fit",
+  "sections": [
+   "shoved",
+   "before_the_clip",
+   "compare_q7_10"
+  ],
+  "traces": [
+   "handouts/pend_q11_13_s60_traces.npz",
+   "handouts/pend_q6_10_s0_a77_traces.npz",
+   "handouts/pend_q6_10_s0_traces.npz",
+   "handouts/pend_q6_10_s10_traces.npz",
+   "handouts/pend_q6_10_s14_traces.npz",
+   "handouts/pend_q7_10_s20_traces.npz",
+   "handouts/pend_q7_10_s30_traces.npz",
+   "handouts/pend_q8_10_s50_traces.npz"
+  ]
+ },
+ {
+  "lab": "fixed-point-hardware/lab03-lms4",
+  "title": "SEL lab 03: the chip that learns",
+  "sections": [
+   "three_steps",
+   "the_floor",
+   "compare_q8_16"
+  ],
+  "traces": [
+   "handouts/lms4_q4_10_lr20_traces.npz",
+   "handouts/lms4_q4_12_lr01_traces.npz",
+   "handouts/lms4_q4_12_lr05_traces.npz",
+   "handouts/lms4_q4_12_lr20_traces.npz",
+   "handouts/lms4_q4_14_lr01_traces.npz",
+   "handouts/lms4_q4_14_lr20_traces.npz",
+   "handouts/lms4_q8_16_lr01_traces.npz",
+   "handouts/lms4_q8_16_lr05_traces.npz",
+   "handouts/lms4_q8_16_lr20_traces.npz"
+  ]
+ },
+ {
+  "lab": "fixed-point-hardware/lab04-xor",
+  "title": "SEL lab 04: seventy-six out of seventy-six",
+  "sections": [
+   "where_it_changes",
+   "two_margins",
+   "compare_q6_12"
+  ],
+  "traces": [
+   "handouts/xor_q6_12_grid_traces.npz",
+   "handouts/xor_q6_12_training_traces.npz",
+   "handouts/xor_q6_2_grid_loose_traces.npz",
+   "handouts/xor_q6_3_grid_loose_traces.npz",
+   "handouts/xor_q6_4_grid_loose_traces.npz",
+   "handouts/xor_q6_4_training_traces.npz",
+   "handouts/xor_q6_5_grid_loose_traces.npz",
+   "handouts/xor_q6_6_grid_loose_traces.npz",
+   "handouts/xor_q6_6_training_traces.npz",
+   "handouts/xor_q6_8_grid_loose_traces.npz",
+   "handouts/xor_q6_8_training_traces.npz"
+  ]
+ },
+ {
+  "lab": "inverse-problems-and-imaging/lab00-ct",
+  "title": "Inverse problems and imaging, lab 00: the smallest residual is not the best picture",
+  "sections": [
+   "four_pictures",
+   "misfit_and_error",
+   "what_is_left"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "inverse-problems-and-imaging/lab01-xray",
+  "title": "Inverse problems and imaging, lab 01: clean residuals, six different answers",
+  "sections": [
+   "clean_leftovers",
+   "six_spectra"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "inverse-problems-and-imaging/lab02-denoise",
+  "title": "Inverse problems and imaging, lab 02: what the denoiser took away",
+  "sections": [
+   "three_cleaned",
+   "what_was_removed"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "inverse-problems-and-imaging/lab03-color",
+  "title": "Inverse problems and imaging, lab 03: zero residual, four answers",
+  "sections": [
+   "four_spectra",
+   "other_lights"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "inverse-problems-and-imaging/lab04-dicom",
+  "title": "Inverse problems and imaging, lab 04: a real slice, and where the error lives",
+  "sections": [
+   "two_windows",
+   "error_by_tissue"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "learning-from-first-principles/lab00-kan",
+  "title": "Learning from first principles, lab 00: a model you can read",
+  "sections": [
+   "three_edges",
+   "four_starts",
+   "outside",
+   "fewer_terms"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "learning-from-first-principles/lab01-diffusion",
+  "title": "Learning from first principles, lab 01: one loss, forty problems",
+  "sections": [
+   "loss_by_step",
+   "noisy_inputs",
+   "made_pictures"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "physics-by-minimisation/lab00-schrodinger",
+  "title": "Physics by minimisation, lab 00: every basis gives a certified answer",
+  "sections": [
+   "three_states",
+   "two_errors"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "physics-by-minimisation/lab01-catenoid",
+  "title": "Physics by minimisation, lab 01: an area below the least possible",
+  "sections": [
+   "area_against_separation",
+   "profiles"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "physics-by-minimisation/lab02-elastica",
+  "title": "Physics by minimisation, lab 02: a basis too small is a rod too stiff",
+  "sections": [
+   "pitchfork",
+   "shapes"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "physics-by-minimisation/lab03-hydrogen",
+  "title": "Physics by minimisation, lab 03: the box is part of the basis",
+  "sections": [
+   "two_errors",
+   "squeezed"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "physics-by-minimisation/lab04-soapfilm",
+  "title": "Physics by minimisation, lab 04: the area converged; the film did not",
+  "sections": [
+   "slope_at_the_wire",
+   "two_wires",
+   "at_the_wire",
+   "where"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "physics-by-minimisation/lab05-bec",
+  "title": "Physics by minimisation, lab 05: a lower energy from a smaller box",
+  "sections": [
+   "four_boxes",
+   "through_the_middle"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "selections-and-solvers/lab00-wells",
+  "title": "Selections and solvers, lab 00: thirteen answers to one question",
+  "sections": [
+   "five_answers",
+   "which_valley",
+   "landscape_check"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "selections-and-solvers/lab01-optimizers",
+  "title": "Selections and solvers, lab 01: five hundred steps",
+  "sections": [
+   "three_paths",
+   "more_steps"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "selections-and-solvers/lab02-chirp",
+  "title": "Selections and solvers, lab 02: what the fit left over",
+  "sections": [
+   "one_mode",
+   "what_is_left",
+   "wrong_valley"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "selections-and-solvers/lab03-bilevel",
+  "title": "Selections and solvers, lab 03: a selection inside a selection",
+  "sections": [
+   "two_errors",
+   "which_points"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "verifying-hardware/lab00-one-pass",
+  "title": "Verifying hardware, lab 00: fifty of sixty-eight",
+  "sections": [
+   "caught_by_step",
+   "one_fault_two_streams"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "verifying-hardware/lab01-two-simulators",
+  "title": "Verifying hardware, lab 01: two answers to one file",
+  "sections": [
+   "register_race",
+   "counter_start"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "verifying-hardware/lab02-golden",
+  "title": "Verifying hardware, lab 02: the reference is not the truth",
+  "sections": [
+   "closer_than_the_reference",
+   "typo_two_streams"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "verifying-hardware/lab03-proof",
+  "title": "Verifying hardware, lab 03: every input",
+  "sections": [
+   "random_finds",
+   "leaves_the_word"
+  ],
+  "traces": []
+ },
+ {
+  "lab": "verifying-hardware/lab04-first-wrong-wire",
+  "title": "Verifying hardware, lab 04: the first wrong wire",
+  "sections": [
+   "wrong_long_before",
+   "one_suspect"
+  ],
+  "traces": []
+ }
+]
