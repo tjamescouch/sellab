@@ -20,7 +20,7 @@ argmin fit: objective 7.44071e-10 via rule(mom), no convergence verdict (fixed b
 <img src="view-0.png" width="640">
 
 ```math
-\min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
+\min_{p}\ f(p)=(1-p_0)^2+100\,(p_1-p_0^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

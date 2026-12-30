@@ -26,7 +26,12 @@ sel's [example gallery](https://github.com/tjamescouch/sel/blob/main/examples/RE
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/orbitals/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/orbitals/orbitals.png" width="440" alt="orbitals, drawn by its sel example"></a> | <a href="files/orbitals/README.md"><img src="files/orbitals/view-0.png" width="440" alt="orbitals, drawn by sellab"></a> |
 
 ```math
-\min_{u}\ \int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1\ \ \big(\text{and }\textstyle\int u\,u_j=0\text{ against the states below}\big)
+\begin{aligned}
+\min_{u}\ &\int_{[-4,4]^3}\Big(\tfrac12|\nabla u|^2+\tfrac12 r^2u^2\Big)\quad\text{s.t.}\quad\int u^2=1,\quad\int u\,\varphi=0\ \text{ for every }\varphi\text{ listed} \\
+u_s&:\ \text{none} \\
+u_p&:\ u_s,\ x\,u_s,\ y\,u_s \\
+u_d&:\ u_s,\ x\,u_s,\ y\,u_s,\ x^2u_s,\ y^2u_s,\ u_p,\ x\,u_p,\ y\,u_p,\ z\,u_p
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -84,7 +89,10 @@ d3 via eigen disc ud: cheb(16, 16, 16) quad 20
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/vortex/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/vortex/vortex.png" width="440" alt="vortex, drawn by its sel example"></a> | <a href="files/vortex/README.md"><img src="files/vortex/view-0.png" width="440" alt="vortex, drawn by sellab"></a> |
 
 ```math
-\min_{\Gamma}\ \int_{r}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)}
+\begin{aligned}
+\min_{v}\ &\int_{0.02}^{1}\Big(\tfrac{\gamma}{2}\,r\,\Gamma'(r)+\nu\big(\Gamma''(r)-\tfrac{\Gamma'(r)}{r}\big)\Big)^2dr\qquad\text{(Burgers--Rott: strain against diffusion)} \\
+&\Gamma(r)=r^2+r(1-r)\,v(r),\quad\text{so}\quad\Gamma(0)=0,\ \Gamma(1)=1
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -148,7 +156,11 @@ stretched
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/turing/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/turing/turing.png" width="440" alt="turing, drawn by its sel example"></a> | <a href="files/turing/README.md"><img src="files/turing/view-0.png" width="440" alt="turing, drawn by sellab"></a> |
 
 ```math
-u_t=D_u\Delta u-uv^2+f(1-u),\quad v_t=D_v\Delta v+uv^2-(f{+}k)v;\qquad\min_{f,k\ge0}\ \sum_{ij}\big(u^{f,k}-u\big)^2+\big(v^{f,k}-v\big)^2\ \ \text{at }t=T_0{+}W
+\begin{aligned}
+U_t&=U_{t-1}+dt\,\big(D_u\,\Delta U_{t-1}-U_{t-1}V_{t-1}^2+f\,(1-U_{t-1})\big),\qquad\Delta U=A\,U+U A \\
+V_t&=V_{t-1}+dt\,\big(D_v\,\Delta V_{t-1}+U_{t-1}V_{t-1}^2-(f+k)\,V_{t-1}\big) \\
+\mathrm{fit}&=\arg\min_{f,k\ge0}\ \sum_{ij}\Big(\big(U^{f,k}_{W}-U_{T_0+W}\big)_{ij}^2+\big(V^{f,k}_{W}-V_{T_0+W}\big)_{ij}^2\Big),\qquad U^{f,k}_0=U_{T_0},\ \ V^{f,k}_0=V_{T_0}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -197,7 +209,7 @@ picture = V[T]
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/reforming/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/reforming/reforming.png" width="440" alt="reforming, drawn by its sel example"></a> | <a href="files/reforming/README.md"><img src="files/reforming/view-0.png" width="440" alt="reforming, drawn by sellab"></a> |
 
 ```math
-min_n sum_i n_i (mu_i(T)/RT + ln(P n_i / N)),  N = sum_j n_j,
+\min_{n}\ \sum_i n_i\Big(\mu_i+\ln\frac{P\,n_i}{\sum_j n_j}\Big)\quad\text{s.t.}\quad A\,n=b,\ \ n\ge10^{-12}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -288,7 +300,10 @@ pos[i: 0..n-1, c: 0..1] = select(c, sin(2 pi i / n), cos(2 pi i / n))
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/maxwell/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/maxwell/maxwell.png" width="440" alt="maxwell, drawn by its sel example"></a> | <a href="files/maxwell/README.md"><img src="files/maxwell/view-0.png" width="440" alt="maxwell, drawn by sellab"></a> |
 
 ```math
-\min_{A_\mu}\ \int_0^{T}  \int_{[0,1]^2}\Big[\big(\nabla \cdot E-\rho\big)^2+\big(\partial_tE-\nabla \times B+j\big)^2+\big(\partial_tB+\nabla \times E\big)^2\Big]\,dA\,dt
+\begin{aligned}
+\min_{E,\,B}\ &\int_0^{T}\int_{[0,1]^2}\Big[\big(\nabla \cdot E-\rho\big)^2+\big(\partial_tE-\nabla \times B+j\big)^2+\big(\partial_tB+\nabla \times E\big)^2\Big]\,dA\,dt \\
+&E=B=0\ \text{at }t=0,\qquad E_x=0\ \text{at }y=0,1,\qquad E_y=0\ \text{at }x=0,1
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -354,7 +369,7 @@ em
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/choreo/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/choreo/choreo.png" width="440" alt="choreo, drawn by its sel example"></a> | <a href="files/choreo/README.md"><img src="files/choreo/view-0.png" width="440" alt="choreo, drawn by sellab"></a> |
 
 ```math
-\min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^{-1}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
+\min_{A,B}\ \tfrac{n}{2}\,\overline{|\dot q|^2}+\tfrac{n}{2}\sum_{d=1}^{n-1}\overline{\Big(\big\|q(t)-q(t+\tfrac{2\pi d}{n})\big\|^2+\mathrm{soft}\Big)^{-1/2}},\qquad q(t)=\Big(\sum_k A_k\cos\,(k{+}1)t,\ \sum_k B_k\sin\,(k{+}1)t\Big)
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -433,7 +448,7 @@ area via lbfgs(100) >> newton disc v: cheb(14, 12)
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schrodinger/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schrodinger/schrodinger.png" width="440" alt="schrodinger, drawn by its sel example"></a> | <a href="files/schrodinger/README.md"><img src="files/schrodinger/view-0.png" width="440" alt="schrodinger, drawn by sellab"></a> |
 
 ```math
-\min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2 + \tfrac12 x^2\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad \int_{-6}^{6} u_0^2 = 1
+\min_{u_n}\ \int_{-6}^{6}\Big(\tfrac12\,u_n'(x)^2+\tfrac12x^2\,u_n(x)^2\Big)\,dx\quad\text{s.t.}\quad\int_{-6}^{6}u_n^2=1,\quad\int_{-6}^{6}u_n\,u_j=0\ \ (j\lt n),\qquad n=0,1,2
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -505,7 +520,7 @@ w1
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tunneling/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tunneling/tunneling.png" width="440" alt="tunneling, drawn by its sel example"></a> | <a href="files/tunneling/README.md"><img src="files/tunneling/view-0.png" width="440" alt="tunneling, drawn by sellab"></a> |
 
 ```math
-E_j=\min_{\psi_j}\int\tfrac12\psi_j'^2+\tfrac18(x^2-a^2)^2\psi_j^2\ \ \text{st}\ \int\psi_j^2=1,\ \int\psi_1\psi_0=0,\qquad E_1-E_0=\frac{\psi_0(0)\,\psi_1'(0)}{2\int_0^\infty\psi_0\psi_1}
+E_j=\min_{\psi_j}\int_{-6}^{6}\tfrac12\psi_j'^2+\tfrac18(x^2-a^2)^2\psi_j^2\ \ \text{s.t.}\ \int_{-6}^{6}\psi_j^2=1,\ \int_{-6}^{6}\psi_1\psi_0=0,\qquad\mathrm{split}=\frac{\psi_0(0)\,\psi_1'(0)}{2\int_0^{6}\psi_0\psi_1}\approx E_1-E_0
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -553,7 +568,7 @@ parity1 = int[x: -6..6] v1(x) v1(0 - x)
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/hydrogen/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hydrogen/hydrogen.png" width="440" alt="hydrogen, drawn by its sel example"></a> | <a href="files/hydrogen/README.md"><img src="files/hydrogen/view-0.png" width="440" alt="hydrogen, drawn by sellab"></a> |
 
 ```math
-E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
+\mathrm{h1s}:\quad\min_{w_1} \int_0^{R_m}\Big(\tfrac12 u'(r)^2-\frac{u(r)^2}{r}\Big)dr\quad\text{s.t.}\quad\int_0^{R_m}u^2=1,\qquad u(r)=\frac{r\,(R_m-r)\,w_1(r)}{225}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -612,7 +627,10 @@ tilt(x, z) = rad(w1)(q) pf(g)(q) z / q^3 where q = sqrt(x^2 + z^2) + 0.02
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/aufbau/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/aufbau/aufbau.png" width="440" alt="aufbau, drawn by its sel example"></a> | <a href="files/aufbau/README.md"><img src="files/aufbau/view-0.png" width="440" alt="aufbau, drawn by sellab"></a> |
 
 ```math
-E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
+\begin{aligned}
+\min_{w}\ &\int_0^{R_m}\Big(\tfrac12u'^2+\frac{l(l+1)}{2r^2}u^2-\frac{Z(r)}{r}u^2\Big)dr\quad\text{s.t.}\quad\int_0^{R_m} u^2=1,\ u\perp\text{same-}l\text{ states below} \\
+&u(r)=\frac{r^{l+1}\,(R_m-r)\,w(r)}{n_l},\qquad n_l=\Big(\frac{(l+1)R_m}{l+2}\Big)^{l+1}\frac{R_m}{l+2}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -759,7 +777,12 @@ fz(x, z) = (r3(f4)(q) / q * (5 (z / q)^3 - 3 z / q))^2 where q = sqrt(x^2 + z^2)
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/helium/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/helium/helium.png" width="440" alt="helium, drawn by its sel example"></a> | <a href="files/helium/README.md"><img src="files/helium/view-0.png" width="440" alt="helium, drawn by sellab"></a> |
 
 ```math
-E=\min_\psi\int\Big(\tfrac12\big[r_1r_2r_{12}(\Psi_1^2+\Psi_2^2+2\Psi_u^2)+r_2(r_1^2-r_2^2+r_{12}^2)\Psi_1\Psi_u+r_1(r_2^2-r_1^2+r_{12}^2)\Psi_2\Psi_u\big]+\big(r_1r_2-Z\,r_{12}(r_1+r_2)\big)\psi^2\Big)\ \ \text{st}\ \int r_1r_2r_{12}\,\psi^2=1
+\begin{aligned}
+\min_v\ \int_{[0,L]^3}\Big(&\tfrac12\big[r_1r_2r_{12}(\Psi_1^2+\Psi_2^2+2\Psi_u^2)+r_2(r_1^2-r_2^2+r_{12}^2)\Psi_1\Psi_u+r_1(r_2^2-r_1^2+r_{12}^2)\Psi_2\Psi_u\big] \\
+&+\big(r_1r_2-Z\,r_{12}(r_1+r_2)\big)\psi^2\Big)\,dx\,dy\,dz\quad\text{s.t.}\quad\int_{[0,L]^3} r_1r_2r_{12}\,\psi^2=1 \\
+\psi=e^{-\alpha(x+y+2z)/2}\,v(x,y,z),\ \ &r_1=\tfrac{y+z}{2},\ \ r_2=\tfrac{x+z}{2},\ \ r_{12}=\tfrac{x+y}{2} \\
+&\Psi_1=\psi_y+\psi_z-\psi_x,\ \ \Psi_2=\psi_x+\psi_z-\psi_y,\ \ \Psi_u=\psi_x+\psi_y-\psi_z
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -846,7 +869,10 @@ one1(v, alq, a, R) = (int[s: 0.0..1.0] a * pair(v, alq, a, a * s)) + (int[s: 0.0
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/h2plus/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/h2plus/h2plus.png" width="440" alt="h2plus, drawn by its sel example"></a> | <a href="files/h2plus/README.md"><img src="files/h2plus/view-0.png" width="440" alt="h2plus, drawn by sellab"></a> |
 
 ```math
-E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
+\begin{aligned}
+\min_{v,\,R}\ &\frac{2}{R^2}\int_1^{12}\!\int_{-1}^{1}\big((x^2{-}1)\psi_x^2+(1{-}e^2)\psi_e^2\big)\,de\,dx-\frac{4}{R}\int_1^{12}\!\int_{-1}^{1} x\,\psi^2\,de\,dx+\frac1R \\
+\text{s.t.}\ &\int_1^{12}\!\int_{-1}^{1}(x^2{-}e^2)\,\psi^2\,de\,dx=1,\qquad\psi(x,e)=e^{-(0.9+0.26R)(x-1)}\,v(x,e)
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -899,7 +925,7 @@ bond
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/qbounce/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/qbounce/qbounce.png" width="440" alt="qbounce, drawn by its sel example"></a> | <a href="files/qbounce/README.md"><img src="files/qbounce/view-0.png" width="440" alt="qbounce, drawn by sellab"></a> |
 
 ```math
-E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
+\min_{a_n} \int_0^{Z_m}\Big(\tfrac12u_n'(z)^2+z\,u_n(z)^2\Big)dz\quad\text{s.t.}\quad\int_0^{Z_m} u_n^2=1,\ \int_0^{Z_m}u_n\,u_j=0\ (j\lt n),\qquad u_n(z)=\frac{z\,(Z_m-z)\,a_n(z)}{49},\quad n=1,2,3
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -955,7 +981,10 @@ au = 5.87
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/solitons/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/solitons/solitons.png" width="440" alt="solitons, drawn by its sel example"></a> | <a href="files/solitons/README.md"><img src="files/solitons/view-0.png" width="440" alt="solitons, drawn by sellab"></a> |
 
 ```math
-E = min_fields int (gradient energy + potential energy) dx, with the
+\begin{aligned}
+\mathrm{vortex}:\quad\min_{g,\,h}\ &2\pi\int_0^{X_v}\Big(\tfrac{a'^2}{2r^2}+\tfrac12f'^2+\tfrac{f^2(1-a)^2}{2r^2}+\tfrac18(f^2-1)^2\Big)\,r\,dr,\qquad X_v=14 \\
+&f=\tfrac{r}{X_v}+r\,(X_v-r)\,g(r),\qquad a=\big(\tfrac{r}{X_v}\big)^2+r^2\,(X_v-r)\,h(r)
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -1019,7 +1048,7 @@ skyrmion
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/bell/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/bell/bell.png" width="440" alt="bell, drawn by its sel example"></a> | <a href="files/bell/README.md"><img src="files/bell/view-0.png" width="440" alt="bell, drawn by sellab"></a> |
 
 ```math
-\min_{u_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j<k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(0)=u_k(1)=0
+\min_{v_k}\ \int_0^1\tfrac12\,u_k'(x)^2\,dx\quad\text{s.t.}\quad\int_0^1\rho\,u_k^2=1,\ \ \int_0^1\rho\,u_k u_j=0\ (j\lt k),\qquad\rho(x)=1-\beta\cos 2\pi x,\ \ u_k(x)=x(1-x)\,v_k(x),\qquad k=1,2,3
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -1082,7 +1111,10 @@ en(v) = int[x: 0..1] 0.5 * du(bubble(v))(x)^2
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/blowup/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/blowup/blowup.png" width="440" alt="blowup, drawn by its sel example"></a> | <a href="files/blowup/README.md"><img src="files/blowup/view-0.png" width="440" alt="blowup, drawn by sellab"></a> |
 
 ```math
-\min_{F,\,\lambda}\ \int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy\qquad\text{(three branches, selected by constraints on }\lambda\text{ and }F\text{)}
+\begin{aligned}
+\min_{v,\,\lambda}\ &\int_0^{L}\big(F''(y)-\tfrac{y}{2}F'(y)-\lambda F(y)+F(y)^3\big)^2\,dy,\qquad F(y)=\big(1-\tfrac{y^2}{L^2}\big)\big(1.2+y^2v(y)\big),\ \text{so }F(0)=1.2,\ F(L)=0 \\
+&\text{three branches:}\quad F(2.5)\le-0.5,\qquad0.2\le\lambda\le1.6,\qquad\lambda\ge1.8
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -1154,7 +1186,10 @@ wave(v, x, s) = select(abs(x / sqrt(1 - s)) < L, Fs(v, min(max(x / sqrt(1 - s), 
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/nls3d/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nls3d/nls3d.png" width="440" alt="nls3d, drawn by its sel example"></a> | <a href="files/nls3d/README.md"><img src="files/nls3d/view-0.png" width="440" alt="nls3d, drawn by sellab"></a> |
 
 ```math
-\min_{U}\ \int_0^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy\ +\ \text{tail conditions at }y=L,\qquad U=u+iw
+\begin{aligned}
+\min_{f,\,g,\,A,\,b}\ &\int_{0.05}^{L}y^2\,\Big|U''+\tfrac{2}{y}U'-U+|U|^2U+i\,b\,(U+y\,U')\Big|^2dy+10\,\Big[\big(L\,u'+u-\tfrac wb\big)^2+\big(L\,w'+w+\tfrac ub\big)^2\Big]_{y=L} \\
+&U=u+iw,\qquad u=\frac{A}{1+y^2/4}+\frac{y^2}{L^2}f(y),\qquad w=\frac{y^2}{L^2}g(y)
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -1215,7 +1250,10 @@ amp(r, s) = sqrt(Qr(q)^2 + Qi(q)^2) / sqrt(2 b (1 - s)) where q = min(r / sqrt(2
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/stokes/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stokes/stokes.png" width="440" alt="stokes, drawn by its sel example"></a> | <a href="files/stokes/README.md"><img src="files/stokes/view-0.png" width="440" alt="stokes, drawn by sellab"></a> |
 
 ```math
-\min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0
+\begin{aligned}
+\min_{v}\ &\int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0 \\
+&u(x,y)=x(1-x)\,y(1-y)\,v(x,y),\quad\text{so}\quad u=0\text{ on the walls}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -1347,7 +1385,7 @@ swing
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/raytrace/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/raytrace/raytrace.png" width="440" alt="raytrace, drawn by its sel example"></a> | <a href="files/raytrace/README.md"><img src="files/raytrace/default.png" width="440" alt="raytrace, drawn by sellab"></a> |
 
 ```math
-\min_{c,\,r,\,a}\ \sum_{\text{pixels}}\big\lVert \mathrm{picture} - \mathrm{shade}(c, r, a)\big\rVert^2
+\min_{c,\,r,\,a}\ \sum_{k\in\{\mathrm{red},\,\mathrm{green},\,\mathrm{blue}\}}\big\lVert k-\mathrm{shade}(c,\,r,\,a_k,\,\mathrm{sky}_k)\big\rVert^2\quad\text{s.t.}\quad0.15\le r\le1.5,\quad0\le a_k\le1
 ```
 
 <details><summary>the program (paste it into sellab)</summary>
@@ -1497,7 +1535,7 @@ tvct  via lbfgs
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/xray/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/xray/xray.png" width="440" alt="xray, drawn by its sel example"></a> | <a href="files/xray/README.md"><img src="files/xray/view-0.png" width="440" alt="xray, drawn by sellab"></a> |
 
 ```math
-\min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
+\min_{p,\,b}\ \frac1{23}\Big[\frac{1}{\sigma^2}\sum_m\Big(\frac{\hat T_m(S)-T_m}{T_m}\Big)^2+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k/2000=1,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -1561,7 +1599,10 @@ rc = KC picture
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/denoise/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/denoise/denoise.png" width="440" alt="denoise, drawn by its sel example"></a> | <a href="files/denoise/README.md"><img src="files/denoise/view-0.png" width="440" alt="denoise, drawn by sellab"></a> |
 
 ```math
-\min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|
+\begin{aligned}
+\min_{u}\ &\tfrac12\|u-y\|^2+\lambda\,R(u),\qquad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|_\epsilon,\ \sum h_\delta(|\nabla u|_\epsilon)\big\};\qquad\min_u\ \textstyle\sum|u-y|_\epsilon+\lambda\sum|\nabla u|_\epsilon \\
+&|a|_\epsilon=\sqrt{|a|^2+\epsilon},\qquad h_\delta(s)=\tfrac{s^2}{2\delta}\ \text{ if }s\le\delta,\ \text{ else }s-\tfrac\delta2\qquad\text{(}\lambda\text{ is set for each)}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -1854,7 +1895,7 @@ picture[i: 0..rows-1, j: 0..cols-1] = green[cols * (rows - 1 - i) + j]
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/nurbs/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nurbs/nurbs.png" width="440" alt="nurbs, drawn by its sel example"></a> | <a href="files/nurbs/README.md"><img src="files/nurbs/view-0.png" width="440" alt="nurbs, drawn by sellab"></a> |
 
 ```math
-S(u,v) = \frac{\sum_{i,j} N_{i,3}(u)\,N_{j,3}(v)\,W_{i,j}\,P_{i,j}}{\sum_{i,j} N_{i,3}(u)\,N_{j,3}(v)\,W_{i,j}},\qquad \min_{P,\,\ell}\ \frac{1}{M^2}\sum_{k,l}\|S(u_k,v_l)-T(u_k,v_l)\|^2 + 10^{-4}\sum_{i,j}\ell_{i,j}^2
+S(u,v) = \frac{\sum_{i,j} N_{i,3}(u)\,N_{j,3}(v)\,W_{i,j}\,P_{i,j}}{\sum_{i,j} N_{i,3}(u)\,N_{j,3}(v)\,W_{i,j}},\qquad \min_{P,\,\ell}\ \frac{1}{M^2}\sum_{k,l}\|S(u_k,v_l)-T(u_k,v_l)\|^2 + 10^{-4}\sum_{i,j}\ell_{i,j}^2,\quad W_{i,j}=e^{\ell_{i,j}}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -2334,7 +2375,7 @@ ac
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/routes/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/routes/routes.png" width="440" alt="routes, drawn by its sel example"></a> | <a href="files/routes/README.md"><img src="files/routes/view-0.png" width="440" alt="routes, drawn by sellab"></a> |
 
 ```math
-\min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)
+\min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x),\qquad\text{seed}\in\{2.2,\ -2,\ 2.6\sin3\pi x,\ -2.4\sin3\pi x\}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -2397,7 +2438,10 @@ weave_nsn
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/geodesic/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/geodesic/geodesic.png" width="440" alt="geodesic, drawn by its sel example"></a> | <a href="files/geodesic/README.md"><img src="files/geodesic/view-0.png" width="440" alt="geodesic, drawn by sellab"></a> |
 
 ```math
-\min_{p}\ \sum_{k,t}v_{k,t}^{ \top}\,g(\bar p_{k,t})\,v_{k,t},\qquad v_{k,t}=p_{k,t+1}-p_{k,t},\quad g=I+\nabla h\,\nabla h^{ \top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}
+\begin{aligned}
+\min_{p}\ &\sum_{k,t}v_{k,t}^{ \top}\,g(\bar p_{k,t})\,v_{k,t}\quad\text{s.t.}\quad p_{k,0}=\mathit{Pa}_k,\ \ p_{k,T}=\mathit{Pb}_k \\
+&v_{k,t}=p_{k,t+1}-p_{k,t},\quad\bar p_{k,t}=\tfrac12(p_{k,t}+p_{k,t+1}),\quad g=I+\nabla h\,\nabla h^{ \top}\ \ \text{(the metric of the surface }z=h(x,y)\text{)}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -2450,7 +2494,7 @@ over[k: 0..K-1, t: 0..T, c: 0..2] = select(c = 0, p[k,t,0], select(c = 1, p[k,t,
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/paths/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/paths/paths.png" width="440" alt="paths, drawn by its sel example"></a> | <a href="files/paths/README.md"><img src="files/paths/view-0.png" width="440" alt="paths, drawn by sellab"></a> |
 
 ```math
-V_k=\min\big(V_{k-1},\ c+\min_{\mathrm{nbrs}}V_{k-1}\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c\ \ (j\sim i)
+V_k(i)=\min\big(V_{k-1}(i),\ c_i+\min_{j\sim i}V_{k-1}(j)\big)\qquad\qquad\max_{v}\ \bar v\quad\text{s.t.}\quad v_i-v_j\le c_i\ \ (j\sim i),\quad v_{\mathrm{goal}}=0
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -2496,7 +2540,7 @@ field
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/tsp/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/tsp/tsp.png" width="440" alt="tsp, drawn by its sel example"></a> | <a href="files/tsp/README.md"><img src="files/tsp/view-0.png" width="440" alt="tsp, drawn by sellab"></a> |
 
 ```math
-\min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)}\qquad\text{(an elastic net pulled onto the cities)}
+\min_{y}\ \beta\,\overline{\|y_{j+1}-y_j\|^2}-\alpha\,\overline{\mathrm{lse}_j\big(-\|C_i-y_j\|^2/2\kappa^2\big)},\quad y_M=y_0\qquad\text{(an elastic net pulled onto the cities)}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -2578,7 +2622,10 @@ time
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/nosecone/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/nosecone/nosecone.png" width="440" alt="nosecone, drawn by its sel example"></a> | <a href="files/nosecone/README.md"><img src="files/nosecone/view-0.png" width="440" alt="nosecone, drawn by sellab"></a> |
 
 ```math
-\min_{y,\,r_0}\ r_0^2+\int_0^1\frac{2\,r(s)\,(1-r_0)}{1+\big(y'(s)/(1-r_0)\big)^2}\,ds,\qquad r(s)=r_0+(1-r_0)\,s\quad\text{(Newton's least-resistance nose)}
+\begin{aligned}
+\min_{q,\,c}\ &r_0^2+\int_0^1\frac{2\,r(s)\,(1-r_0)}{1+\big(y'(s)/(1-r_0)\big)^2}\,ds,\qquad r(s)=r_0+(1-r_0)\,s\quad\text{(Newton's least-resistance nose)} \\
+&r_0=\tfrac12(1+\tanh c),\qquad y(s)=H\,(1-s)+s\,(1-s)\,q(s),\quad\text{so}\quad y(0)=H,\ y(1)=0
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -2621,7 +2668,7 @@ cone
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/swarm/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/swarm/swarm.png" width="440" alt="swarm, drawn by its sel example"></a> | <a href="files/swarm/README.md"><img src="files/swarm/view-0.png" width="440" alt="swarm, drawn by sellab"></a> |
 
 ```math
-\min_{p}\ \tfrac1N\sum_{t,i}\Big(\|p_{t+1,i}-p_{t,i}\|^2+\lambda\,\|p_{t+1,i}-2p_{t,i}+p_{t-1,i}\|^2\Big)\ \ \text{s.t.}\ \ p_0=P_0,\ p_T=P_1,\ \|p_{t,i}-p_{t,j}\|^2\ge d_{\min}^2
+\min_{p}\ \tfrac1N\sum_{t,i}\Big(\|p_{t+1,i}-p_{t,i}\|^2+\lambda\,\|p_{t+1,i}-2p_{t,i}+p_{t-1,i}\|^2\Big)\ \ \text{s.t.}\ \ p_0=P_0,\ p_T=P_1,\ \|p_{t,i}-p_{t,j}\|^2\ge d_{\min,ij}^2\ \ (d_{\min,ii}=0)
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -2663,7 +2710,12 @@ line[t: 0..T] = min[i: 0..N-1, j: 0..N-1] select(i = j, 9, sqrt(+[d: 0..1] ((P0[
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/merton/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/merton/merton.png" width="440" alt="merton, drawn by its sel example"></a> | <a href="files/merton/README.md"><img src="files/merton/view-0.png" width="440" alt="merton, drawn by sellab"></a> |
 
 ```math
-\min_{h,p,q}\ \int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt \;+\; 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx
+\begin{aligned}
+\min_{h,p,q}\ &\int_0^1\int_{-0.7}^{0.7}\Big(R_{\mathrm{HJB}}^2 + R_{\mathrm{FOC}}^2 + R_{\mathrm{env}}^2\Big)\,dx\,dt + 10\int_{-0.7}^{0.7}\big(h(1,x) - e^{-\rho}\big)^2\,dx \\
+R_{\mathrm{HJB}}&=-h_t+\big(r+p\,(\mu-r)-e^{q}\big)\,g+\tfrac12\sigma^2p^2d_2-e^{-\rho t-q} \\
+R_{\mathrm{FOC}}&=(\mu-r)\,g+p\,\sigma^2d_2,\qquad R_{\mathrm{env}}=g-e^{-\rho t-2q} \\
+g&=h-h_x,\qquad d_2=-2h+3h_x-h_{xx}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -2716,7 +2768,7 @@ hjb
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/wiener/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wiener/wiener.png" width="440" alt="wiener, drawn by its sel example"></a> | <a href="files/wiener/README.md"><img src="files/wiener/view-0.png" width="440" alt="wiener, drawn by sellab"></a> |
 
 ```math
-\min_{h,\,c}\ \mathbb E\Big[\big((S_T-K)^+-\,c-\textstyle\sum_t h(t,S_t)\,(S_{t+1}-S_t)\big)^2\Big],\qquad S_{t+1}=S_t\,(1+\sigma\sqrt{\Delta t}\,z_t)
+\min_{h,\,c}\ \mathbb E_{z\sim\mathcal N(0,1)}\Big[\big((S_T-K)^+-\,c-\textstyle\sum_t h(t\,\Delta t,\,m(S_t))\,(S_{t+1}-S_t)\big)^2\Big],\qquad S_{t+1}=S_t\,(1+\sigma\sqrt{\Delta t}\,z_t),\ S_0=1,\quad m(s)=\tfrac{\ln s+1}{2}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -2931,7 +2983,14 @@ sheet[i: 0..35, j: 0..53] = select((mod(i, 9) < 8) * (mod(j, 9) < 8) > 0, gen[se
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/stories/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/stories/stories.png" width="440" alt="stories, drawn by its sel example"></a> | <a href="files/stories/README.md"><img src="files/stories/default.png" width="440" alt="stories, drawn by sellab"></a> |
 
 ```math
-\min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
+\begin{aligned}
+\mathrm{fit}&=\arg\min\ \mathbb E_{(x,y)\sim D_{\mathrm{tr}}}\ \frac1L\sum_i\mathrm{xent}\big(\mathrm{net}(x)_i,\,y_i\big) \\
+\mathrm{net}&=\mathrm{out}(192,V)\circ\mathrm{block}(192)\circ\mathrm{block}(192)\circ\mathrm{block}(192)\circ\mathrm{posenc}(L,192)\circ\mathrm{embed}(V,192) \\
+\mathrm{block}(d_m)&=\mathrm{ffn}(d_m,4d_m)\circ\mathrm{attn}(d_m,48,4) \\
+\mathrm{attn}&:\ y_i=\mathit{xs}_i+\sum_hW_{o,h}\sum_j\frac{e^{(q_{hi}\cdot k_{hj}-M_{ij})/\sqrt{d_k}}}{\sum_{j'}e^{(q_{hi}\cdot k_{hj'}-M_{ij'})/\sqrt{d_k}}}\,v_{hj},\qquad M_{ij}=10^9\,\big[\,\mathrm{pos}_j\gt\mathrm{pos}_i\,\big] \\
+q_{hi}&=W_{q,h}\,\mathrm{norm}(\mathit{xs}_i),\qquad k_{hj}=W_{k,h}\,\mathrm{norm}(\mathit{xs}_j),\qquad v_{hj}=W_{v,h}\,\mathrm{norm}(\mathit{xs}_j) \\
+\mathrm{ffn}&:\ x\mapsto x+W_2\,\mathrm{relu}\big(W_1\,\mathrm{norm}(x)+b_1\big)+b_2,\qquad\mathrm{out}:\ x\mapsto W_o\,\mathrm{norm}(x)
+\end{aligned}
 ```
 
 <details><summary>the program (paste it into sellab)</summary>
@@ -2980,7 +3039,10 @@ picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/modern/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/modern/modern.png" width="440" alt="modern, drawn by its sel example"></a> | <a href="files/modern/README.md"><img src="files/modern/view-0.png" width="440" alt="modern, drawn by sellab"></a> |
 
 ```math
-\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
+\begin{aligned}
+\mathrm{fit}&=\arg\min\ \mathbb E_{(x,y)\sim D_{\mathrm{tr}}}\ \frac1L\sum_i\mathrm{xent}\big(\mathrm{net}(x)_i,\,y_i\big) \\
+a_i&=e_i+\sum_{g,r}W_{o,gr}\sum_j\mathrm{softmax}_j\Big(\frac{\mathit{qa}_{gri}\cdot\mathit{ka}_{gj}+\mathit{qb}_{gri}\cdot\mathit{kb}_{gj}-M_{ij}}{\sqrt{d_k}}\Big)\,w_{gj},\qquad M_{ij}=10^9\,[\,j\gt i\,]
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -3250,7 +3312,7 @@ overdrive
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/schmitt/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/schmitt/schmitt.png" width="440" alt="schmitt, drawn by its sel example"></a> | <a href="files/schmitt/README.md"><img src="files/schmitt/view-0.png" width="440" alt="schmitt, drawn by sellab"></a> |
 
 ```math
-\min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
+\min_{h}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v(t)=V_{dd}+t\,h(t),\quad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -3316,7 +3378,11 @@ schmitt
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/pll/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/pll/pll.png" width="440" alt="pll, drawn by its sel example"></a> | <a href="files/pll/README.md"><img src="files/pll/default.png" width="440" alt="pll, drawn by sellab"></a> |
 
 ```math
-\min_{k\ge0}\ \frac1T\sum_t(\theta_t-\phi_t)^2,\qquad \phi_{t+1}=\phi_t+\omega_t+k_0\sin(\theta_t+n_t-\phi_t),\quad \omega_{t+1}=\omega_t+k_1\sin(\theta_t+n_t-\phi_t)
+\begin{aligned}
+\mathrm{tune}&=\arg\min_{k\in\mathbb R^2,\ k\ge0}\ \frac1T\sum_{t=0}^{T}e(k_0,k_1)_t^2,\qquad e(k_p,k_i)_t=\mathit{th}_t-\mathit{ph}_t,\qquad\mathit{th}_t=0.8+0.05\,t \\
+\mathit{ph}_t&=\mathit{ph}_{t-1}+\mathit{om}_{t-1}+k_p\sin(\mathit{th}_{t-1}+\mathit{nz}_{t-1}-\mathit{ph}_{t-1}),\qquad \mathit{ph}_0=0 \\
+\mathit{om}_t&=\mathit{om}_{t-1}+k_i\sin(\mathit{th}_{t-1}+\mathit{nz}_{t-1}-\mathit{ph}_{t-1}),\qquad \mathit{om}_0=0
+\end{aligned}
 ```
 
 <details><summary>the program (paste it into sellab)</summary>
@@ -3520,7 +3586,10 @@ now[i: 0..575, j: 0..511] = rp[floor(i / 32), floor(j / 32), mod(i, 32) * 32 + m
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/transformer/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/transformer/transformer.png" width="440" alt="transformer, drawn by its sel example"></a> | <a href="files/transformer/README.md"><img src="files/transformer/view-0.png" width="440" alt="transformer, drawn by sellab"></a> |
 
 ```math
-\min_{\Theta}\ \mathbb{E}_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}_\Theta(x),\,y\big)
+\begin{aligned}
+\mathrm{fit}&=\arg\min\ \mathbb E_{(x,y)\sim D_{\mathrm{tr}}}\ \frac1L\sum_i\mathrm{xent}\big(\mathrm{net}(x)_i,\,y_i\big) \\
+\mathrm{net}&=\mathrm{out}(16,V)\circ\mathrm{ffn}(16,32)\circ\mathrm{attn}(16,8)\circ\mathrm{posenc}(L,16)\circ\mathrm{embed}(V,16)
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -3581,7 +3650,10 @@ att = E[(x, y) ~ Dte] at(x)
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/router/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/router/router.png" width="440" alt="router, drawn by its sel example"></a> | <a href="files/router/README.md"><img src="files/router/view-0.png" width="440" alt="router, drawn by sellab"></a> |
 
 ```math
-y_i = x_i + \mathrm{attn}_{j \in (i-W,\,i]}(x_i, x_j) + \sum_b \pi_b(i)\,\mathrm{attn}_{j \in \mathrm{block}\,b}(x_i, x_j),\qquad \pi(i)=\mathrm{softmax}_b\ q_r(x_i)\cdot k_r(\bar x_b)/\tau_c
+\begin{aligned}
+y_i &= x_i + \mathrm{attn}_{j \in (i-W,\,i]}(x_i, x_j) + [\,i\ge B\,]\sum_{b\ \text{finished}} \pi_b(i)\,\mathrm{attn}_{j \in \mathrm{block}\,b}(x_i, x_j) \\
+\pi(i)&=\mathrm{softmax}_{b\ \text{finished}}\ q_r(x_i)\cdot k_r(\bar x_b)/\tau_c\qquad\text{(}b\text{ is finished when its last position is before }i\text{)}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -3697,7 +3769,14 @@ sendT[b: 0..5, i: 0..L-1] = send[i, b]
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/slowrl/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/slowrl/slowrl.png" width="440" alt="slowrl, drawn by its sel example"></a> | <a href="files/slowrl/README.md"><img src="files/slowrl/default.png" width="440" alt="slowrl, drawn by sellab"></a> |
 
 ```math
-\theta_{k+1}=\theta_k+\eta\,\frac1G\sum_{g,i}\min\big(\rho\,A_g,\ \mathrm{clip}(\rho,1\pm\epsilon)A_g\big)\nabla_\theta\log\pi_\theta(b_{g,i}\,|\,i),\qquad A_g=\frac{R_g-\bar R}{\mathrm{std}\,R},\quad R_g=-\mathrm{loss}(\text{predictor}\,|\,\text{routing}_g)
+\begin{aligned}
+\mathrm{fit}&=\arg\min\ \mathbb E_{(x,y)\sim D_{\mathrm{tr}}}\ \frac1L\sum_i\mathrm{xent}\big(\mathrm{net}(x)_i,\,y_i\big) \\
+\mathrm{net}&=\mathrm{out}(16,V)\circ\mathrm{ffn}(16,32)\circ\mathrm{mix}(16,8)\circ\mathrm{posenc}(L,16)\circ\mathrm{embed}(V,16) \\
+\mathrm{mix}(d_m,d_k)&:\ y_i=\mathit{xs}_i+\mathit{yf}_i+\mathrm{has\_c}_i\sum_b\mathit{PI}_{ib}\,\mathrm{pick}(i,b) \\
+\mathit{yf}_i&=\sum_j\frac{e^{(\mathit{qf}_i\cdot\mathit{kf}_j-\mathit{Mf}_{ij})/\sqrt{d_k}}}{\sum_{j'}e^{(\mathit{qf}_i\cdot\mathit{kf}_{j'}-\mathit{Mf}_{ij'})/\sqrt{d_k}}}\,\mathit{vf}_j \\
+\mathrm{pick}(i,b)&=\sum_j\frac{e^{(\mathit{qf}_i\cdot\mathit{kf}_j-M_{ij}-\mathit{Mw}_{bj})/\sqrt{d_k}}}{\sum_{j'}e^{(\mathit{qf}_i\cdot\mathit{kf}_{j'}-M_{ij'}-\mathit{Mw}_{bj'})/\sqrt{d_k}}}\,\mathit{vf}_j \\
+\mathit{qf}_i&=W_q\,\mathrm{rms}(\mathit{xs}_i),\qquad \mathit{kf}_j=W_k\,\mathrm{rms}(\mathit{xs}_j),\qquad \mathit{vf}_j=W_v\,\mathrm{rms}(\mathit{xs}_j)
+\end{aligned}
 ```
 
 <details><summary>the program (paste it into sellab)</summary>
@@ -3763,7 +3842,7 @@ picture[i: 0..L-1] = E[(x, y) ~ Dte] xent(net(x)[i], y[i])
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/grpo/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/grpo/grpo.png" width="440" alt="grpo, drawn by its sel example"></a> | <a href="files/grpo/README.md"><img src="files/grpo/view-0.png" width="440" alt="grpo, drawn by sellab"></a> |
 
 ```math
-\theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)\Big]-\beta\,\mathrm{KL}\big(\pi_W\|\pi_{W_0}\big),\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)}
+\theta_k=\arg\max_{W}\ \mathbb E_c\Big[\tfrac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1 \pm \epsilon)\,A_g\big)-\beta\,\mathrm{KL}\big(\pi_W(\cdot|c)\,\|\,\pi_{W_0}(\cdot|c)\big)\Big],\quad\rho_g=\tfrac{\pi_W(s_g|c)}{\pi_{\theta_{k-1}}(s_g|c)},\ A_g=\tfrac{R_g-\bar R}{\mathrm{std}(R)+10^{-6}}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -3812,7 +3891,7 @@ fin[c: 0..31, a: 0..15] = exp(logp(th[40], c, a))
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/zoo/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/zoo/zoo.png" width="440" alt="zoo, drawn by its sel example"></a> | <a href="files/zoo/README.md"><img src="files/zoo/default.png" width="440" alt="zoo, drawn by sellab"></a> |
 
 ```math
-\theta_k=\arg\max_{W}\ \mathbb E_c\,\mathrm{sur}(W,\theta_{k-1},c)-\beta\,\mathrm{KL}\big(\pi_W\,\|\,\pi_{W_0}\big),\qquad\mathrm{sur}\in\{\text{REINFORCE},\ \text{PPO-clip},\ \text{GRPO},\ \dots\}
+\theta_k=\arg\max_{W}\ \mathbb E_c\Big[\mathrm{sur}(W,\theta_{k-1},c)-\beta\,\mathrm{KL}\big(\pi_W(\cdot|c)\,\|\,\pi_{W_0}(\cdot|c)\big)\Big],\qquad\mathrm{sur}\in\{\mathrm{surRF},\ \mathrm{surLO},\ \mathrm{surGR},\ \mathrm{surDR}\}
 ```
 
 <details><summary>the program (paste it into sellab)</summary>
@@ -3935,7 +4014,10 @@ lp[a: 0..64, b: 0..64] = (tW[a, b] - log(+[c: 0..64] exp(tW[a, c]))) / log(10)
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/wells/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/wells/wells.png" width="440" alt="wells, drawn by its sel example"></a> | <a href="files/wells/README.md"><img src="files/wells/view-0.png" width="440" alt="wells, drawn by sellab"></a> |
 
 ```math
-\min_{x,y}\ V(x,y),\qquad V = 0.08\,(x^2+y^2) + 0.45 \sin 2.1x\,\cos 2.1y - \sum_k a_k\,e^{-\lVert (x,y)-c_k\rVert^2} + 0.55\cos\!\big(1.7\sqrt{x^2+y^2+0.2}\big)
+\begin{aligned}
+\min_{x,y}\ V(x,y),\qquad V&=0.08\,(x^2+y^2)+0.45\sin2.1x\,\cos2.1y+0.55\cos\big(1.7\sqrt{x^2+y^2+0.2}\big) \\
+&\quad-1.6\,e^{-(x-1.2)^2-(y-0.9)^2}-1.4\,e^{-(x+1.3)^2-(y-1)^2}-1.3\,e^{-(x-0.2)^2-(y+1.4)^2}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -4029,7 +4111,7 @@ two
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/optimizers/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/optimizers/optimizers.png" width="440" alt="optimizers, drawn by its sel example"></a> | <a href="files/optimizers/README.md"><img src="files/optimizers/view-0.png" width="440" alt="optimizers, drawn by sellab"></a> |
 
 ```math
-\min_{p}\ (1-p_1)^2+100\,(p_2-p_1^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
+\min_{p}\ f(p)=(1-p_0)^2+100\,(p_1-p_0^2)^2,\qquad x_{k+1}=x_k-\eta\,(\beta\,m_k+\nabla f(x_k)),\ \ m_{k+1}=\beta\,m_k+\nabla f(x_k)
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

@@ -35,6 +35,14 @@ Students should leave able to tell a solved waveform from a stuck one by its res
 
 Included in [`handouts/schmitt.sel`](handouts/schmitt.sel). It is `schmitt.sel` from sel's gallery, unchanged; its last three lines draw the gallery's picture and play no part here.
 
+```math
+\begin{aligned}
+\mathrm{plain}&=\arg\min_{h}\ \mathrm{gate\_res}(h,\,0),\qquad \mathrm{schmitt}=\arg\min_{h}\ \mathrm{gate\_res}(h,\,\beta_s) \\
+\mathrm{gate\_res}(h,\beta)&=\int_0^1\big(\tau\,v'(t)+v(t)-\mathrm{target}(t)\big)^2\,dt,\qquad v(t)=V_{dd}+t\,h(t) \\
+\mathrm{target}(t)&=\tfrac12V_{dd}\Big(1+\tanh\big(G\,(v_{\mathrm{plus}}(t)-v_{\mathrm{in}}(t))\big)\Big),\qquad v_{\mathrm{plus}}(t)=(1-\beta)\,V_{\mathrm{ref}}+\beta\,v(t)
+\end{aligned}
+```
+
 ```sel
 Vdd    = 3.3
 Vref   = 1.65

@@ -29,9 +29,7 @@ def problem_of(w):
 
 def _head(w):
     e = inspect(w).evidence
-    warn = ("NOT CONVERGED -- this picture is not a solution"
-            if e.converged is False else "")
-    return e.line(), warn
+    return e.line(), e.warn
 
 
 # ------------------------------------------------------------------ landscape

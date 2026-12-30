@@ -37,6 +37,10 @@ Students should leave able to explain why restricting a basis stiffens a structu
 
 Included in [`handouts/elastica.sel`](handouts/elastica.sel). It is `elastica.sel` from sel's gallery, without the lines that draw its picture.
 
+```math
+\mathrm{elastica}=\arg\min_{\mathit{th}}\ \int_0^1\Big(\tfrac12\,\mathit{th}'(s)^2+\mathit{lam}\,\cos\mathit{th}(s)\Big)\,ds\quad\text{s.t.}\quad\int_0^1\sin\mathit{th}(s)\,ds=0
+```
+
 ```sel
 lam = 10.5
 

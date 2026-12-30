@@ -10,6 +10,7 @@ its name solves it.
 """
 from __future__ import annotations
 
+import contextlib
 import re
 
 def strip_comment(line: str) -> str:
@@ -84,6 +85,86 @@ def stmt_key(block: str) -> tuple[str, str]:
     return ("def", name)
 
 
+def _free(node, bound=frozenset()) -> set[str]:
+    """The names a piece of sel syntax reads from outside itself: not its
+    parameters, its binders' variables, its unknowns or its where-definitions."""
+    import sel.nodes as N
+
+    if isinstance(node, (tuple, list)):
+        return set().union(*(_free(x, bound) for x in node))
+    if isinstance(node, N.Name):
+        return {node.id} - bound
+    if isinstance(node, N.Binder):
+        return _free_binder(node, bound)
+    mine: set[str] = set()
+    if isinstance(node, N.Lambda):
+        mine |= set(node.params)
+    elif isinstance(node, (N.Def, N.Module)):
+        # V[k: 1..K] and x[t] = ... name their own index; x[0] reads nothing
+        for p in (node.params or ()) + (getattr(node, "index", None) or ()):
+            p = getattr(p, "name", None) or getattr(p, "id", None) or p
+            mine |= {p} if isinstance(p, str) else set()
+        mine |= {d.name for d in node.where} | {d.name for d in getattr(node, "decls", ())}
+        if isinstance(node.body, N.Binder) and node.body.kind in CHOOSES:
+            mine |= _inline_unknowns((node.body, node.where))
+    return _free(_parts(node), bound | mine)
+
+
+CHOOSES = ("argmin", "argmax", "min", "max")       # the binders that solve
+
+
+def _free_binder(node, bound) -> set[str]:
+    """A binder's variables hold in its body. A range, a distribution and a
+    temperature are read outside it, except that a draw sees earlier draws."""
+    import sel.nodes as N
+
+    reads, mine = set(), set()
+    for b in node.binds:
+        names = set(getattr(b, "names", None) or (b.name,))
+        if isinstance(b, N.BindIn):
+            reads |= _free(b.domain, bound)
+        elif isinstance(b, N.BindDraw):
+            reads |= _free(b.dist, bound | mine)
+        elif isinstance(b, N.BindVar) and node.kind == "grad":
+            reads |= names - bound              # the gradient is taken there
+        mine |= names
+    if node.kind in CHOOSES:
+        mine |= _inline_unknowns(node.body)
+    inside = [_parts(b) for b in node.binds if not isinstance(b, (N.BindIn, N.BindDraw))]
+    return (reads | _free(node.temp, bound)
+            | _free((*inside, node.body, node.constraints), bound | mine))
+
+
+def _inline_unknowns(node) -> set[str]:
+    """The ?w of a selection's body, but not those of a selection inside it."""
+    import sel.nodes as N
+
+    if isinstance(node, N.Param):
+        return {node.name}
+    out: set[str] = set()
+    for x in node if isinstance(node, (tuple, list)) else _parts(node):
+        if not (isinstance(x, N.Binder) and x.kind in CHOOSES):
+            out |= _inline_unknowns(x)
+    return out
+
+
+def _parts(node) -> tuple:
+    import dataclasses
+    if not dataclasses.is_dataclass(node):
+        return ()
+    return tuple(getattr(node, f.name) for f in dataclasses.fields(node))
+
+
+def names_read(expr: str) -> set[str]:
+    """The names an expression reads: not an index, a parameter or an unknown
+    that it binds itself."""
+    from sel.parser import parse_expr
+    try:
+        return _free(parse_expr(expr))
+    except Exception:                        # more than it reads, never less
+        return set(re.findall(r"[A-Za-z_]\w*", expr))
+
+
 class FollowResult:
     """What a warm continuation collected: one entry per value."""
 
@@ -96,6 +177,24 @@ class FollowResult:
         self.converged: list = []
         self.evals: list = []
         self.refs: list[float] = []
+        self.expr_reads: list[list] = []      # per value: the other solves
+        self.ref_reads: list[list] = []       # that expr and ref read
+
+    def reads_note(self) -> str:
+        """What expr and ref read beside the swept solve, when that is not
+        plainly converged: `w + a reads bad (NOT CONVERGED)`."""
+        from selplot._inspect import verdict_of
+        said = []
+        for text, steps in ((self.expr, self.expr_reads), (self.ref, self.ref_reads)):
+            poor = dict.fromkeys(f"{u.label} ({v})" for us in steps for u in us
+                                 if (v := verdict_of(u)) != "converged")
+            if poor:
+                said.append(f"{text} reads {', '.join(poor)}")
+        return "; ".join(dict.fromkeys(said))
+
+    def ref_stalled(self) -> bool:
+        from selplot._inspect import standing
+        return any(standing(u) is False for us in self.ref_reads for u in us)
 
     def __repr__(self):
         ok = sum(1 for c in self.converged if c is True)
@@ -291,40 +390,33 @@ class Session:
                 p._published.add(rname)
 
     # ----------------------------------------------------------- mutation
-    def try_define(self, block: str) -> tuple[str, str]:
-        """define(), but parsed immediately and rolled back on failure, so
-        the REPL can offer a continuation prompt instead of keeping a
-        broken block."""
-        if re.match(r"\s*where\b", block):
-            last = next((k for k in reversed(self.order) if k[0] == "def"), None)
-            if last is None:
-                raise ValueError("a where line needs a definition above it")
-            old_text = self.blocks[last]
-            self._attach_where(block)
-            try:
-                self.program                 # parse now
-            except Exception:
-                # roll the attachment back: one bad where line must not
-                # poison the definition above it for the whole session
-                self.blocks[last] = old_text
-                self._program = None
-                raise
-            return last
-        key = stmt_key(block)
-        existed, old = key in self.blocks, self.blocks.get(key)
-        in_order = key in self.order
-        self.define(block)
+    @contextlib.contextmanager
+    def _all_or_nothing(self):
+        """What happens inside this block lands whole or not at all: on any
+        failure every table of the session is what it was. The program is
+        rebuilt from them, because a live bind may have touched it, and takes
+        a fitted network's weights from the program it had, which a solve in
+        here may have moved."""
+        tables = ("blocks", "order", "data", "_witnesses", "_where_regs", "_starts",
+                  "_user_starts", "_start_exprs", "_failed_starts", "artifacts", "notes")
+        held = {t: getattr(self, t).copy() for t in tables}
+        held |= {"base_dir": self.base_dir, "config": self.config, "_built": self._built}
+        weights = dict(self._built.ev.store.values) if self._built is not None else {}
         try:
-            self.program                     # parse now
-        except Exception:
-            if existed:
-                self.blocks[key] = old
-            else:
-                del self.blocks[key]
-                if not in_order:
-                    self.order.remove(key)
-            self._program = None             # rebuild; keep cached witnesses
+            yield
+        except BaseException:
+            vars(self).update(held)
+            if self._built is not None:
+                self._built.ev.store.values.update(weights)
+            self._program = None
             raise
+
+    def try_define(self, block: str) -> tuple[str, str]:
+        """define(), with the whole program built at once, so the REPL can
+        offer a continuation prompt instead of keeping a broken block."""
+        with self._all_or_nothing():
+            key = self._define(block)
+            self.program                     # build now
         return key
 
     def define(self, block: str) -> tuple[str, str]:
@@ -334,7 +426,17 @@ class Session:
         as in a sel file. A block holding several top-level statements
         (a def and its via line pasted together) is split and each is
         defined in turn, so set_start can still find the via line;
-        the last statement's key is returned."""
+        the last statement's key is returned. A block that does not parse
+        changes nothing. One that parses may still name something that is
+        not defined yet; try_define takes it too."""
+        from sel.parser import parse
+        with self._all_or_nothing():
+            key = self._define(block)
+            parse(self.blocks[key] if re.match(r"\s*where\b", block) else block)
+        return key
+
+    def _define(self, block: str) -> tuple[str, str]:
+        """define() without the check that the block parses."""
         if re.match(r"\s*where\b", block):
             return self._attach_where(block)
         chunks = _split_statements(block)
@@ -343,7 +445,7 @@ class Session:
         if len(chunks) > 1:
             key = None
             for c in chunks:
-                key = self.define(c)
+                key = self._define(c)
             return key
         key = stmt_key(block)
         if key[0] == "def":
@@ -431,19 +533,19 @@ class Session:
         up."""
         import os
         text = open(path).read()             # fails before any state moves
-        snapshot = (dict(self.blocks), list(self.order),
-                    self.base_dir, self.config)
-        # relative csv()/text()/npz() paths resolve beside the FIRST loaded
-        # file, matching sel.load's multi-file rule; later :loads join the
-        # same program and keep its root
-        if self.base_dir is None:
-            self.base_dir = os.path.dirname(os.path.abspath(str(path))) or None
-            self._invalidate()
-        sidecar = f"{path}.yaml"
-        if os.path.exists(sidecar):
-            self.config = sidecar
-            self._invalidate()
-        try:
+        # one bad line must not poison the session: the load is all or
+        # nothing, and a failed load does not capture base_dir
+        with self._all_or_nothing():
+            # relative csv()/text()/npz() paths resolve beside the FIRST
+            # loaded file, matching sel.load's multi-file rule; later :loads
+            # join the same program and keep its root
+            if self.base_dir is None:
+                self.base_dir = os.path.dirname(os.path.abspath(str(path))) or None
+                self._invalidate()
+            sidecar = f"{path}.yaml"
+            if os.path.exists(sidecar):
+                self.config = sidecar
+                self._invalidate()
             keys = []
             block: list[str] = []
             for line in text.splitlines():
@@ -451,26 +553,22 @@ class Session:
                 if not bare.strip():
                     continue
                 if not line[0].isspace() and block:
-                    keys.append(self.define("\n".join(block)))
+                    keys.append(self._define("\n".join(block)))
                     block = []
                 block.append(bare)
             if block:
-                keys.append(self.define("\n".join(block)))
-            self.program                     # the whole file must parse
-        except Exception:
-            # one bad line must not poison the session: the load is all
-            # or nothing, and a failed load does not capture base_dir
-            self.blocks, self.order, self.base_dir, self.config = snapshot
-            self._program = None
-            raise
+                keys.append(self._define("\n".join(block)))
+            self.program                     # the whole file must build
         return keys
 
-    def set_data(self, name: str, value):
+    def set_data(self, name: str, value, reads=()):
+        """Bind a value. `reads` are the witnesses it was taken from, whose
+        verdicts it keeps."""
         self.data[name] = value
         self._invalidate(name)
-        self._record_data_artifact(name, value)
+        self._record_data_artifact(name, value, reads)
 
-    def _record_data_artifact(self, name, value):
+    def _record_data_artifact(self, name, value, reads=()):
         # scalars join the walk too: they print when stepped to
         import numpy as np
         from ._image import Artifact
@@ -480,8 +578,11 @@ class Session:
                 return
         except Exception:
             return
+        from selplot._inspect import verdict_of
+        said = [f"{w.label} ({v})" for w in reads if (v := verdict_of(w)) != "converged"]
         self.artifacts[f"data.{name}"] = Artifact(
-            f"data.{name}", arr, origin="data")
+            f"data.{name}", arr, origin="data" + (f", from {', '.join(said)}" if said else ""))
+        self.artifacts[f"data.{name}"].reads = tuple(reads)
 
     def load_traces(self, path):
         """Load scaled fixed-point and float traces written by sel2rtl
@@ -599,25 +700,53 @@ class Session:
         grids = np.meshgrid(*[0.5 * (b - a) * p + 0.5 * (b + a)
                               for p, (a, b) in zip(pts, doms)], indexing="ij")
         vals = np.asarray(f(*grids), dtype=float)
-        if len(degs) == 1:
-            coeffs = Ch.chebfit(pts[0], vals, degs[0])
-        elif len(degs) == 2:
-            c1 = np.apply_along_axis(lambda col: Ch.chebfit(pts[1], col, degs[1]), 1, vals)
-            coeffs = np.apply_along_axis(lambda row: Ch.chebfit(pts[0], row, degs[0]), 0, c1)
-        else:
-            raise ValueError("starts cover 1D and 2D unknowns so far")
-        return coeffs
+        for axis, (x, d) in enumerate(zip(pts, degs)):
+            vals = np.apply_along_axis(lambda v: Ch.chebfit(x, v, d), axis, vals)
+        return vals
+
+    def _strategy(self, label: str):
+        """The parsed via line `label` is solved with (a sidecar's entry
+        wins, as in sel), or None."""
+        from sel.parser import parse
+        p = self.program
+        via = (getattr(p, "config", None) or {}).get("via", {}).get(label)
+        if via is not None:
+            return parse(f"{label} via {via}")[0]
+        return (p.strategies.get(label) or [None])[0]
+
+    def _basis(self, label: str) -> dict[str, tuple[tuple[int, ...], bool]]:
+        """{function unknown: (Chebyshev terms per variable, whether the via
+        line gives them)}. sel's own default is 24 for one or two variables;
+        for more it asks for a disc clause."""
+        import sel.nodes as N
+
+        p, stmt = self.program, self._strategy(label)
+        given = {o.target: o.value.args for o in (stmt.options if stmt else ())
+                 if o.key == "disc" and getattr(getattr(o.value, "fn", None), "id", "") == "cheb"}
+        out = {}
+        for b in p[label].node.binds:
+            ty = getattr(b, "type", None)
+            if not isinstance(ty, N.TFun):
+                continue
+            arity = len(ty.arg.items) if isinstance(ty.arg, N.TTuple) else 1
+            if b.name in given:
+                ns = [int(p.ev.value(p.ev.eval(a, p.scope))) for a in given[b.name]]
+                # cheb(8) for a function of two variables is 8 for each
+                out[b.name] = (tuple((ns + ns[:1] * arity)[:arity]), True)
+            elif arity <= 2:
+                out[b.name] = ((24,) * arity, False)
+        return out
 
     def _disc_of(self, uname: str) -> tuple[str, tuple[int, ...]]:
-        """(selection label, cheb degrees) for a function unknown, read
-        from its via line's disc clause."""
-        for (k, n), src in self.blocks.items():
-            if k != "via":
-                continue
-            m = re.search(rf"\b{re.escape(uname)}\s*:\s*cheb\(([0-9,\s]+)\)", src)
-            if m:
-                return n, tuple(int(d) for d in m.group(1).split(","))
-        raise ValueError(f"no via line discretizes '{uname}' (disc {uname}: cheb(...))")
+        """(selection label, Chebyshev terms per variable) for a function
+        unknown; a selection whose via line sizes it comes first."""
+        found = [(not given, n, sizes) for n in self.selections()
+                 for u, (sizes, given) in self._basis(n).items() if u == uname]
+        if not found:
+            raise ValueError(f"no selection solves for a function '{uname}' "
+                             f"of known size (disc {uname}: cheb(...))")
+        _, label, sizes = min(found, key=lambda f: f[0])
+        return label, sizes
 
     def _int_axes(self, label: str) -> tuple[list[str], list[tuple[float, float]]]:
         """The selection's integral variables and their domains. The
@@ -763,7 +892,12 @@ class Session:
                 w = self.program.run(name, start=seed or None)
         finally:
             self._running.discard(name)
-        self._witnesses[name] = w
+        if w.converged is not None:        # grid and nelder return numpy's
+            w.converged = bool(w.converged)   # booleans, which `is` nothing
+        # noted now: another solve may take over a name this one read
+        w.reads = self.reads_of(name, w)
+        self._witnesses.pop(name, None)       # the newest answer is last: a
+        self._witnesses[name] = w             # rebuild publishes in this order
         self._record_artifacts(name, w)
         self._starts[name] = self._warm_start(w)
         if replaced:
@@ -781,6 +915,7 @@ class Session:
         may have been rebuilt since the solve."""
         from ._frozen import freeze
         p = self.program
+        self._witnesses[w.label] = self._witnesses.pop(w.label)
         for name, val in (getattr(w, "values", None) or {}).items():
             if "." not in name and (name in p._published or not p.globals.has(name)):
                 frozen = freeze(val)
@@ -788,15 +923,97 @@ class Session:
                     p.scope.vars[name] = frozen
                     p._published.add(name)
 
+    def sources(self, names, solving=None) -> list:
+        """The witnesses whose answers these names read, directly or through
+        the session's definitions. An unknown that several selections solve
+        for belongs to the one asked for last, as it does in an expression.
+        Data taken from a solve, and a register a function left behind, count
+        as reading what they came from, and a network as reading the solve
+        that trained it. `solving` is the witness that is asking: weights it
+        trained itself are its own unknowns."""
+        defs = {base_name(k) for (kind, k) in self.blocks if kind == "def"}
+        found: list = []
+        todo, seen = set(names), set()
+        while todo:
+            n = todo.pop()
+            seen.add(n)
+            if n in self._witnesses:
+                found.append(self._witnesses[n])
+            elif n in defs:
+                todo |= self._names_in(n) - seen
+                found += self._trainers(n, solving)
+            elif n in self.data:
+                found += getattr(self.artifacts.get(f"data.{n}"), "reads", ())
+            else:
+                for w in reversed(self._witnesses.values()):
+                    if n in (getattr(w, "values", None) or {}):
+                        found.append(w)
+                        break
+                else:
+                    if n in self._where_regs:
+                        todo |= {self._where_regs[n][0]} - seen
+        # in the order they were solved, those the session let go of first
+        at = {id(w): i for i, w in enumerate(self._witnesses.values())}
+        return sorted({id(w): w for w in found}.values(), key=lambda w: at.get(id(w), -1))
+
+    def _trainers(self, name: str, solving=None) -> list:
+        """The solves whose answers are the weights now in the network
+        `name`. A witness names a weight after its layer (`lin0.W`), and a
+        rebuild may number the layers again, so the values decide."""
+        import numpy as np
+        from sel.values import Fn
+
+        def trained(w):
+            return [v for k, v in (getattr(w, "values", None) or {}).items() if "." in k]
+
+        known = [w for w in reversed(self._witnesses.values()) if trained(w)]
+        if not known:
+            return []
+        try:
+            p = self.program
+            net = p[name]
+            slots = net.slots(p.ev) if isinstance(net, Fn) else []
+        except Exception:                    # the plot itself says what is wrong
+            return []
+        found = []
+        for s in slots:
+            now = p.ev.store.values.get(s.id)
+            if now is None or not np.any(now):          # weights start at zero too
+                continue
+            for w in ([solving] if solving is not None else []) + known:
+                if any(np.array_equal(now, v) for v in trained(w)):
+                    if solving is None or w.label != solving.label:
+                        found.append(w)
+                    break
+        return found
+
+    def reads_of(self, name: str, w=None) -> list:
+        """The witnesses the solve of `name`, whose own answer is `w`, starts
+        from."""
+        return self.sources(self._names_in(name) - {name}, solving=w)
+
+    def _names_in(self, name: str) -> set[str]:
+        """What the definition of `name` reads from outside itself."""
+        from sel.parser import parse
+        src = "\n".join(s for (kind, k), s in self.blocks.items()
+                        if kind == "def" and base_name(k) == name)
+        try:
+            return _free(parse(src))
+        except Exception:                    # more than it reads, never less
+            return set(re.findall(r"[A-Za-z_]\w*", src))
+
     def _record_artifacts(self, label: str, w):
         """Every tensor the solve produced joins the session's one
         artifact collection, keyed label.unknown; re-solving replaces the
         entry in place (same key, same position in the walk)."""
+        from selplot._inspect import verdict_of
         from ._image import Artifact
+        said = verdict_of(w)
         for uname, val in (getattr(w, "values", None) or {}).items():
             key = f"{label}.{uname}"
             art = Artifact(key, val, origin=f"solve {label}"
-                           + ("" if w.converged else ", NOT converged"))
+                           + ("" if said == "converged" else f", {said}"))
+            art.reads = (w,)
             self.artifacts[key] = art
 
     def sample(self, expr: str, **axes):
@@ -872,33 +1089,62 @@ class Session:
                 f"'{name}' is neither (define it first: {name} = ...)")
         if target not in self.selections():
             raise ValueError(f"'{target}' is not a selection")
+        values = [float(v) for v in values]
+        if ref is not None and values:
+            self._check_reference(target, name, values[0], ref)
         rows = FollowResult(target=target, name=name, expr=expr, ref=ref)
         seed = None
         prev = self._witnesses.get(target)
         if prev is not None:
             seed = self._warm_start(prev)
+        from selplot._inspect import standing
         for v in values:
-            v = float(v)
-            if name in self.data:
-                self.set_data(name, v)
-            else:
-                self.define(f"{name} = {v!r}")
+            self._set_constant(name, v)
             w = self.run(target, start=seed)
             seed = self._warm_start(w)
             rows.values.append(v)
             rows.witnesses.append(w)
             rows.objectives.append(float(w.objective))
-            rows.converged.append(w.converged)
+            stands = standing(w)                   # False on a stalled input too
             if expr is not None:
                 rows.evals.append(
                     np.asarray(self.program.ev.value(self.eval(expr))))
+                # after: reading it may have solved it
+                rows.expr_reads.append([u for u in self.sources(names_read(expr)) if u is not w])
+                if any(standing(u) is False for u in rows.expr_reads[-1]):
+                    stands = False
             if ref is not None:
-                at = np.asarray(self.program.ev.value(self.eval(ref)))
-                if at.ndim:
-                    raise ValueError(f"the reference '{ref}' has shape {at.shape}; "
-                                     "a reference curve needs one number per step")
-                rows.refs.append(float(at))
+                rows.refs.append(self._reference(ref))
+                rows.ref_reads.append([u for u in self.sources(names_read(ref)) if u is not w])
+            rows.converged.append(stands)
         return rows
+
+    def _set_constant(self, name: str, v: float):
+        if name in self.data:
+            self.set_data(name, v)
+        else:
+            self.define(f"{name} = {v!r}")
+
+    def _reference(self, ref: str) -> float:
+        import numpy as np
+        at = np.asarray(self.program.ev.value(self.eval(ref)))
+        if at.ndim:
+            raise ValueError(f"the reference '{ref}' has shape {at.shape}; "
+                             "a reference curve needs one number per step")
+        return float(at)
+
+    def _check_reference(self, target: str, name: str, v: float, ref: str):
+        """Refuse a bad reference with the session as it was: it is read
+        once at the first value, and everything that took is put back."""
+        class Read(Exception):
+            pass
+        try:
+            with self._all_or_nothing():
+                self._set_constant(name, v)
+                self._reference(ref)
+                raise Read
+        except Read:
+            pass
 
     def refine(self, name: str, tol: float = 1e-4, levels: int = 2,
                **ladders):
@@ -911,6 +1157,8 @@ class Session:
         least `2 * max_degree + 6` so quadrature never starves the finer
         basis.
         """
+        import dataclasses
+
         import sel.nodes as N
 
         p = self.program
@@ -920,36 +1168,29 @@ class Session:
         if levels < 2:
             raise ValueError("refine needs at least 2 levels")
 
+        via = None
         if not ladders:
-            stmt = (p.strategies.get(name) or [None])[0]
-            disc_map: dict[str, tuple[int, ...]] = {}
-            cur_quad: int | None = None
-            if stmt is not None:
-                for opt in stmt.options:
-                    if opt.key == "disc" and opt.target:
-                        try:
-                            _, degs = self._disc_of(opt.target)
-                            disc_map[opt.target] = degs
-                        except Exception:
-                            pass
-                    elif opt.key == "quad":
-                        try:
-                            cur_quad = int(p.ev.value(p.ev.eval(opt.value, p.scope)))
-                        except Exception:
-                            pass
-            if not disc_map:
-                # Check for function unknowns using sel's default Chebyshev degrees
-                for b in p[name].node.binds:
-                    ty = getattr(b, "type", None)
-                    if isinstance(ty, N.TArrow):
-                        arity = (len(ty.dom.items)
-                                 if hasattr(ty.dom, "items") else 1)
-                        disc_map[b.name] = (16,) if arity == 1 else (12,) * arity
-            if not disc_map:
+            from sel.parser import parse, parse_expr
+            from sel.printer import to_ascii
+            basis = self._basis(name)
+            if not basis:
                 raise ValueError(
                     f"'{name}' has no Chebyshev-discretized function unknowns "
                     "to refine (pass an explicit data ladder from Python: "
                     f"s.refine('{name}', N=[...]))")
+            disc_map = {u: sizes for u, (sizes, _) in basis.items()}
+            stmt = self._strategy(name)
+            if stmt is None:
+                # sel picks the solver by the problem: ask it which
+                stmt = parse(f"{name} via {self.run(name).method.split()[0]}")[0]
+            cur_quad = next((int(p.ev.value(p.ev.eval(o.value, p.scope)))
+                             for o in stmt.options if o.key == "quad"), None)
+            # sel's refine grows what the via line names, so a basis sel
+            # chose by itself is written out
+            discs = tuple(N.Option("disc", u, parse_expr(f"cheb({', '.join(map(str, sizes))})"))
+                          for u, (sizes, given) in basis.items() if not given)
+            via = to_ascii([dataclasses.replace(stmt, options=stmt.options + discs)]
+                           ).split(" via ", 1)[1]
 
             def _grow(d: int) -> int:
                 step = max(4, ((d + 2) // 2 + 1) // 2 * 2)
@@ -968,14 +1209,13 @@ class Session:
                 if lv == 0 and cur_quad is None:
                     base_q = max(24, 2 * max_d + 4)
                 quads.append(max(base_q, 2 * max_d + 6) if lv > 0 else base_q)
-            if cur_quad is not None or any(len(degs) >= 1 for degs in disc_map.values()):
-                built["quad"] = quads
+            built["quad"] = quads
             ladders = {
                 k: ([d[0] if isinstance(d, tuple) and len(d) == 1 else d for d in v])
                 for k, v in built.items()
             }
 
-        return p.refine(name, tol=tol, **ladders)
+        return self.program.refine(name, via=via, tol=tol, **ladders)
 
     def fixed(self, call: str, fmt: str | tuple[int, int], *,
               bound: float = 0.05, register: str | None = None):
@@ -1055,6 +1295,8 @@ class Session:
                 self._where_regs[rname] = (owner, arr)
                 self.artifacts[f"{owner}.{rname}"] = Artifact(
                     f"{owner}.{rname}", arr, origin=f"eval {expr}")
+                self.artifacts[f"{owner}.{rname}"].reads = tuple(
+                    self.sources(names_read(expr)))
                 if rname not in p.globals.vars and rname not in self.data:
                     frozen = freeze(arr)
                     if frozen is not None:

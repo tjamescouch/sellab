@@ -28,7 +28,10 @@ argmin stokes: objective -0.00413757 via newton, converged, violation 8.6e-14
 <img src="view-1.png" width="640">
 
 ```math
-\min_{u}\ \int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0
+\begin{aligned}
+\min_{v}\ &\int_0^1\int_0^1\Big(\tfrac12\,\lVert\nabla u\rVert^2 - f\cdot u\Big)\,dx\,dy\quad\text{s.t.}\quad \nabla\cdot u = 0 \\
+&u(x,y)=x(1-x)\,y(1-y)\,v(x,y),\quad\text{so}\quad u=0\text{ on the walls}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

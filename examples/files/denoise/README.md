@@ -36,7 +36,10 @@ u - y: 2304 values, median 0.00521, middle half -0.042 to 0.0522, RMS 0.126, 52 
 <img src="view-2.png" width="640">
 
 ```math
-\min_{u}\ \tfrac12\|u-y\|^2+\lambda\,R(u),\quad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|,\ \sum h_\delta(|\nabla u|)\big\};\qquad\min_u\ \|u-y\|_1+\lambda\textstyle\sum|\nabla u|
+\begin{aligned}
+\min_{u}\ &\tfrac12\|u-y\|^2+\lambda\,R(u),\qquad R\in\big\{\|\nabla u\|^2,\ \|\Delta u\|^2,\ \textstyle\sum|\nabla u|_\epsilon,\ \sum h_\delta(|\nabla u|_\epsilon)\big\};\qquad\min_u\ \textstyle\sum|u-y|_\epsilon+\lambda\sum|\nabla u|_\epsilon \\
+&|a|_\epsilon=\sqrt{|a|^2+\epsilon},\qquad h_\delta(s)=\tfrac{s^2}{2\delta}\ \text{ if }s\le\delta,\ \text{ else }s-\tfrac\delta2\qquad\text{(}\lambda\text{ is set for each)}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

@@ -20,7 +20,7 @@ The picture on the gallery page; its lines end the code below.
 <img src="view-0.png" width="640">
 
 ```math
-\min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x)
+\min_{h}\ \int_0^1\big(w_\ell + V(x, y(x))\big)\sqrt{1 + y'(x)^2}\,dx,\qquad y = (\text{seed}(x) + h(x))\,x(1-x),\qquad\text{seed}\in\{2.2,\ -2,\ 2.6\sin3\pi x,\ -2.4\sin3\pi x\}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

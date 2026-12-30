@@ -20,7 +20,7 @@ w1 over a: 9 of 9 converged
 <img src="view-0.png" width="640">
 
 ```math
-E_j=\min_{\psi_j}\int\tfrac12\psi_j'^2+\tfrac18(x^2-a^2)^2\psi_j^2\ \ \text{st}\ \int\psi_j^2=1,\ \int\psi_1\psi_0=0,\qquad E_1-E_0=\frac{\psi_0(0)\,\psi_1'(0)}{2\int_0^\infty\psi_0\psi_1}
+E_j=\min_{\psi_j}\int_{-6}^{6}\tfrac12\psi_j'^2+\tfrac18(x^2-a^2)^2\psi_j^2\ \ \text{s.t.}\ \int_{-6}^{6}\psi_j^2=1,\ \int_{-6}^{6}\psi_1\psi_0=0,\qquad\mathrm{split}=\frac{\psi_0(0)\,\psi_1'(0)}{2\int_0^{6}\psi_0\psi_1}\approx E_1-E_0
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

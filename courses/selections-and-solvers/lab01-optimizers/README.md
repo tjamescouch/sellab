@@ -35,6 +35,16 @@ Students should leave able to tell "has not arrived" from "will not arrive" from
 
 Included in [`handouts/optimizers.sel`](handouts/optimizers.sel) (the driver also writes it for you). It is `optimizers.sel` from sel's gallery, unchanged.
 
+```math
+\begin{aligned}
+\mathrm{fit}&=\arg\min_{p\in\mathbb R^2}\ \mathrm{lo}(p),\qquad \mathrm{lo}(p)=(1-p_0)^2+100\,(p_1-p_0^2)^2,\qquad g=\nabla\mathrm{lo} \\
+\mathit{xg}_k&=\mathit{xg}_{k-1}-0.0015\,g(\mathit{xg}_{k-1}) \\
+\mathit{xm}_k&=\mathit{xm}_{k-1}-0.0015\,\big(0.95\,\mathit{mm}_{k-1}+g(\mathit{xm}_{k-1})\big),\qquad \mathit{mm}_k=0.95\,\mathit{mm}_{k-1}+g(\mathit{xm}_{k-1}) \\
+\mathit{xs}_k&=\mathit{xs}_{k-1}-0.01\,\mathrm{sign}\big(0.9\,\mathit{ms}_{k-1}+g(\mathit{xs}_{k-1})\big),\qquad \mathit{ms}_k=0.9\,\mathit{ms}_{k-1}+g(\mathit{xs}_{k-1}) \\
+\mathit{xg}_0&=\mathit{xm}_0=\mathit{xs}_0=\mathit{p0},\qquad \mathit{mm}_0=\mathit{ms}_0=0,\qquad k=0,\dots,500
+\end{aligned}
+```
+
 ```sel
 p0 = [-1.5, 1.8]
 

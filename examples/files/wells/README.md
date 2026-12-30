@@ -36,7 +36,10 @@ V(x, y): from -2.0666 at (1.1, 1.1) to 2.1348 at (-2.35, -3)
 <img src="view-2.png" width="640">
 
 ```math
-\min_{x,y}\ V(x,y),\qquad V = 0.08\,(x^2+y^2) + 0.45 \sin 2.1x\,\cos 2.1y - \sum_k a_k\,e^{-\lVert (x,y)-c_k\rVert^2} + 0.55\cos\!\big(1.7\sqrt{x^2+y^2+0.2}\big)
+\begin{aligned}
+\min_{x,y}\ V(x,y),\qquad V&=0.08\,(x^2+y^2)+0.45\sin2.1x\,\cos2.1y+0.55\cos\big(1.7\sqrt{x^2+y^2+0.2}\big) \\
+&\quad-1.6\,e^{-(x-1.2)^2-(y-0.9)^2}-1.4\,e^{-(x+1.3)^2-(y-1)^2}-1.3\,e^{-(x-0.2)^2-(y+1.4)^2}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

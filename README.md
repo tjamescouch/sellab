@@ -22,6 +22,13 @@ sellab                              # launch interactive REPL
 
 Paste four lines straight into `sel>` to relax a Plateau minimal-surface soap film across a wavy wire frame:
 
+```math
+\begin{aligned}
+\mathrm{area}&=\arg\min_{v}\ \int_0^1\!\!\int_0^1\sqrt{1+u_x(x,y)^2+u_y(x,y)^2}\;dx\,dy \\
+u(x,y)&=a\sin(2\pi x)\,(1-y)+x(1-x)\,y(1-y)\,v(x,y),\qquad a=0.4
+\end{aligned}
+```
+
 ```
 sel> a = 0.4
 sel> area = @[v: (R, R) -> R] int[x: 0..1, y: 0..1] sqrt(1 + dx(u)(x, y)^2 + dy(u)(x, y)^2)
@@ -54,6 +61,14 @@ sel> :save film.png
 | **Data & Fixed-Point RTL** | `:use <loader>`, `:data`, `:fixed fn(d) Q8.16` | Bind arrays/weights or compile & sweep [`sel2rtl`](https://github.com/tjamescouch/sel2rtl) fixed-point hardware formats live |
 
 All four data-fitting spellings work interchangeably over arrays bound via `:data` or `Session(data=...)`:
+
+```math
+\begin{aligned}
+\mathrm{fit}&=\arg\min_{w,\,b\,\in\,\mathbb R}\ \mathbb E_{(x,y)\sim D}\ (w\,x+b-y)^2,\qquad D=\mathrm{data}(X,Y) \\
+\mathrm{fit}&=\arg\min_{w,\,b\,\in\,\mathbb R}\ \sum_i\ (w\,X_i+b-Y_i)^2 \\
+\mathrm{fit}&=\arg\min_{w,\,b\,\in\,\mathbb R}\ \mathrm{mean}_i\ (w\,X_i+b-Y_i)^2
+\end{aligned}
+```
 
 ```sel
 D = data(X, Y)

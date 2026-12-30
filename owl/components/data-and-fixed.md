@@ -31,4 +31,4 @@ depends on:
 
 - importing `sellab` or loading `*_traces.npz` via `:use` / `load_traces` never imports `sel2rtl`
 - refused fixed-point builds return `FixedRun(status="refused")` values rather than raising unhandled exceptions in the REPL
-- `refused` means `sel2rtl` judged the format or program; a crash inside the build is an error, not a verdict [not-implemented: any exception from `sel2rtl.slice.build` is recorded as `refused`]
+- `refused` means `sel2rtl` judged the format or program; a crash inside the build is an error, not a verdict

@@ -35,6 +35,15 @@ Students should leave able to place a loss between a floor and a chance level, t
 
 Included in [`handouts/transformer.sel`](handouts/transformer.sel), with its text, [`handouts/markov2.txt`](handouts/markov2.txt). It is `transformer.sel` from sel's gallery, unchanged.
 
+```math
+\begin{aligned}
+\mathrm{fit}&=\arg\min\ \mathbb E_{(x,y)\sim D_{\mathrm{tr}}}\ \frac1L\sum_i\mathrm{xent}\big(\mathrm{net}(x)_i,\,y_i\big) \\
+\mathrm{net}&=\mathrm{out}(16,V)\circ\mathrm{ffn}(16,32)\circ\mathrm{attn}(16,8)\circ\mathrm{posenc}(L,16)\circ\mathrm{embed}(V,16) \\
+\mathrm{attn}(d_m,d_k)&:\ y_i=\mathit{xs}_i+\sum_j\frac{e^{(W_q\mathit{xs}_i\,\cdot\,W_k\mathit{xs}_j-M_{ij})/\sqrt{d_k}}}{\sum_{j'}e^{(W_q\mathit{xs}_i\,\cdot\,W_k\mathit{xs}_{j'}-M_{ij'})/\sqrt{d_k}}}\,W_v\mathit{xs}_j \\
+M_{ij}&=10^9\,\big[\,\mathrm{pos}_j-\mathrm{pos}_i\gt0\,\big]
+\end{aligned}
+```
+
 ```sel
 C   = text("markov2.txt")
 V   = vocab(C)

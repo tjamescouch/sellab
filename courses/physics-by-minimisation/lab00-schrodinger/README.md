@@ -41,6 +41,13 @@ Students should leave able to separate the solver's claim from the basis's adequ
 
 Included in [`handouts/schrodinger.sel`](handouts/schrodinger.sel). It is `schrodinger.sel` from sel's gallery, unchanged. The parts this lab uses:
 
+```math
+\begin{aligned}
+\mathrm{h0}&=\arg\min_{u_0}\ \int_{-6}^{6}\Big(\tfrac12\,u_0'(x)^2+V_h(x)\,u_0(x)^2\Big)\,dx\quad\text{s.t.}\quad\int_{-6}^{6}u_0(x)^2\,dx=1,\qquad V_h(x)=\tfrac12x^2 \\
+\mathrm{w0}&=\arg\min_{v_0}\ \int_{-6}^{6}\Big(\tfrac12\,v_0'(x)^2+V_w(x)\,v_0(x)^2\Big)\,dx\quad\text{s.t.}\quad\int_{-6}^{6}v_0(x)^2\,dx=1,\qquad V_w(x)=\tfrac18(x^2-4)^2
+\end{aligned}
+```
+
 ```sel
 Vh(x) = 0.5 x^2
 Vw(x) = (x^2 - 4)^2 / 8

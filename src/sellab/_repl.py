@@ -92,7 +92,8 @@ sellab -- type sel, see the picture
   :cmap name             heatmap colormap (gray for a CT slice,
                          viridis is the default); :cmap default
   :defs                  list definitions
-  :new                   fresh session (definitions, data, witnesses gone)
+  :new                   fresh session: definitions, data, answers, :cmap, :wl,
+                         :hold and a half-built :panel figure all go
   :save [file.png]       save the last figure
   :serve [port|off]      show every tensor in the browser viewer as it is made,
                          at an address on this machine only
@@ -139,39 +140,101 @@ class Repl:
             return
         self.say(f"[{i + 1}/{n}] {text}")
         if fig is not None:
+            self._head_evidence(fig, *self._claims(art.reads))
             self.last_fig = fig
             self._pop(fig)
+
+    def _head_evidence(self, fig, line, warn):
+        """What the solves behind a finished figure claim, above it."""
+        if line:
+            import textwrap
+            wide = int(fig.get_figwidth() * 12)
+            lines = [w for ln in line.splitlines() for w in textwrap.wrap(ln, wide)]
+            old = fig.get_suptitle()
+            grow = 0.17 * len(lines) + 0.05
+            w, h = fig.get_size_inches()
+            fig.set_size_inches(w, h + grow)
+            for ax in fig.axes:
+                p = ax.get_position(original=True)
+                ax.set_position([p.x0, p.y0 * h / (h + grow), p.width,
+                                 p.height * h / (h + grow)])
+            fig.suptitle("\n".join(([old] if old else []) + lines), fontsize=9,
+                         y=1 - 0.05 / (h + grow)).set_parse_math(False)
+        if warn:
+            self._stamp(fig, warn)
 
     def _xaxis_label(self):
         """The program's own name for the picture's axis: the last
         `-- xaxis: <label>` comment the paste carried."""
         return self._xaxis
 
-    def _hold_plot(self, label, xs, ys, xlabel=None, style="-"):
-        """One more curve on the held axes, legend growing as they stack."""
+    def _hold_plot(self, label, xs, ys, xlabel=None, style="-", evidence=("", ""),
+                   verdicts=None):
+        """One more curve on the held axes, legend and evidence growing as
+        they stack: each solve the curves read keeps its line in the title,
+        and one that stalled keeps its warning."""
         import matplotlib.pyplot as plt
         if self._hold_fig is None:
             self._hold_fig, self._hold_axis = plt.subplots(
                 figsize=(7.6, 4.6), dpi=120)
             self._hold_axis.grid(True, alpha=0.25)
-            self._hold_axis.set_title("hold: overlaid curves", fontsize=10)
-        ax = self._hold_axis
-        ax.plot(xs, ys, style, lw=1.6, label=label)
+            self._hold_said, self._hold_warn = [], ""
+        ax, (line, warn) = self._hold_axis, evidence
+        curve, = ax.plot(xs, ys, style, lw=1.6, label=label)
+        if verdicts is not None:
+            self._verdict_points(ax, xs, ys, verdicts, curve.get_color())
+        self._hold_said += [ln for ln in line.splitlines() if ln not in self._hold_said]
+        self._hold_warn = self._hold_warn or warn
+        self._set_title(ax, "\n".join(["hold: overlaid curves"] + self._hold_said))
         if xlabel:
             ax.set_xlabel(xlabel)
-        ax.legend(fontsize=9)
+        for t in ax.legend(fontsize=9).get_texts():
+            t.set_parse_math(False)
         self._hold_fig.tight_layout()
+        if self._hold_warn:
+            self._stamp(self._hold_fig, self._hold_warn)
         self.last_fig = self._hold_fig
         self.last_error = None
         self._pop(self._hold_fig)
 
     @staticmethod
-    def _stamp_unconverged(fig):
+    def _set_title(ax, text):
+        import textwrap
+        ax.set_title("\n".join(w for ln in text.splitlines()
+                               for w in textwrap.wrap(ln, 88)), fontsize=9)
+        ax.title.set_parse_math(False)
+
+    @staticmethod
+    def _verdict_points(ax, xs, ys, verdicts, color="#1f77b4"):
+        """Filled: converged. Open and red: stalled. Grey square: a fixed
+        budget, which has no verdict."""
+        for x, y, c in zip(xs, ys, verdicts):
+            if c is True:
+                ax.scatter([x], [y], s=25, color=color, zorder=2)
+            elif c is False:
+                ax.scatter([x], [y], s=49, facecolors="none",
+                           edgecolors="#d43d3d", linewidths=1.6, zorder=3)
+            else:
+                ax.scatter([x], [y], s=16, marker="s", color="#8c8c8c", zorder=2)
+
+    @staticmethod
+    def _stamp(fig, text):
         """A diverged solve's picture must say so on its face: saved or
         pasted later, the warning travels with it (live-fire 4: 'wonky
         graph results' were a stalled iterate drawn like an answer)."""
         from selplot._draw import stamp
-        stamp(fig, "NOT CONVERGED -- a stalled iterate, not a solution")
+        stamp(fig, text)
+
+    def _say_verdict(self, w):
+        from selplot._inspect import standing
+        if standing(w) is False:
+            note = self._why_not(w)
+            self.say("!! NOT CONVERGED --", note)
+        elif w.converged is True and getattr(w, "caveats", None):
+            # sel's note-backed verdict: converged passed, but a note says
+            # the number itself may be wrong -- say it where the picture is
+            self.say("!! converged but NOT certified --",
+                     "; ".join(w.caveats))
 
     def show(self, w, subject=None):
         import selplot
@@ -180,9 +243,7 @@ class Repl:
             # the program names its own picture: draw that, not a guess
             try:
                 self.plot_command("picture")
-                if w.converged is False:
-                    note = str(getattr(w, "note", "") or "").strip()
-                    self.say("!! NOT CONVERGED --", note)
+                self._say_verdict(w)
                 return
             except Exception as ex:
                 # fall back to the default, but say why: a broken
@@ -191,16 +252,7 @@ class Repl:
                          str(ex).splitlines()[0][:100], "-- default plot")
         self.last_fig = selplot.plot(w, subject, cmap=self.cmap)
         self.last_error = None
-        if w.converged is False:
-            note = str(getattr(w, "note", "") or getattr(w, "reason", "") or "").strip()
-            self.say("!! NOT CONVERGED --", note)
-            if self.last_fig is not None:
-                self._stamp_unconverged(self.last_fig)
-        elif w.converged is True and getattr(w, "caveats", None):
-            # sel's note-backed verdict: converged passed, but a note says
-            # the number itself may be wrong -- say it where the picture is
-            self.say("!! converged but NOT certified --",
-                     "; ".join(w.caveats))
+        self._say_verdict(w)
 
     # ------------------------------------------------------------- commands
     def command(self, line: str):
@@ -222,14 +274,7 @@ class Repl:
         elif cmd == "help":
             self.say(HELP)
         elif cmd in ("new", "reset"):
-            self.s = Session()
-            self._buf = []
-            self._base = 0
-            self.last_witness = self.last_name = None
-            self.last_fig = self.last_error = None
-            self._hold_fig = self._hold_axis = None
-            self._step_idx = -1
-            self._xaxis = None
+            self.__init__()
             self.say("fresh session")
         elif cmd == "serve":
             self._serve(arg)
@@ -265,16 +310,17 @@ class Repl:
                         self.say(f"  {k}: {v.shape if v.ndim else float(v)}")
                 return
             name, _, val = arg.partition("=")
-            val = val.strip()
+            val, reads = val.strip(), ()
             try:
                 value = float(val)                 # :data omega=0.88
             except ValueError:
                 if val in self.s.artifacts:        # :data Wq=fit.attn0.Wq
                     # a trained tensor's dotted key is not a sel name
                     value = np.asarray(self.s.artifacts[val].value)
+                    reads = self.s.artifacts[val].reads
                 else:
                     value = np.load(val)           # :data y=path.npy
-            self.s.set_data(name.strip(), value)
+            self.s.set_data(name.strip(), value, reads)
             self.say(f"data {name.strip()} bound")
         elif cmd == "use":
             from . import _data
@@ -470,7 +516,11 @@ class Repl:
                 return
             finally:
                 self._drain_notes()
+            line, warn = self._evidence_for(f"[({parts[0]}), ({parts[1]})]")
+            for ln in line.splitlines() + ([f"!! {warn}"] if warn else []):
+                self.say(ln)
             self.say(text)
+            self._head_evidence(fig, line, warn)
             self.last_fig = fig
             self.last_error = None
             self._pop(fig)
@@ -574,18 +624,16 @@ class Repl:
             doms[var.strip()] = self._range(rng)
         expr = m["e"].strip()
         arrows = None if m["a"] is None else (m["a"].strip() or True)
-        sp = contour_spec(self._scope_for(f"{expr} {arrows}", doms), expr, doms, arrows)
-        line, warn = self._evidence_for(f"{expr} {arrows}")
-        if line:
-            sp.title += f"\n{line}"
-            sp.warn = warn
-        return sp
+        # one expression that reads what both do
+        both = f"[({expr}), {arrows}]" if isinstance(arrows, str) else expr
+        sp = contour_spec(self._scope_for(both, doms), expr, doms, arrows)
+        return self._with_evidence(sp, both, doms)
 
     def _spectrum_view(self, arg: str):
         from selplot import spectrum_spec
         if not arg or arg in self.s.selections():
             return spectrum_spec(self._solved(arg))
-        return spectrum_spec(self._matrix(arg), arg)
+        return self._with_evidence(spectrum_spec(self._matrix(arg), arg), arg)
 
     def _resid_view(self, arg: str):
         from selplot import resid_spec
@@ -595,8 +643,8 @@ class Repl:
         from selplot import hist_spec
         if not arg:
             raise ValueError("usage: :hist expr")
-        line, warn = self._evidence_for(arg)
-        return hist_spec(self._matrix(arg), arg, line, warn)
+        values = self._matrix(arg)
+        return hist_spec(values, arg, *self._evidence_for(arg))
 
     def _cloud_view(self, arg: str):
         from selplot import cloud_spec
@@ -632,7 +680,8 @@ class Repl:
         w, p = self.last_witness, self.s.program
         if getattr(w, "scope", None) is None:
             return p
-        names = set(re.findall(r"[A-Za-z_]\w*", expr)) - set(bound)
+        from ._session import names_read
+        names = names_read(expr) - set(bound)
         # a helper wins over a sel builtin of the same name (H is entropy),
         # but not over the session's own definition
         from selplot._inspect import _where_defs
@@ -645,28 +694,36 @@ class Repl:
                  and (n in helpers or not p.scope.has(n))}
         return w if local else p
 
-    def _evidence_for(self, expr: str):
-        """(evidence line, warning) when an expression reads the last
-        witness's solution, directly or through the session's definitions;
-        an unrelated one borrows no verdict."""
-        import selplot
-        from sellab._session import base_name
+    def _evidence_for(self, expr: str, bound=()):
+        """(evidence lines, warning) of every solve an expression reads,
+        directly or through the session's definitions; an unrelated one
+        borrows no verdict. `bound` names are the plot's own variables."""
+        # an artifact's key names one solve's tensor, whoever has its name now
+        keys = [k for k in re.findall(r"[A-Za-z_]\w*(?:\.\w+)+", expr) if k in self.s.artifacts]
+        for k in keys:
+            expr = re.sub(rf"(?<![\w.]){re.escape(k)}(?![\w.])", "0", expr)
+        from ._session import names_read
+        names = names_read(expr) - set(bound)
+        found = [w for k in keys for w in self.s.artifacts[k].reads] + self.s.sources(names)
         w = self.last_witness
-        if w is None:
-            return "", ""
-        defs = {base_name(k): src for (kind, k), src in self.s.blocks.items()
-                if kind == "def"}
-        mentioned, seen = set(re.findall(r"[A-Za-z_]\w*", expr)), set()
-        while mentioned - seen:
-            for n in list(mentioned - seen):
-                seen.add(n)
-                mentioned |= set(re.findall(r"[A-Za-z_]\w*", defs.get(n, "")))
-        local = self._scope_for(expr) is w
-        if not local and not mentioned & (set(w.values) | {w.label}):
-            return "", ""
-        return (selplot.describe(w).evidence.line(),
-                "NOT CONVERGED -- this picture is not a solution"
-                if w.converged is False else "")
+        if w is not None and self._scope_for(expr, bound) is w:
+            found.append(w)              # one of its own where-helpers
+        return self._claims({id(w): w for w in found}.values())
+
+    @staticmethod
+    def _claims(witnesses):
+        """(evidence lines, warning) of these solves."""
+        import selplot
+        said = [selplot.describe(w).evidence for w in witnesses]
+        return ("\n".join(e.line() for e in said),
+                next((e.warn for e in said if e.warn), ""))
+
+    def _with_evidence(self, sp, expr: str, bound=()):
+        """The plot spec of an expression, carrying what its solves claim."""
+        line, warn = self._evidence_for(expr, bound)
+        if line:
+            sp.title, sp.evidence, sp.warn = f"{sp.title}\n{line}", line, warn
+        return sp
 
     def follow_command(self, arg: str):
         """:follow fit a = -6 .. 4 (21) [plot expr] -- warm continuation
@@ -685,23 +742,10 @@ class Repl:
         pm = re.search(r"\bplot\s+(.+)$", rest)
         if pm:
             expr, rest = pm.group(1).strip(), rest[:pm.start()].strip()
-        if rest.startswith("[") and rest.endswith("]"):
-            values = [self._num(s) for s in rest[1:-1].split(",") if s.strip()]
-        else:
-            rm = re.match(r"(.+?)\.\.(.+?)(?:\((\d+)(\s+log)?\))?\s*$", rest)
-            if not rm:
-                self.say("usage: :follow <selection> <name> = a .. b (n [log]) [plot <expr>]")
-                return
-            a, b = self._num(rm.group(1)), self._num(rm.group(2))
-            n = int(rm.group(3) or 11)
-            if rm.group(4):
-                # a regularization path wants log spacing (research review)
-                if a <= 0 or b <= 0:
-                    self.say("log spacing needs positive endpoints")
-                    return
-                values = list(np.geomspace(a, b, n))
-            else:
-                values = list(np.linspace(a, b, n))
+        values = self._sweep_values(rest)
+        if values is None:
+            self.say("usage: :follow <selection> <name> = a .. b (n [log]) [plot <expr>]")
+            return
         import time
         t0 = time.time()
         try:
@@ -732,9 +776,11 @@ class Repl:
         if self.hold:
             ys = ([float(np.asarray(e)) for e in r.evals]
                   if r.expr else r.objectives)
+            line, warn = self._follow_evidence(r)
             self._hold_plot(f"{target} over {name}"
                             + (f": {r.expr}" if r.expr else ""),
-                            r.values, ys, xlabel=name)
+                            r.values, ys, xlabel=name, verdicts=r.converged,
+                            evidence=(f"{target} over {name}: {line}", warn))
             if r.ref:
                 self._hold_plot(f"ref: {r.ref}", r.values, r.refs, xlabel=name,
                                 style="--")
@@ -742,6 +788,28 @@ class Repl:
         self.last_fig = self._follow_fig(r)
         self.last_error = None
         self._pop(self.last_fig)
+
+    def _sweep_values(self, text: str):
+        """The values of `[1, 2, 5]`, `a..b (n)` or `a..b (n log)`; None when
+        the text is neither."""
+        import numpy as np
+        if text.startswith("[") and text.endswith("]"):
+            values = [self._num(s) for s in text[1:-1].split(",") if s.strip()]
+            if not values:
+                raise ValueError("a sweep needs at least one value")
+            return values
+        m = re.match(r"(.+?)\.\.(.+?)(?:\((\d+)(\s+log)?\))?\s*$", text)
+        if not m:
+            return None
+        a, b, n = self._num(m[1]), self._num(m[2]), int(m[3] or 11)
+        if n < 1:
+            raise ValueError("a sweep needs at least one value")
+        if not m[4]:
+            return list(np.linspace(a, b, n))
+        # a regularization path wants log spacing (research review)
+        if a <= 0 or b <= 0:
+            raise ValueError("log spacing needs positive endpoints")
+        return list(np.geomspace(a, b, n))
 
     def fixed_command(self, arg: str):
         from ._fixed import draw_fixed, draw_fixed_sweep, parse_fixed_command
@@ -784,22 +852,20 @@ class Repl:
                     label=f"ref: {r.ref}")
             for t in ax.legend(fontsize=9).get_texts():
                 t.set_parse_math(False)
-        for v, y, c in zip(r.values, ys, r.converged):
-            if c is True:
-                ax.plot([v], [y], "o", color="#1f77b4", ms=5, zorder=2)
-            elif c is False:
-                ax.plot([v], [y], "o", mfc="none", mec="#d43d3d", mew=1.6,
-                        ms=7, zorder=3)
-            else:
-                ax.plot([v], [y], "s", color="#8c8c8c", ms=4, zorder=2)
+        self._verdict_points(ax, r.values, ys, r.converged)
         # the swept curve's minimum, marked: the number a researcher runs
         # a sweep to find (the H2+ bond was exactly this point). Only a
         # minimum the sweep brackets is one: the lowest point of a curve that
         # is still falling at the end of the range is where the range stops,
         # not a minimum, and is not marked. The label goes under the point,
         # where the curve cannot be.
-        i = int(np.argmin(ys))
-        if 0 < i < len(ys) - 1:
+        # A stalled solve's value is not a point of the curve, so it neither
+        # is the minimum nor brackets one.
+        stands = [k for k, (y, c) in enumerate(zip(ys, r.converged))
+                  if c is not False and np.isfinite(y)]
+        at = int(np.argmin([ys[k] for k in stands])) if stands else 0
+        if 0 < at < len(stands) - 1:
+            i = stands[at]
             ax.plot([r.values[i]], [ys[i]], "*", color="#e07a1f", ms=14,
                     zorder=4)
             ax.annotate(f"min: {r.name} = {r.values[i]:g}, {ys[i]:.6g}",
@@ -812,14 +878,41 @@ class Repl:
             ax.set_xscale("log")           # a log-spaced path reads as one
         ax.set_xlabel(r.name)
         ax.set_ylabel(r.expr or f"objective of {r.target}")
-        bad = sum(1 for c in r.converged if c is False)
-        title = f"follow {r.target}: {r.name} from {r.values[0]:g} to {r.values[-1]:g}"
-        if bad:
-            title += f"\n{bad} open red points are NOT-converged solves, not solutions"
-        ax.set_title(title, fontsize=10)
+        line, warn = self._follow_evidence(r)
+        self._set_title(ax, f"follow {r.target}: {r.name} from {r.values[0]:g} "
+                            f"to {r.values[-1]:g}\n{line}")
         ax.grid(True, alpha=0.25)
         fig.tight_layout()
+        if warn:
+            self._stamp(fig, warn)
         return fig
+
+    @staticmethod
+    def _follow_evidence(r):
+        """(evidence line, warning) of a sweep: its verdicts counted, and
+        the objective's range."""
+        from selplot._inspect import tally
+        ws = [w for w in r.witnesses if w is not None]
+        lo, hi = min(r.objectives), max(r.objectives)
+        methods = " / ".join(dict.fromkeys(str(w.method) for w in ws))
+        line = f"objective {lo:.6g} to {hi:.6g} via {methods}, {tally(ws)}"
+        note = r.reads_note()
+        line += f"; {note}" if note else ""
+        bad = sum(1 for c in r.converged if c is False)
+        if bad:
+            return line, (f"NOT CONVERGED at {bad} of {len(r.values)} values (open red): "
+                          "stalled iterates, not solutions")
+        return line, "NOT CONVERGED: the ref curve reads a stalled iterate" if r.ref_stalled() else ""
+
+    @staticmethod
+    def _why_not(w) -> str:
+        """Why a solve is not a solution: its own stall, or one it read."""
+        from selplot._inspect import upstream
+        note = str(getattr(w, "note", "") or getattr(w, "reason", "") or "").strip()
+        if w.converged is False:
+            return note
+        bad = [u.label for u in upstream(w) if u.converged is False]
+        return f"it reads {', '.join(bad)}, which did not converge"
 
     @staticmethod
     def _clean_witness_note(w) -> str:
@@ -835,9 +928,12 @@ class Repl:
     def _say_follow_issues(self, pname: str, r) -> None:
         failed: dict[str, list[float]] = {}
         caveated: dict[str, list[float]] = {}
+        from selplot._inspect import standing
+        note = r.reads_note()
         for v, w, c in zip(r.values, r.witnesses, r.converged):
             if c is False:
-                why = self._clean_witness_note(w)
+                why = (self._clean_witness_note(w) if w.converged is False
+                       else self._why_not(w) if standing(w) is False else note)
                 failed.setdefault(why, []).append(v)
             elif c is True and getattr(w, "caveats", None):
                 why = self._clean_witness_note(w)
@@ -853,6 +949,8 @@ class Repl:
             self.say(f"!! not converged at {_fmt_vals(vs)}: {why}")
         for why, vs in caveated.items():
             self.say(f"!! converged but NOT certified at {_fmt_vals(vs)}: {why}")
+        if note and note not in failed:
+            self.say(f"!! {note}")
 
     def refine_command(self, arg: str):
         """:refine [selection] [tol] -- re-solve on a finer Chebyshev basis
@@ -878,6 +976,8 @@ class Repl:
         finally:
             self._drain_notes()
         self.say(str(r))
+        for w in r.witnesses:                # each level read the same answers
+            w.reads = self.s.reads_of(target, w)
         self.last_fig = self._refine_fig(r)
         self.last_error = None
         self._pop(self.last_fig)
@@ -898,9 +998,13 @@ class Repl:
         ax.set_ylabel(f"objective of {r.name}")
         verdict = ("resolved" if r.resolved
                    else f"NOT resolved (moved {r.moves[-1]:.1e} >= {r.tol:g})")
-        ax.set_title(f"refine {r.name}: {verdict}", fontsize=10)
+        from selplot._inspect import STALLED, standing, tally
+        Repl._set_title(ax, f"refine {r.name}: {verdict}\nobjective {ys[-1]:.6g} via "
+                            f"{r.witnesses[-1].method}, {tally(r.witnesses)}")
         ax.grid(True, alpha=0.25)
         fig.tight_layout()
+        if any((c := standing(w)) is not None and not c for w in r.witnesses):
+            Repl._stamp(fig, STALLED)
         return fig
 
     def _drain_notes(self):
@@ -958,7 +1062,7 @@ class Repl:
                     xs = np.linspace(a, b, 481)
                     ys = self.s.sample(expr.strip(), **{var: xs})
                     self._hold_plot(expr.strip(), xs, np.asarray(ys, float),
-                                    xlabel=var)
+                                    xlabel=var, evidence=self._evidence_for(expr, kw))
                 except Exception as ex:
                     self.say(f"error: {self._err_text(ex)}")
                     self.last_error = str(ex)
@@ -968,25 +1072,9 @@ class Repl:
             from selplot._draw import draw
             from selplot._spec import expr_spec
             where = self._scope_for(expr, kw)
-            self.last_fig = draw(expr_spec(where, expr.strip(), kw), cmap=self.cmap)
+            sp = self._with_evidence(expr_spec(where, expr.strip(), kw), expr, kw)
+            self.last_fig = draw(sp, cmap=self.cmap)
             self.last_error = None
-            mentioned = set(re.findall(r"[A-Za-z_]\w*", expr))
-            published = set(getattr(self.last_witness, "values", {}) or {})
-            if self.last_witness is not None and self.last_fig is not None \
-                    and (where is self.last_witness
-                         or mentioned & (published | {self.last_name})):
-                # the expression reads the last witness's values, so its
-                # picture carries that witness's evidence -- an unrelated
-                # sin(x) does not borrow a verdict
-                e = selplot.describe(self.last_witness).evidence
-                ax = self.last_fig.axes[0]
-                import textwrap
-                borrowed = "\n".join(textwrap.wrap(
-                    f"{self.last_name} -- {e.line()}", 76))
-                ax.set_title(f"{ax.get_title()}\n{borrowed}", fontsize=9)
-                ax.figure.tight_layout()
-                if self.last_witness.converged is False:
-                    self._stamp_unconverged(self.last_fig)
             self._pop(self.last_fig)
             return
         if self.last_witness is not None and arg in [
@@ -1036,39 +1124,8 @@ class Repl:
             else:
                 self.say(f"{arg} = {val}")
                 return
-            self.last_fig = self._pop(draw(sp, cmap=self.cmap))
+            self.last_fig = self._pop(draw(self._with_evidence(sp, arg), cmap=self.cmap))
             self.last_error = None
-            mentioned = set(re.findall(r"[A-Za-z_]\w*", arg))
-            # a name defined in the session pulls in what its definition
-            # mentions, transitively: a program-defined picture built on
-            # the solution carries the verdict
-            from sellab._session import base_name
-            defs = {base_name(k): src for (kind, k), src
-                    in self.s.blocks.items() if kind == "def"}
-            seen: set = set()
-            while mentioned - seen:
-                for n in list(mentioned - seen):
-                    seen.add(n)
-                    if n in defs:
-                        mentioned |= set(re.findall(r"[A-Za-z_]\w*", defs[n]))
-            published = set(getattr(self.last_witness, "values", {}) or {})
-            if self.last_witness is not None \
-                    and mentioned & (published | {self.last_name}):
-                # the expression reads the last witness's values, so its
-                # picture carries that witness's evidence -- an unrelated
-                # [1, 2, 3] does not borrow a verdict (sellab review,
-                # 17 Dec 2026, same rule as the ;-domain branch above)
-                import textwrap
-
-                import selplot
-                e = selplot.describe(self.last_witness).evidence
-                ax = self.last_fig.axes[0]
-                borrowed = "\n".join(textwrap.wrap(
-                    f"{self.last_name} -- {e.line()}", 76))
-                ax.set_title(f"{ax.get_title()}\n{borrowed}", fontsize=9)
-                ax.figure.tight_layout()
-                if self.last_witness.converged is False:
-                    self._stamp_unconverged(self.last_fig)
             return
         fn = self._published_fn(arg)
         if fn is not None:
@@ -1092,7 +1149,7 @@ class Repl:
             a, b = float(inner.a), float(inner.b)
         except Exception:
             return None
-        return draw(expr_spec(p, f"{name}(x)", {"x": (a, b)}))
+        return draw(self._with_evidence(expr_spec(p, f"{name}(x)", {"x": (a, b)}), name))
 
     # ---------------------------------------------------------------- input
     @staticmethod
@@ -1154,11 +1211,10 @@ class Repl:
             w = self.s.run(bare)
             self._drain_notes()
             self.last_witness, self.last_name = w, bare
-            verdict = ("converged" if w.converged
-                       else "no convergence verdict (fixed budget)"
-                       if w.converged is None else "NOT CONVERGED")
+            from selplot._inspect import verdict_of
+            said = verdict_of(w)
             self.say(f"{w.kind} {bare}: objective {float(w.objective):.6g} via "
-                     f"{w.method}, {verdict} ({time.time() - t0:.1f} s)")
+                     f"{w.method}, {said} ({time.time() - t0:.1f} s)")
             self.show(w)
             return
         try:
