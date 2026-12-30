@@ -8,6 +8,7 @@
 import { Session, definitions } from "./session.mjs";
 import { entries, play, sections, unknownsOf } from "./figure-script.mjs";
 import { read, literal } from "./npz.mjs";
+import { ascii } from "./pretty.mjs";
 
 const NAME = "[A-Za-z_][A-Za-z0-9_]*";
 const BARE = new RegExp(`^${NAME}$`);
@@ -133,6 +134,8 @@ export class Notebook {
   // held: Map name -> {text, short}, the numbers :data read from solves above.
   // What reads one, however far on, stands no better than that solve did.
   async exec(source, targets, held = new Map()) {
+    const message = misread(source, targets);
+    if (message) return { ok: false, message };
     const r = await this.sample(source, targets);
     return r.ok ? { ...r, short: behind(source, targets, r.short, held) } : r;
   }
@@ -342,6 +345,8 @@ export class Notebook {
   // anything (a plain program) has its values and selections shown here.
   async define(session, script, mine, hooks, held) {
     take(session, entries(script));
+    const message = misread(session.source(), names(mine));
+    if (message) throw new Error(message);
     const asks = this.cells.some((c) => entries(c.text).some((e) => bare(e) || (word(e) && word(e) !== "dark" && word(e) !== "light")));
     const read = new Set(entries(mine).map((e) => NPZ.exec(e)).filter(Boolean).map((m) => m[1]));
     const d = definitions(script), targets = asks ? [] : d.values.filter((n) => !read.has(n));
@@ -362,9 +367,17 @@ export class Notebook {
 
   async compare(session, list, a, b, hooks, held) {
     take(session, list.filter(isDefinition));
-    const r = await this.exec(`${session.source()}cmp_a = ${a}\ncmp_b = ${b}\n`, ["cmp_a", "cmp_b"], held);
+    // a side that is one solve's unknown and nothing else is that tensor, as
+    // at the prompt; anything more is an expression
+    const source = session.source(), solves = selectionsOf(source), sides = [["cmp_a", a], ["cmp_b", b]].map(([name, text]) => {
+      const [sel, ...path] = spelt(text).split("."), one = path.length && (solves.get(sel) || []).includes(path[0]);
+      return one ? { target: sel, pick: (g) => g.params.find((p) => p.name === path.join(".")) }
+        : { target: name, line: `${name} = ${text}\n`, pick: (g) => g };
+    });
+    const r = await this.exec(source + sides.map((s) => s.line || "").join(""), [...new Set(sides.map((s) => s.target))], held);
     if (!r.ok) throw new Error(r.message);
-    const x = r.get("cmp_a"), y = r.get("cmp_b");
+    const [x, y] = sides.map((s) => s.pick(r.get(s.target)));
+    if (!x || !y) throw new Error(`there is no ${x ? b : a} in the solve`);
     if (x.shape.join() !== y.shape.join()) {
       throw new Error(`${a} is ${x.shape.join(" × ") || "one number"} and ${b} is ${y.shape.join(" × ") || "one number"}: they cannot be compared`);
     }
@@ -427,6 +440,68 @@ Notebook.prototype.landscape = async function landscape(session, arg, hooks, hel
   });
   this.warn(r.short, hooks);
 };
+
+// θ and theta are one name to sel, and the module answers with the second
+const spelt = (text) => text.replace(/[\u0370-\u03ff]/g, (c) => ascii(c));
+
+// Map selection -> its unknowns, for each `name = @[...]` of a program
+function selectionsOf(source) {
+  const out = new Map();
+  for (const e of entries(spelt(source))) {
+    const head = new RegExp(`^(${NAME})\\s*=\\s*(?:@[+-]?|argmin|argmax)\\s*\\[`).exec(e);
+    if (!head) continue;
+    let depth = 1, inner = "";
+    for (let i = head[0].length; i < e.length; i += 1) {
+      if ("([".includes(e[i])) depth += 1;
+      else if (")]".includes(e[i])) depth -= 1;
+      if (!depth) break;
+      inner += depth === 1 ? e[i] : " ";
+    }
+    out.set(head[1], [...inner.matchAll(new RegExp(`(?:^|,)\\s*(${NAME})\\s*:`, "g"))].map((m) => m[1]));
+  }
+  return out;
+}
+
+// Does the definition `e` give `name` a meaning of its own at `at`? As an
+// argument, an index of what it defines or a name in its `where`, everywhere
+// in it; as the variable of a binder or a lambda, from there on.
+function local(e, name, at) {
+  const head = new RegExp(`^${NAME}\\s*[(\\[]([^)\\]]*)[)\\]]\\s*=(?!=)`).exec(e);
+  if (head && new RegExp(`(^|,)\\s*${name}\\s*(:|,|$)`).test(head[1])) return true;
+  const where = e.search(/\bwhere\b/);
+  if (where >= 0 && new RegExp(`(\\bwhere|\\n|,)\\s*${name}\\s*([(\\[][^)\\]]*[)\\]])?\\s*=(?!=)`).test(e.slice(where))) return true;
+  return new RegExp(`[[,]\\s*${name}\\s*:|[\\\\λ][^.]*\\b${name}\\b[^.]*\\.|(\\b(sum|prod|min|max|softmin|softmax|int|all|any)|[+*_^%])\\[([^\\]]*,)?\\s*${name}\\s*[,\\]]`).test(e.slice(0, at));
+}
+
+// In sel a dot between two names is a product: with h = @[w: R] ..., h.w is
+// h times w, and h alone is w's value, so it comes to w squared. Read as "the
+// w of h", as :data and :compare read it, that is a wrong number, so where
+// `targets` need such an expression the notebook says so and does not solve.
+function misread(program, targets) {
+  const source = spelt(program);
+  const solves = selectionsOf(source), defs = new Map(), todo = [...targets], seen = new Set();
+  if (![...solves].some(([s, u]) => u.some((n) => source.includes(`${s}.${n}`)))) return "";
+  for (const e of entries(source)) for (const n of names(e)) defs.set(n, [...(defs.get(n) || []), e.replace(/--.*/g, "")]);
+  while (todo.length) {
+    const n = todo.pop();
+    if (seen.has(n)) continue;
+    seen.add(n);
+    for (const e of defs.get(n) || []) {
+      for (const m of e.matchAll(new RegExp(`(?<![A-Za-z0-9_\\\\λ])(${NAME})(?=\\.(${NAME}))`, "g"))) {
+        if ((solves.get(m[1]) || []).includes(m[2]) && !local(e, m[1], m.index)) {
+          const it = `${m[1]}.${m[2]}`;
+          return `${it} inside an expression is not the ${m[2]} that ${m[1]} solved for: in sel a dot between two names is a product. ` +
+            `Put  :data q = ${it}  in a cell above and use q. If the product is meant, write  ${m[1]} . ${m[2]}  with spaces.`;
+        }
+      }
+      for (const [w] of e.matchAll(new RegExp(NAME, "g"))) {
+        todo.push(w);
+        for (const [s, u] of solves) if (u.includes(w)) todo.push(s);      // an unknown named alone
+      }
+    }
+  }
+  return "";
+}
 
 // Of the solves that were left short, those `targets` read: Map selection ->
 // status. The module solves every selection that shares an unknown's name, so

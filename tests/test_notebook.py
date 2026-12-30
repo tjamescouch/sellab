@@ -193,7 +193,7 @@ def test_a_figure_says_when_its_solve_did_not_converge():
       const out = [];
       for (const n of [2, 500]) {
         const nb = new Notebook([`f = @[w: R, z: R] (1 - w)^2 + 100 (z - w^2)^2\nf via lbfgs(${n}) start w: -1.2, z: 1.0`, "f",
-          ":panel p\n:add curve f.w * x ; x=0..1", ":panel q\n:add curve w * x ; x=0..1\n:figure"], { fetchFile: async () => null, exec });
+          ":panel p\n:add curve z * x ; x=0..1", ":panel q\n:add curve w * x ; x=0..1\n:figure"], { fetchFile: async () => null, exec });
         const s = seen(); s.hooks.note = (t) => s.notes.push(t);
         for (const k of [2, 3]) { s.notes.length = 0; await nb.run(k, s.hooks); out.push([...s.notes]); }
       }
@@ -217,8 +217,8 @@ def notes_of(cells):
 
 @node
 def test_a_figure_from_an_infeasible_solve_says_so():
-    got = notes_of([INFEASIBLE, "f", ":panel p\n:add curve f.w * x ; x=0..1\n:figure",
-                    "g = @[z: R] (z - f.w)^2", ":panel q\n:add curve g.z * x ; x=0..1\n:figure"])
+    got = notes_of([INFEASIBLE, "f", ":panel p\n:add curve w * x ; x=0..1\n:figure",
+                    "g = @[z: R] (z - w)^2", ":panel q\n:add curve z * x ; x=0..1\n:figure"])
     for k in (2, 4):            # drawn from it, and from a solve that read it
         assert any("NOT CONVERGED: f (infeasible)" in n for n in got[k]), got
 
@@ -244,7 +244,7 @@ def test_a_verdict_follows_what_is_read_from_the_solve(bad, said):
 @node
 def test_a_fixed_budget_is_no_verdict_in_the_notebook():
     start = "f = @[w: R] (w - 3)^4\nf via "
-    plot = ":panel p\n:add curve f.w * x ; x=0..1\n:figure"
+    plot = ":panel p\n:add curve w * x ; x=0..1\n:figure"
     for via, said in [("adam(0.001, 5)", "budget"), ("lbfgs(2) >> adam(0.001, 5)", "budget"),
                       ("sgd(0.0001, 5)", "budget"), ("adam(0.001, 5) >> lbfgs(2)", "stall")]:
         got = notes_of([start + via, plot, ":data q = f.w", ":compare q ; 2 q"])
@@ -252,6 +252,111 @@ def test_a_fixed_budget_is_no_verdict_in_the_notebook():
             text = " ".join(got[k])
             assert ("No convergence verdict (fixed budget): f." in text) == (said == "budget"), (via, got)
             assert ("NOT CONVERGED" in text) == (said == "stall"), (via, got)
+
+
+ONE = "h = @[w: R] (w - 3)^2"
+TWO = "h = @[a: R, w: R] (a - 2)^2 + (w - 7)^2"
+VECTOR = "h = @[w: [3]] ||w - [1.0, 2.0, 4.0]||^2"
+
+
+def told(cells):
+    """What each cell shows, run in order: its numbers, notes and error."""
+    return run_node(SOLVER + r"""
+      const nb = new Notebook(JSON.parse(process.argv[1]), { fetchFile: async () => null, exec }), out = [];
+      for (let k = 0; k < nb.cells.length; k += 1) {
+        const s = seen(), o = { sides: [], ends: [], error: "" };
+        const figure = s.hooks.figure;
+        s.hooks.figure = (f) => { figure(f); f.panels.forEach((p) => p.layers.forEach((l) => o.ends.push(l.y[l.y.length - 1]))); };
+        s.hooks.compare = (c) => { o.sides = [Array.from(c.x), Array.from(c.y)]; };
+        try { await nb.run(k, s.hooks); } catch (e) { o.error = String(e.message); }
+        out.push({ ...o, values: s.values, notes: s.notes, layers: s.layers });
+      }
+      console.log(JSON.stringify(out));
+    """, json.dumps(cells))
+
+
+def prompt(*lines):
+    """The same at sellab's own prompt."""
+    from sellab._repl import Repl
+    r = Repl()
+    for text in lines:
+        for line in text.split("\n"):
+            r.feed(line)
+        r.feed("")
+    return r
+
+
+def python(r, expr):
+    return np.asarray(r.s.program.ev.value(r.s.eval(expr))).ravel()
+
+
+@node
+@pytest.mark.parametrize("solve", [ONE, TWO, VECTOR])
+def test_an_unknown_named_with_its_selection_is_never_a_wrong_number(solve):
+    size = 3 if solve is VECTOR else 1
+    r = prompt(solve, "h", ":data q = h.w")
+    want = np.asarray(r._matrix("h.w")).ravel()         # a whole side of :compare
+    assert want.size == size
+    norm = "||z - {}||^2" if size == 3 else "(z - {})^2"
+    later = f"g = @[z: {'[3]' if size == 3 else 'R'}] {norm}"
+    one = "{}[1]" if size == 3 else "{}"
+    plot = ":panel p\n:add curve " + one + " * x ; x=0..1\n:figure"
+    cells = [solve, ":compare h.w ; h.w", ":compare 2 h.w ; h.w", plot.format("h.w"), later.format("h.w"), "g",
+             "y = 2 h.w", "y", "s(x) = x " + one.format("h.w"), "s2 = s(2)", "s2"]
+    got = told(cells)
+    np.testing.assert_allclose(got[1]["sides"], [want, want], atol=1e-6)
+    for k in range(2, len(cells)):
+        if k == 9:
+            continue                                    # defines and reads nothing itself
+        said = got[k]["error"] + " ".join(got[k]["notes"])
+        assert "h.w" in said and ":data q = h.w" in said, (k, got[k])
+        assert not got[k]["sides"] and not got[k]["values"] and not got[k]["layers"], (k, got[k])
+
+    # the way it points to gives what the prompt gives
+    got = told([solve, ":data q = h.w", ":compare 2 q ; h.w", plot.format("q"), later.format("q"), "g", "y = 2 q", "y"])
+    assert not any(c["error"] for c in got), got
+    r = prompt(solve, "h", ":data q = h.w", later.format("q"), "g", "y = 2 q")
+    np.testing.assert_allclose(got[2]["sides"], [python(r, "2 q"), want], atol=1e-6)
+    np.testing.assert_allclose(got[3]["ends"], python(r, one.format("q")), atol=1e-6)
+    np.testing.assert_allclose(got[5]["values"]["g"], python(r, "z"), atol=1e-5)
+    np.testing.assert_allclose(got[7]["values"]["y"], python(r, "y"), atol=1e-6)
+
+
+@node
+@pytest.mark.parametrize("program", [
+    "y = h.w\n  where h = 2",                           # a local h, with the solved w
+    "f(h) = h.w + 1\ny = f(2)",
+    "y = +[h: 1..3] h.w",
+    "y = h . w",                                        # said to be a product
+    "y = h·w",
+    "c = [1.0, 2.0]\nd = [3.0, 5.0]\ny = c.d",          # neither is a selection
+    "c = 2\ny = c.w",
+    "c = 5\ny = h.c",                                   # no unknown of h
+])
+def test_a_product_written_with_a_dot_stays_one(program):
+    r = prompt(ONE, "h", program)
+    got = told([ONE, program, "y"])
+    assert not any(c["error"] for c in got), got
+    np.testing.assert_allclose(got[2]["values"]["y"], python(r, "y"), atol=1e-6)
+
+
+@node
+def test_a_dotted_unknown_is_told_from_a_product_wherever_the_solve_is_written():
+    # its head over two lines, or in a cell below; and only what is read is refused
+    for solve in ("h = @[\n    w: R] (w - 3)^2", "h = @[θ: R] (θ - 3)^2"):
+        name = "h.θ" if "θ" in solve else "h.w"
+        asked = name.replace("θ", "theta")              # one name to sel; :data takes this one
+        got = told([solve, f"y = {name}", "y", "c = 4", "c", f":compare {name} ; c"])
+        assert all(f":data q = {asked}" in got[k]["error"] for k in (1, 2)), got
+        assert got[4]["values"] == {"c": [4]}
+        np.testing.assert_allclose(got[5]["sides"], [[3], [4]], atol=1e-6)
+    # the other ways to read an expression: a sweep's plot, and a landscape
+    got = told([ONE, "N = 1\nk = @[v: R] (v - N)^2", ":panel p\n:add follow k N = 1..2 (2) plot h.w\n:figure",
+                "two = @[a: R, b: R] (a - h.w)^2 + b^2", ":landscape two ; 0..9, -1..1"])
+    for k in (2, 4):
+        assert ":data q = h.w" in got[k]["error"] + " ".join(got[k]["notes"]) and not got[k]["layers"], got[k]
+    got = told(["y = h.w", ONE, "y"])
+    assert all(":data q = h.w" in got[k]["error"] for k in (0, 2)), got
 
 
 @node
@@ -391,6 +496,7 @@ def site():
 
 def page(url, tmp_path):
     r = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
+                        "--use-mock-keychain", "--password-store=basic",      # never asks for the reader's keychain
                         f"--user-data-dir={tmp_path}", "--virtual-time-budget=15000", "--dump-dom", url],
                        capture_output=True, text=True, timeout=120)
     return re.sub(r"<style>.*?</style>", "", r.stdout, flags=re.S)
