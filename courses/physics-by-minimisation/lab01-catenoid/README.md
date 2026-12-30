@@ -39,6 +39,10 @@ Students should leave able to recognise a problem whose answer lies outside the 
 
 Included in [`handouts/catenoid.sel`](handouts/catenoid.sel). It is `catenoid.sel` from sel's gallery, unchanged.
 
+```math
+\mathrm{catenoid}=\arg\min_{v}\ \int_{-1}^{1}2\pi\,r(t)\sqrt{\Big(\frac H2\Big)^2+r'(t)^2}\;dt,\qquad r(t)=e^{-\log(1+e^{v(t)})\,(1-t^2)}
+```
+
 ```sel
 H = 1.0
 

@@ -38,6 +38,13 @@ Students should leave able to check an answer against the equation its minimiser
 
 Included in [`handouts/soapfilm.sel`](handouts/soapfilm.sel). It is `soapfilm.sel` from sel's gallery, unchanged.
 
+```math
+\begin{aligned}
+\mathrm{area}&=\arg\min_{v}\ \int_0^1\!\!\int_0^1\sqrt{1+u_x(x,y)^2+u_y(x,y)^2}\;dx\,dy \\
+u(x,y)&=g(x,y)+x(1-x)\,y(1-y)\,v(x,y),\qquad g(x,y)=a\sin(2\pi x)\,(1-y)
+\end{aligned}
+```
+
 ```sel
 a = 0.4
 g(x, y) = a sin(2 pi x) (1 - y)

@@ -36,6 +36,14 @@ Students should leave able to recognise when an answer's detail comes from the o
 
 Included in [`handouts/upsample.sel`](handouts/upsample.sel). It is `upsample.sel` from sel's gallery, unchanged. There is no data file: the data are the three numbers at its top.
 
+```math
+\begin{aligned}
+\mathrm{upsample}=\arg\min_{R}\ &\int_0^1 R'(t)^2\,dt \\
+\text{s.t.}\quad&\int_0^1\mathrm{cmf}_x(t)\,R(t)\,dt=X_t,\quad\int_0^1\mathrm{cmf}_y(t)\,R(t)\,dt=Y_t,\quad\int_0^1\mathrm{cmf}_z(t)\,R(t)\,dt=Z_t, \\
+&R(t)\ge0,\quad R(t)\le1
+\end{aligned}
+```
+
 ```sel
 Xt = 0.18
 Yt = 0.11

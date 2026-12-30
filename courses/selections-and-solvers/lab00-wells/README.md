@@ -35,6 +35,14 @@ Students should leave able to read what an answer claims and what it does not, t
 
 Included in [`handouts/wells.sel`](handouts/wells.sel) (the driver also writes it for you).
 
+```math
+\begin{aligned}
+\mathrm{well}&=\arg\min_{x,\,y\,\in\,\mathbb R}\ V(x,y) \\
+V(x,y)&=0.08\,(x^2+y^2)+0.45\sin(2.1x)\cos(2.1y)+0.55\cos\!\big(1.7\sqrt{x^2+y^2+0.2}\big) \\
+&\quad-1.6\,e^{-((x-1.2)^2+(y-0.9)^2)}-1.4\,e^{-((x+1.3)^2+(y-1)^2)}-1.3\,e^{-((x-0.2)^2+(y+1.4)^2)}
+\end{aligned}
+```
+
 ```sel
 V(x, y) = 0.08 * (x^2 + y^2)
         + 0.45 * sin(2.1 * x) * cos(2.1 * y)

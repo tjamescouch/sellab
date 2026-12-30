@@ -20,7 +20,7 @@ eq over T: 13 of 13 converged
 <img src="view-0.png" width="640">
 
 ```math
-min_n sum_i n_i (mu_i(T)/RT + ln(P n_i / N)),  N = sum_j n_j,
+\min_{n\ge0}\ \sum_i n_i\Big(\frac{\mu_i(T)}{RT}+\ln\frac{P\,n_i}{\sum_j n_j}\Big)\quad\text{s.t.}\quad A\,n=b
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

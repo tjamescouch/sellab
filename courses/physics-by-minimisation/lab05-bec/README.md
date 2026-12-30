@@ -36,6 +36,14 @@ Students should leave able to say when two variational energies may be compared,
 
 Included in [`handouts/bec.sel`](handouts/bec.sel). It is `bec.sel` from sel's gallery with four changes: the rotation `omega` is set to zero, the start is a plain Gaussian, the basis is 16 terms each way where the gallery uses 34, and the box half-width is one number, `L`. The strategy is `lbfgs >> newton`.
 
+```math
+\begin{aligned}
+\mathrm{bec}=\arg\min_{u,\,v}\ &\int_{-L}^{L}\!\int_{-L}^{L}\Big(\tfrac12\big(u_x^2+u_y^2+v_x^2+v_y^2\big)+\tfrac12(x^2+y^2)(u^2+v^2)+\tfrac12\,g\,(u^2+v^2)^2 \\
+&\qquad\qquad-\omega\big(u\,(x\,v_y-y\,v_x)-v\,(x\,u_y-y\,u_x)\big)\Big)\,dx\,dy \\
+\text{s.t.}\quad&\int_{-L}^{L}\!\int_{-L}^{L}(u^2+v^2)\,dx\,dy=1
+\end{aligned}
+```
+
 ```sel
 omega = 0.0
 g = 80.0

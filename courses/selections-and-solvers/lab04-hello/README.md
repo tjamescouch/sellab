@@ -34,6 +34,13 @@ Students should leave able to name, for a problem too large to draw, a check tha
 
 Included in [`handouts/shakespeare.sel`](handouts/shakespeare.sel) (the driver also writes it for you). It is `shakespeare.sel` from sel's gallery, less the line at its end that draws its picture.
 
+```math
+\begin{aligned}
+\mathrm{fit}&=\arg\min_{W_t\in\mathbb R^{V\times V}}\ \mathbb E_{(x,y)\sim D_{\mathrm{tr}}}\ \mathrm{xent}\big(\mathrm{model}(x),\,y\big),\qquad \mathrm{model}(c)=(W_t)_c \\
+\mathrm{loss}&=\mathbb E_{(x,y)\sim D_{\mathrm{te}}}\ \mathrm{xent}\big(\mathrm{model}(x),\,y\big)
+\end{aligned}
+```
+
 ```sel
 C     = corpus("tinyshakespeare")
 V     = vocab(C)

@@ -28,7 +28,7 @@ psi(v, 0.9 + 0.26 * Rb)(x, e)^2: from 0.010848 at (2.5, 0) to 1.3135 at (1, -1)
 <img src="view-1.png" width="640">
 
 ```math
-E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
+\min_{v,\,R}\ \frac{2}{R^2}\!\int\!\big((x^2{-}1)\psi_x^2+(1{-}e^2)\psi_e^2\big)-\frac{4}{R}\!\int\! x\,\psi^2+\frac1R\quad\text{s.t.}\quad\int(x^2{-}e^2)\,\psi^2=1
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

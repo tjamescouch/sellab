@@ -48,6 +48,13 @@ Students should leave able to say what a passing testbench compared with what, t
 
 The program is [`handouts/fir.sel`](handouts/fir.sel), from the fixed-point course:
 
+```math
+\begin{aligned}
+\mathrm{fit}&=\arg\min_{h\in\mathbb R^8}\ \frac1T\sum_t\big(\mathrm{target}_t-\mathrm{fir}(x,h)_t\big)^2 \\
+\mathrm{fir}(x,h)_t&=y_t=0\,y_{t-1}+\sum_{i=0}^{K}h_i\,x_{t-1-i},\qquad y_0=0
+\end{aligned}
+```
+
 ```sel
 T = 300
 K = 7

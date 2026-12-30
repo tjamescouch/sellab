@@ -35,6 +35,13 @@ Students should leave able to say, for a nested problem, which level made which 
 
 Included in [`handouts/hypertune.sel`](handouts/hypertune.sel), with its data in [`handouts/ridge_data.npz`](handouts/ridge_data.npz) (the driver writes both). The last four lines are `hypertune.sel` from sel's gallery; the first four read the data, which the driver makes by the gallery's recipe.
 
+```math
+\begin{aligned}
+R(l)&=\arg\min_{w\in\mathbb R^5}\ \lVert\mathit{ytr}-\mathit{Xtr}\,w\rVert^2+l\,\lVert w\rVert^2 \\
+\mathrm{tune}&=\arg\min_{l\ge0}\ \lVert\mathit{yva}-\mathit{Xva}\,R(l)\rVert^2
+\end{aligned}
+```
+
 ```sel
 Xtr = npz("ridge_data.npz", "Xtr")
 ytr = npz("ridge_data.npz", "ytr")

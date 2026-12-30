@@ -197,7 +197,7 @@ picture = V[T]
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/reforming/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/reforming/reforming.png" width="440" alt="reforming, drawn by its sel example"></a> | <a href="files/reforming/README.md"><img src="files/reforming/view-0.png" width="440" alt="reforming, drawn by sellab"></a> |
 
 ```math
-min_n sum_i n_i (mu_i(T)/RT + ln(P n_i / N)),  N = sum_j n_j,
+\min_{n\ge0}\ \sum_i n_i\Big(\frac{\mu_i(T)}{RT}+\ln\frac{P\,n_i}{\sum_j n_j}\Big)\quad\text{s.t.}\quad A\,n=b
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -553,7 +553,7 @@ parity1 = int[x: -6..6] v1(x) v1(0 - x)
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/hydrogen/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/hydrogen/hydrogen.png" width="440" alt="hydrogen, drawn by its sel example"></a> | <a href="files/hydrogen/README.md"><img src="files/hydrogen/view-0.png" width="440" alt="hydrogen, drawn by sellab"></a> |
 
 ```math
-E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
+E_{1s}=\min_u \int_0^{R_m}\Big(\tfrac12 u'(r)^2-\frac{u(r)^2}{r}\Big)dr\quad\text{s.t.}\quad\int_0^{R_m}u^2=1,\qquad u(r)=r\,R(r)
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -612,7 +612,7 @@ tilt(x, z) = rad(w1)(q) pf(g)(q) z / q^3 where q = sqrt(x^2 + z^2) + 0.02
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/aufbau/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/aufbau/aufbau.png" width="440" alt="aufbau, drawn by its sel example"></a> | <a href="files/aufbau/README.md"><img src="files/aufbau/view-0.png" width="440" alt="aufbau, drawn by sellab"></a> |
 
 ```math
-E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
+E_{nl}=\min_u\int_0^{R_m}\Big(\tfrac12u'^2+\frac{l(l+1)}{2r^2}u^2-\frac{Z(r)}{r}u^2\Big)dr\quad\text{s.t.}\quad\int u^2=1,\ u\perp\text{same-}l\text{ states below}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -846,7 +846,7 @@ one1(v, alq, a, R) = (int[s: 0.0..1.0] a * pair(v, alq, a, a * s)) + (int[s: 0.0
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/h2plus/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/h2plus/h2plus.png" width="440" alt="h2plus, drawn by its sel example"></a> | <a href="files/h2plus/README.md"><img src="files/h2plus/view-0.png" width="440" alt="h2plus, drawn by sellab"></a> |
 
 ```math
-E(v, R) = (2/R^2) int ((x^2-1) psi_x^2 + (1-e^2) psi_e^2)
+\min_{v,\,R}\ \frac{2}{R^2}\!\int\!\big((x^2{-}1)\psi_x^2+(1{-}e^2)\psi_e^2\big)-\frac{4}{R}\!\int\! x\,\psi^2+\frac1R\quad\text{s.t.}\quad\int(x^2{-}e^2)\,\psi^2=1
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -899,7 +899,7 @@ bond
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/qbounce/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/qbounce/qbounce.png" width="440" alt="qbounce, drawn by its sel example"></a> | <a href="files/qbounce/README.md"><img src="files/qbounce/view-0.png" width="440" alt="qbounce, drawn by sellab"></a> |
 
 ```math
-E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
+E_n=\min_u \int_0^{Z_m}\Big(\tfrac12u'(z)^2+z\,u(z)^2\Big)dz\quad\text{s.t.}\quad\int u^2=1\ \big(\perp\text{ the states below}\big),\qquad E_n=\frac{-a_n}{2^{1/3}}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
@@ -955,7 +955,7 @@ au = 5.87
 | <a href="https://github.com/tjamescouch/sel/blob/main/examples/files/solitons/README.md"><img src="https://raw.githubusercontent.com/tjamescouch/sel/main/examples/files/solitons/solitons.png" width="440" alt="solitons, drawn by its sel example"></a> | <a href="files/solitons/README.md"><img src="files/solitons/view-0.png" width="440" alt="solitons, drawn by sellab"></a> |
 
 ```math
-E = min_fields int (gradient energy + potential energy) dx, with the
+E_{\text{vortex}}=\min_{f,a}\;2\pi\int_0^{\infty}\Big(\tfrac{a'^2}{2r^2}+\tfrac12f'^2+\tfrac{f^2(1-a)^2}{2r^2}+\tfrac18(f^2-1)^2\Big)\,r\,dr=\pi
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

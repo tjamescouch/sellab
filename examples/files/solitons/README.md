@@ -20,7 +20,7 @@ The picture on the gallery page; its lines end the code below.
 <img src="view-0.png" width="640">
 
 ```math
-E = min_fields int (gradient energy + potential energy) dx, with the
+E_{\text{vortex}}=\min_{f,a}\;2\pi\int_0^{\infty}\Big(\tfrac{a'^2}{2r^2}+\tfrac12f'^2+\tfrac{f^2(1-a)^2}{2r^2}+\tfrac18(f^2-1)^2\Big)\,r\,dr=\pi
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

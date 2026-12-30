@@ -34,6 +34,17 @@ Students should leave able to open an average into its members, to follow one me
 
 Included in [`handouts/grpo.sel`](handouts/grpo.sel). It is `grpo.sel` from sel's gallery without its closing picture line.
 
+```math
+\begin{aligned}
+\pi(W,c)_a&=\frac{e^{W_{ca}}}{\sum_{a'}e^{W_{ca'}}},\qquad \mathrm{logp}(W,c,a)=\log\pi(W,c)_a \\
+\mathrm{surrogate}(W,W_o,c)&=\frac1G\sum_g\min\big(\rho_gA_g,\ \mathrm{clip}(\rho_g,1-e,1+e)\,A_g\big),\qquad s\sim\pi(W_o,c)^G \\
+R_g&=r_{c,s_g},\qquad A_g=\frac{R_g-\mathrm{mean}(R)}{\mathrm{std}(R)+10^{-6}},\qquad \rho_g=\exp\big(\mathrm{logp}(W,c,s_g)-\mathrm{logp}(W_o,c,s_g)\big) \\
+\mathrm{kl}(W,c)&=\mathbb E_{a\sim\pi(W,c)}\big[\mathrm{logp}(W,c,a)-\mathrm{logp}(W_0,c,a)\big] \\
+\mathit{th}_k&=\arg\max_{W\in\mathbb R^{C\times K}}\ \mathbb E_{c\sim\mathrm{prompts}}\big[\mathrm{surrogate}(W,\mathit{th}_{k-1},c)-b\,\mathrm{kl}(W,c)\big],\qquad \mathit{th}_0=W_0 \\
+\mathrm{score}(W)&=\mathbb E_{c\sim\mathrm{prompts}}\ \mathbb E_{a\sim\pi(W,c)}\ r_{ca},\qquad \mathrm{curve}_k=\mathrm{score}(\mathit{th}_k)
+\end{aligned}
+```
+
 ```sel
 pi(W, c)      = %[a] -W[c, a]
 logp(W, c, a) = log pi(W, c) a

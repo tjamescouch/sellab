@@ -35,6 +35,14 @@ Students should leave able to recognise a landscape with tied valleys, to say wh
 
 Included in [`handouts/match.sel`](handouts/match.sel). It is `match.sel` from sel's gallery, with six lines added at the top that give the load and the start.
 
+```math
+\begin{aligned}
+\mathrm{match}&=\arg\min_{d,\,\mathit{ls}\,\in\,\mathbb R}\ \frac{(1-y_r)^2+y_t^2}{(1+y_r)^2+y_t^2} \\
+y_r&=\frac{1-\mathrm{gr2}^2-\mathrm{gi2}^2}{\mathrm{den}},\qquad y_i=\frac{-2\,\mathrm{gi2}}{\mathrm{den}},\qquad y_t=y_i-\frac{\cos\mathit{ls}}{\sin\mathit{ls}},\qquad \mathrm{den}=(1+\mathrm{gr2})^2+\mathrm{gi2}^2 \\
+\mathrm{gr2}&=g_r\cos2d+g_i\sin2d,\qquad \mathrm{gi2}=g_i\cos2d-g_r\sin2d
+\end{aligned}
+```
+
 ```sel
 zr = 0.4
 zx = 0.9

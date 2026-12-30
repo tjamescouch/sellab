@@ -38,6 +38,14 @@ Students should leave able to tune a loop by selection and check the result: dra
 
 Included in [`handouts/pll.sel`](handouts/pll.sel), with its noise in [`handouts/pll_data.npz`](handouts/pll_data.npz). It is `pll.sel` from sel's gallery, with two lines added at the top that name the noise record and the start, and less its drawing line.
 
+```math
+\begin{aligned}
+\mathrm{tune}&=\arg\min_{k\in\mathbb R^2,\ k\ge0}\ \frac1T\sum_{t=0}^{T}e(k_0,k_1)_t^2,\qquad e(k_p,k_i)_t=\mathit{th}_t-\mathit{ph}_t \\
+\mathit{ph}_t&=\mathit{ph}_{t-1}+\mathit{om}_{t-1}+k_p\sin(\mathit{th}_{t-1}+\mathit{nz}_{t-1}-\mathit{ph}_{t-1}),\qquad \mathit{ph}_0=0 \\
+\mathit{om}_t&=\mathit{om}_{t-1}+k_i\sin(\mathit{th}_{t-1}+\mathit{nz}_{t-1}-\mathit{ph}_{t-1}),\qquad \mathit{om}_0=0
+\end{aligned}
+```
+
 ```sel
 nz = npz("pll_data.npz", "nz_06")
 k0 = [0.2, 0.01]

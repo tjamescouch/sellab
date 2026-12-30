@@ -20,7 +20,7 @@ argmin n3: objective 4.38167 via newton, converged, violation 9.3e-12
 <img src="view-0.png" width="640">
 
 ```math
-E_n = min_u int_0^Zm ( u'(z)^2/2 + z u(z)^2 ) dz,  int u^2 = 1,
+E_n=\min_u \int_0^{Z_m}\Big(\tfrac12u'(z)^2+z\,u(z)^2\Big)dz\quad\text{s.t.}\quad\int u^2=1\ \big(\perp\text{ the states below}\big),\qquad E_n=\frac{-a_n}{2^{1/3}}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

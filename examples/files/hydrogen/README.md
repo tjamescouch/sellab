@@ -20,7 +20,7 @@ argmin stark: objective -2.25 via newton, converged
 <img src="view-0.png" width="640">
 
 ```math
-E[u] = int_0^Rm ( u'(r)^2/2 - u(r)^2/r ) dr,  int u^2 = 1
+E_{1s}=\min_u \int_0^{R_m}\Big(\tfrac12 u'(r)^2-\frac{u(r)^2}{r}\Big)dr\quad\text{s.t.}\quad\int_0^{R_m}u^2=1,\qquad u(r)=r\,R(r)
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>
