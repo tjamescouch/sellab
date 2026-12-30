@@ -110,6 +110,7 @@ def _free(node, bound=frozenset()) -> set[str]:
     return _free(_parts(node), bound | mine)
 
 
+LAYER = re.compile(r"\s*[A-Za-z_]\w*\s*\([^()]*\)\s*\?")     # lin(n, m) ? W[m, n] = ...
 CHOOSES = ("argmin", "argmax", "min", "max")       # the binders that solve
 
 
@@ -222,6 +223,8 @@ class Session:
         self._user_starts: dict[str, object] = {}      # :start projections
         self._start_exprs: dict[str, str] = {}         # :start source exprs
         self._running: set[str] = set()                # prerequisite-chain guard
+        self._lapsed: dict[str, str] = {}              # network -> the solve that trained
+        # it, let go since: solved again before the network is read
         self._failed_starts: dict[str, str] = {}       # unknown -> why it failed
         self.notes: list[str] = []                     # loud-failure lines; the
         # REPL drains these after each solve so a dropped or failed start
@@ -246,22 +249,36 @@ class Session:
         of theirs. define() of a brand-new name keeps every witness --
         sel is define-before-use, so nothing existing can mention it."""
         if name is None:
+            for label, w in self._witnesses.items():
+                self._let_go(label, w)
             self._program = None
             self._witnesses.clear()
             self._where_regs.clear()
             return
+        gone: list[str] = []
         # compute the dependents FIRST: _published_names may rebuild the
         # program to read parsed binds, and that rebuild republishes the
         # still-cached witnesses -- nulling the program before deleting
         # them would leave a fresh program carrying the stale values
         affected = self._dependents(name)
-        for n in list(self._witnesses):
+        for n, w in list(self._witnesses.items()):
             if n in affected:
+                self._let_go(n, w)
+                gone.append(n)
+        for n in gone:
+            if n in self._witnesses:
                 del self._witnesses[n]
         for rname, (owner, _) in list(self._where_regs.items()):
             if owner in affected or rname in affected:
                 del self._where_regs[rname]
         self._program = None
+
+    def _let_go(self, label: str, w):
+        """Note the networks whose weights go with this answer."""
+        if any("." in k for k in getattr(w, "values", None) or {}):
+            for net in self.names():
+                if any(t is w for t in self._trainers(net)):
+                    self._lapsed[net] = label
 
     def _published_names(self, label: str) -> set[str]:
         """The unknowns a selection binds: the names its solve publishes,
@@ -303,8 +320,17 @@ class Session:
         """Names whose blocks depend on `name`, transitively -- including
         through the unknowns a selection publishes (h1 that mentions u0
         depends on the h0 that binds u0). Textual word-boundary search
-        over-approximates real dependence, the safe direction."""
+        over-approximates real dependence, the safe direction -- but not
+        for a layer: a new global `b` is not the `b` it declares, and the
+        fit of a network made of it still stands."""
         affected = {name} | self._published_names(name)
+        known: dict[str, set[str]] = {}
+
+        def reads(base):
+            if base not in known:
+                known[base] = self._names_in(base)
+            return known[base]
+
         changed = True
         while changed:
             changed = False
@@ -314,7 +340,7 @@ class Session:
                 base = base_name(n)
                 if base in affected:
                     continue
-                if pat.search(src):
+                if (reads(base) & affected) if LAYER.match(src) else pat.search(src):
                     affected.add(base)
                     affected |= self._published_names(base)
                     changed = True
@@ -839,7 +865,10 @@ class Session:
                     continue
                 if mentioned & self._published_names(label):
                     self.run(label)
-            unknowns = {b.name for b in self.program[name].node.binds}
+            node = self.program[name].node
+            if not node.bare:                 # `@ body` trains what it reads
+                self._retrain(self._names_in(name))
+            unknowns = {b.name for b in node.binds}
             for uname in list(self._start_exprs):
                 # a :start given as an expression follows the unknown's
                 # CURRENT discretization: a later via retype would
@@ -987,6 +1016,24 @@ class Session:
                     break
         return found
 
+    def _retrain(self, names):
+        """Solve again the fit behind a network these names read, where a
+        change has let it go: its weights went with it, and what is left are
+        the ones the network was made with."""
+        defs = {base_name(k) for (kind, k) in self.blocks if kind == "def"}
+        todo, seen = set(names) & defs, set()
+        while todo and self._lapsed:
+            n = todo.pop()
+            seen.add(n)
+            todo |= (self._names_in(n) & defs) - seen
+            label = self._lapsed.get(n)
+            if label is None or label in self._running:
+                continue
+            del self._lapsed[n]
+            if label in self.selections() and not self._trainers(n):
+                self._witnesses.pop(label, None)
+                self.run(label)
+
     def reads_of(self, name: str, w=None) -> list:
         """The witnesses the solve of `name`, whose own answer is `w`, starts
         from."""
@@ -1043,6 +1090,7 @@ class Session:
                 continue
             if mentioned & (self._published_names(label) | {label}):
                 self.run(label)
+        self._retrain(names_read(expr) - set(axes))
         import numpy as np
         p = self.program
         names = list(axes)
@@ -1311,6 +1359,7 @@ class Session:
         return {k: v for k, (_, v) in self._where_regs.items()}
 
     def eval(self, expr: str):
+        self._retrain(names_read(expr))
         try:
             return self._capture_where_regs(expr, lambda p: p.eval(expr))
         except Exception:

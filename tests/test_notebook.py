@@ -442,6 +442,112 @@ def test_with_two_fits_the_verdict_is_that_of_the_one_whose_weights_are_used(fir
     assert not says(got[3], names[1]) and not says(got[4], names[0]), got
 
 
+TOP = ("top = @[net2] sum((net2(net([1.0])) - [2.0])^2) + sum((net2(net([2.0])) - [3.0])^2)\n"
+       "top via lbfgs(200)")
+Y, CURVE = "y = net([3.0])[0]", ":panel p\n:add curve net([x])[0] ; x=0..3\n:figure"
+
+
+def silent(cell):
+    return not cell["error"] and "CONVERGED" not in " ".join(cell["notes"])
+
+
+@node
+@pytest.mark.parametrize("first, last, stalled", [(EASY, HARD, True), (HARD, EASY, False)])
+def test_what_reads_a_network_is_worked_out_anew_after_a_refit(first, last, stalled):
+    a, b = (t.split(" ")[0] for t in (first, last))
+    far = "far = @[z: R] (z - net([3.0])[0])^2"
+    got = told([LINE, first, a, Y, "y", CURVE, far, "far", ":data q = far.z", last, b, "y", "z = y + 1", "z", CURVE, "far", "q"])
+    assert not any(c["error"] for c in got), got
+    for k in (4, 5, 7):                                 # above the refit: the first fit's
+        assert says(got[k], "hard") != stalled and not says(got[k], "easy"), got[k]
+    for k in (11, 13, 14, 15):                          # below it: the last one's
+        assert says(got[k], "hard") == stalled and not says(got[k], "easy"), got[k]
+    assert says(got[16], "hard") != stalled             # what :data took above stays that
+    r = prompt(LINE, first, a, Y, "y", last, b)
+    now = float(np.asarray(r.s.eval("y")))
+    if not stalled:
+        assert now == pytest.approx(4, abs=1e-4)
+        np.testing.assert_allclose(got[11]["values"]["y"], 4, atol=1e-4)
+        np.testing.assert_allclose(got[13]["values"]["z"], 5, atol=1e-4)
+        np.testing.assert_allclose(got[15]["values"]["far"], 4, atol=1e-4)
+        assert got[14]["ends"][-1] == pytest.approx(4, abs=1e-4)
+    assert ("NOT CONVERGED" in r._evidence_for("y")[0]) == stalled
+
+
+@node
+def test_a_cell_above_a_refit_does_not_use_the_fit_below_it():
+    whole = told([LINE, HARD, "hard", CURVE, Y, "y", EASY, "easy"])
+    alone = told([LINE, HARD, "hard", CURVE, Y, "y"])
+    assert whole[3]["ends"] == alone[3]["ends"] and whole[5]["values"] == alone[5]["values"]
+    assert says(whole[3], "hard") and says(whole[5], "hard")
+    # what a cell above does use may still be defined below it
+    got = told(["y = a + 1", "y", "a = b\nb = 2"])
+    assert got[1]["values"]["y"] == [3]
+
+
+@node
+def test_a_fit_writes_only_the_weights_it_solves_for():
+    reads = ["net([3.0])[0]", "net2(net([3.0]))[0]"]
+    ask = [t for k, e in enumerate(reads) for t in (f"r{k} = {e}", f"r{k}")]
+    got = told([LINE + "\nnet2 = lin(1, 1)", HARD, TOP, "hard", "top", *ask, CURVE, ":compare net([3.0]) ; [4.0]",
+                ":data W2 = top.lin1.W", "v = W2[0, 0]", "v", "n = net2([3.0])[0]", "n"])
+    assert not any(c["error"] for c in got), got
+    for k in (4, 6, 8, 9, 10, 11, 13, 15):
+        assert says(got[k], "hard"), (k, got[k])
+    r = prompt(LINE, "net2 = lin(1, 1)", HARD, TOP, "hard", "top")
+    for e in reads:
+        assert "NOT CONVERGED" in r._evidence_for(e)[0]
+    # the same with nothing stalled below net2
+    got = told([LINE + "\nnet2 = lin(1, 1)", EASY, TOP, "easy", "top", *ask])
+    assert all(silent(c) for c in got), got
+
+
+@node
+def test_a_layer_s_own_name_is_not_the_global_of_that_name():
+    two = LINE + "\nnet2 = lin(1, 1)"
+    cells = [two, EASY, HARD.replace("net(", "net2("), "easy", "hard", "b = net2([3.0])[0]", "b", "a = net([3.0])[0]", "a"]
+    got = told(cells)
+    assert says(got[6], "hard") and silent(got[8]), got
+    np.testing.assert_allclose(got[8]["values"]["a"], 4, atol=1e-4)
+
+
+@node
+@pytest.mark.parametrize("fit, stalled", [
+    (HARD, True), (EASY.replace("lbfgs(200)", "lbfgs(2000)"), False),
+    # through another definition: the module does not run it by itself
+    (HARD.replace("@ ", "@ loss\nloss = "), True)])
+def test_a_network_made_by_a_function_keeps_its_fit_s_verdict(fit, stalled):
+    made = LINE.replace("net = lin(1, 1)", "mk(d) = lin(1, d) >> lin(d, 1)\nnet = mk(2)\nspare = mk(2)")
+    name = fit.split(" ")[0]
+    got = told([made, fit, name, Y, "y", CURVE, "u = spare([3.0])[0]", "u"])
+    assert says(got[4], name) == says(got[5], name) == stalled, got
+    assert silent(got[7]), got                          # made alike, and not trained
+
+
+@node
+def test_fits_run_in_the_order_they_are_written():
+    # named the other way round: the prompt goes by the naming, the page by the page
+    got = told([LINE, HARD, EASY, "easy", "hard", Y, "y"])
+    np.testing.assert_allclose(got[6]["values"]["y"], 4, atol=1e-4)
+    assert silent(got[6]), got
+    r = prompt(LINE, HARD, EASY, "easy", "hard")
+    assert "NOT CONVERGED" in r._evidence_for("net([3.0])")[0]
+
+
+@node
+def test_a_path_to_an_unknown_says_so():
+    r, said = prompt("h = @[w: [2]] sum((w - [3.0, 4.0])^2)", "h"), []
+    r.say = lambda *a: said.append(" ".join(map(str, a)))
+    r.feed(":data q = h.w")
+    r.feed(":compare h.w ; q")
+    assert said[0] == "data q bound: w of the solve h" and said[1] == "h.w: w of the solve h"
+    assert "w of the solve h" in " ".join(t.get_text() for t in r.last_fig.texts)
+    r.feed(":data a = 3")
+    assert said[-1] == "data a bound"
+    got = told(["h = @[w: [2]] sum((w - [3.0, 4.0])^2)", "h", ":data q = h.w", ":compare h.w ; q"])
+    assert "q is w of the solve h." in got[2]["notes"] and "h.w: w of the solve h." in got[3]["notes"], got
+
+
 BAD = "bad = @[v: R, w: R] (v - 1)^4 + (w - 2)^4 + v^2 w^2\nbad via lbfgs(1)"
 
 

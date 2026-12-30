@@ -6,7 +6,7 @@
 // it, so running the third cell after editing the first gives what running
 // all three from the top would.
 import { Session, definitions } from "./session.mjs";
-import { entries, play, sections, unknownsOf } from "./figure-script.mjs";
+import { entries, outside, play, sections, unknownsOf } from "./figure-script.mjs";
 import { read, literal } from "./npz.mjs";
 import { ascii } from "./pretty.mjs";
 
@@ -121,6 +121,7 @@ export class Notebook {
     this.sampled = new Map();
     this.named = new Set();                 // the names given alone above the cell that runs
     this.asked = new Map();                 // what a selection is made from -> its unknowns
+    this.probed = new Map();                // a program of probes -> the weights each reads
   }
 
   // a new text for a cell: what later cells took from it is no longer known
@@ -138,23 +139,116 @@ export class Notebook {
   async exec(source, targets, held = new Map()) {
     let message = misread(source, targets);
     if (message) return { ok: false, message };
-    const text = spelt(source), r = await this.sample(source, targets, this.trained(text, targets));
+    const text = spelt(source), r = await this.sample(source, targets, held);
     for (const { sel, path } of dotted(text, targets)) {
       const w = named(await this.unknowns(text, sel, r.all), path);
       if (w) message = message || refusal(sel, w);
     }
-    if (message) return { ok: false, message };
-    return r.ok ? { ...r, short: behind(source, targets, r.short, held, r.solved) } : r;
+    return message ? { ok: false, message } : r;
   }
 
-  // The solves named in a cell above that trained a network `targets` read.
-  // The module runs by itself only those that name the network directly; at
-  // the prompt it keeps what any of them gave it.
-  trained(source, targets) {
-    const nets = this.named.size ? networksOf(source, targets.map(spelt)) : new Set();
-    if (!nets.size) return [];
-    return [...this.named].filter((s) => !targets.includes(s) && [...networksOf(source, [spelt(s)])].some((n) => nets.has(n)) &&
-      entries(source).some((e) => new RegExp(`^${spelt(s)}\\s*=[\\s(]*(@|arg(min|max)\\b|(min|max)\\s*\\[)`).test(e)));
+  // The verdicts behind each target: Map target -> Map solve -> status, those
+  // SOLVED left out. They follow the numbers. A fit writes weights, and each
+  // weight keeps the record of the fit that wrote it last; what is computed
+  // takes the records of the weights and the solves it read, as they stood
+  // when it read them. `all` is in the order the solver finished them.
+  async verdicts(text, targets, all, held) {
+    const own = new Map([...all].map(([n, g]) => [n, judged(g).status]).filter(([, s]) => s && !SOLVED.has(s)));
+    const out = new Map(targets.map((t) => [t, new Map()]));
+    if (!own.size && ![...held.values()].some((d) => d.short.size)) return out;
+    const trains = (g) => (g.params || []).map((p) => p.name).filter((n) => n.includes("."));
+    const solves = [...all].filter(([, g]) => g.params && g.params.length), defs = definedIn(text);
+    const unknowns = new Map([...unknownsOf(text), ...solves.map(([n, g]) => [n, g.params.map((p) => p.name)])]);
+    const ask = solves.some(([, g]) => trains(g).length)
+      ? [...new Set([...solves.map(([n]) => n), ...targets])].filter((n) => reached(defs, [n]).some((m) => LAYER.test(defs.get(m)[0]))) : [];
+    const reads = await this.weights(text, ask, all);
+    const weights = new Map(), done = new Map();      // weight -> record; solve -> record
+    const record = (n, wrote = []) => {
+      const got = readBy(text, n, { own, unknowns, held, done });
+      for (const w of reads.get(n) || (reads.has(n) ? [...weights.keys()] : [])) {
+        if (!wrote.includes(w)) for (const [s, status] of weights.get(w) || []) got.set(s, status);
+      }
+      return got;
+    };
+    for (const [n, g] of solves) {
+      const got = record(n, trains(g));
+      done.set(n, got);
+      for (const w of trains(g)) weights.set(w, got);
+    }
+    for (const t of targets) {
+      out.set(t, new Map(done.get(t) || record(t)));
+      // one whose unknowns could not be made out: too much said, not too little
+      for (const [n, status] of own) if (!unknowns.has(n)) out.get(t).set(n, status);
+    }
+    return out;
+  }
+
+  // The weights each of `names` reads, by the solver's own answer: Map name ->
+  // [weight], null where it gave none. A selection that names no unknown
+  // solves for every weight its body reads and lists them, so each expression
+  // is made the body of one, which is left where it starts. The solves in
+  // `all` stand in it as the numbers they came to.
+  async weights(text, names, all) {
+    if (!names.length) return new Map();
+    const defs = definedIn(text), solved = new Map([...all].filter(([, g]) => g.params && g.params.length));
+    const isSolve = (n) => solved.has(n) || (defs.get(n) || []).some((e) => chooser(e));
+    const base = entries(text).filter((e) => !comment(e) && !isSolve(owner(e)));
+    const small = (a) => a.data && a.data.length && a.data.length <= MOST, given = new Set();
+    for (const [n, g] of solved) {
+      if (small(g)) base.push(`${n} = ${literal(g)}`);
+      for (const p of g.params) {
+        if (p.name.includes(".") || defs.has(p.name) || given.has(p.name) || !small(p)) continue;
+        given.add(p.name);
+        base.push(`${p.name} = ${literal(p)}`);
+      }
+    }
+    const probe = (n, k) => {
+      const head = solved.has(n) && chooser(defs.get(n)[0]), args = head ? solved.get(n).params.filter((p) => !p.name.includes(".") && small(p)) : [];
+      const call = args.length ? `(${args.map(literal).join(", ")})` : "", of = args.length ? `(${args.map((p) => p.name).join(", ")})` : "";
+      return `${head ? `probe${k}_of${of} = ${head.body.replace(/\?\s*(?=[A-Za-z_])/g, "")}\n` : ""}` +
+        `probe${k}_ = @ sum(${head ? `probe${k}_of${call}` : n}) + (?probe_u - 1)^2\nprobe${k}_ via adam(0.0, 1)`;
+    };
+    const run = async (which) => {
+      const program = [...base, ...which.map(probe)].join("\n");
+      if (!this.probed.has(program)) {
+        if (this.probed.size > 200) this.probed.clear();
+        const r = await this.solve(program, which.map((_, k) => `probe${k}_`));
+        this.probed.set(program, which.map((_, k) => {
+          const g = r.ok && r.get(`probe${k}_`);
+          return g && g.params && g.params.length ? g.params.map((p) => p.name).filter((p) => p.includes(".")) : null;
+        }));
+      }
+      return this.probed.get(program);
+    };
+    let got = await run(names);
+    if (got.includes(null) && names.length > 1) {
+      got = [];
+      for (const n of names) got.push((await run([n]))[0]);
+    }
+    // a weight goes by its layer's place in the program; were a solve to make
+    // a layer of its own, the places would not be the same here
+    const same = names.every((n, k) => !got[k] || !solved.has(n) || solved.get(n).params.every((p) => !p.name.includes(".") || got[k].includes(p.name)));
+    return new Map(names.map((n, k) => [n, same ? got[k] : null]));
+  }
+
+  // The solves named in a cell above that trained a network `targets` read,
+  // or one that such a fit read. The module runs by itself only those that
+  // name the network directly; at the prompt it keeps what any of them gave.
+  trained(text, targets) {
+    const defs = definedIn(text), nets = new Set(networks(defs, targets)), found = new Set();
+    const left = new Set([...defs.keys()].filter((n) => defs.get(n).some((e) => chooser(e))));
+    for (let more = nets.size > 0; more;) {
+      more = false;
+      for (const s of left) {
+        const own = networks(defs, [s]);
+        if (!own.some((n) => nets.has(n))) continue;
+        own.forEach((n) => nets.add(n));
+        found.add(s);
+        left.delete(s);
+        more = true;
+      }
+    }
+    return [...this.named].filter((s) => !targets.includes(spelt(s)) && found.has(spelt(s)));
   }
 
   // What selection `sel` solves for, by the solver's own answer: from `all`,
@@ -177,35 +271,34 @@ export class Notebook {
     return own;
   }
 
-  async sample(source, targets, also = []) {
+  async sample(source, targets, held) {
+    const text = spelt(source), also = this.trained(text, targets.map(spelt));
+    const before = JSON.stringify([also, [...held].map(([n, d]) => [n, ...d.short])]);
     const key = (n) => {
       const own = source.match(new RegExp(`^${n}(\\[[^\\]]*\\])? = .*(\\n[ \\t].*)*`, "m"));
       const program = source.replace(/^fig\d+_\w+(\[[^\]]*\])? = .*(\n[ \t].*)*\n?/gm, "");
-      return own ? `${own[0]}\n${program}\n-- ${also.join()}` : null;
+      return own ? `${own[0]}\n${program}\n-- ${before}` : null;
     };
-    const have = new Map(), left = [], short = new Map(), solved = new Map();
+    const have = new Map(), left = [], short = new Map();
     for (const n of targets) {
       const k = /^fig\d+_\w+$/.test(n) ? key(n) : null;
       if (k && this.sampled.has(k)) {
         const g = this.sampled.get(k);
         have.set(n, g.value);
-        g.short.forEach(([s, status]) => short.set(s, status));
-        g.solved.forEach(([s, own]) => solved.set(s, own));
+        g.short.forEach((status, s) => short.set(s, status));
       } else left.push(n);
     }
-    if (left.length === 0) return { ok: true, short, solved, get: (n) => have.get(n) };
-    const r = await this.solve(source, [...left, ...also]);
+    if (left.length === 0) return { ok: true, short, get: (n) => have.get(n) };
+    const r = await this.solve(inOrder(source, left), [...left, ...also]);
     if (!r.ok) return r;
-    const now = [...(r.all || new Map())].map(([n, g]) => [n, judged(g).status]).filter(([, s]) => s && !SOLVED.has(s));
-    now.forEach(([n, status]) => short.set(n, status));
-    const own = [...(r.all || new Map())].filter(([, g]) => g.params && g.params.length).map(([n, g]) => [n, g.params.map((p) => p.name)]);
-    own.forEach(([n, list]) => solved.set(n, list));
+    const all = r.all || new Map(), said = await this.verdicts(text, left.map(spelt), all, held);
     if (this.sampled.size > 200) this.sampled.clear();
     for (const n of left) {
-      const k = /^fig\d+_\w+$/.test(n) ? key(n) : null;
-      if (k && r.get(n)) this.sampled.set(k, { value: judged(r.get(n)), short: now, solved: own });
+      const k = /^fig\d+_\w+$/.test(n) ? key(n) : null, mine = said.get(spelt(n));
+      mine.forEach((status, s) => short.set(s, status));
+      if (k && r.get(n)) this.sampled.set(k, { value: judged(r.get(n)), short: mine });
     }
-    return { ok: true, short, solved, all: r.all, get: (n) => have.get(n) || judged(r.get(n)) };
+    return { ok: true, short, all, get: (n) => have.get(n) || judged(r.get(n)) };
   }
 
   async file(path, near) {
@@ -291,15 +384,26 @@ export class Notebook {
       for (const e of entries(r.script)) if (bare(e)) { solved.push(e.trim()); this.named.add(e.trim()); }
     }
     // sel may use a name before the line that defines it, so what only the
-    // cells below define is given too
+    // cells below define is given too, where something here uses it
     const above = new Set([...session.names(), ...session.entries.flatMap((e) => e.functions), ...names(script)]);
-    for (const cell of this.cells.slice(k + 1)) {
-      for (const e of entries(cell.text)) {
-        if (!isDefinition(e) || NPZ.test(e)) continue;
-        const own = names(e);
-        if (own.length ? own.every((n) => !above.has(n)) : !above.has(e.split(/\s/)[0])) session.addProgram(e);
+    const used = new Set([...session.entries.flatMap((e) => entries(spelt(e.text)).flatMap(mentions)), ...(spelt(script).match(new RegExp(NAME, "g")) || [])]);
+    const below = this.cells.slice(k + 1).flatMap((c) => entries(c.text)).filter((e) => isDefinition(e) && !NPZ.test(e)).filter((e) => {
+      const own = names(e);
+      return own.length ? own.every((n) => !above.has(n)) : !above.has(e.split(/\s/)[0]);
+    });
+    const taken = new Set();
+    for (let more = true; more;) {
+      more = false;
+      for (const e of below) {
+        const own = [owner(spelt(e)), ...names(spelt(e)), ...[...unknownsOf(spelt(e)).values()].flat()];
+        if (taken.has(e) || !own.some((n) => used.has(n))) continue;
+        taken.add(e);
+        mentions(spelt(e)).forEach((n) => used.add(n));
+        own.forEach((n) => used.add(n));
+        more = true;
       }
     }
+    for (const e of below) if (taken.has(e)) session.addProgram(e);
     let list = entries(script);
     if (list.some((e) => isDefinition(e) && names(e).length === 0 && !DIRECTIVE.test(e))) {
       const reads = this.with(session, []);
@@ -320,7 +424,7 @@ export class Notebook {
     if (list.every((e) => isDefinition(e) || word(e) === "data")) {
       const got = await this.effect(this.with(session, list), script, hooks, held);
       this.cells[k].effect = got;
-      this.say(got.map((d) => `${d.text.split(/\s*=/)[0]} is read from the solve.`), hooks);
+      this.say(got.map((d) => `${d.text.split(/\s*=/)[0]} is ${d.path ? `${d.path[1]} of the solve ${d.path[0]}` : "read from the solve"}.`), hooks);
       this.warn(new Map(got.flatMap((d) => [...d.short])), hooks);
       return;
     }
@@ -366,7 +470,8 @@ export class Notebook {
   // what a cell with :data or :follow leaves behind: definitions, each
   // {text, names, short}, with how the solve it was read from was left
   async effect(session, script, hooks, held) {
-    const left = new Map(), found = new Map();      // name -> its selection; selection -> short
+    const left = new Map(), found = new Map(), paths = new Map();   // name -> its selection; selection -> short
+    for (const m of script.matchAll(new RegExp(`^:data\\s+(${NAME})\\s*=\\s*(${NAME})\\.(\\S+)`, "gm"))) paths.set(m[1], [m[2], m[3]]);
     for (const m of script.matchAll(new RegExp(`^:data\\s+(${NAME})\\s*=\\s*(${NAME})`, "gm"))) left.set(m[1], m[2]);
     for (const m of script.matchAll(new RegExp(`^:(?:add\\s+)?follow\\s+(${NAME})\\s+(${NAME})\\s*=`, "gm"))) left.set(m[2], m[1]);
     const probe = this.with(session, []);
@@ -378,7 +483,7 @@ export class Notebook {
     };
     await play(probe, wanted.join("\n"), { exec, figure: () => {}, note: hooks.note, stopped: hooks.stopped });
     return probe.entries.filter((e) => e.values.some((n) => left.has(n))).map((e) => ({
-      text: e.text, names: e.values, short: new Map(e.values.flatMap((n) => [...(found.get(left.get(n)) || [])])) }));
+      text: e.text, names: e.values, path: e.values.map((n) => paths.get(n)).find(Boolean), short: new Map(e.values.flatMap((n) => [...(found.get(left.get(n)) || [])])) }));
   }
 
   // Definitions are taken in and not solved, as at sellab's prompt, where
@@ -414,6 +519,7 @@ export class Notebook {
     for (const [name, side] of [["cmp_a", a], ["cmp_b", b]]) {
       const m = new RegExp(`^(${NAME})\\.(${NAME}(?:\\.${NAME})*)$`).exec(spelt(side).trim());
       const one = m && ((told.get(m[1]) || []).includes(m[2]) || (await this.unknowns(text, m[1])).includes(m[2]));
+      if (one) hooks.note(`${side}: ${m[2]} of the solve ${m[1]}.`);
       sides.push(one ? { target: m[1], pick: (g) => g.params.find((p) => p.name === m[2]) }
         : { target: name, line: `${name} = ${side}\n`, pick: (g) => g });
     }
@@ -517,6 +623,8 @@ function reach(e, at) {
 function local(e, name, at) {
   const mine = (text) => { const h = /^[^=]*?[(\[]([^)\]]*)[)\]]\s*=(?!=)/.exec(text); return h && new RegExp(`(^|,)\\s*${name}\\s*(:|,|$)`).test(h[1]); };
   if (mine(e)) return true;
+  // lin(n, m) ? W[m, n], b[m] = ...: its arguments and the weights it declares
+  if (LAYER.test(e) && new RegExp(`[(,?]\\s*${name}\\s*[[:,)=]`).test(e.slice(0, e.indexOf("=") + 1))) return true;
   const where = e.search(/\bwhere\b/);
   if (where >= 0 && new RegExp(`(\\bwhere|\\n|,)\\s*${name}\\s*([(\\[][^)\\]]*[)\\]])?\\s*=(?!=)`).test(e.slice(where))) return true;
   const before = reach(e, at);
@@ -550,30 +658,66 @@ function follow(source, targets, onName) {
 // the names a definition mentions that are not its own
 const mentions = (e) => [...e.matchAll(new RegExp(`(?<![A-Za-z0-9_])${NAME}`, "g"))].filter((m) => !local(e, m[0], m.index)).map((m) => m[0]);
 
-// The networks `targets` read: names that hold weights. `lin(n, m) ? W[m, n]`
-// is a layer to be made, and so is a function that makes one; `net = lin(1, 4)`
-// is one that was made, and whoever names net uses the same weights. What the
-// names in `past` read is not looked into.
-function networksOf(source, targets, past = []) {
-  const makers = new Set(), defs = definedIn(source), out = new Set();
-  const withArgs = new RegExp(`^${NAME}\\s*\\(`);
-  for (const [n, own] of defs) if (own.some((e) => LAYER.test(e))) makers.add(n);
-  for (let more = makers.size > 0; more;) {
-    more = false;
-    for (const [n, own] of defs) {
-      if (!makers.has(n) && own.some((e) => withArgs.test(e) && mentions(e).some((w) => makers.has(w)))) { makers.add(n); more = true; }
+// the name a definition or a directive (f via ...) is about
+const owner = (e) => (new RegExp(`^${NAME}`).exec(e) || [])[0];
+
+// A selection taken apart: {binds, body}, binds being the text in its bracket
+// or null for `@ body`; null for what is none.
+function chooser(e) {
+  const m = new RegExp(`^${NAME}\\s*=(?!=)([\\s(]*)(?:@[+-]?|arg(?:min|max)\\b|(?:min|max)(?=\\s*\\[))[ \\t]*`).exec(e);
+  if (!m) return null;
+  let at = m[0].length, binds = null;
+  if (e[at] === "[") {
+    let depth = 0, close = at;
+    for (; close < e.length; close += 1) {
+      if ("([".includes(e[close])) depth += 1;
+      else if (")]".includes(e[close])) { depth -= 1; if (depth === 0) break; }
     }
+    binds = e.slice(at + 1, close);
+    at = close + 1;
   }
-  if (makers.size) {
-    follow(source, targets, (n, own) => {
-      if (past.includes(n)) return [];
-      const next = own.flatMap(mentions);
-      // a layer without arguments is there once, whoever names it
-      if (makers.has(n) ? !own.some((e) => withArgs.test(e)) : next.some((w) => makers.has(w))) out.add(n);
-      return next;
-    });
+  let body = e.slice(at).trimEnd();
+  // `(@[w: R] ...)`: the parentheses around the whole of it
+  for (const c of m[1]) if (c === "(") body = body.replace(/\)(?=\s*(\n\s*where\b[^]*)?$)/, "");
+  return { binds, body };
+}
+
+// Does it leave every network as it is? `@[z: R]` solves for z and nothing
+// else, `@[net]` for a network's weights, `@` for all that its body reads.
+const leavesNets = (c) => c.binds !== null && outside(c.binds, ",").every((b) => new RegExp(`^\\s*${NAME}\\s*[:<>=]`).test(b));
+
+// every name `targets` could come to, by any word of what defines them
+function reached(defs, targets) {
+  const seen = new Set(), todo = [...targets];
+  while (todo.length) {
+    const n = todo.pop();
+    if (seen.has(n) || !defs.has(n)) continue;
+    seen.add(n);
+    for (const e of defs.get(n)) todo.push(...(e.match(new RegExp(NAME, "g")) || []));
   }
-  return out;
+  return [...seen];
+}
+
+// The names among those that hold weights: `net = lin(1, 4)`, and not lin, nor
+// a function or a solve. More than are read, perhaps, and never fewer: it
+// says which fits to run, not whose verdict counts.
+function networks(defs, targets) {
+  const layered = (n) => reached(defs, [n]).some((m) => LAYER.test(defs.get(m)[0]));
+  return reached(defs, targets).filter((n) => !targets.includes(n) &&
+    !defs.get(n).some((e) => LAYER.test(e) || chooser(e) || new RegExp(`^${NAME}\\s*\\(`).test(e)) && layered(n));
+}
+
+// The module computes a target where it is written, with the weights of the
+// fits above it. A notebook asks for it after every cell above, so what
+// changes no weight is put below what does. The fits keep the page's order.
+function inOrder(source, targets) {
+  const defs = definedIn(spelt(source));
+  if (![...defs.values()].some((own) => LAYER.test(own[0]))) return source;
+  const solve = new Map([...defs].map(([n, own]) => [n, own.map(chooser).find(Boolean)]).filter(([, c]) => c));
+  const fits = [...solve].filter(([, c]) => !leavesNets(c)).map(([n]) => n), read = new Set(reached(defs, fits));
+  const late = new Set([...targets.map(spelt).filter((n) => !solve.has(n)), ...[...solve.keys()].filter((n) => !fits.includes(n) && !read.has(n))]);
+  const all = entries(source), last = (e) => late.has(owner(spelt(e)));
+  return `${[...all.filter((e) => !last(e)), ...all.filter(last)].join("\n")}\n`;
 }
 
 // In sel a dot between two names is a product: with h = @[w: R] ..., h.w is
@@ -614,32 +758,23 @@ function misread(source, targets) {
   return "";
 }
 
-// Of the solves that were left short, those `targets` read: Map selection ->
-// status. The module solves every selection that shares an unknown's name, so
-// what it solved is more than what was read. Through a name in `held` they
-// read an earlier solve, unless the name has been defined anew since.
-// solved: Map selection -> its unknowns, from the solver's own answers, in the
-// order they were solved. A network's weights are unknowns too (`lin0.W`), of
-// every solve that names it: those it holds are from the last one.
-function behind(program, targets, short, held, solved) {
+// Of the solves, those `target` names, directly or through a definition: Map
+// solve -> status, with what those had read in turn (`done`), the ones that
+// were solved well left out. The weights it reads are not told by name, so
+// they are not here. Through a name in `held` it reads an earlier solve,
+// unless the name has been defined anew since.
+// own: solve -> its status, when short; unknowns: solve -> what it solves for.
+function readBy(source, target, { own, unknowns, held, done }) {
   const out = new Map();
-  if (!short.size && ![...held.values()].some((d) => d.short.size)) return out;
-  const source = spelt(program), unknowns = new Map([...unknownsOf(source), ...solved]);
-  const trainer = new Map();
-  const fits = [...solved].filter(([, own]) => own.some((n) => n.includes("."))).map(([s]) => s);
-  for (const s of fits) for (const net of networksOf(source, [s], fits.filter((f) => f !== s))) trainer.set(net, s);
-  // the weights a solve trains are its own answer, not something it read
-  if (fits.length) for (const net of networksOf(source, targets.map(spelt), fits)) if (trainer.has(net)) targets = [...targets, trainer.get(net)];
-  // one whose unknowns could not be made out: too much said, not too little
-  for (const [n, status] of short) if (!unknowns.has(n)) out.set(n, status);
-  follow(source, targets.map(spelt), (n, own, defs) => {
+  follow(source, [target], (n, text, defs) => {
     const d = held.get(n), mine = new Set(unknowns.get(n)), next = [];
-    if (short.has(n)) out.set(n, short.get(n));
-    if (d && own.length === 1 && own[0].trim() === spelt(d.text).replace(/--.*/g, "").trim()) {
+    if (own.has(n) && unknowns.has(n)) out.set(n, own.get(n));
+    if (n !== target && done.has(n)) { done.get(n).forEach((status, s) => out.set(s, status)); return next; }
+    if (d && text.length === 1 && text[0].trim() === spelt(d.text).replace(/--.*/g, "").trim()) {
       for (const [s, status] of d.short) out.set(s, status);
       return next;
     }
-    for (const e of own) {
+    for (const e of text) {
       for (const m of e.matchAll(new RegExp(`(?<![A-Za-z0-9_])(${NAME})((?:\\.${NAME})*)`, "g"))) {
         const [, first, path] = m;
         if (mine.has(first) || local(e, first, m.index)) continue;

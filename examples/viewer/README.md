@@ -7,7 +7,9 @@ value and every solved unknown is listed and can be opened in a viewer.
 `notebook.html` is a notebook of `.sel` cells, solved the same way. It opens
 the sections of the course labs' `figures.txt`, or a `.sel` file from this
 machine, and runs them a cell at a time or plays them through. A cell sees
-the cells above it as they are written at that moment, and nothing else. The
+the cells above it as they are written at that moment, and nothing else.
+Of two fits of one network it uses the one written last (the prompt, the one
+named last), and never one in a cell below. The
 address holds the lab, the section and the place, or every cell once one is
 edited, so a link opens what was on screen; opening one never runs it.
 

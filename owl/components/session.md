@@ -13,7 +13,7 @@ incremental `.sel` program manager supporting in-place redefinition, transitive 
 - define or replace top-level `.sel` definitions, indexed families, shape declarations, `via` strategies, and standalone `where` blocks (`define`, `try_define`), rolling back cleanly on parse errors without losing cached witnesses; both accept a statement that names something not defined yet, and `try_define` also builds the whole program at once
 - load `.sel` files atomically (`load`): one bad line restores the source, order, base directory, and sidecar; resolves relative dataset paths beside the first loaded file and auto-loads `<first>.sel.yaml`
 - bind non-shadowing definitions directly into the active `sel.Program`, or rebuild cleanly while preserving unaffected function witnesses as store-independent `FrozenFn` closures and carrying trained module weights forward
-- invalidate cached witnesses and captured `where` registers transitively whenever an upstream definition, published unknown (including inline `?w` parameters), `via` line, `:start` seed, or `:data` tensor changes
+- invalidate cached witnesses and captured `where` registers transitively whenever an upstream definition, published unknown (including inline `?w` parameters), `via` line, `:start` seed, or `:data` tensor changes; the arguments and weights a layer declares are its own, so a new global of such a name changes nothing
 - solve selections lazily on `run(name, start=None)`, solving uncached prerequisites in definition order and retrying uncertified witnesses from their last iterate when `warm` is enabled
 - project `:start` expressions onto Chebyshev bases for function unknowns of any number of variables or evaluate tensor/scalar starts directly, appending explicit fallback notices to `session.notes` when a start fails or drops on re-discretization
 - evaluate arbitrary `.sel` expressions (`eval`, `registers`) and vectorized N-D coordinate grids (`sample`), capturing closure `where` recurrence arrays into session scope and [artifacts](artifacts.md)
@@ -38,5 +38,5 @@ depends on:
 
 - replacing a `(kind, name)` statement preserves its original position in program order
 - parse errors never mutate existing definitions or invalidate cached witnesses, in `define`, `try_define` and `load` alike; a block of several statements lands whole or not at all
-- `eval` and `run` never read stale upstream definitions or invalidated prerequisite witnesses
+- `eval`, `sample` and `run` never read stale upstream definitions or invalidated prerequisite witnesses; a network whose fit was invalidated is fitted again before it is read, never read with the weights it was made with
 - `FrozenFn` snapshots evaluate Chebyshev coefficients directly without reading a rebuilt `sel.Program`'s uninitialized parameter store

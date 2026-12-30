@@ -88,7 +88,9 @@ sellab -- type sel, see the picture
   :wl center width       imaging window (window/level): greys clip
                          outside it, so two images compare; :wl off
   :compare a ; b         two curves, matrices or volumes in one window, and their
-                         difference (artifact names or sel expressions)
+                         difference (artifact names or sel expressions); h.w
+                         alone is w of the solve h, here and in :data, but in
+                         an expression a dot is a product, so h.w is h times w
   :cmap name             heatmap colormap (gray for a CT slice,
                          viridis is the default); :cmap default
   :defs                  list definitions
@@ -321,7 +323,8 @@ class Repl:
                 else:
                     value = np.load(val)           # :data y=path.npy
             self.s.set_data(name.strip(), value, reads)
-            self.say(f"data {name.strip()} bound")
+            path = self._path_of(val)
+            self.say(f"data {name.strip()} bound" + (f": {path}" if path else ""))
         elif cmd == "use":
             from . import _data
             if not arg:
@@ -517,6 +520,7 @@ class Repl:
             finally:
                 self._drain_notes()
             line, warn = self._evidence_for(f"[({parts[0]}), ({parts[1]})]")
+            line = "\n".join([*self._paths(*parts), *line.splitlines()])
             for ln in line.splitlines() + ([f"!! {warn}"] if warn else []):
                 self.say(ln)
             self.say(text)
@@ -543,6 +547,18 @@ class Repl:
                                     self._step_idx, len(arts))
         else:
             self.say(f"unknown command :{cmd} (:help lists them)")
+
+    def _path_of(self, what: str) -> str:
+        """`w of the solve h` for `h.w` standing alone, where it names that
+        solve's unknown; "" for all else. In an expression it is a product."""
+        label, _, unknown = what.partition(".")
+        art = self.s.artifacts.get(what)
+        solved = any(w.label == label for w in getattr(art, "reads", ()))
+        return f"{unknown} of the solve {label}" if unknown and solved else ""
+
+    def _paths(self, *parts) -> list[str]:
+        """The same as evidence lines, for what is read whole."""
+        return [f"{p}: {said}" for p in dict.fromkeys(parts) if (said := self._path_of(p))]
 
     def _matrix(self, what: str):
         """An artifact by name (as :step finds it), else a sel expression."""
@@ -633,7 +649,7 @@ class Repl:
         from selplot import spectrum_spec
         if not arg or arg in self.s.selections():
             return spectrum_spec(self._solved(arg))
-        return self._with_evidence(spectrum_spec(self._matrix(arg), arg), arg)
+        return self._with_evidence(spectrum_spec(self._matrix(arg), arg), arg, paths=(arg,))
 
     def _resid_view(self, arg: str):
         from selplot import resid_spec
@@ -644,7 +660,8 @@ class Repl:
         if not arg:
             raise ValueError("usage: :hist expr")
         values = self._matrix(arg)
-        return hist_spec(values, arg, *self._evidence_for(arg))
+        line, warn = self._evidence_for(arg)
+        return hist_spec(values, arg, "\n".join([*self._paths(arg), *line.splitlines()]), warn)
 
     def _cloud_view(self, arg: str):
         from selplot import cloud_spec
@@ -729,9 +746,10 @@ class Repl:
         return ("\n".join(e.line() for e in said),
                 next((e.warn for e in said if e.warn), ""))
 
-    def _with_evidence(self, sp, expr: str, bound=()):
+    def _with_evidence(self, sp, expr: str, bound=(), paths=()):
         """The plot spec of an expression, carrying what its solves claim."""
         line, warn = self._evidence_for(expr, bound)
+        line = "\n".join([*self._paths(*paths), *line.splitlines()])
         if line:
             sp.title, sp.evidence, sp.warn = f"{sp.title}\n{line}", line, warn
         return sp

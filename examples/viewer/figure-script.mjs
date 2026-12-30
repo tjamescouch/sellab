@@ -22,7 +22,7 @@ const RANGES = new Set(["xlim", "ylim", "range"]);
 const NAME = "[A-Za-z_][A-Za-z0-9_]*";
 
 // split at `sep` where no bracket is open
-function outside(text, sep) {
+export function outside(text, sep) {
   const out = [];
   let depth = 0, cur = "";
   for (let i = 0; i < text.length; i += 1) {
