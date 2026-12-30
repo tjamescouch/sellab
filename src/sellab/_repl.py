@@ -80,10 +80,14 @@ sellab -- type sel, see the picture
   :rotate                re-slice the current artifact (transpose a
                          matrix, change a volume's through-plane axis)
   :slice [i|+|-|off]     scroll through a volume's slices one at a time
-                         (off returns to the three-plane MPR)
+                         (off returns to the three-plane MPR);
+                         :slice axis 2 [i|+|-] cuts across another axis (0, 1
+                         and 2 are the last three, as :rotate left them),
+                         :slice across 1,1,0 [d|+|-] across any direction,
+                         d voxels from the centre
   :wl center width       imaging window (window/level): greys clip
                          outside it, so two images compare; :wl off
-  :compare a ; b         two curves or two matrices in one window, and their
+  :compare a ; b         two curves, matrices or volumes in one window, and their
                          difference (artifact names or sel expressions)
   :cmap name             heatmap colormap (gray for a CT slice,
                          viridis is the default); :cmap default
@@ -105,6 +109,7 @@ class Repl:
     def __init__(self, session: Session | None = None):
         self.s = session or Session()
         self.last_witness = None
+        self.last_fixed = None      # the last single :fixed build, for :save x.v
         self.last_name = None
         self.last_fig = None
         self.last_error = None
@@ -334,6 +339,17 @@ class Repl:
                 self.say("nothing drawn yet")
                 return
             path = arg or f"{self.last_name or 'sellab'}.png"
+            if path.endswith(".v"):
+                run = self.last_fixed
+                if run is None or not run.verilog:
+                    self.say("no Verilog to save: " + (
+                        f"{run.name} was refused" if run is not None
+                        else ":fixed fn(d) Q8.16 builds one first"))
+                    return
+                with open(path, "w") as out:
+                    out.write(run.verilog)
+                self.say(f"wrote {path}, the module of {run.name}")
+                return
             if self.last_error is not None:
                 self.say(f"warning: the last solve errored ({self.last_error}); "
                          "this is the PREVIOUS figure")
@@ -421,19 +437,35 @@ class Repl:
                 self.say(f"{art.name} is rank {art.value.ndim}; "
                          ":slice scrolls volumes (rank 3 up)")
                 return
-            nz = art.rotated().shape[-3] if art.value.ndim > 3 else art.rotated().shape[0]
-            if arg == "off":
-                art.cut = None
-            elif arg in ("", "+"):
-                art.cut = (nz // 2 if art.cut is None else art.cut + 1)
-            elif arg == "-":
-                art.cut = (nz // 2 if art.cut is None else art.cut - 1)
-            else:
-                try:
-                    art.cut = int(arg)
-                except ValueError:
-                    self.say(":slice takes an index, +, -, or off")
-                    return
+            from ._image import _unit
+            plane, normal, cut, move = art.plane, art.normal, art.cut, arg
+            try:
+                m = re.fullmatch(r"axis\s+([0-2])\s*(.*)", arg)
+                if m:
+                    if normal is not None or plane != int(m[1]):
+                        cut = None
+                    plane, normal, move = int(m[1]), None, m[2]
+                m = re.fullmatch(r"across\s+([^\s,]+)\s*,\s*([^\s,]+)\s*,\s*([^\s,]+)\s*(.*)", arg)
+                if m:
+                    way = tuple(self._num(c) for c in m.groups()[:3])
+                    _unit(way)
+                    if normal != way:
+                        cut = None
+                    normal, move = way, m[4]
+                middle = (0 if normal is not None
+                          else art.rotated().shape[-3:][plane] // 2)
+                if move == "off":
+                    plane, normal, cut = 0, None, None
+                elif move in ("", "+", "-"):
+                    cut = middle if cut is None else cut + (-1 if move == "-" else 1)
+                else:
+                    cut = int(move)
+            except (ValueError, TypeError) as ex:
+                self.say(str(ex) if "direction" in str(ex) else
+                         ":slice takes an index, +, -, or off, after `axis 0`, `axis 1`, "
+                         "`axis 2` or `across a,b,c` for another plane")
+                return
+            art.plane, art.normal, art.cut = plane, normal, cut
             self._show_artifact(art, self._step_idx, len(arts))
         elif cmd == "wl":
             if arg == "off" or not arg:
@@ -746,6 +778,7 @@ class Repl:
             if spec["kind"] == "single":
                 run = self.s.fixed(spec["call"], spec["fmt"],
                                    bound=spec["bound"], register=spec["register"])
+                self.last_fixed = run
                 self.say(run.verdict_line())
                 fig = draw_fixed(run)
                 self.last_name = run.name
