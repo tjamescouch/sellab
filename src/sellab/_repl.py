@@ -109,7 +109,8 @@ class Repl:
     def __init__(self, session: Session | None = None):
         self.s = session or Session()
         self.last_witness = None
-        self.live = None            # :serve -- the browser viewer's server
+        # :serve -- the browser viewer's server, which outlives a fresh start
+        self.live = getattr(self, "live", None)
         self.last_fixed = None      # the last single :fixed build, for :save x.v
         self.last_name = None
         self.last_fig = None
