@@ -83,22 +83,24 @@ class Builder:
         self.panels.append(Panel(title, *(names + ["", ""])[:2], opts))
 
     # ------------------------------------------------------------- sampling
-    def _note(self, expr):
-        line, warn = self.r._evidence_for(expr)
-        if line:
-            self.evidence[line] = line
-            self.warn = self.warn or warn
+    def _note(self, expr, bound=()):
+        line, warn = self.r._evidence_for(expr, bound)
+        for ln in line.splitlines():
+            self.evidence[ln] = ln
+        self.warn = self.warn or warn
 
     def _fn(self, expr, names):
         from selplot import sel_lambda
-        self._note(expr)
+        self._note(expr, names)
         return sel_lambda(self.r._scope_for(expr, names), expr, *names)
 
     def _value(self, expr):
         w = self.r._scope_for(expr)
-        self._note(expr)
         if w is self.r.s.program:
-            return np.asarray(self.r._matrix(expr), dtype=float)
+            v = np.asarray(self.r._matrix(expr), dtype=float)
+            self._note(expr)             # after: reading it may have solved it
+            return v
+        self._note(expr)
         from sel.parser import parse_expr
         ev, env = w.scope
         return np.asarray(ev.value(ev.eval(parse_expr(expr), env)), dtype=float)
@@ -140,9 +142,7 @@ class Builder:
             if getattr(w, "spectrum", None) is None:
                 raise ValueError(f"'{expr}' was not solved via eigen, so it has no levels")
             y = np.asarray(w.spectrum, dtype=float)
-            import selplot
-            line = selplot.describe(w).evidence.line()
-            self.evidence[line] = line
+            self._note(w.label)
             return put(Layer("points", np.arange(y.size), y, label=label, opts={"size": 28, **opts}))
         if kind in ("curve", "fill"):
             if doms:
@@ -249,9 +249,10 @@ class Builder:
         x = np.asarray(r.values, dtype=float)
         y = np.array([np.asarray(e, dtype=float) for e in r.evals]) if r.expr else np.asarray(r.objectives)
         ok = np.array([c is not False for c in r.converged])
-        self.evidence[f"{m[1]} over {m[2]}"] = f"{m[1]} over {m[2]}: {int(ok.sum())} of {n} converged"
+        from selplot._inspect import tally
+        self.evidence[f"{m[1]} over {m[2]}"] = f"{m[1]} over {m[2]}: {tally(r.witnesses)}"
         if not ok.all():
-            self.warn = f"{int((~ok).sum())} of the sweep's points did NOT converge and are left out"
+            self.warn = f"NOT CONVERGED: {int((~ok).sum())} of the sweep's {n} points, left out"
         x, y = x[ok], y[ok].reshape(int(ok.sum()), -1)
         if opts.pop("path", False):     # the first value against the second
             x, y = y[:, 0], y[:, 1:]
@@ -313,7 +314,10 @@ class Builder:
         if len(lines) > 2:
             bad = sum("NOT CONVERGED" in ln for ln in lines)
             free = sum("no convergence verdict" in ln for ln in lines)
-            lines = [f"{len(lines)} solves: " + ("all converged" if not bad + free else ", ".join(
-                f"{k} {t}" for k, t in ((len(lines) - bad - free, "converged"), (bad, "NOT CONVERGED"),
+            unsure = sum("NOT certified" in ln for ln in lines)
+            good = len(lines) - bad - free - unsure
+            lines = [f"{len(lines)} solves: " + ("all converged" if good == len(lines) else ", ".join(
+                f"{k} {t}" for k, t in ((good, "converged"), (bad, "NOT CONVERGED"),
+                                        (unsure, "converged but NOT certified"),
                                         (free, "with no verdict (fixed budget)")) if k))]
         return "\n".join(([title] if title else []) + lines), self.warn

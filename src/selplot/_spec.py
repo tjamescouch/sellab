@@ -60,10 +60,7 @@ def spec(w, subject: str | None = None) -> PlotSpec:
         "selplot"
     ).describe(w, subject)
     s, e = d.subject, d.evidence
-    # None is a fixed-budget verdict (adam and friends): stated in the
-    # evidence line, but not painted as a failure -- only False is
-    warn = ("NOT CONVERGED -- this picture is not a solution"
-            if e.converged is False else "")
+    warn = e.warn
     title = f"{s.name} -- {e.line()}"
 
     if s.kind == "fun1":

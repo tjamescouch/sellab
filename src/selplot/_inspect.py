@@ -41,6 +41,35 @@ class Subject:
         }.get(self.kind, "none")
 
 
+STALLED = "NOT CONVERGED -- a stalled iterate, not a solution"
+
+
+def verdict(converged, caveats=()) -> str:
+    """A solve's verdict in words. Every title and prompt line takes it from
+    here: None is a fixed budget, which is neither a pass nor a failure, and
+    a caveat is sel saying the number may be wrong although its test passed."""
+    if converged is None:
+        return "no convergence verdict (fixed budget)"
+    if not converged:
+        return "NOT CONVERGED"
+    if caveats:
+        return f"converged but NOT certified ({'; '.join(caveats)})"
+    return "converged"
+
+
+def tally(witnesses) -> str:
+    """The verdicts of several solves, counted: `3 of 4 converged, 1 NOT
+    CONVERGED`."""
+    said = [verdict(w.converged, w.converged and getattr(w, "caveats", None) or ())
+            for w in witnesses]
+    kinds = list(dict.fromkeys(said))
+    kinds.sort(key=lambda k: ("converged", "NOT CONVERGED").index(k) if k in (
+        "converged", "NOT CONVERGED") else 2)
+    return ", ".join(f"{said.count(k)}{f' of {len(said)}' if not i else ''} {k}"
+                     .replace(" no convergence", " with no convergence")
+                     for i, k in enumerate(kinds))
+
+
 @dataclass
 class Evidence:
     label: str
@@ -51,11 +80,15 @@ class Evidence:
     method: str
     residuals: list = field(default_factory=list)  # sel's equation evidence:
                               # (rms, scale, satisfied|None, domain) per term
+    caveats: list = field(default_factory=list)    # why a converged number may be wrong
+
+    @property
+    def warn(self) -> str:
+        """What the figure itself must carry, or nothing."""
+        return STALLED if self.converged is False else ""
 
     def line(self) -> str:
-        status = ("converged" if self.converged
-                  else "no convergence verdict (fixed budget)"
-                  if self.converged is None else "NOT CONVERGED")
+        status = verdict(self.converged, self.caveats)
         v = f", violation {self.violation:.1e}" if self.violation else ""
         r = ""
         if self.residuals:
@@ -128,6 +161,7 @@ def inspect(w) -> Description:
         violation=float(w.violation or 0.0),
         method=str(w.method),
         residuals=list(getattr(w, "residuals", []) or []),
+        caveats=list(getattr(w, "caveats", []) or []),
     )
 
     candidates: list[Subject] = []

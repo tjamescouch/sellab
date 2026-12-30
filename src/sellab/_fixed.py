@@ -214,7 +214,7 @@ def run_fixed(session, call: str, fmt: str | tuple[int, int], *,
         try:
             with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
                 rep = sl.build(src_path, sc, out, stream_map)
-        except Exception as exc:
+        except sl.Refuse as exc:            # its verdict; a crash is not one
             run = FixedRun(
                 name=run_name, call=call, format=qname, width=w, fraction=f,
                 status="refused", register=reg, steps=steps, error_bound=float(bound),

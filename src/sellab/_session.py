@@ -763,7 +763,10 @@ class Session:
                 w = self.program.run(name, start=seed or None)
         finally:
             self._running.discard(name)
-        self._witnesses[name] = w
+        if w.converged is not None:        # grid and nelder return numpy's
+            w.converged = bool(w.converged)   # booleans, which `is` nothing
+        self._witnesses.pop(name, None)       # the newest answer is last: a
+        self._witnesses[name] = w             # rebuild publishes in this order
         self._record_artifacts(name, w)
         self._starts[name] = self._warm_start(w)
         if replaced:
@@ -781,6 +784,7 @@ class Session:
         may have been rebuilt since the solve."""
         from ._frozen import freeze
         p = self.program
+        self._witnesses[w.label] = self._witnesses.pop(w.label)
         for name, val in (getattr(w, "values", None) or {}).items():
             if "." not in name and (name in p._published or not p.globals.has(name)):
                 frozen = freeze(val)
@@ -788,15 +792,40 @@ class Session:
                     p.scope.vars[name] = frozen
                     p._published.add(name)
 
+    def sources(self, names) -> list:
+        """The witnesses whose answers these names read, directly or through
+        the session's definitions. An unknown that several selections solve
+        for belongs to the one asked for last, as it does in an expression."""
+        defs: dict[str, str] = {}
+        for (kind, k), src in self.blocks.items():
+            if kind == "def":
+                defs[base_name(k)] = defs.get(base_name(k), "") + "\n" + src
+        found, todo, seen = {}, set(names), set()
+        while todo:
+            n = todo.pop()
+            seen.add(n)
+            if n in self._witnesses:
+                found[n] = self._witnesses[n]
+            elif n in defs:
+                todo |= set(re.findall(r"[A-Za-z_]\w*", defs[n])) - seen
+            elif n not in self.data:
+                for label, w in reversed(self._witnesses.items()):
+                    if n in (getattr(w, "values", None) or {}):
+                        found[label] = w
+                        break
+        return [w for label, w in self._witnesses.items() if label in found]
+
     def _record_artifacts(self, label: str, w):
         """Every tensor the solve produced joins the session's one
         artifact collection, keyed label.unknown; re-solving replaces the
         entry in place (same key, same position in the walk)."""
+        from selplot._inspect import verdict
         from ._image import Artifact
+        said = verdict(w.converged, getattr(w, "caveats", None) or ())
         for uname, val in (getattr(w, "values", None) or {}).items():
             key = f"{label}.{uname}"
             art = Artifact(key, val, origin=f"solve {label}"
-                           + ("" if w.converged else ", NOT converged"))
+                           + ("" if said == "converged" else f", {said}"))
             self.artifacts[key] = art
 
     def sample(self, expr: str, **axes):

@@ -17,5 +17,5 @@ defines or edits `.sel` statements in a session, solves a selection, and renders
 - incomplete or invalid `.sel` syntax: unfinished blocks buffer at `...`; syntax errors on finalized blocks roll back cleanly without invalidating existing cached witnesses [partial: see the invariants of [session](../components/session.md)].
 - incompatible `:start` expression: records the failure note, runs from the default start, and prints the fallback notice at solve time.
 - runtime error in `picture`: prints `picture failed: <reason> -- default plot` and falls back to `selplot.plot(w)`.
-- stalled solver (`converged is False`): caches and draws the iterate for inspection or `:warm` retry while stamping `NOT CONVERGED -- a stalled iterate, not a solution` [partial: default plots and diagnostic views say `this picture is not a solution`].
+- stalled solver (`converged is False`): caches and draws the iterate for inspection or `:warm` retry while stamping `NOT CONVERGED -- a stalled iterate, not a solution`.
 - 4D+ function or rank-3+ unknown without `picture`: renders an evidence text panel instead of raising an exception.
