@@ -10,8 +10,8 @@ incremental `.sel` program manager supporting in-place redefinition, transitive 
 
 ## capabilities
 
-- define or replace top-level `.sel` definitions, indexed families, shape declarations, `via` strategies, and standalone `where` blocks: `try_define` parses at once and rolls a failure back, `define` stores the text and parses it when the program is next used
-- load `.sel` files all or nothing (`load`): one bad line restores the source, order, base directory, and sidecar; resolves relative dataset paths beside the first loaded file and auto-loads `<first>.sel.yaml`
+- define or replace top-level `.sel` definitions, indexed families, shape declarations, `via` strategies, and standalone `where` blocks (`define`, `try_define`), rolling back cleanly on parse errors without losing cached witnesses [partial: `define` stores the text unparsed and never rolls back; for `try_define`, see the invariants]
+- load `.sel` files atomically (`load`): one bad line restores the source, order, base directory, and sidecar; resolves relative dataset paths beside the first loaded file and auto-loads `<first>.sel.yaml`
 - bind non-shadowing definitions directly into the active `sel.Program`, or rebuild cleanly while preserving unaffected function witnesses as store-independent `FrozenFn` closures and carrying trained module weights forward
 - invalidate cached witnesses and captured `where` registers transitively whenever an upstream definition, published unknown (including inline `?w` parameters), `via` line, `:start` seed, or `:data` tensor changes
 - solve selections lazily on `run(name, start=None)`, solving uncached prerequisites in definition order and retrying uncertified witnesses from their last iterate when `warm` is enabled
