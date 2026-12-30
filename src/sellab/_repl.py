@@ -88,13 +88,17 @@ sellab -- type sel, see the picture
   :wl center width       imaging window (window/level): greys clip
                          outside it, so two images compare; :wl off
   :compare a ; b         two curves, matrices or volumes in one window, and their
-                         difference (artifact names or sel expressions)
+                         difference (artifact names or sel expressions); h.w
+                         alone is w of the solve h, here and in :data, but in
+                         an expression a dot is a product, so h.w is h times w
   :cmap name             heatmap colormap (gray for a CT slice,
                          viridis is the default); :cmap default
   :defs                  list definitions
   :new                   fresh session: definitions, data, answers, :cmap, :wl,
                          :hold and a half-built :panel figure all go
   :save [file.png]       save the last figure
+  :serve [port|off]      show every tensor in the browser viewer as it is made,
+                         at an address on this machine only
   :dark / :light         figure background from here on
   :help                  this text
   :quit / :exit / :q     leave (so does ^C or ^D at the prompt)
@@ -109,6 +113,8 @@ class Repl:
     def __init__(self, session: Session | None = None):
         self.s = session or Session()
         self.last_witness = None
+        # :serve -- the browser viewer's server, which outlives a fresh start
+        self.live = getattr(self, "live", None)
         self.last_fixed = None      # the last single :fixed build, for :save x.v
         self.last_name = None
         self.last_fig = None
@@ -135,8 +141,13 @@ class Repl:
             self.say(f"cannot image {art.name}: {self._err_text(ex)}")
             return
         self.say(f"[{i + 1}/{n}] {text}")
+        if art.stale is not None:
+            self.say("!! out of date: a change has let go the solve or call it came from")
         if fig is not None:
-            self._head_evidence(fig, *self._claims(art.reads))
+            line, warn = self._claims(art.reads)
+            if art.stale is not None:
+                warn = "OUT OF DATE" + (f"; {warn}" if warn else "")
+            self._head_evidence(fig, line, warn)
             self.last_fig = fig
             self._pop(fig)
 
@@ -252,6 +263,17 @@ class Repl:
 
     # ------------------------------------------------------------- commands
     def command(self, line: str):
+        try:
+            self._command(line)
+        finally:
+            self._to_viewer()
+
+    def _to_viewer(self):
+        """What the last input made, if a viewer is watching (:serve)."""
+        if self.live is not None:
+            self.live.update(self.s)
+
+    def _command(self, line: str):
         cmd, _, arg = line[1:].partition(" ")
         arg = arg.strip()
         if cmd in ("q", "quit", "exit"):
@@ -261,6 +283,8 @@ class Repl:
         elif cmd in ("new", "reset"):
             self.__init__()
             self.say("fresh session")
+        elif cmd == "serve":
+            self._serve(arg)
         elif cmd == "defs":
             for key in self.s.order:
                 head, *rest = self.s.blocks[key].splitlines()
@@ -299,12 +323,14 @@ class Repl:
             except ValueError:
                 if val in self.s.artifacts:        # :data Wq=fit.attn0.Wq
                     # a trained tensor's dotted key is not a sel name
-                    value = np.asarray(self.s.artifacts[val].value)
-                    reads = self.s.artifacts[val].reads
+                    art = self.s.artifact(val)
+                    value, reads = np.asarray(art.value), art.reads
                 else:
                     value = np.load(val)           # :data y=path.npy
             self.s.set_data(name.strip(), value, reads)
-            self.say(f"data {name.strip()} bound")
+            path = self._path_of(val)
+            self.say(f"data {name.strip()} bound" + (f": {path}" if path else ""))
+            self._say_moved(reads)
         elif cmd == "use":
             from . import _data
             if not arg:
@@ -500,6 +526,7 @@ class Repl:
             finally:
                 self._drain_notes()
             line, warn = self._evidence_for(f"[({parts[0]}), ({parts[1]})]")
+            line = "\n".join([*self._paths(*parts), *line.splitlines()])
             for ln in line.splitlines() + ([f"!! {warn}"] if warn else []):
                 self.say(ln)
             self.say(text)
@@ -527,6 +554,18 @@ class Repl:
         else:
             self.say(f"unknown command :{cmd} (:help lists them)")
 
+    def _path_of(self, what: str) -> str:
+        """`w of the solve h` for `h.w` standing alone, where it names that
+        solve's unknown; "" for all else. In an expression it is a product."""
+        label, _, unknown = what.partition(".")
+        art = self.s.artifacts.get(what)
+        solved = any(w.label == label for w in getattr(art, "reads", ()))
+        return f"{unknown} of the solve {label}" if unknown and solved else ""
+
+    def _paths(self, *parts) -> list[str]:
+        """The same as evidence lines, for what is read whole."""
+        return [f"{p}: {said}" for p in dict.fromkeys(parts) if (said := self._path_of(p))]
+
     def _matrix(self, what: str):
         """An artifact by name (as :step finds it), else a sel expression."""
         import numpy as np
@@ -534,11 +573,13 @@ class Repl:
         # several selections may solve for the same name: the last one asked
         # for is the one meant
         own = f"{getattr(self.last_witness, 'label', None)}.{what}"
-        if own in arts:
-            return arts[own].value
-        for key, art in arts.items():
-            if key == what or key.endswith("." + what):
-                return art.value
+        found = [k for k in ([own] if own in arts else []) + list(arts)
+                 if k in (own, what) or k.endswith("." + what)]
+        for key in found:
+            if arts[key].stale is None:
+                return arts[key].value
+        if found and "." in what:               # by its key, it is that one or none
+            return self.s.artifact(found[0]).value
         return np.asarray(self.s.program.ev.value(self.s.eval(what)))
 
     # ------------------------------------------------------ the views
@@ -548,11 +589,18 @@ class Repl:
         if not name:
             if self.last_witness is None:
                 raise ValueError("nothing solved yet; name a selection")
-            return self.last_witness
+            return self._last()
         if name not in self.s.selections():
             known = ", ".join(self.s.selections()) or "none yet"
             raise ValueError(f"'{name}' is not a selection; there are: {known}")
         return self.s.run(name)
+
+    def _last(self):
+        """The last witness, solved again if a change has let it go."""
+        w = self.last_witness
+        if getattr(w, "out_of_date", False):
+            w = self.last_witness = self.s.run(w.label)
+        return w
 
     def _range(self, text: str):
         a, dots, b = text.partition("..")
@@ -562,6 +610,29 @@ class Repl:
         if not a < b:
             raise ValueError(f"the range {a:g}..{b:g} is empty")
         return a, b
+
+    def _serve(self, arg: str):
+        from ._serve import Live
+        if arg == "off":
+            if self.live is None:
+                self.say("nothing is being served")
+                return
+            self.live.close()
+            self.live = None
+            self.say("the viewer is no longer served")
+            return
+        if arg and not (arg.isdigit() and int(arg) < 65536):
+            raise ValueError("usage: :serve [port|off]")
+        if self.live is None:
+            try:
+                self.live = Live(int(arg or 0))
+            except OSError as ex:
+                if isinstance(ex, FileNotFoundError):
+                    raise
+                raise ValueError(f"port {arg} cannot be used: {ex.strerror}") from None
+        elif arg and int(arg) != self.live.port:
+            raise ValueError(f"already served on port {self.live.port}: :serve off first")
+        self.say(f"open {self.live.url}\n(this machine only; every tensor shows there as it is made)")
 
     def _landscape_view(self, arg: str):
         from selplot import landscape_spec
@@ -593,7 +664,7 @@ class Repl:
         from selplot import spectrum_spec
         if not arg or arg in self.s.selections():
             return spectrum_spec(self._solved(arg))
-        return self._with_evidence(spectrum_spec(self._matrix(arg), arg), arg)
+        return self._with_evidence(spectrum_spec(self._matrix(arg), arg), arg, paths=(arg,))
 
     def _resid_view(self, arg: str):
         from selplot import resid_spec
@@ -604,7 +675,8 @@ class Repl:
         if not arg:
             raise ValueError("usage: :hist expr")
         values = self._matrix(arg)
-        return hist_spec(values, arg, *self._evidence_for(arg))
+        line, warn = self._evidence_for(arg)
+        return hist_spec(values, arg, "\n".join([*self._paths(arg), *line.splitlines()]), warn)
 
     def _cloud_view(self, arg: str):
         from selplot import cloud_spec
@@ -634,6 +706,13 @@ class Repl:
         self._pop(self.last_fig)
 
     def _scope_for(self, expr: str, bound=()):
+        """Where to read an expression: `_home`, with what it rests on solved
+        again if a change has let it go."""
+        from ._session import names_read
+        self.s._weights.settle(names_read(expr) - set(bound))
+        return self._last() if self._home(expr, bound) is self.last_witness else self.s.program
+
+    def _home(self, expr: str, bound=()):
         """Where an expression's names live: the program, or the last
         witness when it names one of that selection's own where-helpers
         (soapfilm's surface u)."""
@@ -655,9 +734,20 @@ class Repl:
         return w if local else p
 
     def _evidence_for(self, expr: str, bound=()):
-        """(evidence lines, warning) of every solve an expression reads,
-        directly or through the session's definitions; an unrelated one
-        borrows no verdict. `bound` names are the plot's own variables."""
+        """(evidence lines, warning) of every solve an expression reads."""
+        return self._claims(self._solves_read(expr, bound))
+
+    def _read_from(self, expr: str) -> str:
+        """What an expression's value was read from, short enough for a list:
+        `bad (NOT CONVERGED)`, the stalled ones first."""
+        from selplot._inspect import standing, verdict_of
+        found = sorted(self._solves_read(expr), key=lambda w: standing(w) is not False)
+        return ", ".join(f"{w.label} ({verdict_of(w)})" for w in found)
+
+    def _solves_read(self, expr: str, bound=()) -> list:
+        """Every solve an expression reads, directly or through the
+        session's definitions; an unrelated one is not among them. `bound`
+        names are the plot's own variables."""
         # an artifact's key names one solve's tensor, whoever has its name now
         keys = [k for k in re.findall(r"[A-Za-z_]\w*(?:\.\w+)+", expr) if k in self.s.artifacts]
         for k in keys:
@@ -666,9 +756,9 @@ class Repl:
         names = names_read(expr) - set(bound)
         found = [w for k in keys for w in self.s.artifacts[k].reads] + self.s.sources(names)
         w = self.last_witness
-        if w is not None and self._scope_for(expr, bound) is w:
+        if w is not None and self._home(expr, bound) is w:
             found.append(w)              # one of its own where-helpers
-        return self._claims({id(w): w for w in found}.values())
+        return list({id(w): w for w in found}.values())
 
     @staticmethod
     def _claims(witnesses):
@@ -678,9 +768,10 @@ class Repl:
         return ("\n".join(e.line() for e in said),
                 next((e.warn for e in said if e.warn), ""))
 
-    def _with_evidence(self, sp, expr: str, bound=()):
+    def _with_evidence(self, sp, expr: str, bound=(), paths=()):
         """The plot spec of an expression, carrying what its solves claim."""
         line, warn = self._evidence_for(expr, bound)
+        line = "\n".join([*self._paths(*paths), *line.splitlines()])
         if line:
             sp.title, sp.evidence, sp.warn = f"{sp.title}\n{line}", line, warn
         return sp
@@ -967,6 +1058,16 @@ class Repl:
             Repl._stamp(fig, STALLED)
         return fig
 
+    def _say_moved(self, witnesses):
+        """With a value: which of the solves it was read from no longer have
+        the network they were solved from."""
+        from selplot._inspect import moved, upstream
+        self._drain_notes()
+        for label, net, other in dict.fromkeys(
+                (u.label, *m) for w in witnesses for u in (w, *upstream(w)) for m in moved(u, w)):
+            self.say(f"!! {label} and {other} rest on each other, and {other} has refitted {net} "
+                     f"since {label} was solved: name {label} to solve it again")
+
     def _drain_notes(self):
         for note in self.s.notes:
             self.say("!!", note)
@@ -1004,7 +1105,7 @@ class Repl:
             if self.last_witness is None:
                 self.say("nothing solved yet")
                 return
-            self.show(self.last_witness)
+            self.show(self._last())
             return
         if ";" in arg:          # :plot g(r)/r ; r=0.02..1  (or two domains)
             # the domain clause is the part after the LAST semicolon, so a
@@ -1033,13 +1134,14 @@ class Repl:
             from selplot._spec import expr_spec
             where = self._scope_for(expr, kw)
             sp = self._with_evidence(expr_spec(where, expr.strip(), kw), expr, kw)
+            self._drain_notes()
             self.last_fig = draw(sp, cmap=self.cmap)
             self.last_error = None
             self._pop(self.last_fig)
             return
         if self.last_witness is not None and arg in [
                 c.name for c in selplot.describe(self.last_witness).candidates]:
-            self.show(self.last_witness, arg)      # a subject of the last witness
+            self.show(self._last(), arg)      # a subject of the last witness
             return
         if arg not in self.s.selections() and (
                 arg in self.s.names() or not arg.isidentifier()):
@@ -1152,6 +1254,12 @@ class Repl:
     def handle(self, text: str):
         """One complete input. Raises Incomplete when a definition does
         not parse yet and deserves a continuation prompt."""
+        try:
+            self._handle(text)
+        finally:
+            self._to_viewer()               # what it made, even if it then failed
+
+    def _handle(self, text: str):
         text = text.rstrip()
         if not text:
             return
@@ -1162,7 +1270,9 @@ class Repl:
         if bare in self.s.names() and bare in self.s.selections():
             import time
             t0 = time.time()
-            w = self.s.run(bare)
+            # by name, one whose network has moved is solved again; a plot of it is not
+            old = self.s._witnesses.get(bare)
+            w = self.s.run(bare, start={} if getattr(old, "moved", None) else None)
             self._drain_notes()
             self.last_witness, self.last_name = w, bare
             from selplot._inspect import verdict_of
@@ -1206,6 +1316,10 @@ class Repl:
                               + (", ".join(bound) if bound else "none")
                               + "  (:data lists it)")
             self.say(shown)
+            self._say_moved(self._solves_read(text))
+            if self.live is not None and arr is not None:
+                self.live.value(self.s, " ".join(text.split()), arr,
+                                self._read_from(text), self._solves_read(text))
         except Exception as e:
             self.last_error = str(e)
             self.say(f"error: {self._err_text(e)}")

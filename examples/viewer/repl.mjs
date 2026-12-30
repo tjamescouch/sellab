@@ -6,6 +6,7 @@ import { pretty, ascii, afterInsert } from "./pretty.mjs";
 import { play, sections, defaultScript } from "./figure-script.mjs";
 import { drawFigure } from "./figure.mjs";
 import { bindings, decode } from "./data.mjs";
+import { live } from "./live.mjs";
 import { drawView, viewsFor, lineChart, heatmap, histogram, scatter, rgbImage, fmt } from "./plots.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -591,6 +592,25 @@ async function exported(ex) {
   scrollDown();
 }
 
+// ?ex=<name>&k=<key>: one exported tensor of an example, in the viewer. The
+// key is its name in the export, or the end of it (fit.w, or w).
+async function openExported(name, key) {
+  const ex = examples.find((x) => x.name === name);
+  if (!ex) return;                        // load() has said so
+  const folder = ex.data || `../files/${name}/data`;
+  const got = await fetch(`${folder}/index.json`).catch(() => null);
+  const index = got && got.ok ? await got.json().catch(() => null) : null;
+  if (!index) { say(`${name} has no exported tensors, so ${key} cannot be opened. Run the program to see it.`, "message"); return; }
+  const there = index.entries.filter((e) => !e.error);
+  const e = there.find((x) => x.key === key) || there.find((x) => x.key.endsWith(`.${key}`));
+  if (!e) { say(`${name} exported no tensor called ${key}. It has ${there.map((x) => x.key).join(", ")}.`, "message"); return; }
+  const file = "value" in e ? null : await fetch(`${folder}/${e.file}`).catch(() => null);
+  if (file && !file.ok) { say(`${e.key} could not be fetched.`, "message"); return; }
+  keep({ key: e.key, name: e.key, origin: `[exported, ${e.origin || e.role}]`, shape: "value" in e ? [] : e.shape,
+         data: file ? Float64Array.from(decode(e, await file.arrayBuffer())) : Float64Array.of(Number(e.value)) });
+  open(e.key);
+}
+
 function definitionsOf(text) {
   // the session's own reading of a program's names
   const probe = new Session();
@@ -792,5 +812,16 @@ say("sel, solved in this tab. Type a definition and press Enter, or pick an exam
     "Times beside the examples were measured on one machine (an M3 Ultra, on the CPU); yours will differ.");
 prompt.focus();
 // ?ex=<name> opens that example
-const asked = new URLSearchParams(location.search).get("ex");
-if (asked) load(asked);
+const where = new URLSearchParams(location.search), asked = where.get("ex"), askedKey = where.get("k");
+if (asked) await load(asked);
+// &k=<key> opens one of its exported tensors, with nothing solved
+if (asked && askedKey) await openExported(asked, askedKey);
+// #live=<token>: a sellab session on this machine sends its tensors here (:serve)
+const token = new URLSearchParams(location.hash.slice(1)).get("live");
+if (token) live(token, { keep, open, say, empty: () => {
+  tensors.clear();
+  selected = "";
+  drawTensorList();
+  viewing.textContent = "Viewer";
+  viewer.replaceChildren(el("div", "none", "Pick a tensor above."));
+} });

@@ -66,7 +66,7 @@ Sampling a solved field yourself? Pass `grid=True`: `w.fn("u", grid=True)(GX, GY
 - **`:hold on`** overlays the next curves — `:plot expr ; v=a..b` and `:follow` results stack on one axes with a legend, matlab-style — until `:hold off`.
 - **Every tensor the session produces is an artifact** you can walk: `:artifacts` lists them, `:step [name]` images the next (or named) one — scalars print, vectors draw as lines, matrices as heatmaps, rank-3 tensors as a CT-style multiplanar reformat (three orthogonal central slices) — and `:rotate` re-slices the current one, `:slice` scrolls through a volume one cut at a time: `:slice axis 2` cuts across another axis, `:slice across 1,1,0` across any direction. A solved function samples itself on its own domain, so what you step through is the graph, not the coefficients. Data handed to `Session(data=...)` or `:data` is in the walk too, scalars included.
 - **Imaging controls**: `:wl center width` sets a shared window/level — greys clip outside it, so two images become comparable instead of each autoscaling its differences away — and `:cmap gray` (or any colormap) restyles heatmaps; index-drawn images keep square pixels. An imaging dataset can carry its own defaults: a loader registered with `display={"cmap": "gray"}` makes `:use ct` come up grey without being asked (an explicit `:cmap` of yours always wins).
-- **Two curves, images or volumes, one window**: `:compare a ; b` draws both beside their difference, and prints the largest and RMS difference. Two volumes are drawn at the slice where they differ most; the numbers are over the whole of both. `a` and `b` are artifacts or sel expressions (`:compare recon ; truth`, `:compare x16 ; rosen(d)`).
+- **Two curves, images or volumes, one window**: `:compare a ; b` draws both beside their difference, and prints the largest and RMS difference. Two volumes are drawn at the slice where they differ most; the numbers are over the whole of both. `a` and `b` are artifacts or sel expressions (`:compare recon ; truth`, `:compare x16 ; rosen(d)`). A side that is only `h.w` is the unknown `w` of the solve `h`, and the evidence says so: `h.w: w of the solve h`.
 - **Five closer looks at an answer**, each also printed in words:
   - `:landscape fit` draws the objective around the solved point: a curve for one unknown, contours for two, and the two weakest directions for more (`along w[0], w[3]` picks coordinates, `; -1..2` the window). What breaks a constraint is shaded, equality constraints are followed, and an allowed point better than the answer is marked. "Converged" is a local claim; this is where you see whether it was the right valley. A witness that is a single number now draws this instead of printing it.
   - `:contour f(x, y) ; x=a..b, y=c..d` draws labelled isolines, with `arrows` for the gradient or `arrows [u, v]` for any vector field.
@@ -90,17 +90,33 @@ Sampling a solved field yourself? Pass `grid=True`: `w.fn("u", grid=True)(GX, GY
   ```
 
   A layer is a `curve`, `fill`, `path`, `points`, `bars`, `image`, `lines` (isolines), `stream`, `arrows`, `surface`, `floor`, `zero` (the surface `f = 0`), `levels` (a `via eigen` spectrum) or a `follow` sweep. It is sampled when it is added, so two solves of one model can share a panel. The figure carries the evidence of every solve it used, and says so in red if one did not converge. Every picture on the [examples page](../examples/README.md) has its whole code under it, in one block to paste.
-- **Trained weights by name**: `:data Wq=fit.attn0.Wq` gives a layer's tensor a plain name, so what a model does with it can be written in sel.
+- **Trained weights by name**: `:data Wq=fit.attn0.Wq` gives a layer's tensor a plain name, so what a model does with it can be written in sel. A dotted name is such a path only here and as a whole side of `:compare`. Take this solve:
+
+  ```math
+  h = \arg\min_{w \in \mathbb{R}} (w - 3)^2
+  ```
+
+  ```
+  h = @[w: R] (w - 3)^2
+  ```
+
+  `:data q = h.w` binds 3 and says `w of the solve h`. In an expression a dot is sel's contraction, so `h.w` at the prompt is h times w, 9.
+- **A change is followed all the way down**: when a definition or a value changes, every solve that used it lapses, and so does every solve that used its answer or read a network it had trained. Whatever reads one next (an expression, a plot, a sweep, `:data`, `:compare`) solves it again first. If that fails, the reader gives the error and draws nothing, each time, until the solve succeeds. Tensors already in `:artifacts` or on the page of `:serve` stay there, marked `out of date`. Of two fits of one network, the prompt uses the one named last; naming the earlier one again brings its weights back, and solves it again if what it rested on has changed. When two networks are fitted on each other, the later solve moves what the earlier one was fitted to: whatever reads the earlier one says `a1 has refitted net since` until you name it again, which solves it once more from the networks as they now are. In the browser notebook a solve over a network that no fit above it has trained is refused, with the name of the network to fit first.
 - **A curve keeps its coordinate**: `:plot foo` pairs a 1-D tensor with a companion `foo_x` tensor when the program defines one, and a `-- xaxis: E (keV)` comment in the paste names the axis — so a `picture` definition shows the right curve on a real axis, not an index.
 - **Fixed-point hardware runs (`sellab[rtl]`)**: `:use <traces>` loads scaled, aligned `*_traces.npz` files written by [sel2rtl](https://github.com/tjamescouch/sel2rtl) with no dependency on `sel2rtl`. With the optional `sellab[rtl]` extra, `:fixed fn(d) Q8.16` compiles and runs directly from the prompt (verdict in the title, red on refusal; `:save name.v` keeps the module), and `:fixed fn(d) frac=12..28 (9) plot stall(x) ref ...` sweeps formats the way `:follow` sweeps constants.
 - **Data loaders (`:use <name>`)**: binds a registered dataloader's dict — the data an example's driver would have built. The built-in loaders cover `sel`'s gallery (`:use` alone lists them; the file-backed ones want `SEL_REPO=/path/to/sel`), and `sellab.register_loader(name, fn)` adds your own: any callable returning `{name: value}`, where a key spelled `"start x"` sets `x`'s starting iterate instead of binding data.
-- **Complete command list**: `:plot`, `:refine`, `:follow`, `:fixed`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`, `:panel`, `:add`, `:figure`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:warm`, `:defs`, `:new`/`:reset`, `:dark`/`:light`, `:help`, `:q`/`:quit`/`:exit` (a strategy is just a line: `fit via adam(0.1, 500)`).
+- **Complete command list**: `:plot`, `:refine`, `:follow`, `:fixed`, `:hold`, `:artifacts`, `:step`, `:rotate`, `:slice`, `:wl`, `:compare`, `:landscape`, `:contour`, `:spectrum`, `:resid`, `:hist`, `:cloud`, `:panel`, `:add`, `:figure`, `:cmap`, `:load`, `:data`, `:use`, `:start`, `:save`, `:serve`, `:warm`, `:defs`, `:new`/`:reset`, `:dark`/`:light`, `:help`, `:q`/`:quit`/`:exit` (a strategy is just a line: `fit via adam(0.1, 500)`).
 
 ---
 
 ## Interactive Browser Gallery & Local Server
 
-`examples/viewer/` is a `sel` REPL that solves in the tab on [sel2metal](https://github.com/tjamescouch/sel2metal)'s browser build — live at [https://tjamescouch.github.io/sellab/examples/viewer/](https://tjamescouch.github.io/sellab/examples/viewer/). Type `sel`, or pick an example, and every tensor it makes is listed and can be re-windowed, cut three ways, or read off as a curve. Examples carry a measured running time and report while they solve; the ones a browser cannot solve show the exported tensors instead. Locally: `python -m http.server` in `examples/`, then open `http://localhost:8000/viewer/`.
+`examples/viewer/` is a `sel` REPL that solves in the tab on [sel2metal](https://github.com/tjamescouch/sel2metal)'s browser build — live at [https://tjamescouch.github.io/sellab/examples/viewer/](https://tjamescouch.github.io/sellab/examples/viewer/). Type `sel`, or pick an example, and every tensor it makes is listed and can be re-windowed, cut three ways, or read off as a curve. Examples carry a measured running time and report while they solve; the ones a browser cannot solve show the exported tensors instead. Locally: `python -m http.server` at the top of the repository, then open `http://localhost:8000/examples/viewer/`.
+
+- **A volume from outside.** A rank-3 tensor has a "from outside" view beside its three cuts: each pixel is the entry furthest from zero along the line of sight. Drag it, or use the arrow keys; Home puts it back.
+- **One tensor by address.** `?ex=<name>&k=<key>` opens an exported tensor of an example with nothing solved, for example `?ex=orbitals&k=p2.up`.
+- **Notebooks.** `notebook.html` steps through the course labs' `figures.txt`, or a `.sel` file of yours, one editable cell at a time; "Play all" runs them in turn and Esc stops. A cell sees the cells above it as they are written now, so of two fits of one network it uses the one written last, where the prompt uses the one named last. "Copy link" gives an address that opens the same cells; nothing runs until asked. It solves with sel2metal, on the CPU or WebGPU as you choose, not with the solver that printed the labs, so a search can end in another valley. The labs about language models are not offered.
+- **A session, live.** `:serve [port]` at the `sellab` prompt prints an address on this machine. The page there shows every tensor as the session makes it, `:new` empties it, and `:serve off` ends it. It listens on 127.0.0.1 only, needs the token in the address, and the page can look but not run anything. It needs a checkout of the repository, because the viewer is not in the installed package.
 
 ---
 
@@ -122,6 +138,7 @@ The first plan is finished: `describe`, `plot(w)` and expression plots, the REPL
   - `tests/test_hero.py` — front-page BEC transcript, unit-norm trapezoid check, and vortex cores
   - `tests/test_dark.py` — all four `:dark` recipes (`examples/dark.py`)
   - `tests/test_repl.py` — soap-film transcripts, multi-line pastes, and comments
+  - `tests/test_out_of_date.py` — after a change every reader answers as a fresh session does, or refuses
   - `tests/test_review.py` — dependency invalidation on redefinition and honest fixed-budget verdicts
   - `tests/test_session.py` — session parity with one-shot `sel.Program` and fault tolerance on typos
   - `tests/test_views.py` — `:landscape`, `:contour`, `:spectrum`, `:resid`, and `:cloud` numerical verification

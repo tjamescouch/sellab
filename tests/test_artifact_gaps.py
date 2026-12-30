@@ -231,7 +231,7 @@ def test_the_picture_of_a_stalled_solve_is_exported_with_its_verdict(tmp_path):
         export_walk(r, tmp_path)
         e = index(tmp_path)["entries"][0]
         assert e["role"] == "picture"
-        assert f"argmin {sel}" in e["origin"]
+        assert e["origin"].startswith(f"program, from {sel} (")
         assert ("NOT CONVERGED" in e["origin"]) == (sel == "bad")
     r.feed(":new")
     for ln in ("picture[i: 0..9] = i / 9", ""):
@@ -261,6 +261,36 @@ def test_the_export_stays_inside_its_budget_and_counts_what_it_left(tmp_path):
     export_walk(r, tmp_path, cap=2)
     ix = index(tmp_path)
     assert len(ix["entries"]) == 2 and ix["truncated"] == 2
+
+
+def test_a_picture_left_out_is_counted_and_a_broken_one_is_named(tmp_path):
+    r = Repl()
+    r.s.set_data("v", np.arange(100.0))
+    r.s.define("picture[i: 0..99] = v[i] + 1")
+    export_walk(r, tmp_path, budget=300)
+    ix = index(tmp_path)
+    assert ix["entries"] == [] and ix["truncated"] == 2 and size(tmp_path) == 0
+    export_walk(r, tmp_path)
+    ix = index(tmp_path)
+    assert [e["key"] for e in ix["entries"]] == ["picture", "data.v"] and "truncated" not in ix
+    r.s.define("picture = v[200]")
+    export_walk(r, tmp_path)
+    ix = index(tmp_path)
+    assert ix["entries"][0]["key"] == "picture" and ix["entries"][0]["error"]
+    assert ix["default"] == "data.v"
+
+
+@pytest.mark.parametrize("way", ["1e-300,0,0", "0,1e-200,1e-200", "1e200,0,1e200"])
+def test_a_direction_too_small_or_large_to_use_is_refused_by_name(way):
+    (r, _), said = volume(), []
+    r.say = lambda *a: said.append(" ".join(map(str, a)))
+    before = r.last_fig
+    r.feed(f":slice across {way}")
+    named = way.replace("1e200", "1e+200").replace(",", ", ")
+    assert f"the direction {named} is too" in said[-1]
+    assert "NaN" not in said[-1] and r.last_fig is before
+    r.feed(":slice across 1e-3,0,0")
+    assert "oblique cut across (0.001, 0, 0)" in said[-1]
 
 
 def test_a_large_picture_is_reduced_and_says_so(tmp_path):

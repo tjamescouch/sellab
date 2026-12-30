@@ -180,7 +180,9 @@ def test_new_starts_clean():
     for name, v in vars(fresh).items():
         if name != "s":
             assert getattr(r, name) == v, name
-    assert vars(r.s) == vars(Session())
+    old, new = vars(r.s).copy(), vars(Session()).copy()
+    assert old.pop("_weights").snapshot() == new.pop("_weights").snapshot()
+    assert old == new
     r.feed(":panel new")
     r.feed(":add curve x ; x=0..1")
     r.feed(":figure")
@@ -257,3 +259,40 @@ def test_a_sweep_over_an_empty_list_is_refused(capsys):
     r.s.define("a = 1\nfit = @[w: R] (w - a)^2")
     r.feed(":follow fit a = []")
     assert "a sweep needs at least one value" in capsys.readouterr().out
+
+
+LINE = "lin(n, m) ? W[m, n], b[m] = \\x. W x + b\nnet = lin(1, 1)"
+LINEFIT = "easy = @ sum((net([1.0]) - [t])^2) + sum((net([2.0]) - [3.0])^2)\neasy via lbfgs(200)"
+
+
+def _line():
+    s = Session()
+    for block in LINE.split("\n") + ["t = 2.0"] + [LINEFIT.split("\n")[0], LINEFIT.split("\n")[1]]:
+        s.define(block)
+    s.run("easy")
+    return s
+
+
+def _at3(s):
+    return float(np.asarray(s.eval("net([3.0])[0]")))
+
+
+@pytest.mark.parametrize("name", ["b", "W", "x", "n", "bq"])
+def test_a_global_named_like_a_part_of_a_layer_leaves_its_fit_alone(name):
+    s = _line()
+    w = s._witnesses["easy"]
+    s.define(f"{name} = 7.0")
+    assert _at3(s) == pytest.approx(4, abs=1e-4)
+    assert s._witnesses["easy"] is w and s.sources({"net"}) == [w]
+
+
+def test_a_network_whose_fit_a_change_let_go_is_fitted_again():
+    for read in (_at3, lambda s: float(s.sample("net([x])[0]", x=np.array([3.0]))[0])):
+        s = _line()
+        s.define("t = 3.0")                      # now flat: 3 at 1 and at 2
+        assert read(s) == pytest.approx(3, abs=1e-4)
+        assert [w.label for w in s.sources({"net"})] == ["easy"]
+    s = _line()                                  # a solve that holds net still
+    s.define("far = @[z: R] (z - net([3.0])[0])^2")
+    s.define("t = 3.0")
+    assert float(s.run("far").values["z"]) == pytest.approx(3, abs=1e-4)

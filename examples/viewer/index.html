@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>sel: a REPL in the browser</title>
 <style>
   :root { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --raised: #222; --ink: #efefef;
@@ -22,6 +23,7 @@
   header label { color: var(--ink2); font-size: 12px; display: flex; gap: 6px; align-items: center; }
   select, button, textarea { font: inherit; color: var(--ink); background: var(--surface);
                              border: 1px solid var(--line); border-radius: 6px; }
+  header a { color: #6aabf1; font-size: 13px; }
   select, button { padding: 4px 9px; }
   button { cursor: pointer; }
   button:hover:not(:disabled) { background: var(--raised); }
@@ -72,7 +74,8 @@
   .tensor { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left;
             border: 0; background: none; padding: 4px 8px; border-radius: 5px; }
   .tensor.on { background: #1c2f47; }
-  .tensor .of { color: var(--ink2); font-size: 12px; white-space: nowrap; }
+  .tensor .of { color: var(--ink2); font-size: 12px; text-align: right; flex: 0 1 auto; overflow-wrap: anywhere; }
+  .tensor > :first-child { flex: none; max-width: 50%; overflow-wrap: anywhere; }
   #viewer { flex: 1; overflow: auto; padding: 0 14px 14px; }
   .cell { margin: 0 0 18px; }
   .cell > pre.src { margin: 0; white-space: pre-wrap; color: #cfd6e4; }
@@ -102,6 +105,9 @@
   .fig { position: relative; margin-top: 8px; }
   .fig canvas { display: block; border-radius: 4px; max-width: 100%; }
   .fig canvas.px { image-rendering: pixelated; }
+  /* sideways turns a volume; up and down still scrolls the page on a phone */
+  .fig canvas.orbit { cursor: grab; touch-action: pan-y; }
+  .fig canvas.orbit:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .tip { position: absolute; z-index: 2; pointer-events: none; background: #000d; border: 1px solid var(--line);
          border-radius: 5px; padding: 4px 8px; font-size: 12px; white-space: nowrap; }
   .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
@@ -140,6 +146,7 @@
   <button id="stop" disabled>Stop</button>
   <button id="reset">Reset session</button>
   <button id="helpb">Help</button>
+  <a href="./notebook.html">Notebooks</a>
 </header>
 <div id="main">
   <div id="left">

@@ -63,12 +63,25 @@ def standing(w):
     return False if stalled else w.converged
 
 
+def moved(w, by=None) -> list:
+    """[(network, label)]: what `w` was solved from and another solve, `label`,
+    has fitted again since. A session writes it on the witness. Those that `by`
+    fitted are left out: it is the newer of the two. An answer out of date has
+    its own word for that."""
+    if getattr(w, "out_of_date", False):
+        return []
+    return [m for m in getattr(w, "moved", ()) if m[1] != getattr(by, "label", None)]
+
+
 def verdict_of(w) -> str:
     """The verdict of a solve in words, and of what it read when that is not
     plainly converged."""
-    said = verdict(w.converged, getattr(w, "caveats", None) or ())
-    reads = [f"{u.label} ({v})" for u in upstream(w)
-             if (v := verdict(u.converged, getattr(u, "caveats", None) or ())) != "converged"]
+    def own(u):
+        return ", but ".join([verdict(u.converged, getattr(u, "caveats", None) or ()),
+                              *(f"{label} has refitted {net} since" for net, label in moved(u, w))])
+
+    said = own(w)
+    reads = [f"{u.label} ({v})" for u in upstream(w) if (v := own(u)) != "converged"]
     return said + (f", but reads {', '.join(reads)}" if reads else "")
 
 

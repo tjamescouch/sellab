@@ -13,6 +13,9 @@ from __future__ import annotations
 import contextlib
 import re
 
+from ._weights import OutOfDate, Weights
+
+
 def strip_comment(line: str) -> str:
     """Drop a -- comment, but never inside a string: a csv path may hold
     the marker (my--file.csv)."""
@@ -110,6 +113,7 @@ def _free(node, bound=frozenset()) -> set[str]:
     return _free(_parts(node), bound | mine)
 
 
+LAYER = re.compile(r"\s*[A-Za-z_]\w*\s*\([^()]*\)\s*\?")     # lin(n, m) ? W[m, n] = ...
 CHOOSES = ("argmin", "argmax", "min", "max")       # the binders that solve
 
 
@@ -216,12 +220,12 @@ class Session:
         self.config = config
         self.warm = False
         self._program = None
-        self._built = None                             # the last one that was built
         self._witnesses: dict[str, object] = {}
         self._starts: dict[str, dict] = {}             # for :warm re-solves
         self._user_starts: dict[str, object] = {}      # :start projections
         self._start_exprs: dict[str, str] = {}         # :start source exprs
         self._running: set[str] = set()                # prerequisite-chain guard
+        self._weights = Weights(self)                  # who made each network's weights
         self._failed_starts: dict[str, str] = {}       # unknown -> why it failed
         self.notes: list[str] = []                     # loud-failure lines; the
         # REPL drains these after each solve so a dropped or failed start
@@ -247,21 +251,80 @@ class Session:
         sel is define-before-use, so nothing existing can mention it."""
         if name is None:
             self._program = None
-            self._witnesses.clear()
             self._where_regs.clear()
+            self._drop(list(self._witnesses))
+            self._program = None
             return
         # compute the dependents FIRST: _published_names may rebuild the
         # program to read parsed binds, and that rebuild republishes the
         # still-cached witnesses -- nulling the program before deleting
         # them would leave a fresh program carrying the stale values
         affected = self._dependents(name)
-        for n in list(self._witnesses):
-            if n in affected:
-                del self._witnesses[n]
         for rname, (owner, _) in list(self._where_regs.items()):
             if owner in affected or rname in affected:
                 del self._where_regs[rname]
+        self._drop(n for n in list(self._witnesses) if n in affected)
         self._program = None
+
+    def _drop(self, labels, keep=()):
+        """Let these answers go, and every other that was solved from one: by a
+        name it reads, or by the weights of a network it reads. The one place a
+        solve lapses; only solving it again brings it back. `keep` are a newer
+        answer and all it was solved from, which outlive it."""
+        for label in self._lapsing(labels, keep):
+            self._witnesses.pop(label).out_of_date = True
+            self._weights.standing.pop(label, None)
+        self._age_artifacts()
+
+    def _lapsing(self, labels, keep) -> set[str]:
+        """The answers in force that go when these do."""
+        out, todo = set(), {n for n in labels if n in self._witnesses} - set(keep)
+        while todo:
+            label = todo.pop()
+            out.add(label)
+            above = self._weights.resting_on(label) | self._dependents(label)
+            todo |= {n for n in self._witnesses if n in above} - out - set(keep)
+        return out
+
+    def rests(self, expr: str, reads) -> bool:
+        """Is this still what the expression reads, and none of it let go?"""
+        return ({id(w) for w in self.sources(names_read(expr))} <= {id(w) for w in reads}
+                and not any(getattr(w, "out_of_date", False) for w in reads))
+
+    def _age_artifacts(self):
+        """Mark the tensors that a solve or a register no longer in force left
+        behind: they stay in the walk, and say so."""
+        import copy
+        for key, art in list(self.artifacts.items()):
+            if art.stale is not None:
+                continue
+            if art.expr is not None:                 # a register of that call
+                owner, _, reg = key.partition(".")
+                now = self.sources(names_read(art.expr))
+                if reg in self._where_regs and [id(w) for w in now] == [id(w) for w in art.reads]:
+                    continue
+                if self._where_regs.get(reg, ("",))[0] == owner:
+                    del self._where_regs[reg]
+                label = ""
+            elif art.origin.startswith("solve ") and any(
+                    getattr(w, "out_of_date", False) for w in art.reads):
+                label = art.reads[0].label
+            else:
+                continue
+            old = copy.copy(art)                     # a new one: the viewer is told
+            old.stale, old.origin = label, art.origin + ", out of date"
+            self.artifacts[key] = old
+
+    def artifact(self, key: str):
+        """The tensor of that name, solved for again if a change has let it go."""
+        art = self.artifacts[key]
+        if art.stale and art.stale in self.selections():
+            self.run(art.stale)
+            art = self.artifacts[key]
+        if art.stale is not None:
+            raise OutOfDate(f"{key} is out of date: " + (
+                f"{art.stale} no longer gives it" if art.stale else "evaluate it again"))
+        return art
 
     def _published_names(self, label: str) -> set[str]:
         """The unknowns a selection binds: the names its solve publishes,
@@ -299,12 +362,45 @@ class Session:
                     out.add(head)
         return out
 
+    def _answers(self, label: str) -> set[str]:
+        """The names its solve publishes, but not the networks it trains: those
+        are definitions, and who reads a weight of one is on record."""
+        return {n for n in self._published_names(label)
+                if n not in self.names() or not self._weights.networks({n})}
+
+    def _solve_for(self, mentioned) -> bool:
+        """Solve what these names still need: a selection that publishes one,
+        and every fit of a network that nobody has fitted yet. Of a network
+        that has been fitted, `Weights.settle` solves the fit in force and no
+        other. Was there any?"""
+        w = self._weights
+
+        def gives(label):
+            return self._answers(label) | {label} | {
+                n for n in self._published_names(label)
+                if not any(w.made.get(k) for k, _ in w.holds.get(n, ()))}
+        need = [n for n in self.selections() if n not in self._witnesses
+                and n not in self._running and mentioned & gives(n)]
+        for n in need:
+            if n not in self._witnesses and n not in self._running:
+                self.run(n)
+        return bool(need)
+
     def _dependents(self, name: str) -> set[str]:
         """Names whose blocks depend on `name`, transitively -- including
         through the unknowns a selection publishes (h1 that mentions u0
         depends on the h0 that binds u0). Textual word-boundary search
-        over-approximates real dependence, the safe direction."""
-        affected = {name} | self._published_names(name)
+        over-approximates real dependence, the safe direction -- but not
+        for a layer: a new global `b` is not the `b` it declares, and the
+        fit of a network made of it still stands."""
+        affected = {name} | self._answers(name)
+        known: dict[str, set[str]] = {}
+
+        def reads(base):
+            if base not in known:
+                known[base] = self._names_in(base)
+            return known[base]
+
         changed = True
         while changed:
             changed = False
@@ -314,9 +410,9 @@ class Session:
                 base = base_name(n)
                 if base in affected:
                     continue
-                if pat.search(src):
+                if (reads(base) & affected) if LAYER.match(src) else pat.search(src):
                     affected.add(base)
-                    affected |= self._published_names(base)
+                    affected |= self._answers(base)
                     changed = True
         return affected
 
@@ -328,43 +424,8 @@ class Session:
                                         config=self.config,
                                         base_dir=self.base_dir)
             self._republish()
-            self._carry_weights(self._built)
-            self._built = self._program
+            self._weights.adopt(self._program)
         return self._program
-
-    def _carry_weights(self, old):
-        """A trained network's weights live in its Program's store. Move them
-        into the rebuilt one for every solve that still stands, or `net`
-        would silently answer with fresh random weights."""
-        import numpy as np
-        from sel.values import Fn
-
-        new = self._program
-        if old is None:
-            return
-        defs = {base_name(n): src for (kind, n), src in self.blocks.items() if kind == "def"}
-        for label, w in self._witnesses.items():
-            solved = {k: v for k, v in (getattr(w, "values", None) or {}).items() if "." in k}
-            names, todo = set(), {label} if solved else set()
-            while todo:                           # what the selection is built from
-                n = todo.pop()
-                names.add(n)
-                todo |= (set(re.findall(r"[A-Za-z_]\w*", defs.get(n, ""))) & set(defs)) - names
-            for n in [n for n in defs if n in names and n != label]:
-                try:
-                    net = old[n]
-                    was = net.slots(old.ev) if isinstance(net, Fn) else []
-                    if not was or not all(
-                            s.name in solved and np.array_equal(old.ev.store.values[s.id], solved[s.name])
-                            for s in was):
-                        continue
-                    now = new[n].slots(new.ev)
-                    if [s.shape for s in now] != [s.shape for s in was]:
-                        continue
-                except Exception:
-                    continue
-                for a, b in zip(was, now):
-                    new.ev.store.values[b.id] = old.ev.store.values[a.id]
 
     def _republish(self):
         """Publications live in a Program's own scope and die with it; a
@@ -394,20 +455,19 @@ class Session:
     def _all_or_nothing(self):
         """What happens inside this block lands whole or not at all: on any
         failure every table of the session is what it was. The program is
-        rebuilt from them, because a live bind may have touched it, and takes
-        a fitted network's weights from the program it had, which a solve in
-        here may have moved."""
+        rebuilt from them, because a live bind may have touched it."""
         tables = ("blocks", "order", "data", "_witnesses", "_where_regs", "_starts",
                   "_user_starts", "_start_exprs", "_failed_starts", "artifacts", "notes")
         held = {t: getattr(self, t).copy() for t in tables}
-        held |= {"base_dir": self.base_dir, "config": self.config, "_built": self._built}
-        weights = dict(self._built.ev.store.values) if self._built is not None else {}
+        held |= {"base_dir": self.base_dir, "config": self.config}
+        weights = self._weights.snapshot()
         try:
             yield
         except BaseException:
             vars(self).update(held)
-            if self._built is not None:
-                self._built.ev.store.values.update(weights)
+            self._weights.restore(weights)
+            for w in self._witnesses.values():
+                w.out_of_date = False
             self._program = None
             raise
 
@@ -477,6 +537,8 @@ class Session:
             # :data symbol or a builtin some block already uses (sin),
             # so whatever mentions it re-solves
             self._invalidate(base_name(key[1]))
+        elif new and self._weights.pending:
+            self._program = None            # a network may have waited for this name
         elif new and self._program is not None:
             # bind into the live program: same evaluator, same store, so
             # published solutions stay visible -- the REPL's core move
@@ -695,6 +757,7 @@ class Session:
         label, ncoef = self._disc_of(name)
         degs = [n - 1 for n in ncoef]            # cheb(n) = n coefficients
         names, doms = self._int_axes(label)
+        self._weights.settle(names_read(expr) - set(names))
         f = selplot.sel_lambda(self.program, expr, *names)
         pts = [np.cos(np.pi * np.arange(d + 1) / d) for d in degs]
         grids = np.meshgrid(*[0.5 * (b - a) * p + 0.5 * (b + a)
@@ -816,8 +879,8 @@ class Session:
             # spent, adam ladders): re-pressing continues the training.
             # A converged witness stays cached.
             if start is None and not (self.warm and w.converged is not True):
-                self._make_current(w)
-                return w
+                if self._make_current(w):
+                    return w
         else:
             w = None
         # a selection whose source mentions names published by OTHER
@@ -833,13 +896,16 @@ class Session:
                      - self._published_names(name))
         self._running.add(name)
         try:
-            for label in self.selections():
-                if (label == name or label in self._witnesses
-                        or label in self._running):
-                    continue
-                if mentioned & self._published_names(label):
-                    self.run(label)
-            unknowns = {b.name for b in self.program[name].node.binds}
+            self._solve_for(mentioned)
+            node = self.program[name].node
+            free = set()
+            if not node.bare:                 # `@ body` trains what it reads
+                free = self._weights.settle(self._names_in(name) - {name}, solving=name)
+
+            def go(seed):
+                return self._weights.solve(
+                    name, node, free, lambda: self.program.run(name, start=seed or None))
+            unknowns = {b.name for b in node.binds}
             for uname in list(self._start_exprs):
                 # a :start given as an expression follows the unknown's
                 # CURRENT discretization: a later via retype would
@@ -875,9 +941,11 @@ class Session:
                 # the caller's start wins for the names it covers
                 seed = {**seed, **{k: v for k, v in start.items()
                                    if k in unknowns}}
-            replaced = w is not None
+            replaced = w
             try:
-                w = self.program.run(name, start=seed or None)
+                w, fit = go(seed)
+            except OutOfDate:
+                raise
             except Exception:
                 warm_part = self._starts.pop(name, None) if self.warm else None
                 if not warm_part:
@@ -889,31 +957,62 @@ class Session:
                 if start:
                     seed = {**seed, **{k: v for k, v in start.items()
                                        if k in unknowns}}
-                w = self.program.run(name, start=seed or None)
+                w, fit = go(seed)
         finally:
             self._running.discard(name)
         if w.converged is not None:        # grid and nelder return numpy's
             w.converged = bool(w.converged)   # booleans, which `is` nothing
+        lapsed = self._weights.put(fit)
         # noted now: another solve may take over a name this one read
         w.reads = self.reads_of(name, w)
         self._witnesses.pop(name, None)       # the newest answer is last: a
         self._witnesses[name] = w             # rebuild publishes in this order
         self._record_artifacts(name, w)
         self._starts[name] = self._warm_start(w)
-        if replaced:
+        if replaced is not None:
             # a re-solve (a warm retry, a changed start) moves the
             # published values: whatever chained on them re-solves
-            for n in [n for n in list(self._witnesses)
-                      if n != name and n in self._dependents(name)]:
-                del self._witnesses[n]
+            replaced.out_of_date = True
+            lapsed |= self._dependents(name)
+        self._lapse(lapsed, fit)
         return w
 
-    def _make_current(self, w):
+    def _mark(self):
+        """Say of every answer in force which networks have moved under it."""
+        if self._weights.mark():
+            for label, w in self._witnesses.items():
+                self._record_artifacts(label, w)
+
+    def _lapse(self, labels, fit):
+        """Let go what rested on the answers this fit has just replaced. The
+        fit stays, and so does all it was solved from: were one of those let
+        go, the fit would have nothing to stand on. That happens only where
+        they rest on each other, and `_mark` says it of the older one."""
+        keep = {fit.label} | self._weights.below(fit)
+        if self._lapsing(labels, keep):
+            self._drop(labels, keep)
+            self._program = None              # sel keeps their answers too
+        else:
+            self._age_artifacts()
+        self._mark()
+
+    def _make_current(self, w) -> bool:
         """Selections may share an unknown's name (denoise's five all solve
         for u). Asking for one again makes its answer the one expressions
-        read, as solving it did the first time. Frozen, because the program
-        may have been rebuilt since the solve."""
+        read, as solving it did the first time, and puts the weights it left
+        back into a network that another has trained since. Frozen, because the
+        program may have been rebuilt since the solve. False, and nothing is
+        changed, where that would let go the fit that holds a network this one
+        reads: it has to be solved again, on what that network comes to."""
         from ._frozen import freeze
+        fit = self._weights.standing.get(w.label)
+        if fit is not None and any(self._weights.made.get(k) is not fit for k in fit.trained):
+            held = [f for k in fit.rests if (f := self._weights.made.get(k)) is not None]
+            keep = {fit.label} | self._weights.below(fit)
+            gone = self._lapsing(self._weights.displaced(fit), keep)
+            if any(f.label in gone or not self._weights.stands(f) for f in held):
+                return False
+            self._lapse(self._weights.put(fit), fit)
         p = self.program
         self._witnesses[w.label] = self._witnesses.pop(w.label)
         for name, val in (getattr(w, "values", None) or {}).items():
@@ -922,6 +1021,7 @@ class Session:
                 if frozen is not None:
                     p.scope.vars[name] = frozen
                     p._published.add(name)
+        return True
 
     def sources(self, names, solving=None) -> list:
         """The witnesses whose answers these names read, directly or through
@@ -941,7 +1041,8 @@ class Session:
                 found.append(self._witnesses[n])
             elif n in defs:
                 todo |= self._names_in(n) - seen
-                found += self._trainers(n, solving)
+                found += [f.witness for f in self._weights.makers(n)
+                          if solving is None or f.label != solving.label]
             elif n in self.data:
                 found += getattr(self.artifacts.get(f"data.{n}"), "reads", ())
             else:
@@ -955,37 +1056,6 @@ class Session:
         # in the order they were solved, those the session let go of first
         at = {id(w): i for i, w in enumerate(self._witnesses.values())}
         return sorted({id(w): w for w in found}.values(), key=lambda w: at.get(id(w), -1))
-
-    def _trainers(self, name: str, solving=None) -> list:
-        """The solves whose answers are the weights now in the network
-        `name`. A witness names a weight after its layer (`lin0.W`), and a
-        rebuild may number the layers again, so the values decide."""
-        import numpy as np
-        from sel.values import Fn
-
-        def trained(w):
-            return [v for k, v in (getattr(w, "values", None) or {}).items() if "." in k]
-
-        known = [w for w in reversed(self._witnesses.values()) if trained(w)]
-        if not known:
-            return []
-        try:
-            p = self.program
-            net = p[name]
-            slots = net.slots(p.ev) if isinstance(net, Fn) else []
-        except Exception:                    # the plot itself says what is wrong
-            return []
-        found = []
-        for s in slots:
-            now = p.ev.store.values.get(s.id)
-            if now is None or not np.any(now):          # weights start at zero too
-                continue
-            for w in ([solving] if solving is not None else []) + known:
-                if any(np.array_equal(now, v) for v in trained(w)):
-                    if solving is None or w.label != solving.label:
-                        found.append(w)
-                    break
-        return found
 
     def reads_of(self, name: str, w=None) -> list:
         """The witnesses the solve of `name`, whose own answer is `w`, starts
@@ -1038,11 +1108,8 @@ class Session:
                              "sample('f(x)', x=np.linspace(0, 1, 100))")
         # solve anything the expression reads, exactly as eval would
         mentioned = set(re.findall(r"[A-Za-z_]\w*", expr)) - set(axes)
-        for label in self.selections():
-            if label in self._witnesses:
-                continue
-            if mentioned & (self._published_names(label) | {label}):
-                self.run(label)
+        self._solve_for(mentioned)
+        self._weights.settle(names_read(expr) - set(axes))
         import numpy as np
         p = self.program
         names = list(axes)
@@ -1167,6 +1234,9 @@ class Session:
             raise ValueError(f"'{name}' is not a selection; there are: {known}")
         if levels < 2:
             raise ValueError("refine needs at least 2 levels")
+        if self._weights.untrained_by(name):
+            raise ValueError(f"'{name}' reads a network it does not train, and a refinement "
+                             "solves in programs of its own, where that is untrained")
 
         via = None
         if not ladders:
@@ -1217,12 +1287,20 @@ class Session:
 
         return self.program.refine(name, via=via, tol=tol, **ladders)
 
+    def _from_source(self, call: str):
+        """sel2rtl is given the program's text, where no fit has been run."""
+        fn = call.partition("(")[0].strip()
+        if self._weights.networks({fn}):
+            raise ValueError(f"'{fn}' reads the weights of a network, which the "
+                             "program's text does not hold")
+
     def fixed(self, call: str, fmt: str | tuple[int, int], *,
               bound: float = 0.05, register: str | None = None):
         """Compile and run a SEL function at fixed-point format `fmt` (e.g.
         'Q8.16') via sel2rtl (optional extra `sellab[rtl]`). Publishes scaled
         and aligned register traces into session data and artifacts."""
         from ._fixed import run_fixed
+        self._from_source(call)
         return run_fixed(self, call, fmt, bound=bound, register=register)
 
     def fixed_sweep(self, call: str, fracs, *, int_bits: int = 8,
@@ -1232,6 +1310,7 @@ class Session:
         """Sweep fraction bits for a fixed-point build and collect stall
         clocks or errors across formats (requires `sellab[rtl]`)."""
         from ._fixed import sweep_fixed
+        self._from_source(call)
         return sweep_fixed(self, call, fracs, int_bits=int_bits, width=width,
                            bound=bound, register=register, metric=metric, ref=ref)
 
@@ -1295,6 +1374,7 @@ class Session:
                 self._where_regs[rname] = (owner, arr)
                 self.artifacts[f"{owner}.{rname}"] = Artifact(
                     f"{owner}.{rname}", arr, origin=f"eval {expr}")
+                self.artifacts[f"{owner}.{rname}"].expr = expr
                 self.artifacts[f"{owner}.{rname}"].reads = tuple(
                     self.sources(names_read(expr)))
                 if rname not in p.globals.vars and rname not in self.data:
@@ -1311,6 +1391,7 @@ class Session:
         return {k: v for k, (_, v) in self._where_regs.items()}
 
     def eval(self, expr: str):
+        self._weights.settle(names_read(expr))
         try:
             return self._capture_where_regs(expr, lambda p: p.eval(expr))
         except Exception:
@@ -1318,13 +1399,6 @@ class Session:
             # expression uses, solve it (fresh, in the current program)
             # and retry once -- never serve a stale value
             mentioned = set(re.findall(r"[A-Za-z_]\w*", expr))
-            ran = False
-            for label in self.selections():
-                if label in self._witnesses:
-                    continue
-                if mentioned & (self._published_names(label) | {label}):
-                    self.run(label)
-                    ran = True
-            if not ran:
+            if not self._solve_for(mentioned):
                 raise
             return self._capture_where_regs(expr, lambda p: p.eval(expr))

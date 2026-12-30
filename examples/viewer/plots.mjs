@@ -3,6 +3,8 @@
 // surface: one hue for magnitude, two hues around a neutral grey for signed
 // data, a fixed order of hues for series.
 
+import { orbit } from "./orbit.mjs";
+
 export const INK = "#efefef", INK2 = "#9c9c9c", GRID = "#303030", AXIS = "#474747";
 export const SURFACE = "#191919";
 export const SERIES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"];
@@ -540,8 +542,8 @@ export function viewsFor(shape, numel) {
     return ["numbers", "picture"];
   }
   if (d.length === 3) {
-    if (d[2] === 3 && d[0] >= 6 && d[1] >= 6) return ["colour picture", "cuts", "histogram", "numbers"];
-    return ["cuts", "histogram", "numbers"];
+    if (d[2] === 3 && d[0] >= 6 && d[1] >= 6) return ["colour picture", "cuts", "from outside", "histogram", "numbers"];
+    return ["cuts", "from outside", "histogram", "numbers"];
   }
   return ["histogram", "numbers"];
 }
@@ -560,6 +562,14 @@ export function drawView(parent, view, data, shape, name, extra = {}) {
   if (view === "numbers") return numbers(parent, data, d.length === 2 ? d : [data.length]);
   if (view === "picture") return heatmap(parent, data, d[0], d[1], extra);
   if (view === "cuts") return cuts(parent, data, d);
+  if (view === "from outside") {
+    const { f } = figure(parent), r = range(data), signed = r.lo < 0 && r.hi > 0;
+    const m = Math.max(Math.abs(r.lo), Math.abs(r.hi)), lo = signed ? -m : r.lo, hi = signed ? m : r.hi;
+    const lut = signed ? LUT.div : LUT.seq;
+    orbit(f, data, d, { lo, hi, lut, ink: INK, surface: SURFACE });
+    colourBar(f, lo, hi, lut);
+    return f;
+  }
   if (view === "lines") {
     // the short side is the series, the long side runs along x
     const [rows, cols] = d, byCol = cols <= rows;

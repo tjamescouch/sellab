@@ -107,15 +107,20 @@ def _entry(i, key, art, out_dir, room=float("inf")):
     return e, len(data)
 
 
+class _OverBudget(Exception):
+    """The picture alone would pass the byte budget."""
+
+
 def export_walk(repl, out_dir, cap=40, budget=8 << 20):
     """Write the session's walk under out_dir; returns index dict.
 
     cap bounds the entry count and budget the total bytes: a tensor that
     would pass it is left out, whatever else still fits is written, and
-    index["truncated"] counts what was left out. So one huge session cannot turn a gallery row into an archive -- but data is
-    cheap next to pixels, so the caps sit far above the rendered walk's
-    eight: a page shows eight pictures, the viewer can hold the whole
-    session. A clean rebuild: stale files go first.
+    index["truncated"] counts what was left out. So one huge session
+    cannot turn a gallery row into an archive -- but data is cheap next to
+    pixels, so the caps sit far above the rendered walk's eight: a page
+    shows eight pictures, the viewer can hold the whole session. A clean
+    rebuild: stale files go first.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in list(out_dir.glob("*.bin")) + [out_dir / "index.json"]:
@@ -123,7 +128,7 @@ def export_walk(repl, out_dir, cap=40, budget=8 << 20):
             old.unlink()
     index = {"default": None, "cmap": repl.cmap, "wl": repl.wl,
              "xlabel": None, "entries": []}
-    spent = 0
+    spent = left = 0
 
     # the program's own picture first: it is the page's point
     s = repl.s
@@ -132,8 +137,8 @@ def export_walk(repl, out_dir, cap=40, budget=8 << 20):
             y = np.asarray(s.eval("picture"), dtype=np.float64)
             fields, data = _pack(y)
             if len(data) > budget:
-                raise ValueError("over the budget")
-            said = " and ".join(repl._evidence_for("picture")[0].splitlines())
+                raise _OverBudget
+            said = repl._read_from("picture")
             e = {"key": "picture", "origin": "program" + (f", from {said}" if said else ""),
                  "role": "picture", **fields}
             if y.ndim:
@@ -151,12 +156,15 @@ def export_walk(repl, out_dir, cap=40, budget=8 << 20):
             index["xlabel"] = repl._xaxis_label()
             index["entries"].append(e)
             index["default"] = "picture"
-        except Exception:
-            pass
+        except _OverBudget:
+            left += 1
+        except Exception as ex:
+            index["entries"].append({"key": "picture", "role": "picture",
+                                     "error": str(ex).splitlines()[0][:100]})
 
     items = sorted(repl.s.artifacts.items(),
                    key=lambda kv: 0 if kv[1].origin.startswith("solve") else 1)
-    left = max(0, len(items) - cap)
+    left += max(0, len(items) - cap)
     for i, (key, art) in enumerate(items[:cap]):
         try:
             e, nbytes = _entry(i, key, art, out_dir, budget - spent)
