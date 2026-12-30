@@ -81,7 +81,8 @@ sellab -- type sel, see the picture
                          matrix, change a volume's through-plane axis)
   :slice [i|+|-|off]     scroll through a volume's slices one at a time
                          (off returns to the three-plane MPR);
-                         :slice axis 2 [i|+|-] cuts across another axis,
+                         :slice axis 2 [i|+|-] cuts across another axis (0, 1
+                         and 2 are the last three, as :rotate left them),
                          :slice across 1,1,0 [d|+|-] across any direction,
                          d voxels from the centre
   :wl center width       imaging window (window/level): greys clip
