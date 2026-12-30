@@ -179,3 +179,119 @@ def test_only_sel2rtls_own_refusal_is_a_refusal(monkeypatch):
     monkeypatch.setattr(sl, "build", refuse)
     run = s.fixed("acc(d)", "Q8.8")
     assert run.is_refused and "does not fit" in run.message
+
+
+# ---------------------------------------------------------------- what a solve reads
+
+ON_BAD = "far = @[z: R] (z - v(0.5))^2"
+WARN = "NOT CONVERGED -- a stalled iterate, not a solution"
+
+
+def said_by(r, *lines):
+    said = []
+    r.say = lambda *a: said.append(" ".join(map(str, a)))
+    for ln in lines:
+        r.feed(ln)
+        r.flush()
+    return "\n".join(said)
+
+
+@pytest.mark.parametrize("block", [
+    ON_BAD,
+    "h(x) = 2 v(x)\nfar = @[z: R] (z - h(0.5))^2",
+    "far = @[z: R] (z - k)^2\n  where k = v(0.5)",
+    "mid = @[y: R] (y - v(0.5))^2\nfar = @[z: R] (z - y)^2"])
+def test_a_solve_that_reads_a_stalled_solve_says_so(block):
+    r = repl(STALL, "bad", block)
+    said = said_by(r, "far")
+    assert r.last_witness.converged is True
+    assert "converged, but reads bad (NOT CONVERGED)" in said and "!! NOT CONVERGED" in said
+    assert "but reads bad (NOT CONVERGED)" in words(r.last_fig) and WARN in words(r.last_fig)
+    assert "NOT CONVERGED" in r.s.artifacts["far.z"].origin
+    for line in (":plot z x ; x=0..1", ":step far.z", ":landscape", ":compare [z, 1] ; [z, 2]"):
+        r.last_fig = None
+        r.feed(line)
+        if r.last_fig is not None:                       # a scalar only prints
+            assert WARN in words(r.last_fig), line
+    r.feed(":panel p")
+    r.feed(":add curve z x ; x=0..1")
+    r.feed(":figure")
+    assert WARN in words(r.last_fig)
+
+
+def test_a_solve_is_not_blamed_for_a_name_it_only_binds():
+    # `bad` stalls and publishes x; `good` has its own x, and says v in a comment
+    r = repl("bad = @[x: R, v: R] (x - 1)^4 + (v - 2)^4 + x^2 v^2\nbad via lbfgs(1)",
+             "good = @[u: R -> R] int[x: 0..1] (u(x) - x^2)^2  -- not v\n"
+             "good via newton disc u: cheb(6)", "bad", "good")
+    assert r.s.run("bad").converged is False
+    assert "NOT CONVERGED" not in words(r.last_fig) and "reads" not in words(r.last_fig)
+
+
+def test_what_a_solve_read_does_not_change_when_another_takes_the_name():
+    r = repl("one = @[w: R] (w - 1)^2", "one", "far = @[z: R] (z - w)^2", "far",
+             "two = @[w: R, q: R] (w - 1)^4 + (q - 2)^4 + w^2 q^2\ntwo via lbfgs(1)", "two", "far")
+    assert r.s.run("two").converged is False
+    assert "NOT CONVERGED" not in words(r.last_fig)
+
+
+def test_a_solve_that_reads_a_fixed_budget_says_so_without_a_warning():
+    r = repl(BUDGET, "far = @[z: R] (z - w)^2", "far")
+    said = words(r.last_fig)
+    assert "converged, but reads fit (no convergence verdict (fixed budget))" in said
+    assert "NOT CONVERGED" not in said
+
+
+def test_a_sweep_counts_a_point_that_reads_a_stalled_solve_as_stalled():
+    r = repl(SWEEP, "far = @[y: R] (y - z)^2")
+    said = said_by(r, ":follow far a = -1 .. 2 (4)")
+    assert "2 converged, 2 not" in said and "reads run" in said
+    assert "NOT CONVERGED at 2 of 4" in words(r.last_fig)
+
+
+def test_refine_says_when_what_it_reads_stalled():
+    r = repl(STALL, "far = @[u: R -> R] int[x: 0..1] (u(x) - v(x))^2\n"
+             "far via newton disc u: cheb(6)", "far")
+    r.feed(":refine far")
+    assert WARN in words(r.last_fig)
+
+
+def test_data_taken_from_a_stalled_solve_keeps_its_verdict():
+    r = repl(STALL, "bad")
+    r.feed(":data q = bad.v")
+    r.feed(":data q2 = data.q")
+    for line in (":step data.q", ":step data.q2", ":compare q ; q", ":compare data.q ; q2",
+                 ":hist q"):
+        r.last_fig = None
+        r.feed(line)
+        said = words(r.last_fig)
+        assert "argmin bad" in said and WARN in said, line
+    said = said_by(r, "far = @[z: R] (z - q[0])^2", "far")
+    assert "reads bad (NOT CONVERGED)" in said
+    # bound again to plain numbers, it claims nothing
+    r.s.set_data("q", np.ones(3))
+    r.feed(":step data.q")
+    assert "CONVERGED" not in words(r.last_fig)
+
+
+def test_a_dotted_name_belongs_to_that_solve_only():
+    r = repl(STALL, "bad", "other = @[v: R -> R] int[x: 0..1] (v(x) - x)^2\n"
+             "other via newton disc v: cheb(6)", "other")
+    r.feed(":compare bad.v ; bad.v")
+    assert "argmin other" not in words(r.last_fig)
+    r.feed(":compare other.v ; other.v")
+    assert "NOT CONVERGED" not in words(r.last_fig)
+
+
+def test_compare_prints_what_its_solves_claim():
+    r = repl(STALL, "bad")
+    said = said_by(r, ":compare bad.v ; bad.v")
+    assert "argmin bad" in said and "NOT CONVERGED" in said
+
+
+def test_a_new_held_figure_forgets_the_earlier_ones_warning():
+    r = repl(STALL, "bad", GOOD, "good")
+    for line in (":hold on", ":plot v(x) ; x=0..1", ":hold off", ":hold on", ":plot u(x) ; x=0..1"):
+        r.feed(line)
+    said = words(r.last_fig)
+    assert "argmin good" in said and "argmin bad" not in said and "NOT CONVERGED" not in said

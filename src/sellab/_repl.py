@@ -130,13 +130,12 @@ class Repl:
             return
         self.say(f"[{i + 1}/{n}] {text}")
         if fig is not None:
-            self._head_evidence(fig, art.name.split(".")[0] if art.origin.startswith("solve") else "")
+            self._head_evidence(fig, *self._claims(art.reads))
             self.last_fig = fig
             self._pop(fig)
 
-    def _head_evidence(self, fig, expr):
+    def _head_evidence(self, fig, line, warn):
         """What the solves behind a finished figure claim, above it."""
-        line, warn = self._evidence_for(expr)
         if line:
             import textwrap
             wide = int(fig.get_figwidth() * 12)
@@ -217,8 +216,9 @@ class Repl:
         stamp(fig, text)
 
     def _say_verdict(self, w):
-        if w.converged is False:
-            note = str(getattr(w, "note", "") or getattr(w, "reason", "") or "").strip()
+        from selplot._inspect import standing
+        if standing(w) is False:
+            note = self._why_not(w)
             self.say("!! NOT CONVERGED --", note)
         elif w.converged is True and getattr(w, "caveats", None):
             # sel's note-backed verdict: converged passed, but a note says
@@ -294,16 +294,17 @@ class Repl:
                         self.say(f"  {k}: {v.shape if v.ndim else float(v)}")
                 return
             name, _, val = arg.partition("=")
-            val = val.strip()
+            val, reads = val.strip(), ()
             try:
                 value = float(val)                 # :data omega=0.88
             except ValueError:
                 if val in self.s.artifacts:        # :data Wq=fit.attn0.Wq
                     # a trained tensor's dotted key is not a sel name
                     value = np.asarray(self.s.artifacts[val].value)
+                    reads = self.s.artifacts[val].reads
                 else:
                     value = np.load(val)           # :data y=path.npy
-            self.s.set_data(name.strip(), value)
+            self.s.set_data(name.strip(), value, reads)
             self.say(f"data {name.strip()} bound")
         elif cmd == "use":
             from . import _data
@@ -472,8 +473,11 @@ class Repl:
                 return
             finally:
                 self._drain_notes()
+            line, warn = self._evidence_for(arg)
+            for ln in line.splitlines() + ([f"!! {warn}"] if warn else []):
+                self.say(ln)
             self.say(text)
-            self._head_evidence(fig, arg)
+            self._head_evidence(fig, line, warn)
             self.last_fig = fig
             self.last_error = None
             self._pop(fig)
@@ -625,13 +629,22 @@ class Repl:
         """(evidence lines, warning) of every solve an expression reads,
         directly or through the session's definitions; an unrelated one
         borrows no verdict. `bound` names are the plot's own variables."""
-        import selplot
+        # an artifact's key names one solve's tensor, whoever has its name now
+        keys = [k for k in re.findall(r"[A-Za-z_]\w*(?:\.\w+)+", expr) if k in self.s.artifacts]
+        for k in keys:
+            expr = re.sub(rf"(?<![\w.]){re.escape(k)}(?![\w.])", " ", expr)
         names = set(re.findall(r"[A-Za-z_]\w*", expr)) - set(bound)
-        found = self.s.sources(names)
+        found = [w for k in keys for w in self.s.artifacts[k].reads] + self.s.sources(names)
         w = self.last_witness
-        if w is not None and w not in found and self._scope_for(expr, bound) is w:
+        if w is not None and self._scope_for(expr, bound) is w:
             found.append(w)              # one of its own where-helpers
-        said = [selplot.describe(w).evidence for w in found]
+        return self._claims({id(w): w for w in found}.values())
+
+    @staticmethod
+    def _claims(witnesses):
+        """(evidence lines, warning) of these solves."""
+        import selplot
+        said = [selplot.describe(w).evidence for w in witnesses]
         return ("\n".join(e.line() for e in said),
                 next((e.warn for e in said if e.warn), ""))
 
@@ -803,6 +816,16 @@ class Repl:
                       "stalled iterates, not solutions" if bad else "")
 
     @staticmethod
+    def _why_not(w) -> str:
+        """Why a solve is not a solution: its own stall, or one it read."""
+        from selplot._inspect import upstream
+        note = str(getattr(w, "note", "") or getattr(w, "reason", "") or "").strip()
+        if w.converged is False:
+            return note
+        bad = [u.label for u in upstream(w) if u.converged is False]
+        return f"it reads {', '.join(bad)}, which did not converge"
+
+    @staticmethod
     def _clean_witness_note(w) -> str:
         raw = str(getattr(w, "note", "") or "").strip().lstrip(";").strip()
         if raw:
@@ -818,7 +841,8 @@ class Repl:
         caveated: dict[str, list[float]] = {}
         for v, w, c in zip(r.values, r.witnesses, r.converged):
             if c is False:
-                why = self._clean_witness_note(w)
+                why = (self._clean_witness_note(w) if w.converged is False
+                       else self._why_not(w))
                 failed.setdefault(why, []).append(v)
             elif c is True and getattr(w, "caveats", None):
                 why = self._clean_witness_note(w)
@@ -859,6 +883,8 @@ class Repl:
         finally:
             self._drain_notes()
         self.say(str(r))
+        for w in r.witnesses:                # each level read the same answers
+            w.reads = self.s.reads_of(target)
         self.last_fig = self._refine_fig(r)
         self.last_error = None
         self._pop(self.last_fig)
@@ -879,12 +905,12 @@ class Repl:
         ax.set_ylabel(f"objective of {r.name}")
         verdict = ("resolved" if r.resolved
                    else f"NOT resolved (moved {r.moves[-1]:.1e} >= {r.tol:g})")
-        from selplot._inspect import STALLED, tally
+        from selplot._inspect import STALLED, standing, tally
         Repl._set_title(ax, f"refine {r.name}: {verdict}\nobjective {ys[-1]:.6g} via "
                             f"{r.witnesses[-1].method}, {tally(r.witnesses)}")
         ax.grid(True, alpha=0.25)
         fig.tight_layout()
-        if any(w.converged is not None and not w.converged for w in r.witnesses):
+        if any((c := standing(w)) is not None and not c for w in r.witnesses):
             Repl._stamp(fig, STALLED)
         return fig
 
@@ -1086,8 +1112,8 @@ class Repl:
             w = self.s.run(bare)
             self._drain_notes()
             self.last_witness, self.last_name = w, bare
-            from selplot._inspect import verdict
-            said = verdict(w.converged, getattr(w, "caveats", None) or ())
+            from selplot._inspect import verdict_of
+            said = verdict_of(w)
             self.say(f"{w.kind} {bare}: objective {float(w.objective):.6g} via "
                      f"{w.method}, {said} ({time.time() - t0:.1f} s)")
             self.show(w)

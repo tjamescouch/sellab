@@ -28,6 +28,8 @@ class Artifact:
     sampled array value.  `rot` is the current axis rotation, advanced by
     the REPL's :rotate and applied at image time."""
 
+    reads = ()                        # the witnesses its values came from
+
     def __init__(self, name, raw, origin=""):
         self.name = name
         self.raw = raw

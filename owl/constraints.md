@@ -21,6 +21,8 @@ stack, language-boundary, and numerical-honesty rules for `sellab` and `selplot`
 > Every witness plot states the objective value, solver method, and convergence status in its title, and any solve with `converged is False` carries an explicit `NOT CONVERGED` warning on the figure itself.
 
 - hold that rule on every route to a figure
+- a solve that reads another solve's answer, directly, through definitions or through `:data` taken from it, says so when that one is not plainly converged (`converged, but reads bad (NOT CONVERGED)`); when it stalled, the figure carries the `NOT CONVERGED` warning and a sweep counts the point as not converged
+- data bound from an artifact keeps the verdict of the solve it came from
 - never count a fixed-budget run as converged or as failed
 - label fixed-budget runs (`converged is None`) as `no convergence verdict (fixed budget)`, never as `converged`
 - label `converged is True` runs carrying solver `caveats` as `converged but NOT certified` alongside the caveat text, at the prompt and on the figure

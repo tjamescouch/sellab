@@ -312,12 +312,16 @@ class Builder:
             raise ValueError("nothing to draw yet; :add a layer first")
         lines = list(self.evidence.values())
         if len(lines) > 2:
-            bad = sum("NOT CONVERGED" in ln for ln in lines)
-            free = sum("no convergence verdict" in ln for ln in lines)
-            unsure = sum("NOT certified" in ln for ln in lines)
-            good = len(lines) - bad - free - unsure
+            own = [ln.split(", but reads ")[0] for ln in lines]
+            rest = sum(a != b and "NOT CONVERGED" not in a for a, b in zip(own, lines))
+            own = [a for a, b in zip(own, lines) if a == b or "NOT CONVERGED" in a]
+            bad = sum("NOT CONVERGED" in ln for ln in own)
+            free = sum("no convergence verdict" in ln for ln in own)
+            unsure = sum("NOT certified" in ln for ln in own)
+            good = len(lines) - bad - free - unsure - rest
             lines = [f"{len(lines)} solves: " + ("all converged" if good == len(lines) else ", ".join(
                 f"{k} {t}" for k, t in ((good, "converged"), (bad, "NOT CONVERGED"),
                                         (unsure, "converged but NOT certified"),
+                                        (rest, "on an answer that is not plainly converged"),
                                         (free, "with no verdict (fixed budget)")) if k))]
         return "\n".join(([title] if title else []) + lines), self.warn

@@ -84,6 +84,36 @@ def stmt_key(block: str) -> tuple[str, str]:
     return ("def", name)
 
 
+def _free(node, bound=frozenset()) -> set[str]:
+    """The names a piece of sel syntax reads from outside itself: not its
+    parameters, its binders' variables or its where-definitions."""
+    import dataclasses
+
+    import sel.nodes as N
+
+    if isinstance(node, (tuple, list)):
+        return set().union(*(_free(x, bound) for x in node))
+    if isinstance(node, N.Name):
+        return {node.id} - bound
+    if not dataclasses.is_dataclass(node):
+        return set()
+    mine: set[str] = set()
+    if isinstance(node, N.Binder):
+        for b in node.binds:
+            mine |= set(getattr(b, "names", None) or (b.name,))
+    elif isinstance(node, N.Lambda):
+        mine |= set(node.params)
+    elif isinstance(node, (N.Def, N.Module)):
+        # V[k: 1..K] and x[t] = ... name their own index; x[0] reads nothing
+        for p in (node.params or ()) + (getattr(node, "index", None) or ()):
+            p = getattr(p, "name", None) or getattr(p, "id", None) or p
+            mine |= {p} if isinstance(p, str) else set()
+        mine |= {d.name for d in node.where} | {d.name for d in getattr(node, "decls", ())}
+    bound = bound | mine
+    return set().union(*(_free(getattr(node, f.name), bound)
+                         for f in dataclasses.fields(node)))
+
+
 class FollowResult:
     """What a warm continuation collected: one entry per value."""
 
@@ -465,12 +495,14 @@ class Session:
             raise
         return keys
 
-    def set_data(self, name: str, value):
+    def set_data(self, name: str, value, reads=()):
+        """Bind a value. `reads` are the witnesses it was taken from, whose
+        verdicts it keeps."""
         self.data[name] = value
         self._invalidate(name)
-        self._record_data_artifact(name, value)
+        self._record_data_artifact(name, value, reads)
 
-    def _record_data_artifact(self, name, value):
+    def _record_data_artifact(self, name, value, reads=()):
         # scalars join the walk too: they print when stepped to
         import numpy as np
         from ._image import Artifact
@@ -482,6 +514,7 @@ class Session:
             return
         self.artifacts[f"data.{name}"] = Artifact(
             f"data.{name}", arr, origin="data")
+        self.artifacts[f"data.{name}"].reads = tuple(reads)
 
     def load_traces(self, path):
         """Load scaled fixed-point and float traces written by sel2rtl
@@ -765,6 +798,8 @@ class Session:
             self._running.discard(name)
         if w.converged is not None:        # grid and nelder return numpy's
             w.converged = bool(w.converged)   # booleans, which `is` nothing
+        # noted now: another solve may take over a name this one read
+        w.reads = self.reads_of(name)
         self._witnesses.pop(name, None)       # the newest answer is last: a
         self._witnesses[name] = w             # rebuild publishes in this order
         self._record_artifacts(name, w)
@@ -795,37 +830,59 @@ class Session:
     def sources(self, names) -> list:
         """The witnesses whose answers these names read, directly or through
         the session's definitions. An unknown that several selections solve
-        for belongs to the one asked for last, as it does in an expression."""
-        defs: dict[str, str] = {}
-        for (kind, k), src in self.blocks.items():
-            if kind == "def":
-                defs[base_name(k)] = defs.get(base_name(k), "") + "\n" + src
-        found, todo, seen = {}, set(names), set()
+        for belongs to the one asked for last, as it does in an expression.
+        Data taken from a solve, and a register a function left behind, count
+        as reading what they came from."""
+        defs = {base_name(k) for (kind, k) in self.blocks if kind == "def"}
+        found: list = []
+        todo, seen = set(names), set()
         while todo:
             n = todo.pop()
             seen.add(n)
             if n in self._witnesses:
-                found[n] = self._witnesses[n]
+                found.append(self._witnesses[n])
             elif n in defs:
-                todo |= set(re.findall(r"[A-Za-z_]\w*", defs[n])) - seen
-            elif n not in self.data:
-                for label, w in reversed(self._witnesses.items()):
+                todo |= self._names_in(n) - seen
+            elif n in self.data:
+                found += getattr(self.artifacts.get(f"data.{n}"), "reads", ())
+            else:
+                for w in reversed(self._witnesses.values()):
                     if n in (getattr(w, "values", None) or {}):
-                        found[label] = w
+                        found.append(w)
                         break
-        return [w for label, w in self._witnesses.items() if label in found]
+                else:
+                    if n in self._where_regs:
+                        todo |= {self._where_regs[n][0]} - seen
+        # in the order they were solved, those the session let go of first
+        at = {id(w): i for i, w in enumerate(self._witnesses.values())}
+        return sorted({id(w): w for w in found}.values(), key=lambda w: at.get(id(w), -1))
+
+    def reads_of(self, name: str) -> list:
+        """The witnesses the solve of `name` starts from."""
+        return self.sources(self._names_in(name) - {name})
+
+    def _names_in(self, name: str) -> set[str]:
+        """What the definition of `name` reads from outside itself."""
+        from sel.parser import parse
+        src = "\n".join(s for (kind, k), s in self.blocks.items()
+                        if kind == "def" and base_name(k) == name)
+        try:
+            return _free(parse(src))
+        except Exception:                    # more than it reads, never less
+            return set(re.findall(r"[A-Za-z_]\w*", src))
 
     def _record_artifacts(self, label: str, w):
         """Every tensor the solve produced joins the session's one
         artifact collection, keyed label.unknown; re-solving replaces the
         entry in place (same key, same position in the walk)."""
-        from selplot._inspect import verdict
+        from selplot._inspect import verdict_of
         from ._image import Artifact
-        said = verdict(w.converged, getattr(w, "caveats", None) or ())
+        said = verdict_of(w)
         for uname, val in (getattr(w, "values", None) or {}).items():
             key = f"{label}.{uname}"
             art = Artifact(key, val, origin=f"solve {label}"
                            + ("" if said == "converged" else f", {said}"))
+            art.reads = (w,)
             self.artifacts[key] = art
 
     def sample(self, expr: str, **axes):
@@ -901,6 +958,7 @@ class Session:
                 f"'{name}' is neither (define it first: {name} = ...)")
         if target not in self.selections():
             raise ValueError(f"'{target}' is not a selection")
+        from selplot._inspect import standing
         rows = FollowResult(target=target, name=name, expr=expr, ref=ref)
         seed = None
         prev = self._witnesses.get(target)
@@ -917,7 +975,7 @@ class Session:
             rows.values.append(v)
             rows.witnesses.append(w)
             rows.objectives.append(float(w.objective))
-            rows.converged.append(w.converged)
+            rows.converged.append(standing(w))     # False on a stalled input too
             if expr is not None:
                 rows.evals.append(
                     np.asarray(self.program.ev.value(self.eval(expr))))
@@ -1084,6 +1142,8 @@ class Session:
                 self._where_regs[rname] = (owner, arr)
                 self.artifacts[f"{owner}.{rname}"] = Artifact(
                     f"{owner}.{rname}", arr, origin=f"eval {expr}")
+                self.artifacts[f"{owner}.{rname}"].reads = tuple(
+                    self.sources(re.findall(r"[A-Za-z_]\w*", expr)))
                 if rname not in p.globals.vars and rname not in self.data:
                     frozen = freeze(arr)
                     if frozen is not None:
