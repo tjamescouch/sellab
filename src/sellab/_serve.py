@@ -229,11 +229,11 @@ class _Handler(SimpleHTTPRequestHandler):
         self.send_header("Connection", "Upgrade")
         self.send_header("Sec-WebSocket-Accept", base64.b64encode(
             hashlib.sha1((key + _GUID).encode()).digest()).decode())
-        self.end_headers()
         self.close_connection = True
-        page = self.owner.join()
-        threading.Thread(target=self._listen, args=(page,), daemon=True).start()
+        page = self.owner.join()            # before the answer: a page told yes is on the list
         try:
+            self.end_headers()
+            threading.Thread(target=self._listen, args=(page,), daemon=True).start()
             while True:
                 news, over = page.take(_QUIET)
                 for frames in news:
