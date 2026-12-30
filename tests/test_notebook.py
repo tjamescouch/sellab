@@ -203,6 +203,57 @@ def test_a_figure_says_when_its_solve_did_not_converge():
     assert not any("NOT CONVERGED" in n for n in got[3]), got
 
 
+INFEASIBLE = "f = @[w: R] w^2 st w >= 2, w <= 1"
+
+
+def notes_of(cells):
+    """The notes of each cell, run in order."""
+    return run_node(SOLVER + r"""
+      const nb = new Notebook(JSON.parse(process.argv[1]), { fetchFile: async () => null, exec }), out = [];
+      for (let k = 0; k < nb.cells.length; k += 1) { const s = seen(); await nb.run(k, s.hooks); out.push(s.notes); }
+      console.log(JSON.stringify(out));
+    """, json.dumps(cells))
+
+
+@node
+def test_a_figure_from_an_infeasible_solve_says_so():
+    got = notes_of([INFEASIBLE, "f", ":panel p\n:add curve f.w * x ; x=0..1\n:figure",
+                    "g = @[z: R] (z - f.w)^2", ":panel q\n:add curve g.z * x ; x=0..1\n:figure"])
+    for k in (2, 4):            # drawn from it, and from a solve that read it
+        assert any("NOT CONVERGED: f (infeasible)" in n for n in got[k]), got
+
+
+@node
+@pytest.mark.parametrize("bad, said", [
+    (INFEASIBLE, "NOT CONVERGED: f (infeasible)"),
+    ("f = @[w: R] w\nf via lbfgs(2)", "NOT CONVERGED: f."),
+])
+def test_a_verdict_follows_what_is_read_from_the_solve(bad, said):
+    good = "h = @[w: R] (w - 3)^2"
+    plot = ":panel p\n:add curve {} * x ; x=0..1\n:figure"
+    got = notes_of([bad, good, ":compare f.w ; h.w", ":data q = f.w\n:data r = h.w", plot.format("q"), "p = 2 q",
+                    plot.format("p"), ":compare p ; r", "g = @[z: R] (z - q)^2", ":data s = g.z", plot.format("s"),
+                    "y = q + 1", "y", ":landscape two ; 0..1, 0..1\ntwo = @[a: R, b: R] (a - q)^2 + b^2",
+                    plot.format("r"), ":compare r ; h.w", "q = 3", plot.format("q")])
+    warned = [k for k, notes in enumerate(got) if any(said in n for n in notes)]
+    assert warned == [2, 3, 4, 6, 7, 9, 10, 12, 13], got
+    # neither what was read from the good solve nor a name since given anew
+    assert not any("NOT CONVERGED" in n for k in (14, 15, 16, 17) for n in got[k]), got
+
+
+@node
+def test_a_fixed_budget_is_no_verdict_in_the_notebook():
+    start = "f = @[w: R] (w - 3)^4\nf via "
+    plot = ":panel p\n:add curve f.w * x ; x=0..1\n:figure"
+    for via, said in [("adam(0.001, 5)", "budget"), ("lbfgs(2) >> adam(0.001, 5)", "budget"),
+                      ("sgd(0.0001, 5)", "budget"), ("adam(0.001, 5) >> lbfgs(2)", "stall")]:
+        got = notes_of([start + via, plot, ":data q = f.w", ":compare q ; 2 q"])
+        for k in (1, 2, 3):
+            text = " ".join(got[k])
+            assert ("No convergence verdict (fixed budget): f." in text) == (said == "budget"), (via, got)
+            assert ("NOT CONVERGED" in text) == (said == "stall"), (via, got)
+
+
 @node
 def test_a_landscape_says_when_a_better_point_is_in_view():
     got = run_node(SOLVER + r"""
@@ -246,6 +297,30 @@ def test_a_volume_is_seen_from_outside_and_can_be_turned():
     np.testing.assert_allclose(r @ r.T, np.eye(3), atol=1e-12)
 
 
+@node
+def test_a_volume_that_is_no_cube_is_seen_right():
+    shape = (4, 6, 8)
+    v = np.random.default_rng(2).normal(size=shape)
+    got = run_node(f"""
+      import {{ project }} from "{(VIEWER / 'orbit.mjs').as_uri()}";
+      const v = Float64Array.from(JSON.parse(process.argv[1])), shape = [4, 6, 8];
+      const size = 120, half = Math.hypot(...shape) / 2;
+      const at = (z, rows, cols) => Array.from({{ length: rows * cols }}, (_, k) => {{
+        const y = (rows - 1) / 2 - Math.floor(k / cols), x = k % cols - (cols - 1) / 2;
+        return z[Math.floor((1 - y / half) / 2 * size) * size + Math.floor((x / half + 1) / 2 * size)];
+      }});
+      const from = (yaw, pitch) => project(v, shape, yaw, pitch, size, 0.25), turn = Math.PI / 2;
+      console.log(JSON.stringify({{ front: at(from(0, 0), 4, 8), side: at(from(turn, 0), 4, 6), above: at(from(0, turn), 6, 8) }}));
+    """, json.dumps(v.ravel().tolist()))
+
+    def furthest(axis):
+        i = np.abs(v).argmax(axis=axis)
+        return np.take_along_axis(v, np.expand_dims(i, axis), axis).squeeze(axis)
+    np.testing.assert_allclose(np.reshape(got["front"], (4, 8)), furthest(1)[::-1])
+    np.testing.assert_allclose(np.reshape(got["side"], (4, 6)), furthest(2)[::-1, ::-1])
+    np.testing.assert_allclose(np.reshape(got["above"], (6, 8)), furthest(0))
+
+
 def test_the_notebook_offers_the_backends_the_prompt_does():
     def offered(name):
         return re.findall(r'<option value="(cpu|webgpu[^"]*)"', (VIEWER / name).read_text())
@@ -264,6 +339,30 @@ def test_a_refresh_from_sel2metal_keeps_what_was_changed_here():
 
 # ---- the pages themselves ----
 
+# The notebook in a frame, worked as a reader would: two cells run, then the
+# first is edited. What each cell says before and after goes in the title.
+DRIVE = """<!DOCTYPE html><title>waiting</title><iframe id="f" width="1000" height="800"></iframe>
+<script type="module">
+const { encode } = await import("./cells.mjs"), f = document.getElementById("f");
+f.src = `./notebook.html#cells=${await encode(["N = 3", "f = @[w: R] (w - N)^2", "f"])}`;
+const until = async (ok) => { while (!ok()) await new Promise((r) => setTimeout(r, 20)); };
+await until(() => f.contentDocument && f.contentDocument.body && f.contentDocument.body.dataset.ready);
+const cells = [...f.contentDocument.querySelectorAll(".cell")];
+const says = () => cells.map((c) => [c.classList.contains("old"), c.querySelector(".state").textContent]);
+for (const c of cells.slice(0, 2)) {
+  c.querySelector("button").click();
+  await until(() => /^Done/.test(c.querySelector(".state").textContent));
+}
+const before = says(), area = cells[0].querySelector("textarea");
+area.value = "N = 5";
+area.dispatchEvent(new f.contentWindow.Event("input", { bubbles: true }));
+const after = says();
+cells[0].querySelector("button").click();
+await until(() => /^Done/.test(cells[0].querySelector(".state").textContent));
+document.title = JSON.stringify([before, after, says()]);
+</script>"""
+
+
 @pytest.fixture(scope="module")
 def site():
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -272,6 +371,17 @@ def site():
 
         def log_message(self, *a):
             pass
+
+        def do_GET(self):
+            if not self.path.endswith("/drive.html"):
+                super().do_GET()
+                return
+            body = DRIVE.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_address[1]}/examples/viewer/"
@@ -302,3 +412,13 @@ def test_a_notebook_link_opens_its_cells_and_runs_nothing(site, tmp_path):
     assert got.count('<section class="cell') == 5
     assert "Run to cell 2, where this link was made" in got
     assert "Next: cell 1 of 5" in got and "Done in" not in got
+
+
+@pytest.mark.skipif(CHROME is None, reason="needs Chrome")
+def test_an_edited_cell_and_those_below_it_are_marked_out_of_date(site, tmp_path):
+    title = re.search(r"<title>(.*?)</title>", page(site + "drive.html", tmp_path), flags=re.S).group(1)
+    before, after, again = json.loads(title.replace("&amp;", "&"))
+    assert [old for old, _ in before] == [False, False, False]
+    # the cell never run has nothing to be out of date
+    assert after == [[True, "Out of date: run it again."]] * 2 + [[False, ""]]
+    assert [old for old, _ in again] == [False, True, False]

@@ -6,6 +6,7 @@ import json
 import os
 import socket
 import struct
+import time
 
 import numpy as np
 import pytest
@@ -21,13 +22,17 @@ def repl(capsys):
         r.live.close()
 
 
+NONE = object()         # no such header at all
+
+
 class Socket:
     def __init__(self, live, token=None, origin=None, host=None):
         self.s = socket.create_connection(("127.0.0.1", live.port), timeout=20)
         me = f"127.0.0.1:{live.port}"
         self.s.sendall((
             f"GET /live?token={live.token if token is None else token} HTTP/1.1\r\nHost: {host or me}\r\n"
-            f"Upgrade: websocket\r\nConnection: Upgrade\r\nOrigin: {origin or 'http://' + me}\r\n"
+            "Upgrade: websocket\r\nConnection: Upgrade\r\n"
+            + ("" if origin is NONE else f"Origin: {origin or 'http://' + me}\r\n") +
             f"Sec-WebSocket-Key: {base64.b64encode(b'0123456789abcdef').decode()}\r\n"
             "Sec-WebSocket-Version: 13\r\n\r\n").encode())
         self.f = self.s.makefile("rb")
@@ -100,6 +105,7 @@ def test_only_the_page_it_serves_gets_in(repl):
     live = repl.live
     assert live.httpd.server_address[0] == "127.0.0.1"
     for wrong in [dict(token="guess"), dict(token=""), dict(origin="https://example.com"), dict(origin="null"),
+                  dict(origin=NONE),
                   dict(host="example.com")]:
         s = Socket(live, **wrong)
         assert s.status == 403, wrong
@@ -107,9 +113,9 @@ def test_only_the_page_it_serves_gets_in(repl):
     assert live.pages == []
 
 
-def ask(live, path, host=None):
+def ask(live, path, host=None, method="GET"):
     c = http.client.HTTPConnection("127.0.0.1", live.port, timeout=20)
-    c.putrequest("GET", path, skip_host=True)
+    c.putrequest(method, path, skip_host=True)
     c.putheader("Host", host or f"127.0.0.1:{live.port}")
     c.endheaders()
     r = c.getresponse()
@@ -125,13 +131,48 @@ def test_it_serves_the_viewer_and_nothing_above_it(repl):
     assert repl.live.token.encode() not in body
     assert ask(repl.live, "/viewer/live.mjs")[1] == "text/javascript"
     assert ask(repl.live, "/viewer/sel2metal-wasm.wasm")[1] == "application/wasm"
-    assert ask(repl.live, "/viewer/", host="example.com")[0] == 403
+    for method in ("GET", "HEAD"):
+        assert ask(repl.live, "/viewer/", method=method)[0] == 200
+        assert ask(repl.live, "/viewer/", host="example.com", method=method)[0] == 403
     # the notebook page linked from it finds its labs
     assert ask(repl.live, "/viewer/notebook.html")[0] == 200
     assert ask(repl.live, "/courses/physics-by-minimisation/lab05-bec/figures.txt")[0] == 200
     for path in ["/../pyproject.toml", "/%2e%2e/pyproject.toml", "/viewer/../../pyproject.toml", "/files/",
                  "/courses/../pyproject.toml", "/courses/%2e%2e/pyproject.toml", "/courses/"]:
         assert ask(repl.live, path)[0] == 404, path
+
+
+def test_nothing_a_browser_does_prints_over_the_prompt(repl, capsys):
+    repl.feed(":serve")
+    capsys.readouterr()
+    for path in ["/viewer/%00", "/viewer/%ed%a0%80"]:       # no file can have these names
+        for method in ("GET", "HEAD"):
+            assert ask(repl.live, path, method=method)[0] == 404, path
+    # a tab reloaded in the middle of a download: the connection is reset
+    for _ in range(3):
+        s = socket.create_connection(("127.0.0.1", repl.live.port), timeout=20)
+        s.sendall(f"GET /viewer/sel2metal-wasm.wasm HTTP/1.1\r\nHost: 127.0.0.1:{repl.live.port}\r\n\r\n".encode())
+        s.recv(100)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+        s.close()
+    time.sleep(0.5)
+    assert ask(repl.live, "/viewer/")[0] == 200
+    said = capsys.readouterr()
+    assert said.out == "" and said.err == ""
+
+
+def test_a_value_says_which_solve_it_was_read_from(repl):
+    lines(repl, "bad = @[v: R -> R] int[x: 0..1] (v(x) - exp(3 x))^2\nbad via lbfgs(1) disc v: cheb(8)", "bad", ":serve")
+    page = Socket(repl.live)
+    assert page.tensor()["key"] == "bad.v"
+    lines(repl, "v(0.5)")
+    e = page.tensor()
+    assert e["key"] == "v(0.5)" and "bad" in e["origin"] and "NOT CONVERGED" in e["origin"], e
+    lines(repl, "half = v(0.5) / 2", "half")
+    assert "NOT CONVERGED" in page.tensor()["origin"]
+    lines(repl, "1 + 1")                    # reads no solve
+    assert page.tensor()["origin"] == "value"
+    page.close()
 
 
 def test_the_prompt_says_where_and_what_is_wrong(repl, capsys):
@@ -163,6 +204,5 @@ def test_a_closed_tab_is_forgotten(repl):
     for _ in range(100):
         if not repl.live.pages:
             break
-        import time
         time.sleep(0.05)
     assert repl.live.pages == []

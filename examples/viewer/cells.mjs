@@ -6,7 +6,7 @@
 // it, so running the third cell after editing the first gives what running
 // all three from the top would.
 import { Session, definitions } from "./session.mjs";
-import { entries, play, sections } from "./figure-script.mjs";
+import { entries, play, sections, unknownsOf } from "./figure-script.mjs";
 import { read, literal } from "./npz.mjs";
 
 const NAME = "[A-Za-z_][A-Za-z0-9_]*";
@@ -14,6 +14,27 @@ const BARE = new RegExp(`^${NAME}$`);
 const DIRECTIVE = new RegExp(`^${NAME}\\s+(via|start|seeds|disc)\\b`);
 const NPZ = new RegExp(`^(${NAME})\\s*=\\s*npz\\(\\s*"([^"]+)"\\s*,\\s*"([^"]+)"\\s*\\)\\s*(?:--.*)?$`);
 const MOST = 400000;             // numbers bound from one array of a file
+
+// The solver's word for how a selection was left. These need no remark; any
+// other means the numbers are not a solution.
+const SOLVED = new Set(["evaluated", "stationary", "eigen", "saddle", "root"]);
+// adam and sgd take the steps they are given and test nothing, so a run that
+// ends in one is neither a pass nor a failure (sellab says the same)
+export const NO_VERDICT = "no convergence verdict (fixed budget)";
+const judged = (g) => (g && g.status === "not converged" && /(^|>>)\s*(adam|sgd)\b[^>]*$/.test(g.solver || "")
+  ? { ...g, status: NO_VERDICT } : g);
+// is this status a warning?
+export const unsolved = (status) => !!status && !SOLVED.has(status) && status !== NO_VERDICT;
+
+// What the reader is told of the solves behind a picture: "" when all is well.
+// short: Map selection -> status, those SOLVED left out.
+function remark(short) {
+  const all = [...short], bad = all.filter(([, s]) => unsolved(s)), open = all.filter(([, s]) => !unsolved(s));
+  return [
+    bad.length && `NOT CONVERGED: ${bad.map(([n, s]) => (s === "not converged" ? n : `${n} (${s})`)).join(", ")}. What is made from it is where the search stopped, not a solution.`,
+    open.length && `No convergence verdict (fixed budget): ${open.map(([n]) => n).join(", ")}.`,
+  ].filter(Boolean).join(" ");
+}
 
 const comment = (e) => /^(--|#)/.test(e);
 const word = (e) => (/^:(\w+)/.exec(e) || [])[1];
@@ -108,32 +129,40 @@ export class Notebook {
 
   // A layer already sampled from the same program is not sampled again, so
   // a figure of three panels is not three times the work when stepped through.
-  async exec(source, targets) {
+  //
+  // held: Map name -> {text, short}, the numbers :data read from solves above.
+  // What reads one, however far on, stands no better than that solve did.
+  async exec(source, targets, held = new Map()) {
+    const r = await this.sample(source, targets);
+    return r.ok ? { ...r, short: behind(source, targets, r.short, held) } : r;
+  }
+
+  async sample(source, targets) {
     const key = (n) => {
       const own = source.match(new RegExp(`^${n}(\\[[^\\]]*\\])? = .*(\\n[ \\t].*)*`, "m"));
       const program = source.replace(/^fig\d+_\w+(\[[^\]]*\])? = .*(\n[ \t].*)*\n?/gm, "");
       return own ? `${own[0]}\n${program}` : null;
     };
-    const have = new Map(), left = [], short = new Set();
+    const have = new Map(), left = [], short = new Map();
     for (const n of targets) {
       const k = /^fig\d+_\w+$/.test(n) ? key(n) : null;
       if (k && this.sampled.has(k)) {
         const g = this.sampled.get(k);
         have.set(n, g.value);
-        g.short.forEach((s) => short.add(s));
+        g.short.forEach(([s, status]) => short.set(s, status));
       } else left.push(n);
     }
     if (left.length === 0) return { ok: true, short, get: (n) => have.get(n) };
     const r = await this.solve(source, left);
     if (!r.ok) return r;
-    const now = [...(r.all || new Map())].filter(([, g]) => g.status === "not converged").map(([n]) => n);
-    now.forEach((n) => short.add(n));
+    const now = [...(r.all || new Map())].map(([n, g]) => [n, judged(g).status]).filter(([, s]) => s && !SOLVED.has(s));
+    now.forEach(([n, status]) => short.set(n, status));
     if (this.sampled.size > 200) this.sampled.clear();
     for (const n of left) {
       const k = /^fig\d+_\w+$/.test(n) ? key(n) : null;
-      if (k && r.get(n)) this.sampled.set(k, { value: r.get(n), short: now });
+      if (k && r.get(n)) this.sampled.set(k, { value: judged(r.get(n)), short: now });
     }
-    return { ok: true, short, get: (n) => have.get(n) || r.get(n) };
+    return { ok: true, short, get: (n) => have.get(n) || judged(r.get(n)) };
   }
 
   async file(path, near) {
@@ -201,6 +230,7 @@ export class Notebook {
   async run(k, hooks) {
     const session = new Session(), first = this.figureStart(k), mine = this.cells[k].text;
     const solved = [];                      // selections named above, latest last
+    const held = new Map();                 // what :data read above, and from what solve
     let near = "", script = "";
     for (let j = 0; j <= k; j += 1) {
       const cell = this.cells[j], r = await this.resolve(cell.text, near);
@@ -210,8 +240,9 @@ export class Notebook {
       // a cell above gives this one its definitions; its pictures are its own
       take(session, entries(r.script).filter(isDefinition));
       if (/^:(data|follow|add\s+follow)\b/m.test(r.script)) {
-        if (!cell.effect) cell.effect = await this.effect(session, r.script, hooks);
-        take(session, cell.effect);
+        if (!cell.effect) cell.effect = await this.effect(session, r.script, hooks, held);
+        take(session, cell.effect.map((d) => d.text));
+        for (const d of cell.effect) for (const n of d.names) held.set(n, d);
       }
       for (const e of entries(r.script)) if (bare(e)) solved.push(e.trim());
     }
@@ -237,33 +268,39 @@ export class Notebook {
       script = `${list.join("\n")}\n`;
     }
     const land = list.map((e) => /^:landscape\s+(.+)$/s.exec(e)).find(Boolean);
-    if (land) { take(session, list.filter(isDefinition)); await this.landscape(session, land[1], hooks); return; }
+    if (land) { take(session, list.filter(isDefinition)); await this.landscape(session, land[1], hooks, held); return; }
     const pair = list.map((e) => /^:compare\s+(.+?)\s*;\s*(.+)$/s.exec(e)).find(Boolean);
-    if (pair) { await this.compare(session, list, pair[1], pair[2], hooks); return; }
-    if (list.every(isDefinition)) { await this.define(session, script, mine, hooks); return; }
-    if (list.every(bare)) { await this.show(session, list.map((e) => e.trim()), hooks); return; }
+    if (pair) { await this.compare(session, list, pair[1], pair[2], hooks, held); return; }
+    if (list.every(isDefinition)) { await this.define(session, script, mine, hooks, held); return; }
+    if (list.every(bare)) { await this.show(session, list.map((e) => e.trim()), hooks, held); return; }
     if (list.every((e) => isDefinition(e) || word(e) === "data")) {
-      const got = await this.effect(this.with(session, list), script, hooks);
+      const got = await this.effect(this.with(session, list), script, hooks, held);
       this.cells[k].effect = got;
-      this.say(got.map((t) => t.split(/\s*=/)[0]).map((n) => `${n} is read from the solve.`), hooks);
+      this.say(got.map((d) => `${d.text.split(/\s*=/)[0]} is read from the solve.`), hooks);
+      this.warn(new Map(got.flatMap((d) => [...d.short])), hooks);
       return;
     }
     if (/^:(panel|add)\b/m.test(script) && !/^:figure\b/m.test(script)) script += ":figure\n";
     // which solve an unknown is read from goes by the latest one named, so
     // those named above are named again; they are not solved again for it
     const again = solved.filter((n, i) => solved.lastIndexOf(n) === i && !list.some((e) => e.trim() === n));
-    const short = new Set();
+    const short = new Map();
     await play(session, [...again, script].join("\n"), {
       ...hooks,
       exec: async (source, targets) => {
         const left = targets.filter((t) => !again.includes(t));
         if (!left.length && targets.length > 1) return { ok: true, get: () => undefined };
-        const r = await this.exec(source, left.length ? left : targets);
-        for (const n of r.short || []) short.add(n);
+        const r = await this.exec(source, left.length ? left : targets, held);
+        for (const [n, status] of r.short || []) short.set(n, status);
         return r;
       },
     });
-    if (short.size) hooks.note(`NOT CONVERGED: ${[...short].join(", ")}. What is drawn from it is where the search stopped, not a solution.`);
+    this.warn(short, hooks);
+  }
+
+  warn(short, hooks) {
+    const text = remark(short);
+    if (text) hooks.note(text);
   }
 
   say(notes, hooks) {
@@ -282,42 +319,50 @@ export class Notebook {
     return s;
   }
 
-  // what a cell with :data or :follow leaves behind, as definitions
-  async effect(session, script, hooks) {
-    const left = new Set();
-    for (const m of script.matchAll(new RegExp(`^:data\\s+(${NAME})\\s*=`, "gm"))) left.add(m[1]);
-    for (const m of script.matchAll(new RegExp(`^:(?:add\\s+)?follow\\s+${NAME}\\s+(${NAME})\\s*=`, "gm"))) left.add(m[1]);
+  // what a cell with :data or :follow leaves behind: definitions, each
+  // {text, names, short}, with how the solve it was read from was left
+  async effect(session, script, hooks, held) {
+    const left = new Map(), found = new Map();      // name -> its selection; selection -> short
+    for (const m of script.matchAll(new RegExp(`^:data\\s+(${NAME})\\s*=\\s*(${NAME})`, "gm"))) left.set(m[1], m[2]);
+    for (const m of script.matchAll(new RegExp(`^:(?:add\\s+)?follow\\s+(${NAME})\\s+(${NAME})\\s*=`, "gm"))) left.set(m[2], m[1]);
     const probe = this.with(session, []);
     const wanted = entries(script).filter((e) => isDefinition(e) || word(e) === "data" || /^:(add\s+)?follow\b/.test(e));
-    await play(probe, wanted.join("\n"),
-               { exec: (s, t) => this.exec(s, t), figure: () => {}, note: hooks.note, stopped: hooks.stopped });
-    return probe.entries.filter((e) => e.values.some((n) => left.has(n))).map((e) => e.text);
+    const exec = async (source, targets) => {
+      const r = await this.exec(source, targets, held);
+      for (const t of targets) found.set(t, new Map([...(found.get(t) || []), ...(r.short || [])]));
+      return r;
+    };
+    await play(probe, wanted.join("\n"), { exec, figure: () => {}, note: hooks.note, stopped: hooks.stopped });
+    return probe.entries.filter((e) => e.values.some((n) => left.has(n))).map((e) => ({
+      text: e.text, names: e.values, short: new Map(e.values.flatMap((n) => [...(found.get(left.get(n)) || [])])) }));
   }
 
   // Definitions are taken in and not solved, as at sellab's prompt, where
   // naming a selection solves it. A notebook that never names one or draws
   // anything (a plain program) has its values and selections shown here.
-  async define(session, script, mine, hooks) {
+  async define(session, script, mine, hooks, held) {
     take(session, entries(script));
     const asks = this.cells.some((c) => entries(c.text).some((e) => bare(e) || (word(e) && word(e) !== "dark" && word(e) !== "light")));
     const read = new Set(entries(mine).map((e) => NPZ.exec(e)).filter(Boolean).map((m) => m[1]));
     const d = definitions(script), targets = asks ? [] : d.values.filter((n) => !read.has(n));
-    if (targets.length) await this.show(session, targets, hooks);
+    if (targets.length) await this.show(session, targets, hooks, held);
     else {
       const own = names(entries(mine).filter((e) => !NPZ.test(e)).join("\n"));
       if (own.length) hooks.note(`Defined ${own.join(", ")}.`);
     }
   }
 
-  async show(session, targets, hooks) {
-    const r = await this.exec(session.source(), targets);
+  async show(session, targets, hooks, held) {
+    const r = await this.exec(session.source(), targets, held);
     if (!r.ok) throw new Error(r.message);
     hooks.values(targets.map((n) => ({ ...r.get(n), name: n })).filter((v) => v.data));
+    // a selection's own card has its status on it
+    this.warn(new Map([...r.short].filter(([n]) => !targets.includes(n))), hooks);
   }
 
-  async compare(session, list, a, b, hooks) {
+  async compare(session, list, a, b, hooks, held) {
     take(session, list.filter(isDefinition));
-    const r = await this.exec(`${session.source()}cmp_a = ${a}\ncmp_b = ${b}\n`, ["cmp_a", "cmp_b"]);
+    const r = await this.exec(`${session.source()}cmp_a = ${a}\ncmp_b = ${b}\n`, ["cmp_a", "cmp_b"], held);
     if (!r.ok) throw new Error(r.message);
     const x = r.get("cmp_a"), y = r.get("cmp_b");
     if (x.shape.join() !== y.shape.join()) {
@@ -331,10 +376,11 @@ export class Notebook {
     hooks.compare({ a, b, shape: x.shape, x: x.data, y: y.data, d });
     hooks.note(`${a} less ${b}: at most ${say(worst)}, RMS ${say(Math.sqrt(sum / n))}` +
                (n < d.length ? `, over the ${n} of ${d.length} entries that are finite.` : "."));
+    this.warn(r.short, hooks);
   }
 }
 
-Notebook.prototype.landscape = async function landscape(session, arg, hooks) {
+Notebook.prototype.landscape = async function landscape(session, arg, hooks, held) {
   // The objective over a window around the answer, for a selection of two
   // numbers: its body, read as a function of them.
   const [sel, window = ""] = arg.split(";").map((t) => t.trim());
@@ -354,7 +400,7 @@ Notebook.prototype.landscape = async function landscape(session, arg, hooks) {
     const as = `${pair[1]} = [${a}, ${b}]`;
     body = /^\s+where\s/m.test(body) ? body.replace(/^(\s+)where\s/m, `$1where ${as}\n$1      `) : `${body}\n  where ${as}`;
   }
-  const r = await this.exec(session.source(), [sel]);
+  const r = await this.exec(session.source(), [sel], held);
   if (!r.ok) throw new Error(r.message);
   const fit = r.get(sel), at = two ? fit.params.map((p) => p.data[0]) : Array.from(fit.params[0].data);
   session.addProgram(`objective_(${a}, ${b}) =${/^\s*\n/.test(body) ? body.replace(/^\s*\n/, "\n") : ` ${body.trimStart()}`}`);
@@ -379,7 +425,35 @@ Notebook.prototype.landscape = async function landscape(session, arg, hooks) {
         : `Nothing ${better} than the answer (${show(fit.objective)}) among the ${z.w} × ${z.h} points drawn.`);
     },
   });
+  this.warn(r.short, hooks);
 };
+
+// Of the solves that were left short, those `targets` read: Map selection ->
+// status. The module solves every selection that shares an unknown's name, so
+// what it solved is more than what was read. Through a name in `held` they
+// read an earlier solve, unless the name has been defined anew since.
+function behind(source, targets, short, held) {
+  const out = new Map();
+  if (!short.size && ![...held.values()].some((d) => d.short.size)) return out;
+  const defs = new Map(), todo = [...targets], seen = new Set(), unknowns = unknownsOf(source);
+  // one whose unknowns could not be made out: too much said, not too little
+  for (const [n, status] of short) if (!unknowns.has(n)) out.set(n, status);
+  for (const e of entries(source)) for (const n of names(e)) defs.set(n, [...(defs.get(n) || []), e]);
+  while (todo.length) {
+    const n = todo.pop(), d = held.get(n);
+    if (seen.has(n) || !defs.has(n)) continue;
+    seen.add(n);
+    if (short.has(n)) out.set(n, short.get(n));
+    const own = defs.get(n), mine = new Set(unknowns.get(n));
+    if (d && own.length === 1 && own[0].trim() === d.text.trim()) for (const [s, status] of d.short) out.set(s, status);
+    else for (const [word1, first, path] of own.join("\n").replace(/--.*/g, "").matchAll(/([A-Za-z_][A-Za-z0-9_]*)((?:\.[A-Za-z_][A-Za-z0-9_]*)*)/g)) {
+      todo.push(first);
+      // an unknown named without its selection
+      if (!path && !defs.has(word1) && !mine.has(word1)) for (const [s, u] of unknowns) if (u.includes(word1)) todo.push(s);
+    }
+  }
+  return out;
+}
 
 // sel2rtl's traces under the names sellab's :use gives them (_traces.py)
 function bindTraces(files) {

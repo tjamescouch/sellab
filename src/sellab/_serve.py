@@ -98,8 +98,7 @@ class Live:
         class Handler(_Handler):
             owner = live
 
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-        self.httpd.daemon_threads = True
+        self.httpd = _Server(("127.0.0.1", port), Handler)
         self.port = self.httpd.server_address[1]
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
 
@@ -129,11 +128,13 @@ class Live:
                 for p in self.pages:
                     p.put(key, frames)
 
-    def value(self, session, text, array):
-        """A value the prompt was asked for; `update` sends it."""
+    def value(self, session, text, array, evidence=""):
+        """A value the prompt was asked for; `update` sends it. `evidence` is
+        the line of the solve it was read from, verdict and all."""
         if session is not self.session:
             self.values, self.session = {}, session
-        self.values[text] = Artifact(text, array, origin="value")
+        said = " and ".join(evidence.splitlines())
+        self.values[text] = Artifact(text, array, origin="value" + (f", from {said}" if said else ""))
 
     def join(self) -> _Page:
         page = _Page()
@@ -156,6 +157,14 @@ class Live:
         self.httpd.server_close()
 
 
+class _Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        """A page that goes away in the middle of a download is no news, and
+        the terminal is the prompt's: the base class prints a traceback."""
+
+
 class _Handler(SimpleHTTPRequestHandler):
     owner: Live
     protocol_version = "HTTP/1.1"
@@ -176,6 +185,13 @@ class _Handler(SimpleHTTPRequestHandler):
         if pathlib.Path(found).is_relative_to(courses):
             found = str(EXAMPLES.parent / "courses" / pathlib.Path(found).relative_to(courses))
         return found
+
+    def send_head(self):
+        try:
+            return super().send_head()
+        except ValueError:                  # a name no file can have, as %00
+            self.send_error(404)
+            return None
 
     def _hosts(self):
         return {f"127.0.0.1:{self.owner.port}", f"localhost:{self.owner.port}"}

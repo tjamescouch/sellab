@@ -1196,7 +1196,8 @@ class Repl:
                               + "  (:data lists it)")
             self.say(shown)
             if self.live is not None and arr is not None:
-                self.live.value(self.s, " ".join(text.split()), arr)
+                self.live.value(self.s, " ".join(text.split()), arr,
+                                self._evidence_for(text)[0])
         except Exception as e:
             self.last_error = str(e)
             self.say(f"error: {self._err_text(e)}")

@@ -1,7 +1,7 @@
 // The notebook page: the only file of it that touches the document.
 // cells.mjs decides what a cell means, worker.mjs solves off this thread,
 // figure.mjs and plots.mjs draw.
-import { Notebook, split, parts, encode, decode } from "./cells.mjs";
+import { Notebook, split, parts, encode, decode, unsolved } from "./cells.mjs";
 import { drawFigure } from "./figure.mjs";
 import { drawView, viewsFor, lineChart, fmt } from "./plots.mjs";
 
@@ -188,7 +188,7 @@ function card(v) {
   const size = v.shape.length ? v.shape.join(" × ") : "one number";
   h.append(el("span", "", size));
   if (v.status && v.status !== "evaluated") {
-    h.append(el("span", v.status === "not converged" || /fail/.test(v.status) ? "bad" : "", v.status));
+    h.append(el("span", unsolved(v.status) ? "bad" : "", v.status));
   }
   c.append(h);
   const pick = el("div", "views");
