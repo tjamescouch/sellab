@@ -266,6 +266,7 @@ def test_data_taken_from_a_stalled_solve_keeps_its_verdict():
         r.feed(line)
         said = words(r.last_fig)
         assert "argmin bad" in said and WARN in said, line
+    assert r.s.artifacts["data.q"].origin == "data, from bad (NOT CONVERGED)"
     said = said_by(r, "far = @[z: R] (z - q[0])^2", "far")
     assert "reads bad (NOT CONVERGED)" in said
     # bound again to plain numbers, it claims nothing

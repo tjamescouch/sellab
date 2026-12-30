@@ -512,8 +512,10 @@ class Session:
                 return
         except Exception:
             return
+        from selplot._inspect import verdict_of
+        said = [f"{w.label} ({v})" for w in reads if (v := verdict_of(w)) != "converged"]
         self.artifacts[f"data.{name}"] = Artifact(
-            f"data.{name}", arr, origin="data")
+            f"data.{name}", arr, origin="data" + (f", from {', '.join(said)}" if said else ""))
         self.artifacts[f"data.{name}"].reads = tuple(reads)
 
     def load_traces(self, path):
