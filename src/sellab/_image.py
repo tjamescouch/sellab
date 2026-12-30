@@ -124,7 +124,13 @@ def _unit(normal) -> np.ndarray:
     if n.shape != (3,) or not np.isfinite(n).all() or not n.any():
         raise ValueError("an oblique cut needs a direction of three numbers, "
                          "not all zero")
-    return n / np.linalg.norm(n)
+    with np.errstate(over="ignore", under="ignore"):
+        size = np.linalg.norm(n)
+    if not np.isfinite(size) or size < 1e-150:      # its square is lost
+        raise ValueError(f"the direction {', '.join(f'{x:g}' for x in n)} is too "
+                         f"{'small' if size < 1 else 'large'} to cut across; only the ratios "
+                         "matter, so write it with numbers near 1")
+    return n / size
 
 
 def _centre(shape, n) -> float:
@@ -150,8 +156,9 @@ def oblique(vol, normal, offset=0.0) -> np.ndarray:
     """The plane across `normal` (in the volume's own axes, one voxel per
     step on each), `offset` voxels from the centre, by linear interpolation.
     NaN outside the volume. For a normal along an axis this is that axis's
-    slice, counted from its middle one (n // 2); otherwise the picture's horizontal is the later axis, and its
-    vertical the earlier one, as nearly as the plane allows."""
+    slice, counted from its middle one (n // 2); otherwise the picture's
+    horizontal is the later axis, and its vertical the earlier one, as
+    nearly as the plane allows."""
     vol, n = np.asarray(vol, dtype=np.float64), _unit(normal)
     up, across = _in_plane(n)
     offset = offset + _centre(vol.shape, n)
