@@ -15,4 +15,5 @@ loads pre-built `sel2rtl` hardware trace archives or compiles and sweeps fixed-p
 - `sel2rtl` not installed when `:fixed` runs: raises `ImportError` pointing to `pip install 'sellab[rtl]'`, while `:use` on existing `*_traces.npz` archives continues working.
 - unbound or scalar stream argument: raises `ValueError` naming the stream before calling `sel2rtl`.
 - `sel2rtl` refuses a format (word overflow, out-of-range constant, drift > `bound`, or unsupported syntax): returns `FixedRun(status="refused", message=...)`, drawing a red refusal card for single builds or red `x` markers at refused widths in format sweeps.
-- `.npz` archive missing `_meta`: raises `ValueError`.
+- `.npz` archive missing `_meta`: raises `ValueError` naming the file.
+- format that is not `Qm.f` with `m >= 1` and `m + f >= 2`: raises `ValueError` naming the format before calling `sel2rtl`.
