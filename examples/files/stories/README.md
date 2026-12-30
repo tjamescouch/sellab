@@ -10,7 +10,10 @@
 *argmin fit: objective 1.64796 via adam(0.001, 350), no convergence verdict (fixed budget)*
 
 ```math
-\min_{\theta}\ \mathbb E_{x}\ \tfrac1L\sum_t\mathrm{xent}\big(p_\theta(\cdot\mid x_{\le t}),\ x_{t+1}\big),\qquad\text{attention}=\mathrm{softmax}\Big(\tfrac{q\,k^{ \top}}{\sqrt{d_k}}+M\Big)v\ \ \text{with causal mask }M
+\begin{aligned}
+\mathrm{fit}&=\arg\min\ \mathbb E_{(x,y)\sim D_{\mathrm{tr}}}\ \frac1L\sum_i\mathrm{xent}\big(\mathrm{net}(x)_i,\,y_i\big) \\
+\mathrm{attn}&:\ y_i=\mathit{xs}_i+\sum_hW_{o,h}\sum_j\frac{e^{(q_{hi}\cdot k_{hj}-M_{ij})/\sqrt{d_k}}}{\sum_{j'}e^{(q_{hi}\cdot k_{hj'}-M_{ij'})/\sqrt{d_k}}}\,v_{hj},\qquad M_{ij}=10^9\,\big[\,\mathrm{pos}_j\gt\mathrm{pos}_i\,\big]
+\end{aligned}
 ```
 
 <details><summary>the program (paste it into sellab)</summary>
