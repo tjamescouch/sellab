@@ -447,3 +447,143 @@ def test_an_undone_edit_takes_back_what_was_said_of_a_fit():
             assert a1.moved == [("net2", "b1")]
             raise RuntimeError
     assert {n: list(w.moved) for n, w in r.s._witnesses.items()} == before
+
+
+# ---------------------------------------------- which fit stands, whatever the order
+
+NETS = LINE.split("\n")[0] + "\nnet = lin(1, 1)\nnet2 = lin(1, 1)\nnet3 = lin(1, 1)\nt = 2.0\nu = 4.0"
+
+
+def line(name, net, first, v1, v2):
+    """A line through two made-up points, which one newton step solves."""
+    return (f"{name} = @[{net}] sum(({first} - [{v1}])^2) + sum(({net}([2.0]) - [{v2}])^2)\n"
+            f"{name} via newton")
+
+
+@pytest.fixture
+def solves(monkeypatch):
+    import sel
+    ran, run = [], sel.Program.run
+    monkeypatch.setattr(sel.Program, "run", lambda p, n, *a, **k: ran.append(n) or run(p, n, *a, **k))
+    return ran
+
+
+def answered(r, text):
+    """What the prompt says, which is never an error or a refusal."""
+    said = feed(r, text)
+    assert not [w for w in ("error", "out of date", "cannot") if w in said], (text, said)
+    return said
+
+
+PRE = line("pre", "net", "net([1.0])", "u", "3.0")
+TURNS = [line("a1", "net", "net2(net([1.0]))", "t", "3.0"), line("b1", "net2", "net2(net([1.0]))", "t", "5.0")]
+
+
+@pytest.mark.parametrize("order", [["a1", "b1", "pre", "pre"], ["pre", "a1", "b1", "pre", "a1", "pre"],
+                                   ["a1", "pre", "a1", "pre"], ["b1", "a1", "b1", "pre", "b1", "pre"]])
+def test_an_earlier_fit_named_again_comes_back_whole(order):
+    r = prompt(NETS, PRE, *TURNS)
+    for name in order:
+        assert "converged" in answered(r, name)
+        fit = r.s._weights.standing[name]                      # all of it, and in force
+        assert all(r.s._weights.made[k] is fit for k in fit.trained), (order, name)
+        assert all(f is None or f.label in r.s._weights.standing for f in fit.rests.values())
+    assert at(r.s, "net([1.0])[0]") == near(4) and at(r.s, "net([2.0])[0]") == near(3)
+
+
+def test_an_earlier_fit_is_solved_again_when_what_it_read_would_go_with_it(solves):
+    fits = [line("base", "net2", "net2([1.0])", "u", "5.1"), line("f", "net", "net2(net([1.0]))", "t", "3.0"),
+            line("x", "net3", "net(net3([1.0]))", "t", "1.0"), line("g", "net", "net3(net([1.0]))", "u", "3.0"),
+            line("h", "net2", "net(net2([1.0]))", "t", "5.1")]
+    s = session(NETS, *fits)
+    for name in ("base", "f", "x", "g", "h"):
+        s.run(name)
+    # f was solved from net2 as base left it. h has it now, from g's net, which
+    # f would put its own in place of: so h goes, and f with it
+    solves.clear()
+    s.run("f")
+    w = s._weights
+    assert solves[-1] == "f" and len(solves) <= len(fits), solves
+    assert all(w.stands(w.made[k]) for f in w.standing.values() for k in f.rests if k in w.made)
+    assert at(s, "net2(net([1.0]))[0]") == near(2) and at(s, "net([2.0])[0]") == near(3)
+
+
+def test_a_fit_kept_for_a_newer_one_still_says_that_its_network_was_refitted(solves):
+    s = session(NETS, line("a2", "net2", "net2([1.0])", "t", "3.1"), line("a1", "net", "net(net2([1.0]))", "u", "5.2"),
+                line("b3", "net3", "net(net3([1.0]))", "u", "3.1"), line("b2", "net2", "net(net2([1.0]))", "t", "5.2"),
+                line("b1", "net", "net3(net([1.0]))", "t", "3.1"))
+    for name in ("a2", "a1", "b3", "b2", "b1"):
+        s.run(name)
+    # b1 was solved from b3 and so from a1, which stays; b2 goes with a1's net
+    assert "b2" not in s._witnesses and s._witnesses["a1"].moved == [("net2", "b2")]
+    solves.clear()
+    s.run("a1")
+    assert solves[-1] == "a1" and not s._witnesses["a1"].moved, solves
+    assert at(s, "net(net2([1.0]))[0]") == near(4)
+
+
+@pytest.mark.parametrize("turn", [["ub", "ta"], ["ta", "ub"]])
+def test_the_fit_named_last_still_has_the_network_after_a_change(turn):
+    ub, ta = line("ub", "net", "net([1.0])", "u", "5.2"), line("ta", "net", "net([1.0])", "t", "3.1")
+    r = prompt(NETS, *[{"ub": ub, "ta": ta}[n] for n in turn], line("on", "net2", "net(net2([1.0]))", "t", "5.2"))
+    for last, want in (("ub", 4.6), ("ta", 1.4), ("ub", 4.6)):
+        for text in (last, "on", "u = 7.9", "t = 3.7", "on", "u = 4.6", "t = 1.4", "on"):
+            answered(r, text)
+        assert at(r.s, "net([1.0])[0]") == near(want), last
+        assert at(r.s, "net(net2([1.0]))[0]") == near(1.4), last
+
+
+RING = [line("fl", "net", "net2(net([1.0]))", "t", "3.0"), line("fm", "net2", "net3(net2([1.0]))", "u", "5.0"),
+        line("fn", "net3", "net(net3([1.0]))", "t", "1.0")]
+GA = line("ga", "net", "net([1.0])", "u", "3.0")
+
+
+@pytest.mark.parametrize("more", [[], [GA]])
+def test_three_networks_fitted_in_a_ring_come_to_an_answer(more, solves):
+    r = prompt(NETS, *RING, *more)
+    for text in ("fl", "fm", "fn", "t = 1.0", "net3([1.0])[0]", "net(net3([1.0]))[0]", "fn", "net(net3([1.0]))[0]"):
+        solves.clear()
+        said = answered(r, text)
+        assert len(solves) <= len(RING + more), (text, solves)  # each at most once
+    assert float(said.split("\n")[0]) == pytest.approx(1, abs=1e-3)    # what fn asks for
+
+
+@pytest.mark.parametrize("seed", range(24))
+def test_no_order_of_naming_editing_and_reading_leaves_a_fit_on_nothing(seed, solves):
+    import random
+    rng = random.Random(seed)                               # no two rows ask for the same thing
+    nets = ["net", "net2", "net3"][:rng.choice([2, 3])]
+    fits, at_ = {}, {"t": 2.3, "u": 4.6}
+    for i, n in enumerate(nets):
+        for j in range(rng.choice([1, 2])):
+            m, v2 = rng.choice(nets), rng.choice(["3.1", "5.2"])
+            first = f"{n}([1.0])" if m == n else rng.choice([f"{m}({n}([1.0]))", f"{n}({m}([1.0]))"])
+            fits[f"f{i}{j}"] = (n, first, rng.choice("tu"), v2)
+    order = rng.sample(list(fits), len(fits))
+    r = prompt(NETS, "t = 2.3", "u = 4.6", *(line(f, *fits[f]) for f in order))
+    done = []
+    for _ in range(8):
+        kind = rng.random()
+        if kind < 0.5:
+            text = rng.choice(order)
+        elif kind < 0.75:
+            v = rng.choice("tu")
+            at_[v] = rng.choice([1.4, 2.3, 3.7] if v == "t" else [4.6, 6.7, 7.9])
+            text = f"{v} = {at_[v]}"
+        else:
+            text = f"{rng.choice(nets)}({rng.choice(nets)}([2.0]))[0]"
+        done.append(text)
+        solves.clear()
+        answered(r, text)
+        assert len(solves) <= len(fits), (done, solves)
+        w = r.s._weights                                       # no fit outlives what holds a network it read
+        assert all(w.made.get(k) is None or w.stands(w.made[k]) or f.witness.moved
+                   for f in w.standing.values() for k in f.rests), done
+        for n in nets:                                         # what is due is solved by its reader
+            answered(r, f"{n}([1.0])[0]")
+        for name, fit in w.standing.items():
+            if fit.witness.moved or any(w.made.get(k) is not fit for k in fit.trained):
+                continue                                       # said, or not the one in force
+            net, first, v1, v2 = fits[name]
+            for e, v in ((first, v1), (f"{net}([2.0])", v2)):
+                assert at(r.s, e + "[0]") == pytest.approx(float(at_.get(v, v)), abs=1e-2), (done, name)

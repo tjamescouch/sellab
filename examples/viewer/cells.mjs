@@ -27,6 +27,7 @@ const judged = (g) => (g && g.status === "not converged" && /(^|>>)\s*(adam|sgd)
 // solved, but a later fit has changed a network it was solved from
 const SINCE = "solved before ";
 const moved = (status) => !!status && status.startsWith(SINCE);
+const UNFITTED = "untrained: ";      // that, and what is said in place of the number
 // is this status a warning?
 export const unsolved = (status) => !!status && !SOLVED.has(status) && status !== NO_VERDICT && !moved(status);
 
@@ -160,6 +161,7 @@ export class Notebook {
   // fitted on each other, is not SOLVED any more to what reads it from there on.
   async verdicts(text, targets, all, held) {
     const own = new Map([...all].map(([n, g]) => [n, judged(g).status]).filter(([, s]) => s && !SOLVED.has(s)));
+    for (const [n, message] of await this.untrained(text, all)) own.set(n, UNFITTED + message);
     const out = new Map(targets.map((t) => [t, new Map()]));
     const trains = (g) => (g.params || []).map((p) => p.name).filter((n) => n.includes("."));
     const solves = [...all].filter(([, g]) => g.params && g.params.length), defs = definedIn(text);
@@ -194,6 +196,30 @@ export class Notebook {
       out.set(t, new Map(done.get(t) || record(t)));
       // one whose unknowns could not be made out: too much said, not too little
       for (const [n, status] of own) if (!unknowns.has(n)) out.get(t).set(n, status);
+    }
+    return out;
+  }
+
+  // The solves that read a network nothing had trained when they ran: Map
+  // solve -> what to tell the reader. The module solves for that network's
+  // weights too and then lets them go, so the answer goes with no weights that
+  // anyone can see. `@ body` trains all it reads, so it is never one of them.
+  async untrained(text, all) {
+    const defs = definedIn(text), fresh = new Map(), trained = new Set(), out = new Map();
+    for (const [n, g] of all) {
+      if (!g.params || !g.params.length) continue;
+      // `y = far` is given far's answer, and is no solve of its own
+      if ((defs.get(n) || []).some((e) => all.has(e.replace(/^[^=]*=/, "").trim()))) continue;
+      const mine = fitted(defs, n), within = playersIn(defs, n, all);
+      const left = networks(defs, [n], mentions).filter((x) => !networks(defs, [x], mentions).length && !mine.includes(x) && !within.has(x) && !trained.has(x));
+      if (left.length && g.params.some((p) => p.name.includes("."))) fresh.set(n, left);
+      mine.forEach((x) => trained.add(x));
+    }
+    // a network it mentions is not yet one whose weights it reads
+    const reads = await this.weights(text, [...fresh.keys()], all);
+    for (const [n, left] of fresh) {
+      const nets = left.filter((x) => !reads.get(n) || reads.get(n).includes(x));
+      if (nets.length) out.set(n, unfitted(n, nets));
     }
     return out;
   }
@@ -314,6 +340,7 @@ export class Notebook {
     const r = await this.solve(inOrder(source, left), [...left, ...also]);
     if (!r.ok) return r;
     const all = r.all || new Map(), said = await this.verdicts(text, left.map(spelt), all, held);
+    for (const mine of said.values()) for (const status of mine.values()) if (status.startsWith(UNFITTED)) return { ok: false, message: status.slice(UNFITTED.length) };
     if (this.sampled.size > 200) this.sampled.clear();
     for (const n of left) {
       const k = /^fig\d+_\w+$/.test(n) ? key(n) : null, mine = said.get(spelt(n));
@@ -741,6 +768,21 @@ function fitted(defs, n) {
   return all.filter((x) => !networks(defs, [x], mentions).length);
 }
 
+// The networks that solve n trains beside its own, by a choice inside its body:
+// `disc` of `@[gen] ^[disc] ...`.
+function playersIn(defs, n, all) {
+  const out = new Set();
+  const choice = /(?:@[+-]?|\^(?=\s*\[)|\barg(?:min|max)\b|\b(?:min|max)(?=\s*\[))\s*(\[[^\]]*\])/g;
+  for (const m of reached(defs, [n], mentions)) {
+    if (m !== n && all.has(m)) continue;                    // a solve of its own
+    for (const e of defs.get(m)) for (const [, binds] of e.matchAll(choice)) {
+      const own = anyWord(binds).filter((b) => defs.has(b));
+      for (const x of [...own, ...networks(defs, own, mentions)]) out.add(x);
+    }
+  }
+  return out;
+}
+
 // The module computes a target where it is written, with the weights of the
 // fits above it. A notebook asks for it after every cell above, so what
 // changes no weight is put below what does. The fits keep the page's order.
@@ -781,6 +823,12 @@ function dotted(source, targets) {
 const named = (list, path) => (list || []).find((n) => path === n || path.startsWith(`${n}.`));
 const refusal = (sel, w) => `${sel}.${w} inside an expression is not the ${w} that ${sel} solved for: in sel a dot between two names is a product. ` +
   `Put  :data q = ${sel}.${w}  in a cell above and use q. If the product is meant, write  ${sel} . ${w}  with spaces.`;
+
+const unfitted = (n, nets) => {
+  const list = nets.join(" and "), one = nets.length === 1;
+  return `${n} reads ${list}, which no fit above it has trained: fit ${list} above ${n} first, ` +
+    `with a solve that reads no other unfitted network. Here ${n} would solve for ${one ? "it" : "them"} too, and the result would be thrown away.`;
+};
 
 // Refuse on what the text alone tells: "" when it tells of none.
 function misread(source, targets) {

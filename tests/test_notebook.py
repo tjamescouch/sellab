@@ -531,6 +531,9 @@ def older(cell):
 def test_two_networks_fitted_on_each_other_say_which_fit_is_the_older(first, last, own, probes):
     whole, other = "net2(net([2.0]))[0]", {"net": "net2", "net2": "net"}[own]
     nets, *fits = MUTUAL
+    # each reads the other's network, so both are fitted once by themselves
+    nets += "".join(f"\n{n}_ = @[{n}] sum(({n}([1.0]) - [2.0])^2) + sum(({n}([2.0]) - [3.0])^2)\n{n}_ via lbfgs(200)"
+                    for n in ("net", "net2"))
     fits.sort(key=lambda f: not f.startswith(first))          # they run as they are written
     got = told([nets, fits[0], first, f"p = {whole}", "p", fits[1], last, f"y = {whole}", "y",
                 ":panel p\n:add curve net2(net([x]))[0] ; x=0..2\n:figure", f":compare [{whole}, 1.0] ; [4.0, 1.0]",
@@ -542,6 +545,67 @@ def test_two_networks_fitted_on_each_other_say_which_fit_is_the_older(first, las
         assert older(got[k]) == [(first, last)], (k, got[k])
     assert older(got[16]) == ([] if probes else [(first, last)])   # the newer fit's own network
     assert not older(got[18])
+
+
+ALONE = "pre = @[net] sum((net([1.0]) - [1.0])^2) + sum((net([2.0]) - [3.0])^2)\npre via lbfgs(200)"
+FAR = "far = @[z: R] (z - net([3.0])[0])^2"
+
+
+@node
+@pytest.mark.parametrize("solve, reads", [
+    (TOP, "y = net2([2.0])[0]"), (FAR, "y = 2 far"), ("g = net([3.0])[0]\nfar = @[z: R] (z - g)^2", "y = far")])
+def test_a_solve_over_a_network_that_nothing_has_trained_is_refused(solve, reads):
+    nets, name = LINE + "\nnet2 = lin(1, 1)", "top" if solve is TOP else "far"
+    want = f"{name} reads net, which no fit above it has trained: fit net above {name} first"
+    show = [name, reads, "y", ":panel p\n:add curve y x ; x=0..1\n:figure", ":compare y ; 1"]
+    got = told([nets, solve, *show])
+    for k in (2, 4, 5, 6):
+        assert want in got[k]["error"] + " ".join(got[k]["notes"]), (k, got[k])
+        assert not got[k]["values"] and not got[k]["layers"] and not got[k]["sides"], (k, got[k])
+    # what it says to do, and then the number is the prompt's
+    got = told([nets, ALONE, solve, *show])
+    assert not any(c["error"] for c in got), got
+    r = prompt(nets, ALONE, solve, "pre", name, reads)
+    np.testing.assert_allclose(got[5]["values"]["y"], python(r, "y"), atol=1e-3)
+    # written below, it comes too late for a fit, and is itself sound; what
+    # changes no weight is worked out anew in every cell
+    got = told([nets, solve, name, ALONE, "pre", "n = net([2.0])[0]", "n", reads, "y"])
+    assert want in got[2]["error"] and not got[4]["error"], got
+    assert (want in got[8]["error"]) == (solve is TOP), got
+    np.testing.assert_allclose(got[6]["values"]["n"], 3, atol=1e-3)
+
+
+@node
+def test_a_network_that_is_named_and_not_read_is_no_reason_to_refuse():
+    fit = "al = @[net2] sum((net2([1.0]) - [k])^2) where k = snd((net, 2.0))\nal via lbfgs(50)"
+    got = told([LINE + "\nnet2 = lin(1, 1)", fit, "al", "y = net2([1.0])[0]", "y"])
+    assert not any(c["error"] for c in got), got
+    np.testing.assert_allclose(got[4]["values"]["y"], 2, atol=1e-3)
+
+
+@node
+def test_the_first_of_two_networks_fitted_on_each_other_says_what_to_do():
+    nets, a1, b1 = MUTUAL
+    got = told([nets, a1, b1, "a1", "b1"])
+    for k in (3, 4):
+        assert "a1 reads net2, which no fit above it has trained: fit net2 above a1 first" in got[k]["error"], got
+    other = ALONE.replace("pre", "pre2").replace("net", "net2")
+    got = told([nets, other, a1, b1, "a1", "b1"])
+    assert not any(c["error"] for c in got), got
+
+
+@node
+@pytest.mark.parametrize("probes", [True, False])
+@pytest.mark.parametrize("fit", [
+    "al = @ sum((net2(net([1.0])) - [2.0])^2)", "al = @[net, net2] sum((net2(net([1.0])) - [2.0])^2)",
+    "deep = net >> net2\nal = @[deep] sum((deep([1.0]) - [2.0])^2)",
+    "al = @[net] ^[net2] sum((net([1.0]) - [1.0])^2) - sum(net2(net([1.0]))^2) - sum(net2([2.0])^2)",
+    "al = @[z: R] (z - 2)^2 where net = 3"])
+def test_a_fit_of_every_network_it_reads_and_a_plain_read_still_work(fit, probes):
+    got = told([LINE + "\nnet2 = lin(1, 1)", "y = net2(net([3.0]))[0]", "y", ":panel p\n:add curve net([x])[0] ; x=0..2\n:figure",
+                fit + "\nal via adam(0.01, 3)", "al"], probes)
+    assert not any(c["error"] for c in got), got
+    assert got[2]["values"]["y"] and got[3]["layers"], got
 
 
 @node

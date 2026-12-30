@@ -269,18 +269,22 @@ class Session:
     def _drop(self, labels, keep=()):
         """Let these answers go, and every other that was solved from one: by a
         name it reads, or by the weights of a network it reads. The one place a
-        solve lapses; only solving it again brings it back."""
-        todo = list(labels)
+        solve lapses; only solving it again brings it back. `keep` are a newer
+        answer and all it was solved from, which outlive it."""
+        for label in self._lapsing(labels, keep):
+            self._witnesses.pop(label).out_of_date = True
+            self._weights.standing.pop(label, None)
+        self._age_artifacts()
+
+    def _lapsing(self, labels, keep) -> set[str]:
+        """The answers in force that go when these do."""
+        out, todo = set(), {n for n in labels if n in self._witnesses} - set(keep)
         while todo:
             label = todo.pop()
-            w = self._witnesses.pop(label, None)
-            if w is None:
-                continue
-            w.out_of_date = True
+            out.add(label)
             above = self._weights.resting_on(label) | self._dependents(label)
-            self._weights.standing.pop(label, None)
-            todo += [n for n in self._witnesses if n in above and n not in keep]
-        self._age_artifacts()
+            todo |= {n for n in self._witnesses if n in above} - out - set(keep)
+        return out
 
     def rests(self, expr: str, reads) -> bool:
         """Is this still what the expression reads, and none of it let go?"""
@@ -358,6 +362,30 @@ class Session:
                     out.add(head)
         return out
 
+    def _answers(self, label: str) -> set[str]:
+        """The names its solve publishes, but not the networks it trains: those
+        are definitions, and who reads a weight of one is on record."""
+        return {n for n in self._published_names(label)
+                if n not in self.names() or not self._weights.networks({n})}
+
+    def _solve_for(self, mentioned) -> bool:
+        """Solve what these names still need: a selection that publishes one,
+        and every fit of a network that nobody has fitted yet. Of a network
+        that has been fitted, `Weights.settle` solves the fit in force and no
+        other. Was there any?"""
+        w = self._weights
+
+        def gives(label):
+            return self._answers(label) | {label} | {
+                n for n in self._published_names(label)
+                if not any(w.made.get(k) for k, _ in w.holds.get(n, ()))}
+        need = [n for n in self.selections() if n not in self._witnesses
+                and n not in self._running and mentioned & gives(n)]
+        for n in need:
+            if n not in self._witnesses and n not in self._running:
+                self.run(n)
+        return bool(need)
+
     def _dependents(self, name: str) -> set[str]:
         """Names whose blocks depend on `name`, transitively -- including
         through the unknowns a selection publishes (h1 that mentions u0
@@ -365,7 +393,7 @@ class Session:
         over-approximates real dependence, the safe direction -- but not
         for a layer: a new global `b` is not the `b` it declares, and the
         fit of a network made of it still stands."""
-        affected = {name} | self._published_names(name)
+        affected = {name} | self._answers(name)
         known: dict[str, set[str]] = {}
 
         def reads(base):
@@ -384,7 +412,7 @@ class Session:
                     continue
                 if (reads(base) & affected) if LAYER.match(src) else pat.search(src):
                     affected.add(base)
-                    affected |= self._published_names(base)
+                    affected |= self._answers(base)
                     changed = True
         return affected
 
@@ -851,8 +879,8 @@ class Session:
             # spent, adam ladders): re-pressing continues the training.
             # A converged witness stays cached.
             if start is None and not (self.warm and w.converged is not True):
-                self._make_current(w)
-                return w
+                if self._make_current(w):
+                    return w
         else:
             w = None
         # a selection whose source mentions names published by OTHER
@@ -868,12 +896,7 @@ class Session:
                      - self._published_names(name))
         self._running.add(name)
         try:
-            for label in self.selections():
-                if (label == name or label in self._witnesses
-                        or label in self._running):
-                    continue
-                if mentioned & self._published_names(label):
-                    self.run(label)
+            self._solve_for(mentioned)
             node = self.program[name].node
             free = set()
             if not node.bare:                 # `@ body` trains what it reads
@@ -950,9 +973,8 @@ class Session:
             # a re-solve (a warm retry, a changed start) moves the
             # published values: whatever chained on them re-solves
             replaced.out_of_date = True
-            lapsed |= self._dependents(name) - {name} - self._weights.below(fit)
-        self._lapse(lapsed)
-        self._mark()
+            lapsed |= self._dependents(name)
+        self._lapse(lapsed, fit)
         return w
 
     def _mark(self):
@@ -961,25 +983,36 @@ class Session:
             for label, w in self._witnesses.items():
                 self._record_artifacts(label, w)
 
-    def _lapse(self, labels):
-        """Solves that rested on what a new answer has just replaced."""
-        if any(n in self._witnesses for n in labels):
-            self._drop(labels)
+    def _lapse(self, labels, fit):
+        """Let go what rested on the answers this fit has just replaced. The
+        fit stays, and so does all it was solved from: were one of those let
+        go, the fit would have nothing to stand on. That happens only where
+        they rest on each other, and `_mark` says it of the older one."""
+        keep = {fit.label} | self._weights.below(fit)
+        if self._lapsing(labels, keep):
+            self._drop(labels, keep)
             self._program = None              # sel keeps their answers too
         else:
             self._age_artifacts()
+        self._mark()
 
-    def _make_current(self, w):
+    def _make_current(self, w) -> bool:
         """Selections may share an unknown's name (denoise's five all solve
         for u). Asking for one again makes its answer the one expressions
         read, as solving it did the first time, and puts the weights it left
         back into a network that another has trained since. Frozen, because the
-        program may have been rebuilt since the solve."""
+        program may have been rebuilt since the solve. False, and nothing is
+        changed, where that would let go the fit that holds a network this one
+        reads: it has to be solved again, on what that network comes to."""
         from ._frozen import freeze
         fit = self._weights.standing.get(w.label)
         if fit is not None and any(self._weights.made.get(k) is not fit for k in fit.trained):
-            self._lapse(self._weights.put(fit))
-            self._mark()
+            held = [f for k in fit.rests if (f := self._weights.made.get(k)) is not None]
+            keep = {fit.label} | self._weights.below(fit)
+            gone = self._lapsing(self._weights.displaced(fit), keep)
+            if any(f.label in gone or not self._weights.stands(f) for f in held):
+                return False
+            self._lapse(self._weights.put(fit), fit)
         p = self.program
         self._witnesses[w.label] = self._witnesses.pop(w.label)
         for name, val in (getattr(w, "values", None) or {}).items():
@@ -988,6 +1021,7 @@ class Session:
                 if frozen is not None:
                     p.scope.vars[name] = frozen
                     p._published.add(name)
+        return True
 
     def sources(self, names, solving=None) -> list:
         """The witnesses whose answers these names read, directly or through
@@ -1074,11 +1108,7 @@ class Session:
                              "sample('f(x)', x=np.linspace(0, 1, 100))")
         # solve anything the expression reads, exactly as eval would
         mentioned = set(re.findall(r"[A-Za-z_]\w*", expr)) - set(axes)
-        for label in self.selections():
-            if label in self._witnesses:
-                continue
-            if mentioned & (self._published_names(label) | {label}):
-                self.run(label)
+        self._solve_for(mentioned)
         self._weights.settle(names_read(expr) - set(axes))
         import numpy as np
         p = self.program
@@ -1369,13 +1399,6 @@ class Session:
             # expression uses, solve it (fresh, in the current program)
             # and retry once -- never serve a stale value
             mentioned = set(re.findall(r"[A-Za-z_]\w*", expr))
-            ran = False
-            for label in self.selections():
-                if label in self._witnesses:
-                    continue
-                if mentioned & (self._published_names(label) | {label}):
-                    self.run(label)
-                    ran = True
-            if not ran:
+            if not self._solve_for(mentioned):
                 raise
             return self._capture_where_regs(expr, lambda p: p.eval(expr))

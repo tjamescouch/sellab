@@ -140,8 +140,9 @@ class Weights:
     def settle(self, names, solving: str | None = None) -> set[int]:
         """Solve again what these names rest on, where a change has let it go.
         A failure is the caller's to report, and the next reader meets it too.
-        Two fits that rest on each other cannot both come first: the keys that
-        `solving` has to read as the network was made are returned."""
+        Of fits that rest on each other in a ring, one has to come first: the
+        keys that `solving` has to read as the network was made, because their
+        fit waits for this one, are returned."""
         s, free = self.session, set()
         if not self.layers():
             return free
@@ -153,8 +154,7 @@ class Weights:
                 fit = self.made.get(key)
                 if fit is None or self.stands(fit) or fit.label == solving:
                     continue
-                if solving is not None and (fit.label in s._running
-                                            or solving in self.below(fit)):
+                if solving is not None and fit.label in s._running:
                     free.add(key)
                     note = (f"{solving} and {fit.label} rest on each other: "
                             f"{solving} starts again from {n} untrained")
@@ -172,14 +172,20 @@ class Weights:
 
     @staticmethod
     def below(fit) -> set[str]:
-        """The labels of the fits this one rests on, however far down."""
-        out, todo = set(), [fit]
+        """The labels of what this one was solved from, however far down: by
+        the weights it read, and by the answers."""
+        out, todo = [], [fit]
         while todo:
-            for f in todo.pop().rests.values():
-                if f is not None and f.label not in out:
-                    out.add(f.label)
-                    todo.append(f)
-        return out
+            f = todo.pop()
+            if isinstance(f, Fit):
+                under = [r for r in f.rests.values() if r is not None] + [f.witness]
+            else:
+                under = list(getattr(f, "reads", ()))
+            for u in under:
+                if not any(u is o for o in out):
+                    out.append(u)
+                    todo.append(u)
+        return {u.label for u in out}
 
     def solve(self, label: str, node, free: set[int], go):
         """Run `go`, the solve of `label`, noting which weights it reads and
@@ -226,9 +232,9 @@ class Weights:
 
     def put(self, fit) -> set[str]:
         """Make this fit's weights the ones its networks hold. Returns the
-        solves that rested on the weights there before, and so lapse; not those
-        the fit itself rests on, as when two networks are fitted in turns."""
-        s, moved = self.session, {k for k in fit.trained if self.made.get(k) is not fit}
+        solves that rested on other weights than these, and so lapse unless the
+        fit was itself solved from them (`below`)."""
+        s, lapsed = self.session, self.displaced(fit)
         for k in [k for k, f in self.made.items()
                   if f.label == fit.label and f is not fit and k not in fit.trained]:
             del self.made[k]                         # solved again, without it
@@ -236,11 +242,16 @@ class Weights:
                       and len(held) and all(self.made.get(j) is None for j, _ in held)]:
                 s.notes.append(f"{fit.label} no longer trains {n}, which is untrained")
         self.standing[fit.label] = fit
-        self.made.update(dict.fromkeys(moved, fit))
+        self.made.update(dict.fromkeys(fit.trained, fit))
         self.forget()
-        below = self.below(fit)
-        return {u for u, f in self.standing.items() if u != fit.label and u not in below
-                and moved & set(f.rests)}
+        return lapsed
+
+    def displaced(self, fit) -> set[str]:
+        """The solves in force that rested on other weights than this fit's,
+        where its networks do not hold them now."""
+        moved = {k for k in fit.trained if self.made.get(k) is not fit}
+        return {u for u, f in self.standing.items()
+                if u != fit.label and any(f.rests.get(k, fit) is not fit for k in moved)}
 
     def mark(self) -> bool:
         """Write on each witness in force, as `moved`, the weights it read that
@@ -254,9 +265,10 @@ class Weights:
             moved = {}
             for k, old in fit.rests.items():
                 now = self.made.get(k)
-                if now is None or now is old or not self.stands(now):
-                    continue                         # as it was, or solved again when read
-                if old is None or not np.array_equal(old.trained[k], now.trained[k]):
+                if now is None or now is old:
+                    continue                         # as it was
+                if (old is None or not self.stands(now)      # still to be solved again
+                        or not np.array_equal(old.trained[k], now.trained[k])):
                     moved[self._name(k), now.label] = True
             changed |= list(moved) != getattr(fit.witness, "moved", [])
             fit.witness.moved = list(moved)
@@ -272,9 +284,12 @@ class Weights:
         return bool(self.standing[label].rests)
 
     def resting_on(self, label: str) -> set[str]:
-        """The solves in force that read a weight this one made."""
+        """The solves in force that read a weight this one made, or one that it
+        has made anew since: with it goes what was said of them."""
+        def by(f):
+            return f is not None and f.label == label
         return {u for u, f in self.standing.items()
-                if any(r is not None and r.label == label for r in f.rests.values())}
+                if any(by(r) or by(self.made.get(k)) for k, r in f.rests.items())}
 
     def forget(self):
         """Drop every value sel has cached from a weight. It keeps one for good
