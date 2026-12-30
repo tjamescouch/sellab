@@ -180,7 +180,9 @@ def test_new_starts_clean():
     for name, v in vars(fresh).items():
         if name != "s":
             assert getattr(r, name) == v, name
-    assert vars(r.s) == vars(Session())
+    old, new = vars(r.s).copy(), vars(Session()).copy()
+    assert old.pop("_weights").snapshot() == new.pop("_weights").snapshot()
+    assert old == new
     r.feed(":panel new")
     r.feed(":add curve x ; x=0..1")
     r.feed(":figure")

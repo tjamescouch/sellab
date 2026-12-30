@@ -110,6 +110,10 @@ class Live:
         """Send what is new or changed since the last call."""
         if session is not self.session:     # :new
             self.values, self.session = {}, session
+        for text, art in list(self.values.items()):
+            if art.stale is None and art.reads and not session.rests(text, art.reads):
+                old = Artifact(text, art.raw, origin=art.origin + ", out of date")
+                old.stale, self.values[text] = "", old
         now = {**self.values, **session.artifacts}
         with self.lock:
             if any(k not in now for k in self.seen):
@@ -128,12 +132,13 @@ class Live:
                 for p in self.pages:
                     p.put(key, frames)
 
-    def value(self, session, text, array, said=""):
+    def value(self, session, text, array, said="", reads=()):
         """A value the prompt was asked for; `update` sends it. `said` names
-        the solves it was read from, each with its verdict."""
+        the solves it was read from, `reads`, each with its verdict."""
         if session is not self.session:
             self.values, self.session = {}, session
         self.values[text] = Artifact(text, array, origin="value" + (f", from {said}" if said else ""))
+        self.values[text].reads = tuple(reads)
 
     def join(self) -> _Page:
         page = _Page()

@@ -31,6 +31,8 @@ class Artifact:
     the REPL's :rotate and applied at image time."""
 
     reads = ()                        # the witnesses its values came from
+    expr = None                       # the call it is a register of
+    stale = None                      # let go: the solve to run again, "" for none
 
     def __init__(self, name, raw, origin=""):
         self.name = name

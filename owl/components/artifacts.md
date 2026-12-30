@@ -25,6 +25,7 @@ depends on:
 
 ## invariants
 
+- the tensors of a solve or register that a change has let go stay in the walk with `out of date` in their `origin`, on the served page and in an export too; `:data`, `:compare`, `:hist` and `:spectrum` solve again before they read one, or refuse
 - re-solving a selection updates `<label>.<unknown>` in place without reordering the artifact walk
 - active `:wl center width` bounds clip all 2D heatmaps, 3D MPR panels, and 2D `:compare` panels to `[center - width/2, center + width/2]`
 - `export_walk` marks every non-finite entry so a reader can tell it from data: `float32` files keep NaN and infinity, a `uint8` volume that needs it gives up byte 255 (`nonfinite`) and spreads `lo`/`hi` over 0 to 254 (`levels`), and a scalar is written as `"NaN"`, `"Infinity"`, or `"-Infinity"`

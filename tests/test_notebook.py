@@ -259,10 +259,13 @@ TWO = "h = @[a: R, w: R] (a - 2)^2 + (w - 7)^2"
 VECTOR = "h = @[w: [3]] ||w - [1.0, 2.0, 4.0]||^2"
 
 
-def told(cells):
-    """What each cell shows, run in order: its numbers, notes and error."""
+def told(cells, probes=True):
+    """What each cell shows, run in order: its numbers, notes and error. With
+    `probes` off the solver gives no answer when asked what weights are read."""
     return run_node(SOLVER + r"""
-      const nb = new Notebook(JSON.parse(process.argv[1]), { fetchFile: async () => null, exec }), out = [];
+      const mute = process.argv[2] === "mute", out = [];
+      const ask = async (source, targets) => mute && /\bprobe\d/.test(source) ? { ok: false, message: "no answer" } : exec(source, targets);
+      const nb = new Notebook(JSON.parse(process.argv[1]), { fetchFile: async () => null, exec: ask });
       for (let k = 0; k < nb.cells.length; k += 1) {
         const s = seen(), o = { sides: [], ends: [], error: "" };
         const figure = s.hooks.figure;
@@ -272,7 +275,7 @@ def told(cells):
         out.push({ ...o, values: s.values, notes: s.notes, layers: s.layers });
       }
       console.log(JSON.stringify(out));
-    """, json.dumps(cells))
+    """, json.dumps(cells), "" if probes else "mute")
 
 
 def prompt(*lines):
@@ -440,6 +443,16 @@ def test_with_two_fits_the_verdict_is_that_of_the_one_whose_weights_are_used(fir
     assert ("NOT CONVERGED" in r._evidence_for("net([3.0])")[0]) == stalled
     # neither fit read the other's weights
     assert not says(got[3], names[1]) and not says(got[4], names[0]), got
+
+
+@node
+def test_every_fit_left_short_is_named_when_the_solver_does_not_say_which_was_read():
+    cells = [LINE, HARD, "hard", "y = net([3.0])[0]", "y"]
+    asked, unasked = told(cells), told(cells, probes=False)
+    assert says(asked[4], "hard") and says(unasked[4], "hard"), unasked
+    assert unasked[4]["values"] == asked[4]["values"]
+    # and nobody when every fit was solved
+    assert silent(told([LINE, EASY, "easy", *cells[3:]], probes=False)[4])
 
 
 TOP = ("top = @[net2] sum((net2(net([1.0])) - [2.0])^2) + sum((net2(net([2.0])) - [3.0])^2)\n"

@@ -90,7 +90,18 @@ Sampling a solved field yourself? Pass `grid=True`: `w.fn("u", grid=True)(GX, GY
   ```
 
   A layer is a `curve`, `fill`, `path`, `points`, `bars`, `image`, `lines` (isolines), `stream`, `arrows`, `surface`, `floor`, `zero` (the surface `f = 0`), `levels` (a `via eigen` spectrum) or a `follow` sweep. It is sampled when it is added, so two solves of one model can share a panel. The figure carries the evidence of every solve it used, and says so in red if one did not converge. Every picture on the [examples page](../examples/README.md) has its whole code under it, in one block to paste.
-- **Trained weights by name**: `:data Wq=fit.attn0.Wq` gives a layer's tensor a plain name, so what a model does with it can be written in sel. A dotted name is such a path only here and as a whole side of `:compare`: `:data q = h.w` with `h = @[w: R] (w - 3)^2` binds 3 and says `w of the solve h`. In an expression a dot is sel's contraction, so `h.w` at the prompt is h times w, 9.
+- **Trained weights by name**: `:data Wq=fit.attn0.Wq` gives a layer's tensor a plain name, so what a model does with it can be written in sel. A dotted name is such a path only here and as a whole side of `:compare`. Take this solve:
+
+  ```math
+  h = \arg\min_{w \in \mathbb{R}} (w - 3)^2
+  ```
+
+  ```
+  h = @[w: R] (w - 3)^2
+  ```
+
+  `:data q = h.w` binds 3 and says `w of the solve h`. In an expression a dot is sel's contraction, so `h.w` at the prompt is h times w, 9.
+- **A change is followed all the way down**: when a definition or a value changes, every solve that used it lapses, and so does every solve that used its answer or read a network it had trained. Whatever reads one next (an expression, a plot, a sweep, `:data`, `:compare`) solves it again first. If that fails, the reader gives the error and draws nothing, each time, until the solve succeeds. Tensors already in `:artifacts` or on the page of `:serve` stay there, marked `out of date`. Of two fits of one network, the prompt uses the one named last.
 - **A curve keeps its coordinate**: `:plot foo` pairs a 1-D tensor with a companion `foo_x` tensor when the program defines one, and a `-- xaxis: E (keV)` comment in the paste names the axis — so a `picture` definition shows the right curve on a real axis, not an index.
 - **Fixed-point hardware runs (`sellab[rtl]`)**: `:use <traces>` loads scaled, aligned `*_traces.npz` files written by [sel2rtl](https://github.com/tjamescouch/sel2rtl) with no dependency on `sel2rtl`. With the optional `sellab[rtl]` extra, `:fixed fn(d) Q8.16` compiles and runs directly from the prompt (verdict in the title, red on refusal; `:save name.v` keeps the module), and `:fixed fn(d) frac=12..28 (9) plot stall(x) ref ...` sweeps formats the way `:follow` sweeps constants.
 - **Data loaders (`:use <name>`)**: binds a registered dataloader's dict — the data an example's driver would have built. The built-in loaders cover `sel`'s gallery (`:use` alone lists them; the file-backed ones want `SEL_REPO=/path/to/sel`), and `sellab.register_loader(name, fn)` adds your own: any callable returning `{name: value}`, where a key spelled `"start x"` sets `x`'s starting iterate instead of binding data.
@@ -127,6 +138,7 @@ The first plan is finished: `describe`, `plot(w)` and expression plots, the REPL
   - `tests/test_hero.py` — front-page BEC transcript, unit-norm trapezoid check, and vortex cores
   - `tests/test_dark.py` — all four `:dark` recipes (`examples/dark.py`)
   - `tests/test_repl.py` — soap-film transcripts, multi-line pastes, and comments
+  - `tests/test_out_of_date.py` — after a change every reader answers as a fresh session does, or refuses
   - `tests/test_review.py` — dependency invalidation on redefinition and honest fixed-budget verdicts
   - `tests/test_session.py` — session parity with one-shot `sel.Program` and fault tolerance on typos
   - `tests/test_views.py` — `:landscape`, `:contour`, `:spectrum`, `:resid`, and `:cloud` numerical verification

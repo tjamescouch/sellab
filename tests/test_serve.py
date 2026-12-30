@@ -88,8 +88,11 @@ def test_tensors_arrive_as_they_are_made(repl):
     e = page.tensor()
     assert (e["key"], e["shape"], e["dtype"], len(e["data"])) == ("v", [3, 4, 5], "uint8", 60)
     lines(repl, "f = @[w: [3]] mean((w - 4)^2)", "f")
+    e = page.tensor()                       # the old one first, marked
+    assert e["key"] == "f.w" and e["origin"].endswith("out of date")
+    np.testing.assert_allclose(np.frombuffer(e["data"], "<f4"), 3, atol=1e-5)
     e = page.tensor()
-    assert e["key"] == "f.w"
+    assert e["key"] == "f.w" and "out of date" not in e["origin"]
     np.testing.assert_allclose(np.frombuffer(e["data"], "<f4"), 4, atol=1e-5)
     # :new empties the page too, and :serve off says goodbye
     repl.feed(":new")

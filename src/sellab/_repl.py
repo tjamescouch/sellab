@@ -141,8 +141,13 @@ class Repl:
             self.say(f"cannot image {art.name}: {self._err_text(ex)}")
             return
         self.say(f"[{i + 1}/{n}] {text}")
+        if art.stale is not None:
+            self.say("!! out of date: a change has let go the solve or call it came from")
         if fig is not None:
-            self._head_evidence(fig, *self._claims(art.reads))
+            line, warn = self._claims(art.reads)
+            if art.stale is not None:
+                warn = "OUT OF DATE" + (f"; {warn}" if warn else "")
+            self._head_evidence(fig, line, warn)
             self.last_fig = fig
             self._pop(fig)
 
@@ -318,8 +323,8 @@ class Repl:
             except ValueError:
                 if val in self.s.artifacts:        # :data Wq=fit.attn0.Wq
                     # a trained tensor's dotted key is not a sel name
-                    value = np.asarray(self.s.artifacts[val].value)
-                    reads = self.s.artifacts[val].reads
+                    art = self.s.artifact(val)
+                    value, reads = np.asarray(art.value), art.reads
                 else:
                     value = np.load(val)           # :data y=path.npy
             self.s.set_data(name.strip(), value, reads)
@@ -567,11 +572,13 @@ class Repl:
         # several selections may solve for the same name: the last one asked
         # for is the one meant
         own = f"{getattr(self.last_witness, 'label', None)}.{what}"
-        if own in arts:
-            return arts[own].value
-        for key, art in arts.items():
-            if key == what or key.endswith("." + what):
-                return art.value
+        found = [k for k in ([own] if own in arts else []) + list(arts)
+                 if k in (own, what) or k.endswith("." + what)]
+        for key in found:
+            if arts[key].stale is None:
+                return arts[key].value
+        if found and "." in what:               # by its key, it is that one or none
+            return self.s.artifact(found[0]).value
         return np.asarray(self.s.program.ev.value(self.s.eval(what)))
 
     # ------------------------------------------------------ the views
@@ -581,11 +588,18 @@ class Repl:
         if not name:
             if self.last_witness is None:
                 raise ValueError("nothing solved yet; name a selection")
-            return self.last_witness
+            return self._last()
         if name not in self.s.selections():
             known = ", ".join(self.s.selections()) or "none yet"
             raise ValueError(f"'{name}' is not a selection; there are: {known}")
         return self.s.run(name)
+
+    def _last(self):
+        """The last witness, solved again if a change has let it go."""
+        w = self.last_witness
+        if getattr(w, "out_of_date", False):
+            w = self.last_witness = self.s.run(w.label)
+        return w
 
     def _range(self, text: str):
         a, dots, b = text.partition("..")
@@ -691,6 +705,13 @@ class Repl:
         self._pop(self.last_fig)
 
     def _scope_for(self, expr: str, bound=()):
+        """Where to read an expression: `_home`, with what it rests on solved
+        again if a change has let it go."""
+        from ._session import names_read
+        self.s._weights.settle(names_read(expr) - set(bound))
+        return self._last() if self._home(expr, bound) is self.last_witness else self.s.program
+
+    def _home(self, expr: str, bound=()):
         """Where an expression's names live: the program, or the last
         witness when it names one of that selection's own where-helpers
         (soapfilm's surface u)."""
@@ -734,7 +755,7 @@ class Repl:
         names = names_read(expr) - set(bound)
         found = [w for k in keys for w in self.s.artifacts[k].reads] + self.s.sources(names)
         w = self.last_witness
-        if w is not None and self._scope_for(expr, bound) is w:
+        if w is not None and self._home(expr, bound) is w:
             found.append(w)              # one of its own where-helpers
         return list({id(w): w for w in found}.values())
 
@@ -1073,7 +1094,7 @@ class Repl:
             if self.last_witness is None:
                 self.say("nothing solved yet")
                 return
-            self.show(self.last_witness)
+            self.show(self._last())
             return
         if ";" in arg:          # :plot g(r)/r ; r=0.02..1  (or two domains)
             # the domain clause is the part after the LAST semicolon, so a
@@ -1102,13 +1123,14 @@ class Repl:
             from selplot._spec import expr_spec
             where = self._scope_for(expr, kw)
             sp = self._with_evidence(expr_spec(where, expr.strip(), kw), expr, kw)
+            self._drain_notes()
             self.last_fig = draw(sp, cmap=self.cmap)
             self.last_error = None
             self._pop(self.last_fig)
             return
         if self.last_witness is not None and arg in [
                 c.name for c in selplot.describe(self.last_witness).candidates]:
-            self.show(self.last_witness, arg)      # a subject of the last witness
+            self.show(self._last(), arg)      # a subject of the last witness
             return
         if arg not in self.s.selections() and (
                 arg in self.s.names() or not arg.isidentifier()):
@@ -1283,7 +1305,7 @@ class Repl:
             self.say(shown)
             if self.live is not None and arr is not None:
                 self.live.value(self.s, " ".join(text.split()), arr,
-                                self._read_from(text))
+                                self._read_from(text), self._solves_read(text))
         except Exception as e:
             self.last_error = str(e)
             self.say(f"error: {self._err_text(e)}")

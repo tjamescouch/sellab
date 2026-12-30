@@ -91,8 +91,9 @@ class Builder:
 
     def _fn(self, expr, names):
         from selplot import sel_lambda
-        self._note(expr, names)
-        return sel_lambda(self.r._scope_for(expr, names), expr, *names)
+        where = self.r._scope_for(expr, names)
+        self._note(expr, names)              # after: it may have solved it
+        return sel_lambda(where, expr, *names)
 
     def _value(self, expr):
         w = self.r._scope_for(expr)
