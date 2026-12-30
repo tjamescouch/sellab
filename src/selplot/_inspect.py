@@ -41,6 +41,62 @@ class Subject:
         }.get(self.kind, "none")
 
 
+STALLED = "NOT CONVERGED -- a stalled iterate, not a solution"
+
+
+def upstream(w) -> list:
+    """The solves whose answers `w` was solved from, however far back, each
+    once. A session writes the direct ones on the witness, as `reads`."""
+    out, todo = [], list(getattr(w, "reads", ()))
+    while todo:
+        r = todo.pop(0)
+        if not any(r is o for o in out):
+            out.append(r)
+            todo += getattr(r, "reads", ())
+    return out
+
+
+def standing(w):
+    """The solver's own verdict, except that an answer computed from a
+    stalled iterate is not a solution either."""
+    stalled = any(u.converged is not None and not u.converged for u in upstream(w))
+    return False if stalled else w.converged
+
+
+def verdict_of(w) -> str:
+    """The verdict of a solve in words, and of what it read when that is not
+    plainly converged."""
+    said = verdict(w.converged, getattr(w, "caveats", None) or ())
+    reads = [f"{u.label} ({v})" for u in upstream(w)
+             if (v := verdict(u.converged, getattr(u, "caveats", None) or ())) != "converged"]
+    return said + (f", but reads {', '.join(reads)}" if reads else "")
+
+
+def verdict(converged, caveats=()) -> str:
+    """A solver's verdict in words. Every title and prompt line takes it from
+    here: None is a fixed budget, which is neither a pass nor a failure, and
+    a caveat is sel saying the number may be wrong although its test passed."""
+    if converged is None:
+        return "no convergence verdict (fixed budget)"
+    if not converged:
+        return "NOT CONVERGED"
+    if caveats:
+        return f"converged but NOT certified ({'; '.join(caveats)})"
+    return "converged"
+
+
+def tally(witnesses) -> str:
+    """The verdicts of several solves, counted: `3 of 4 converged, 1 NOT
+    CONVERGED`."""
+    said = [verdict_of(w) for w in witnesses]
+    kinds = list(dict.fromkeys(said))
+    kinds.sort(key=lambda k: ("converged", "NOT CONVERGED").index(k) if k in (
+        "converged", "NOT CONVERGED") else 2)
+    return ", ".join(f"{said.count(k)}{f' of {len(said)}' if not i else ''} {k}"
+                     .replace(" no convergence", " with no convergence")
+                     for i, k in enumerate(kinds))
+
+
 @dataclass
 class Evidence:
     label: str
@@ -51,11 +107,17 @@ class Evidence:
     method: str
     residuals: list = field(default_factory=list)  # sel's equation evidence:
                               # (rms, scale, satisfied|None, domain) per term
+    caveats: list = field(default_factory=list)    # why a converged number may be wrong
+    status: str = ""          # the verdict in words, what it read included
+    stands: bool | None = None                     # converged, unless it read a stall
+
+    @property
+    def warn(self) -> str:
+        """What the figure itself must carry, or nothing."""
+        return STALLED if self.stands is False else ""
 
     def line(self) -> str:
-        status = ("converged" if self.converged
-                  else "no convergence verdict (fixed budget)"
-                  if self.converged is None else "NOT CONVERGED")
+        status = self.status
         v = f", violation {self.violation:.1e}" if self.violation else ""
         r = ""
         if self.residuals:
@@ -128,6 +190,9 @@ def inspect(w) -> Description:
         violation=float(w.violation or 0.0),
         method=str(w.method),
         residuals=list(getattr(w, "residuals", []) or []),
+        caveats=list(getattr(w, "caveats", []) or []),
+        status=verdict_of(w),
+        stands=(None if (st := standing(w)) is None else bool(st)),
     )
 
     candidates: list[Subject] = []
