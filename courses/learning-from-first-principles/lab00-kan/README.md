@@ -39,6 +39,14 @@ Students should leave able to read a small model's learned functions, to say wha
 
 Included in [`handouts/kan.sel`](handouts/kan.sel). It is `kan.sel` from sel's gallery, without the lines that draw its picture.
 
+```math
+\begin{aligned}
+\mathrm{kan}&=\arg\min_{A\in\mathbb R^{1\times2\times K},\ B\in\mathbb R^{1\times1\times K}}\ \mathrm{mean}_r\big(\mathrm{net}(A,B,X)_r-y_r\big)^2+10^{-9}\Big(\sum A^2+\sum B^2\Big) \\
+\mathrm{net}(A,B,x)&=\mathrm{layer}\big(B,\,\mathrm{layer}(A,x)\big)_{:,0},\qquad \mathrm{layer}(C,x)_{bo}=\sum_{i,m}C_{oim}\,\mathrm{cheb}\big(m,\,\tanh x_{bi}\big) \\
+\mathrm{cheb}(m,s)&=\cos\big(m\,\mathrm{acos1}(s)\big)
+\end{aligned}
+```
+
 ```sel
 cheb(m, s) = cos(m * acos1(s))
 acos1(s) = atan2(sqrt(max(1 - s^2, 1e-12)), s)

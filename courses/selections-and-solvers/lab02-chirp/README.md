@@ -33,6 +33,14 @@ Students should leave able to tell a solver's failure from a model's, and in the
 
 Included in [`handouts/chirp.sel`](handouts/chirp.sel) (the driver also writes it for you). It is `chirp.sel` from sel's gallery, less the three lines at its end that draw its picture.
 
+```math
+\begin{aligned}
+\mathrm{one}&=\arg\min_{a,b,d,w}\ \sum_i\big(y_i-\mathrm{mode}(a,b,d,w)_i\big)^2 \\
+\mathrm{two}&=\arg\min_{a,b,d,w,\,p,q,e,z}\ \sum_i\big(y_i-\mathrm{mode}(a,b,d,w)_i-\mathrm{mode}(p,q,e,z)_i\big)^2 \\
+\mathrm{mode}(a,b,d,w)_i&=e^{-d\,t_i}\big(a\cos(w\,t_i)+b\sin(w\,t_i)\big)
+\end{aligned}
+```
+
 ```sel
 t = linspace(0.0, 12.0, 160)
 y[i] = exp(-0.18 * t[i]) * cos(2.6 * t[i])

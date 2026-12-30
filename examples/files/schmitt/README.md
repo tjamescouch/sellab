@@ -20,7 +20,7 @@ argmin schmitt: objective 2.58988e-05 via lbfgs(1500) >> newton, converged, equa
 <img src="view-0.png" width="640">
 
 ```math
-\min_{v}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
+\min_{h}\ \int_0^1\big(\tau\,\dot v+v-V_{dd}\,\sigma(G\,(v_+-v_{\mathrm{in}}))\big)^2\,dt,\qquad v(t)=V_{dd}+t\,h(t),\quad v_+=(1-\beta)V_{\mathrm{ref}}+\beta v,\quad\sigma(x)=\tfrac12(1+\tanh x)
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

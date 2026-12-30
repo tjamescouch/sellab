@@ -34,6 +34,10 @@ Students should leave able to say which of the two distances a passing build bou
 
 Included in [`handouts/learn.sel`](handouts/learn.sel) (the driver also writes it for you).
 
+```math
+w_t=w_{t-1}-\mathit{lr}\,\big((w_{t-1}\cdot x_{t-1})-\mathit{yt}_{t-1}\big)\,x_{t-1},\qquad w_0=(0,0,0,0),\qquad t=0,\dots,N
+```
+
 ```sel
 N = 600
 

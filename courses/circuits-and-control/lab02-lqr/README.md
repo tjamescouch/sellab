@@ -35,6 +35,13 @@ Students should leave able to ask of any optimal answer what it was optimal for,
 
 Included in [`handouts/lqr.sel`](handouts/lqr.sel). It is `lqr.sel` from sel's gallery, less its two drawing lines.
 
+```math
+\begin{aligned}
+\mathrm{lqr}&=\arg\min_{u\in\mathbb R^{H\times1}}\ \sum_{t=0}^{H-1}\big(x_{t+1}\cdot Q\,x_{t+1}+u_t\cdot R\,u_t\big)+x_H\cdot Q_f\,x_H \\
+x_t&=A\,x_{t-1}+B\,u_{t-1},\qquad x_0=\mathrm{x0}
+\end{aligned}
+```
+
 ```sel
 H  = 40
 A  = [[1, 0.1], [0, 1]]
@@ -56,6 +63,10 @@ lqr via newton
 ```
 
 [`handouts/lqr_bounded.sel`](handouts/lqr_bounded.sel) adds `umax = 2.0` and one line to the selection:
+
+```math
+\text{s.t.}\quad u\ge-u_{\max},\qquad u\le u_{\max}
+```
 
 ```sel
   st u >= 0 - umax, u <= umax

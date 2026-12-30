@@ -47,6 +47,14 @@ Students should leave able to break an averaged loss into its parts, to compare 
 
 Included in [`handouts/ddpm.sel`](handouts/ddpm.sel). It is the denoiser and its fit from `ddpm.sel` in sel's gallery; the gallery file goes on to draw a picture.
 
+```math
+\begin{aligned}
+\mathrm{fit}&=\arg\min\ \mathbb E_{(x,y)\sim D_{\mathrm{tr}}}\ \frac1{D_{\mathrm{out}}}\sum_i\big(\mathrm{net}(x)_i-y_i\big)^2 \\
+\mathrm{net}&=\mathrm{lin}(128,D_{\mathrm{out}})\circ\mathrm{res}(128)\circ\mathrm{res}(128)\circ\mathrm{lin}(D_{\mathrm{in}},128) \\
+\mathrm{lin}(n,m)&:\ x\mapsto Wx+b,\qquad \mathrm{res}(d):\ x\mapsto x+W_2\,\mathrm{relu}(W_1x+b_1)+b_2
+\end{aligned}
+```
+
 ```sel
 Xin : [N, Din]
 Yeps : [N, Dout]

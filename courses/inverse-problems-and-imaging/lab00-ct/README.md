@@ -36,6 +36,15 @@ Students should leave able to say what a reconstruction's leftover ought to look
 
 Included in [`handouts/ct.sel`](handouts/ct.sel), with its data in [`handouts/ct_data.npz`](handouts/ct_data.npz) (the driver writes both). It is `ct.sel` from sel's gallery with ten lines added at the top to read the counts and set the constants.
 
+```math
+\begin{aligned}
+\mathrm{ridge}&=\arg\min_{x\in\mathbb R^{m\times m}}\ \mathrm{fid}(x)+\tfrac12\,l_2\sum_{ij}x_{ij}^2,\qquad \mathrm{tvct}=\arg\min_{x\in\mathbb R^{m\times m},\ x\ge0}\ \mathrm{fid}(x)+l_{tv}\,\mathrm{tv}(x) \\
+\mathrm{fid}(x)&=\tfrac12\sum_{v,t}\frac{I_{vt}}{I_0}\Big(\sum_{ij}A_{vtij}\,x_{ij}-p_{vt}\Big)^2,\qquad p=-\log(I/I_0) \\
+\mathrm{tv}(x)&=\sum_{i=0}^{m-2}\sum_{j=0}^{m-2}\sqrt{(x_{i+1,j}-x_{ij})^2+(x_{i,j+1}-x_{ij})^2+\mathrm{eps}} \\
+A_{vtij}&=\max\big(0,\ 1-|c_j\cos\mathit{th}_v+c_i\sin\mathit{th}_v-s_t|\big)
+\end{aligned}
+```
+
 ```sel
 I  = npz("ct_data.npz", "I")
 th = npz("ct_data.npz", "th")

@@ -37,6 +37,13 @@ Students should leave able to read a build report and say which of these happene
 
 Gradient descent on a Rosenbrock function, written as a recurrence. Included in [`handouts/rosen.sel`](handouts/rosen.sel) (the driver also writes it for you).
 
+```math
+\begin{aligned}
+x_t&=x_{t-1}-0.008\,\big(0\,d_{t-1}-2\,(1-x_{t-1})-40\,x_{t-1}\,(y_{t-1}-x_{t-1}^2)\big),\qquad x_0=-1 \\
+y_t&=y_{t-1}-0.008\,\big(0\,d_{t-1}+20\,(y_{t-1}-x_{t-1}^2)\big),\qquad y_0=1,\qquad t=0,\dots,N
+\end{aligned}
+```
+
 ```sel
 N = 4000
 

@@ -35,6 +35,10 @@ Students should leave able to say what a test set can and cannot detect about a 
 
 Included in [`handouts/xor.sel`](handouts/xor.sel) (the driver also writes it for you).
 
+```math
+\mathrm{xor}(x)=\big(y_0,\ y_1,\ \mathrm{top}(y)\big),\qquad y=W_2\,\mathrm{relu}(W_1x+b_1)+b_2,\qquad \mathrm{top}(y)=\arg\max_i\ y_i
+```
+
 ```sel
 xor(x) = [y[0], y[1], top(y)]
   where y = W2 relu(W1 x + b1) + b2
