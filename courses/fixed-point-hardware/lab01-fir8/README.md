@@ -38,6 +38,13 @@ Students should leave able to say which numbers a build actually multiplies by, 
 
 An eight-tap FIR filter and the fit that finds its taps. Included in [`handouts/fir.sel`](handouts/fir.sel) (the driver also writes it for you).
 
+```math
+\begin{aligned}
+\mathrm{fit}&=\arg\min_{h\in\mathbb R^8}\ \frac1T\sum_t\big(\mathrm{target}_t-\mathrm{fir}(x,h)_t\big)^2 \\
+\mathrm{fir}(x,h)_t&=y_t=0\,y_{t-1}+\sum_{i=0}^{K}h_i\,x_{t-1-i},\qquad y_0=0
+\end{aligned}
+```
+
 ```sel
 T = 300
 K = 7

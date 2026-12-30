@@ -20,7 +20,7 @@ argmin fit: objective 0.473325 via lbfgs >> lbfgs >> newton >> newton, converged
 <img src="view-0.png" width="640">
 
 ```math
-\min_{p,\,b}\ \frac{1}{M}\Big[\sum_m\frac{\big(\hat T_m(S)/T_m-1\big)^2}{\sigma^2}+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k=C,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
+\min_{p,\,b}\ \frac1{23}\Big[\frac{1}{\sigma^2}\sum_m\Big(\frac{\hat T_m(S)-T_m}{T_m}\Big)^2+\lambda\,\|D_2\,p\|^2\Big]\quad\text{s.t.}\quad\textstyle\sum_k E_k S_k/2000=1,\qquad S_k=\mathrm{kram}_k\,p_k^2+b^2\,\mathrm{lines}_k
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

@@ -40,6 +40,18 @@ Students should leave able to judge a denoiser by drawing what it removed, and t
 
 Included in [`handouts/denoise.sel`](handouts/denoise.sel). It is `denoise.sel` from sel's gallery, unchanged. It builds its own picture and its own noise, so there is no data file.
 
+```math
+\begin{aligned}
+\mathrm{tikhonov}&=\arg\min_u\ \mathrm{fid2}(u)+\mathrm{lam\_h1}\sum g_2(u) \\
+\mathrm{laplacian}&=\arg\min_u\ \mathrm{fid2}(u)+\mathrm{lam\_h2}\sum\,(Lu+uL)^2,\qquad L=-D^\top D \\
+\mathrm{tv}&=\arg\min_u\ \mathrm{fid2}(u)+\mathrm{lam\_tv}\sum\sqrt{g_2(u)+\mathrm{eps}} \\
+\mathrm{huber\_tv}&=\arg\min_u\ \mathrm{fid2}(u)+\mathrm{lam\_tv}\sum h,\qquad h=\begin{cases}r^2/(2\delta)&r\le\delta\\ r-\delta/2&r\gt\delta\end{cases},\quad r=\sqrt{g_2(u)+\mathrm{eps}} \\
+\mathrm{l1\_tv}&=\arg\min_u\ \mathrm{fid1}(u)+\mathrm{lam\_l1}\sum\sqrt{g_2(u)+\mathrm{eps}} \\
+\mathrm{fid2}(u)&=\tfrac12\sum\,(u-y)^2,\qquad \mathrm{fid1}(u)=\sum\sqrt{(u-y)^2+\mathrm{eps}},\qquad g_2(u)=(Du)^2+(uD^\top)^2 \\
+&\text{squares, roots and }h\text{ are taken entry by entry, and }\textstyle\sum\text{ adds up all the entries}
+\end{aligned}
+```
+
 ```sel
 N      = 48
 eps    = 1e-4

@@ -238,11 +238,7 @@ class Builder:
         m = re.match(r"(\w+)\s+(\w+)\s*=\s*(\[.+?\]|.+?\(\d+(?:\s+log)?\))(?:\s+plot\s+(.+))?$", head)
         if not m:
             raise ValueError("usage: :add follow fit a=0..4 (9) [plot expr]")
-        if m[3].startswith("["):
-            values = [self.r._num(v) for v in m[3][1:-1].split(",")]
-        else:
-            a, b, n, log = re.match(r"(.+?)\.\.(.+?)\s*\((\d+)(\s+log)?\)$", m[3]).groups()
-            values = list((np.geomspace if log else np.linspace)(self.r._num(a), self.r._num(b), int(n)))
+        values = self.r._sweep_values(m[3])
         n = len(values)
         r = self.r.s.follow(m[1], m[2], values, expr=m[4])
         self.r.s.notes.clear()

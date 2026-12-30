@@ -36,7 +36,10 @@ the lowest 12 of 72 levels: -0.125, then -0.0555556 (gap 0.0694)
 <img src="view-2.png" width="640">
 
 ```math
-E_{nl} = min_u int ( u'^2/2 + l(l+1) u^2 / (2 r^2) - Z(r) u^2 / r ) dr,
+\begin{aligned}
+\min_{w}\ &\int_0^{R_m}\Big(\tfrac12u'^2+\frac{l(l+1)}{2r^2}u^2-\frac{Z(r)}{r}u^2\Big)dr\quad\text{s.t.}\quad\int_0^{R_m} u^2=1,\ u\perp\text{same-}l\text{ states below} \\
+&u(r)=\frac{r^{l+1}\,(R_m-r)\,w(r)}{n_l},\qquad n_l=\Big(\frac{(l+1)R_m}{l+2}\Big)^{l+1}\frac{R_m}{l+2}
+\end{aligned}
 ```
 
 <details><summary>the code for sellab's picture (paste all of it into sellab)</summary>

@@ -38,6 +38,10 @@ Students should leave able to say why a residual alone does not bound an error, 
 
 Included in [`handouts/pendulum.sel`](handouts/pendulum.sel). It is `pendulum.sel` from sel's gallery, unchanged.
 
+```math
+\mathrm{swing}=\arg\min_{\mathit{th}}\ \int_0^{20}\big(\mathit{th}''(t)+c\,\mathit{th}'(t)+\sin\mathit{th}(t)\big)^2\,dt\quad\text{s.t.}\quad\mathit{th}(0)=\mathrm{th0},\ \ \mathit{th}'(0)=0
+```
+
 ```sel
 c   = 0.25
 th0 = 2.4

@@ -36,6 +36,16 @@ Students should leave able to size the integer part of a word from the largest v
 
 An inverted pendulum held upright by a gain that sel solves, with the controller and the pendulum itself both on the chip. Included in [`handouts/pend.sel`](handouts/pend.sel) (the driver also writes it for you).
 
+```math
+\begin{aligned}
+\mathrm{care}&=\arg\min_{l_1,\,l_2,\,l_3\,\in\,\mathbb R}\ \mathrm{mean}_{ij}\Big(A^\top P+P A-\frac{(PB)(B^\top P)}{r}+Q\Big)_{ij}^2,\qquad P=\begin{pmatrix}l_1^2&l_1l_2\\ l_1l_2&l_2^2+l_3^2\end{pmatrix} \\
+\mathit{th}_t&=\mathit{th}_{t-1}+\tfrac1{32}\,\mathit{om}_{t-1},\qquad \mathit{th}_0=0.6 \\
+\mathit{om}_t&=\mathit{om}_{t-1}+\tfrac1{32}\big(9.81\sin\mathit{th}_{t-1}-0.2\,\mathit{om}_{t-1}+d_{t-1}+\mathrm{relu}(16-s_{t-1})-\mathrm{relu}(-16-s_{t-1})-16\big),\qquad \mathit{om}_0=0 \\
+u_t&=0\,u_{t-1}+\mathrm{relu}(16-s_{t-1})-\mathrm{relu}(-16-s_{t-1})-16,\qquad u_0=0 \\
+\text{with}\quad s_t&=\frac{l_1l_2}{r}\,\mathit{th}_t+\frac{l_2^2+l_3^2}{r}\,\mathit{om}_t
+\end{aligned}
+```
+
 ```sel
 T = 384
 r = 0.5

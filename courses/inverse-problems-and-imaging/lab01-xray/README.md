@@ -35,6 +35,14 @@ Students should leave able to separate what the data determine from what the pen
 
 Included in [`handouts/xray.sel`](handouts/xray.sel), with its data in [`handouts/xray_data.npz`](handouts/xray_data.npz), which is `xray.npz` from sel's gallery. The program is the gallery's `xray.sel` with its declarations replaced by ten lines that read the data, and less its three drawing lines.
 
+```math
+\begin{aligned}
+\mathrm{fit}=\arg\min_{p\in\mathbb R^K,\ b\in\mathbb R}\ &\frac1{23}\Big[\frac1{\mathit{sg}^2}\Big(\sum_m\Big(\frac{\mathit{pa}_m/\mathit{pa}_0-\mathit{mA}_m}{\mathit{mA}_m}\Big)^2+\sum_m\Big(\frac{\mathit{pc}_m/\mathit{pc}_0-\mathit{mC}_m}{\mathit{mC}_m}\Big)^2\Big)+\mathit{lam}\sum_i(D_2\,p)_i^2\Big] \\
+\text{s.t.}\quad&\sum_k\frac{\mathit{Ev}_k\,\mathit{sp}_k}{2000}=1 \\
+\text{where}\quad&\mathit{sp}_k=\mathit{kram}_k\,p_k^2+b^2\,\mathit{lines}_k,\qquad \mathit{pa}=\mathit{KA}\,\mathit{sp},\qquad \mathit{pc}=\mathit{KC}\,\mathit{sp}
+\end{aligned}
+```
+
 ```sel
 Ev    = npz("xray_data.npz", "E")
 kram  = npz("xray_data.npz", "kram")

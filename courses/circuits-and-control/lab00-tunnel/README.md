@@ -36,6 +36,10 @@ Students should leave able to read a bistable circuit off its landscape: where i
 
 Included in [`handouts/tunnel.sel`](handouts/tunnel.sel). It is `tunnel.sel` from sel's gallery with its three numbers written in.
 
+```math
+\mathrm{tunnel}=\arg\min_{v\in\mathbb R}\ \frac{v^4}{4}-0.5\,v^3+0.3\,v^2+\frac{(v-V_b)^2}{2R_b},\qquad V_b=1.02,\quad R_b=10
+```
+
 ```sel
 Vb = 1.02
 Rb = 10.0

@@ -43,6 +43,15 @@ Students should leave able to treat the domain as a basis choice, to say why a b
 
 Included in [`handouts/hydrogen.sel`](handouts/hydrogen.sel). It is the two radial solves of `hydrogen.sel` from sel's gallery, rewritten so that the box edge `Rm` is one number (the gallery writes `Rm = 30` into several constants), and with 24 terms where the gallery uses 56.
 
+```math
+\begin{aligned}
+\mathrm{h1s}&=\arg\min_{w_1}\ \int_0^{R_m}\Big(\tfrac12\,\mathrm{drad}(w_1)(r)^2-\frac{r\,(R_m-r)^2}{\mathrm{half}^4}\,w_1(r)^2\Big)\,dr\quad\text{s.t.}\quad\int_0^{R_m}\mathrm{rad}(w_1)(r)^2\,dr=1 \\
+\mathrm{h2s}&=\arg\min_{w_2}\ \int_0^{R_m}\Big(\tfrac12\,\mathrm{drad}(w_2)(r)^2-\frac{r\,(R_m-r)^2}{\mathrm{half}^4}\,w_2(r)^2\Big)\,dr \\
+&\qquad\text{s.t.}\quad\int_0^{R_m}\mathrm{rad}(w_2)(r)^2\,dr=1,\qquad\int_0^{R_m}\mathrm{rad}(w_2)(r)\,\mathrm{rad}(w_1)(r)\,dr=0 \\
+\mathrm{rad}(w)(r)&=\frac{r\,(R_m-r)}{\mathrm{half}^2}\,w(r),\qquad \mathrm{drad}(w)=\mathrm{rad}(w)',\qquad \mathrm{half}=\frac{R_m}2
+\end{aligned}
+```
+
 ```sel
 Rm = 30.0
 half = Rm / 2.0

@@ -10,6 +10,7 @@ its name solves it.
 """
 from __future__ import annotations
 
+import contextlib
 import re
 
 def strip_comment(line: str) -> str:
@@ -321,40 +322,33 @@ class Session:
                 p._published.add(rname)
 
     # ----------------------------------------------------------- mutation
-    def try_define(self, block: str) -> tuple[str, str]:
-        """define(), but parsed immediately and rolled back on failure, so
-        the REPL can offer a continuation prompt instead of keeping a
-        broken block."""
-        if re.match(r"\s*where\b", block):
-            last = next((k for k in reversed(self.order) if k[0] == "def"), None)
-            if last is None:
-                raise ValueError("a where line needs a definition above it")
-            old_text = self.blocks[last]
-            self._attach_where(block)
-            try:
-                self.program                 # parse now
-            except Exception:
-                # roll the attachment back: one bad where line must not
-                # poison the definition above it for the whole session
-                self.blocks[last] = old_text
-                self._program = None
-                raise
-            return last
-        key = stmt_key(block)
-        existed, old = key in self.blocks, self.blocks.get(key)
-        in_order = key in self.order
-        self.define(block)
+    @contextlib.contextmanager
+    def _all_or_nothing(self):
+        """What happens inside this block lands whole or not at all: on any
+        failure every table of the session is what it was. The program is
+        rebuilt from them, because a live bind may have touched it, and takes
+        a fitted network's weights from the program it had, which a solve in
+        here may have moved."""
+        tables = ("blocks", "order", "data", "_witnesses", "_where_regs", "_starts",
+                  "_user_starts", "_start_exprs", "_failed_starts", "artifacts", "notes")
+        held = {t: getattr(self, t).copy() for t in tables}
+        held |= {"base_dir": self.base_dir, "config": self.config, "_built": self._built}
+        weights = dict(self._built.ev.store.values) if self._built is not None else {}
         try:
-            self.program                     # parse now
-        except Exception:
-            if existed:
-                self.blocks[key] = old
-            else:
-                del self.blocks[key]
-                if not in_order:
-                    self.order.remove(key)
-            self._program = None             # rebuild; keep cached witnesses
+            yield
+        except BaseException:
+            vars(self).update(held)
+            if self._built is not None:
+                self._built.ev.store.values.update(weights)
+            self._program = None
             raise
+
+    def try_define(self, block: str) -> tuple[str, str]:
+        """define(), with the whole program built at once, so the REPL can
+        offer a continuation prompt instead of keeping a broken block."""
+        with self._all_or_nothing():
+            key = self._define(block)
+            self.program                     # build now
         return key
 
     def define(self, block: str) -> tuple[str, str]:
@@ -364,7 +358,17 @@ class Session:
         as in a sel file. A block holding several top-level statements
         (a def and its via line pasted together) is split and each is
         defined in turn, so set_start can still find the via line;
-        the last statement's key is returned."""
+        the last statement's key is returned. A block that does not parse
+        changes nothing. One that parses may still name something that is
+        not defined yet; try_define takes it too."""
+        from sel.parser import parse
+        with self._all_or_nothing():
+            key = self._define(block)
+            parse(self.blocks[key] if re.match(r"\s*where\b", block) else block)
+        return key
+
+    def _define(self, block: str) -> tuple[str, str]:
+        """define() without the check that the block parses."""
         if re.match(r"\s*where\b", block):
             return self._attach_where(block)
         chunks = _split_statements(block)
@@ -373,7 +377,7 @@ class Session:
         if len(chunks) > 1:
             key = None
             for c in chunks:
-                key = self.define(c)
+                key = self._define(c)
             return key
         key = stmt_key(block)
         if key[0] == "def":
@@ -461,19 +465,19 @@ class Session:
         up."""
         import os
         text = open(path).read()             # fails before any state moves
-        snapshot = (dict(self.blocks), list(self.order),
-                    self.base_dir, self.config)
-        # relative csv()/text()/npz() paths resolve beside the FIRST loaded
-        # file, matching sel.load's multi-file rule; later :loads join the
-        # same program and keep its root
-        if self.base_dir is None:
-            self.base_dir = os.path.dirname(os.path.abspath(str(path))) or None
-            self._invalidate()
-        sidecar = f"{path}.yaml"
-        if os.path.exists(sidecar):
-            self.config = sidecar
-            self._invalidate()
-        try:
+        # one bad line must not poison the session: the load is all or
+        # nothing, and a failed load does not capture base_dir
+        with self._all_or_nothing():
+            # relative csv()/text()/npz() paths resolve beside the FIRST
+            # loaded file, matching sel.load's multi-file rule; later :loads
+            # join the same program and keep its root
+            if self.base_dir is None:
+                self.base_dir = os.path.dirname(os.path.abspath(str(path))) or None
+                self._invalidate()
+            sidecar = f"{path}.yaml"
+            if os.path.exists(sidecar):
+                self.config = sidecar
+                self._invalidate()
             keys = []
             block: list[str] = []
             for line in text.splitlines():
@@ -481,18 +485,12 @@ class Session:
                 if not bare.strip():
                     continue
                 if not line[0].isspace() and block:
-                    keys.append(self.define("\n".join(block)))
+                    keys.append(self._define("\n".join(block)))
                     block = []
                 block.append(bare)
             if block:
-                keys.append(self.define("\n".join(block)))
-            self.program                     # the whole file must parse
-        except Exception:
-            # one bad line must not poison the session: the load is all
-            # or nothing, and a failed load does not capture base_dir
-            self.blocks, self.order, self.base_dir, self.config = snapshot
-            self._program = None
-            raise
+                keys.append(self._define("\n".join(block)))
+            self.program                     # the whole file must build
         return keys
 
     def set_data(self, name: str, value, reads=()):
@@ -634,25 +632,53 @@ class Session:
         grids = np.meshgrid(*[0.5 * (b - a) * p + 0.5 * (b + a)
                               for p, (a, b) in zip(pts, doms)], indexing="ij")
         vals = np.asarray(f(*grids), dtype=float)
-        if len(degs) == 1:
-            coeffs = Ch.chebfit(pts[0], vals, degs[0])
-        elif len(degs) == 2:
-            c1 = np.apply_along_axis(lambda col: Ch.chebfit(pts[1], col, degs[1]), 1, vals)
-            coeffs = np.apply_along_axis(lambda row: Ch.chebfit(pts[0], row, degs[0]), 0, c1)
-        else:
-            raise ValueError("starts cover 1D and 2D unknowns so far")
-        return coeffs
+        for axis, (x, d) in enumerate(zip(pts, degs)):
+            vals = np.apply_along_axis(lambda v: Ch.chebfit(x, v, d), axis, vals)
+        return vals
+
+    def _strategy(self, label: str):
+        """The parsed via line `label` is solved with (a sidecar's entry
+        wins, as in sel), or None."""
+        from sel.parser import parse
+        p = self.program
+        via = (getattr(p, "config", None) or {}).get("via", {}).get(label)
+        if via is not None:
+            return parse(f"{label} via {via}")[0]
+        return (p.strategies.get(label) or [None])[0]
+
+    def _basis(self, label: str) -> dict[str, tuple[tuple[int, ...], bool]]:
+        """{function unknown: (Chebyshev terms per variable, whether the via
+        line gives them)}. sel's own default is 24 for one or two variables;
+        for more it asks for a disc clause."""
+        import sel.nodes as N
+
+        p, stmt = self.program, self._strategy(label)
+        given = {o.target: o.value.args for o in (stmt.options if stmt else ())
+                 if o.key == "disc" and getattr(getattr(o.value, "fn", None), "id", "") == "cheb"}
+        out = {}
+        for b in p[label].node.binds:
+            ty = getattr(b, "type", None)
+            if not isinstance(ty, N.TFun):
+                continue
+            arity = len(ty.arg.items) if isinstance(ty.arg, N.TTuple) else 1
+            if b.name in given:
+                ns = [int(p.ev.value(p.ev.eval(a, p.scope))) for a in given[b.name]]
+                # cheb(8) for a function of two variables is 8 for each
+                out[b.name] = (tuple((ns + ns[:1] * arity)[:arity]), True)
+            elif arity <= 2:
+                out[b.name] = ((24,) * arity, False)
+        return out
 
     def _disc_of(self, uname: str) -> tuple[str, tuple[int, ...]]:
-        """(selection label, cheb degrees) for a function unknown, read
-        from its via line's disc clause."""
-        for (k, n), src in self.blocks.items():
-            if k != "via":
-                continue
-            m = re.search(rf"\b{re.escape(uname)}\s*:\s*cheb\(([0-9,\s]+)\)", src)
-            if m:
-                return n, tuple(int(d) for d in m.group(1).split(","))
-        raise ValueError(f"no via line discretizes '{uname}' (disc {uname}: cheb(...))")
+        """(selection label, Chebyshev terms per variable) for a function
+        unknown; a selection whose via line sizes it comes first."""
+        found = [(not given, n, sizes) for n in self.selections()
+                 for u, (sizes, given) in self._basis(n).items() if u == uname]
+        if not found:
+            raise ValueError(f"no selection solves for a function '{uname}' "
+                             f"of known size (disc {uname}: cheb(...))")
+        _, label, sizes = min(found, key=lambda f: f[0])
+        return label, sizes
 
     def _int_axes(self, label: str) -> tuple[list[str], list[tuple[float, float]]]:
         """The selection's integral variables and their domains. The
@@ -960,6 +986,9 @@ class Session:
                 f"'{name}' is neither (define it first: {name} = ...)")
         if target not in self.selections():
             raise ValueError(f"'{target}' is not a selection")
+        values = [float(v) for v in values]
+        if ref is not None and values:
+            self._check_reference(target, name, values[0], ref)
         rows = FollowResult(target=target, name=name, expr=expr, ref=ref)
         seed = None
         prev = self._witnesses.get(target)
@@ -967,11 +996,7 @@ class Session:
             seed = self._warm_start(prev)
         from selplot._inspect import standing
         for v in values:
-            v = float(v)
-            if name in self.data:
-                self.set_data(name, v)
-            else:
-                self.define(f"{name} = {v!r}")
+            self._set_constant(name, v)
             w = self.run(target, start=seed)
             seed = self._warm_start(w)
             rows.values.append(v)
@@ -982,12 +1007,35 @@ class Session:
                 rows.evals.append(
                     np.asarray(self.program.ev.value(self.eval(expr))))
             if ref is not None:
-                at = np.asarray(self.program.ev.value(self.eval(ref)))
-                if at.ndim:
-                    raise ValueError(f"the reference '{ref}' has shape {at.shape}; "
-                                     "a reference curve needs one number per step")
-                rows.refs.append(float(at))
+                rows.refs.append(self._reference(ref))
         return rows
+
+    def _set_constant(self, name: str, v: float):
+        if name in self.data:
+            self.set_data(name, v)
+        else:
+            self.define(f"{name} = {v!r}")
+
+    def _reference(self, ref: str) -> float:
+        import numpy as np
+        at = np.asarray(self.program.ev.value(self.eval(ref)))
+        if at.ndim:
+            raise ValueError(f"the reference '{ref}' has shape {at.shape}; "
+                             "a reference curve needs one number per step")
+        return float(at)
+
+    def _check_reference(self, target: str, name: str, v: float, ref: str):
+        """Refuse a bad reference with the session as it was: it is read
+        once at the first value, and everything that took is put back."""
+        class Read(Exception):
+            pass
+        try:
+            with self._all_or_nothing():
+                self._set_constant(name, v)
+                self._reference(ref)
+                raise Read
+        except Read:
+            pass
 
     def refine(self, name: str, tol: float = 1e-4, levels: int = 2,
                **ladders):
@@ -1000,6 +1048,8 @@ class Session:
         least `2 * max_degree + 6` so quadrature never starves the finer
         basis.
         """
+        import dataclasses
+
         import sel.nodes as N
 
         p = self.program
@@ -1009,36 +1059,29 @@ class Session:
         if levels < 2:
             raise ValueError("refine needs at least 2 levels")
 
+        via = None
         if not ladders:
-            stmt = (p.strategies.get(name) or [None])[0]
-            disc_map: dict[str, tuple[int, ...]] = {}
-            cur_quad: int | None = None
-            if stmt is not None:
-                for opt in stmt.options:
-                    if opt.key == "disc" and opt.target:
-                        try:
-                            _, degs = self._disc_of(opt.target)
-                            disc_map[opt.target] = degs
-                        except Exception:
-                            pass
-                    elif opt.key == "quad":
-                        try:
-                            cur_quad = int(p.ev.value(p.ev.eval(opt.value, p.scope)))
-                        except Exception:
-                            pass
-            if not disc_map:
-                # Check for function unknowns using sel's default Chebyshev degrees
-                for b in p[name].node.binds:
-                    ty = getattr(b, "type", None)
-                    if isinstance(ty, N.TArrow):
-                        arity = (len(ty.dom.items)
-                                 if hasattr(ty.dom, "items") else 1)
-                        disc_map[b.name] = (16,) if arity == 1 else (12,) * arity
-            if not disc_map:
+            from sel.parser import parse, parse_expr
+            from sel.printer import to_ascii
+            basis = self._basis(name)
+            if not basis:
                 raise ValueError(
                     f"'{name}' has no Chebyshev-discretized function unknowns "
                     "to refine (pass an explicit data ladder from Python: "
                     f"s.refine('{name}', N=[...]))")
+            disc_map = {u: sizes for u, (sizes, _) in basis.items()}
+            stmt = self._strategy(name)
+            if stmt is None:
+                # sel picks the solver by the problem: ask it which
+                stmt = parse(f"{name} via {self.run(name).method.split()[0]}")[0]
+            cur_quad = next((int(p.ev.value(p.ev.eval(o.value, p.scope)))
+                             for o in stmt.options if o.key == "quad"), None)
+            # sel's refine grows what the via line names, so a basis sel
+            # chose by itself is written out
+            discs = tuple(N.Option("disc", u, parse_expr(f"cheb({', '.join(map(str, sizes))})"))
+                          for u, (sizes, given) in basis.items() if not given)
+            via = to_ascii([dataclasses.replace(stmt, options=stmt.options + discs)]
+                           ).split(" via ", 1)[1]
 
             def _grow(d: int) -> int:
                 step = max(4, ((d + 2) // 2 + 1) // 2 * 2)
@@ -1057,14 +1100,13 @@ class Session:
                 if lv == 0 and cur_quad is None:
                     base_q = max(24, 2 * max_d + 4)
                 quads.append(max(base_q, 2 * max_d + 6) if lv > 0 else base_q)
-            if cur_quad is not None or any(len(degs) >= 1 for degs in disc_map.values()):
-                built["quad"] = quads
+            built["quad"] = quads
             ladders = {
                 k: ([d[0] if isinstance(d, tuple) and len(d) == 1 else d for d in v])
                 for k, v in built.items()
             }
 
-        return p.refine(name, tol=tol, **ladders)
+        return self.program.refine(name, via=via, tol=tol, **ladders)
 
     def fixed(self, call: str, fmt: str | tuple[int, int], *,
               bound: float = 0.05, register: str | None = None):
