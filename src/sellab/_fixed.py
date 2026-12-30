@@ -84,6 +84,7 @@ class FixedRun:
     traces: dict[str, np.ndarray] = field(default_factory=dict)
     float_traces: dict[str, np.ndarray] = field(default_factory=dict)
     includes_initial: bool = True
+    verilog: str = ""                    # the module, as sel2rtl wrote it
 
     @property
     def is_refused(self) -> bool:
@@ -241,6 +242,7 @@ def run_fixed(session, call: str, fmt: str | tuple[int, int], *,
                     else:
                         traces[k] = np.asarray(z[k], dtype=np.float64)
 
+        module = out / f"{build_name}.v"
         st_raw = rep.get("stalled", {})
         stalled = {k: int(v["last_change_clock"]) for k, v in st_raw.items()}
         growing = sorted(rep.get("error_trend", {}).get("growing", ()))
@@ -264,6 +266,7 @@ def run_fixed(session, call: str, fmt: str | tuple[int, int], *,
             traces=traces,
             float_traces=float_traces,
             includes_initial=includes_initial,
+            verilog=module.read_text() if module.exists() else "",
         )
 
     if publish:

@@ -5,7 +5,7 @@ import { Session, HELP, functionUnknowns } from "./session.mjs";
 import { pretty, ascii, afterInsert } from "./pretty.mjs";
 import { play, sections, defaultScript } from "./figure-script.mjs";
 import { drawFigure } from "./figure.mjs";
-import { bindings } from "./data.mjs";
+import { bindings, decode } from "./data.mjs";
 import { drawView, viewsFor, lineChart, heatmap, histogram, scatter, rgbImage, fmt } from "./plots.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -577,19 +577,12 @@ async function exported(ex) {
     cell.append(el("div", "message", "Its exported tensors could not be fetched."));
     return;
   }
-  const bin = async (file, dtype) => {
-    const buf = await (await fetch(`${ex.data}/${file}`)).arrayBuffer();
-    return dtype === "uint8" ? new Uint8Array(buf) : new Float32Array(buf);
-  };
+  const bin = async (file) => (await fetch(`${ex.data}/${file}`)).arrayBuffer();
   for (const e of index.entries) {
     if (e.error) continue;
     let data;
     if ("value" in e) data = Float64Array.of(Number(e.value));
-    else {
-      const raw = await bin(e.file, e.dtype);
-      data = e.dtype === "uint8" ? Float64Array.from(raw, (v) => e.lo + (v / 255) * (e.hi - e.lo))
-                                 : Float64Array.from(raw);
-    }
+    else data = Float64Array.from(decode(e, await bin(e.file)));
     const t = { key: e.key, name: e.key, origin: `[exported, ${e.origin || e.role}]`,
                 shape: "value" in e ? [] : e.shape, data };
     keep(t);
