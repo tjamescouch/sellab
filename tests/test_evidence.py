@@ -426,3 +426,17 @@ def test_a_healthy_session_shows_no_warning_anywhere():
     r.feed(":add curve h(x) ; x=-1..1")
     r.feed(":figure")
     assert "NOT" not in words(r.last_fig) and "reads" not in words(r.last_fig)
+
+
+def test_every_cut_through_a_stalled_volume_and_its_export_say_so(tmp_path):
+    from sellab._export import export_walk
+    r = repl("bad = @[V: R[4,4,4]] +[i: 0..3, j: 0..3, k: 0..3] (V[i,j,k] - i j - k)^4\n"
+             "bad via lbfgs(1)\npicture[i: 0..3] = V[i,0,0]", "bad", ":data q = bad.V")
+    for line in (":step bad.V", ":slice +", ":slice axis 1", ":slice across 1,1,0", ":rotate",
+                 ":step data.q", ":slice across 1,1,1", ":compare bad.V ; q", ":compare V ; V"):
+        r.last_fig = None
+        r.feed(line)
+        assert WARN in words(r.last_fig) and "argmin bad" in words(r.last_fig), line
+    entries = export_walk(r, tmp_path)["entries"]
+    assert {e["key"] for e in entries} == {"picture", "bad.V", "data.q"}
+    assert all("NOT CONVERGED" in e["origin"] for e in entries)
