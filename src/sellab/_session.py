@@ -87,22 +87,17 @@ def stmt_key(block: str) -> tuple[str, str]:
 
 def _free(node, bound=frozenset()) -> set[str]:
     """The names a piece of sel syntax reads from outside itself: not its
-    parameters, its binders' variables or its where-definitions."""
-    import dataclasses
-
+    parameters, its binders' variables, its unknowns or its where-definitions."""
     import sel.nodes as N
 
     if isinstance(node, (tuple, list)):
         return set().union(*(_free(x, bound) for x in node))
     if isinstance(node, N.Name):
         return {node.id} - bound
-    if not dataclasses.is_dataclass(node):
-        return set()
-    mine: set[str] = set()
     if isinstance(node, N.Binder):
-        for b in node.binds:
-            mine |= set(getattr(b, "names", None) or (b.name,))
-    elif isinstance(node, N.Lambda):
+        return _free_binder(node, bound)
+    mine: set[str] = set()
+    if isinstance(node, N.Lambda):
         mine |= set(node.params)
     elif isinstance(node, (N.Def, N.Module)):
         # V[k: 1..K] and x[t] = ... name their own index; x[0] reads nothing
@@ -110,9 +105,64 @@ def _free(node, bound=frozenset()) -> set[str]:
             p = getattr(p, "name", None) or getattr(p, "id", None) or p
             mine |= {p} if isinstance(p, str) else set()
         mine |= {d.name for d in node.where} | {d.name for d in getattr(node, "decls", ())}
-    bound = bound | mine
-    return set().union(*(_free(getattr(node, f.name), bound)
-                         for f in dataclasses.fields(node)))
+        if isinstance(node.body, N.Binder) and node.body.kind in CHOOSES:
+            mine |= _inline_unknowns((node.body, node.where))
+    return _free(_parts(node), bound | mine)
+
+
+CHOOSES = ("argmin", "argmax", "min", "max")       # the binders that solve
+
+
+def _free_binder(node, bound) -> set[str]:
+    """A binder's variables hold in its body. A range, a distribution and a
+    temperature are read outside it, except that a draw sees earlier draws."""
+    import sel.nodes as N
+
+    reads, mine = set(), set()
+    for b in node.binds:
+        names = set(getattr(b, "names", None) or (b.name,))
+        if isinstance(b, N.BindIn):
+            reads |= _free(b.domain, bound)
+        elif isinstance(b, N.BindDraw):
+            reads |= _free(b.dist, bound | mine)
+        elif isinstance(b, N.BindVar) and node.kind == "grad":
+            reads |= names - bound              # the gradient is taken there
+        mine |= names
+    if node.kind in CHOOSES:
+        mine |= _inline_unknowns(node.body)
+    inside = [_parts(b) for b in node.binds if not isinstance(b, (N.BindIn, N.BindDraw))]
+    return (reads | _free(node.temp, bound)
+            | _free((*inside, node.body, node.constraints), bound | mine))
+
+
+def _inline_unknowns(node) -> set[str]:
+    """The ?w of a selection's body, but not those of a selection inside it."""
+    import sel.nodes as N
+
+    if isinstance(node, N.Param):
+        return {node.name}
+    out: set[str] = set()
+    for x in node if isinstance(node, (tuple, list)) else _parts(node):
+        if not (isinstance(x, N.Binder) and x.kind in CHOOSES):
+            out |= _inline_unknowns(x)
+    return out
+
+
+def _parts(node) -> tuple:
+    import dataclasses
+    if not dataclasses.is_dataclass(node):
+        return ()
+    return tuple(getattr(node, f.name) for f in dataclasses.fields(node))
+
+
+def names_read(expr: str) -> set[str]:
+    """The names an expression reads: not an index, a parameter or an unknown
+    that it binds itself."""
+    from sel.parser import parse_expr
+    try:
+        return _free(parse_expr(expr))
+    except Exception:                        # more than it reads, never less
+        return set(re.findall(r"[A-Za-z_]\w*", expr))
 
 
 class FollowResult:
@@ -127,6 +177,24 @@ class FollowResult:
         self.converged: list = []
         self.evals: list = []
         self.refs: list[float] = []
+        self.expr_reads: list[list] = []      # per value: the other solves
+        self.ref_reads: list[list] = []       # that expr and ref read
+
+    def reads_note(self) -> str:
+        """What expr and ref read beside the swept solve, when that is not
+        plainly converged: `w + a reads bad (NOT CONVERGED)`."""
+        from selplot._inspect import verdict_of
+        said = []
+        for text, steps in ((self.expr, self.expr_reads), (self.ref, self.ref_reads)):
+            poor = dict.fromkeys(f"{u.label} ({v})" for us in steps for u in us
+                                 if (v := verdict_of(u)) != "converged")
+            if poor:
+                said.append(f"{text} reads {', '.join(poor)}")
+        return "; ".join(dict.fromkeys(said))
+
+    def ref_stalled(self) -> bool:
+        from selplot._inspect import standing
+        return any(standing(u) is False for us in self.ref_reads for u in us)
 
     def __repr__(self):
         ok = sum(1 for c in self.converged if c is True)
@@ -827,7 +895,7 @@ class Session:
         if w.converged is not None:        # grid and nelder return numpy's
             w.converged = bool(w.converged)   # booleans, which `is` nothing
         # noted now: another solve may take over a name this one read
-        w.reads = self.reads_of(name)
+        w.reads = self.reads_of(name, w)
         self._witnesses.pop(name, None)       # the newest answer is last: a
         self._witnesses[name] = w             # rebuild publishes in this order
         self._record_artifacts(name, w)
@@ -855,12 +923,14 @@ class Session:
                     p.scope.vars[name] = frozen
                     p._published.add(name)
 
-    def sources(self, names) -> list:
+    def sources(self, names, solving=None) -> list:
         """The witnesses whose answers these names read, directly or through
         the session's definitions. An unknown that several selections solve
         for belongs to the one asked for last, as it does in an expression.
         Data taken from a solve, and a register a function left behind, count
-        as reading what they came from."""
+        as reading what they came from, and a network as reading the solve
+        that trained it. `solving` is the witness that is asking: weights it
+        trained itself are its own unknowns."""
         defs = {base_name(k) for (kind, k) in self.blocks if kind == "def"}
         found: list = []
         todo, seen = set(names), set()
@@ -871,6 +941,7 @@ class Session:
                 found.append(self._witnesses[n])
             elif n in defs:
                 todo |= self._names_in(n) - seen
+                found += self._trainers(n, solving)
             elif n in self.data:
                 found += getattr(self.artifacts.get(f"data.{n}"), "reads", ())
             else:
@@ -885,9 +956,41 @@ class Session:
         at = {id(w): i for i, w in enumerate(self._witnesses.values())}
         return sorted({id(w): w for w in found}.values(), key=lambda w: at.get(id(w), -1))
 
-    def reads_of(self, name: str) -> list:
-        """The witnesses the solve of `name` starts from."""
-        return self.sources(self._names_in(name) - {name})
+    def _trainers(self, name: str, solving=None) -> list:
+        """The solves whose answers are the weights now in the network
+        `name`. A witness names a weight after its layer (`lin0.W`), and a
+        rebuild may number the layers again, so the values decide."""
+        import numpy as np
+        from sel.values import Fn
+
+        def trained(w):
+            return [v for k, v in (getattr(w, "values", None) or {}).items() if "." in k]
+
+        known = [w for w in reversed(self._witnesses.values()) if trained(w)]
+        if not known:
+            return []
+        try:
+            p = self.program
+            net = p[name]
+            slots = net.slots(p.ev) if isinstance(net, Fn) else []
+        except Exception:                    # the plot itself says what is wrong
+            return []
+        found = []
+        for s in slots:
+            now = p.ev.store.values.get(s.id)
+            if now is None or not np.any(now):          # weights start at zero too
+                continue
+            for w in ([solving] if solving is not None else []) + known:
+                if any(np.array_equal(now, v) for v in trained(w)):
+                    if solving is None or w.label != solving.label:
+                        found.append(w)
+                    break
+        return found
+
+    def reads_of(self, name: str, w=None) -> list:
+        """The witnesses the solve of `name`, whose own answer is `w`, starts
+        from."""
+        return self.sources(self._names_in(name) - {name}, solving=w)
 
     def _names_in(self, name: str) -> set[str]:
         """What the definition of `name` reads from outside itself."""
@@ -1002,12 +1105,18 @@ class Session:
             rows.values.append(v)
             rows.witnesses.append(w)
             rows.objectives.append(float(w.objective))
-            rows.converged.append(standing(w))     # False on a stalled input too
+            stands = standing(w)                   # False on a stalled input too
             if expr is not None:
                 rows.evals.append(
                     np.asarray(self.program.ev.value(self.eval(expr))))
+                # after: reading it may have solved it
+                rows.expr_reads.append([u for u in self.sources(names_read(expr)) if u is not w])
+                if any(standing(u) is False for u in rows.expr_reads[-1]):
+                    stands = False
             if ref is not None:
                 rows.refs.append(self._reference(ref))
+                rows.ref_reads.append([u for u in self.sources(names_read(ref)) if u is not w])
+            rows.converged.append(stands)
         return rows
 
     def _set_constant(self, name: str, v: float):
@@ -1187,7 +1296,7 @@ class Session:
                 self.artifacts[f"{owner}.{rname}"] = Artifact(
                     f"{owner}.{rname}", arr, origin=f"eval {expr}")
                 self.artifacts[f"{owner}.{rname}"].reads = tuple(
-                    self.sources(re.findall(r"[A-Za-z_]\w*", expr)))
+                    self.sources(names_read(expr)))
                 if rname not in p.globals.vars and rname not in self.data:
                     frozen = freeze(arr)
                     if frozen is not None:

@@ -23,6 +23,9 @@ stack, language-boundary, and numerical-honesty rules for `sellab` and `selplot`
 - hold that rule on every route to a figure
 - a solve that reads another solve's answer, directly, through definitions or through `:data` taken from it, says so when that one is not plainly converged (`converged, but reads bad (NOT CONVERGED)`); when it stalled, the figure carries the `NOT CONVERGED` warning and a sweep counts the point as not converged
 - data bound from an artifact keeps the verdict of the solve it came from
+- a network keeps the verdict of the solve that trained the weights it holds now; an untrained one has none
+- a sweep's `plot` expression that reads another, stalled solve makes the point not converged; a `ref` that reads one is named in the title and warned about on the figure
+- a name an expression binds itself (index, parameter, `where` name, unknown such as `?w`) is not a read; what a range or `'[w]` takes from outside is
 - never count a fixed-budget run as converged or as failed
 - label fixed-budget runs (`converged is None`) as `no convergence verdict (fixed budget)`, never as `converged`
 - label `converged is True` runs carrying solver `caveats` as `converged but NOT certified` alongside the caveat text, at the prompt and on the figure

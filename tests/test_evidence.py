@@ -296,3 +296,133 @@ def test_a_new_held_figure_forgets_the_earlier_ones_warning():
         r.feed(line)
     said = words(r.last_fig)
     assert "argmin good" in said and "argmin bad" not in said and "NOT CONVERGED" not in said
+
+
+# ---------------------------------------------------------- networks and names
+
+NET = ("xs[r: 0..31] = r / 16 - 1\nys[r: 0..31] = xs[r]^2\n"
+       "lin(n, m) ? W[m, n], b[m] = \\x. W x + b\nact(d) ? U[d, d] = \\x. tanh(U x)\n"
+       "net = lin(1, 4) >> act(4) >> lin(4, 1)\n"
+       "fit = @ +[r: 0..31] sum((net([xs[r]]) - ys[r])^2)\n")
+TWO = "bad = @[w: R, q: R] (w - 1)^4 + (q - 2)^4 + w^2 q^2\n"
+ON_NET = "far = @[z: R] (z - net([0.5])[0])^2"
+
+
+def test_a_network_carries_the_verdict_of_the_solve_that_trained_it():
+    r = repl(NET + "fit via lbfgs(5)", "fit", "h(x) = net([x])[0]")
+    for line in (":plot net([x])[0] ; x=-1..1", ":plot h(x) ; x=-1..1",
+                 ":contour net([x])[0] + y ; x=-1..1, y=-1..1", ":compare net([0.5]) ; [0.25]",
+                 ":hist [net([0.5])[0], net([0.1])[0]]"):
+        r.last_fig = None
+        r.feed(line)
+        assert WARN in words(r.last_fig) and "argmin fit" in words(r.last_fig), line
+    assert "converged, but reads fit (NOT CONVERGED)" in said_by(r, ON_NET, "far")
+    assert WARN in words(r.last_fig)
+    # a layer defined later numbers the weights anew; they are still fit's
+    r.feed("first = lin(1, 1)")
+    r.flush()
+    r.feed(":plot net([x])[0] ; x=-1..1")
+    assert WARN in words(r.last_fig)
+    # the weights a solve trains are its own answer, not something it read
+    assert "reads" not in said_by(r, "fit")
+
+
+def test_an_untrained_network_borrows_no_verdict():
+    r = repl(NET + "fit via lbfgs(5)", "other = lin(1, 4) >> act(4) >> lin(4, 1)", "fit")
+    r.feed(":plot other([x])[0] ; x=-1..1")
+    assert "CONVERGED" not in words(r.last_fig)
+
+
+def test_a_network_trained_again_takes_the_new_verdict():
+    r = repl(NET + "fit via lbfgs(5)", "fit", "more = @ +[r: 0..31] sum((net([xs[r]]) - ys[r])^2)",
+             "more via adam(0.001, 2)", "more")
+    assert "reads" not in words(r.last_fig)
+    r.feed(":plot net([x])[0] ; x=-1..1")
+    assert "argmin more" in words(r.last_fig) and "argmin fit" not in words(r.last_fig)
+
+
+@pytest.mark.parametrize("block", [
+    "far = @ (?w - 3)^2 + w^2",
+    "far = @ (k - 3)^2 + w^2\n  where k = ?w",
+    "far = @[z: R] (z - sum[w: 0..3] w)^2",
+    "g(w) = 2 w\nfar = @[z: R] (z - g(3))^2",
+    "far = @[z: R] (z - (\\w. w + 1)(3))^2",
+    "far = @[z: R] (z - int[w: 0..1] w)^2",
+    "far = @[z: R] (z - w)^2\n  where w = 3"])
+def test_a_solve_does_not_read_a_name_it_binds_itself(block):
+    r = repl(TWO + "bad via lbfgs(1)", "bad")
+    assert r.last_witness.converged is False
+    said = said_by(r, block, "far")
+    assert r.last_witness.label == "far" and "converged" in said
+    assert "bad" not in said and "NOT CONVERGED" not in words(r.last_fig)
+
+
+def test_a_binder_does_not_hide_what_is_read_outside_it():
+    from sellab._session import names_read
+    assert names_read("sum[w: 0..3] w t") == {"t"}
+    assert names_read("(sum[w: 0..3] w) + w") == {"w"}
+    assert names_read("sum[i: 0..w] i") == {"w"}
+    assert names_read("(\\w. w + a)(w)") == {"a", "w"}
+    assert names_read("w + (@ (?w - 3)^2)") == {"w"}
+    assert names_read("int[x: 0..1] u(x)") == {"u"}
+
+
+@pytest.mark.parametrize("line", [
+    ":plot sum[w: 0..3] w t ; t=0..1", ":plot (\\w. w + t)(2) ; t=0..1",
+    ":contour sum[w: 0..3] w x y ; x=0..1, y=0..1",
+    ":contour x + y ; x=0..1, y=0..1 arrows [sum[w: 0..3] w x, y]",
+    ":compare [sum[w: 0..3] w, 1] ; [6, 1]"])
+def test_a_plot_does_not_read_a_name_it_binds_itself(line):
+    r = repl(TWO + "bad via lbfgs(1)", "bad")
+    r.last_fig = None
+    r.feed(line)
+    assert r.last_fig is not None and "CONVERGED" not in words(r.last_fig)
+    r.feed(":panel p")
+    r.feed(":add curve sum[w: 0..3] w t ; t=0..1")
+    r.feed(":figure")
+    assert "CONVERGED" not in words(r.last_fig)
+
+
+SWEPT = "a = 1.0\ngood = @[z: R] (z - a)^2"
+
+
+def test_a_sweep_says_what_its_plot_and_ref_read():
+    r = repl(TWO + "bad via lbfgs(1)", "bad", SWEPT)
+    said = said_by(r, ":follow good a = 1..2 (3) plot w + a")
+    assert "0 converged, 3 not" in said and "w + a reads bad (NOT CONVERGED)" in said
+    assert "NOT CONVERGED at 3 of 3" in words(r.last_fig)
+    said = said_by(r, ":follow good a = 1..2 (3) ref w + a")
+    assert "3 converged, 0 not" in said and "w + a reads bad (NOT CONVERGED)" in said
+    assert "NOT CONVERGED: the ref curve" in words(r.last_fig)
+    r.feed(":panel p")
+    r.feed(":add follow good a = 1..2 (3) plot w + a")
+    r.feed(":add curve t ; t=0..1")
+    r.feed(":figure")
+    assert "NOT CONVERGED: 3 of the sweep's 3 points" in words(r.last_fig)
+    assert "reads bad (NOT CONVERGED)" in words(r.last_fig)
+    r.feed(":hold on")
+    r.feed(":follow good a = 1..2 (3) ref w + a")
+    assert "NOT CONVERGED: the ref curve" in words(r.last_fig)
+
+
+def test_a_healthy_session_shows_no_warning_anywhere():
+    line = NET.replace("xs[r]^2", "xs[r] + 1").replace("lin(1, 4) >> act(4) >> lin(4, 1)", "lin(1, 1)")
+    r = repl(line + "fit via lbfgs(200)", "bad = @[w: R, q: R] (w - 1)^2 + (q - 2)^2",
+             "h(x) = net([x])[0]", "fit", "bad", SWEPT, ON_NET, "near = @ (?w - 3)^2 + w^2",
+             "flat = @[u: R -> R] int[x: 0..1] (u(x) - x^2)^2\nflat via newton disc u: cheb(6)", "flat")
+    assert r.s.run("fit").converged is True
+    for line in ("fit", "bad", "far", "near", ":plot net([x])[0] ; x=-1..1", ":plot h(x) ; x=-1..1",
+                 ":contour net([x])[0] + y ; x=-1..1, y=-1..1", ":compare net([0.5]) ; [0.25]",
+                 ":plot sum[w: 0..3] w t ; t=0..1", ":plot w + t ; t=0..1",
+                 ":follow good a = 1..2 (3) plot w + a", ":follow good a = 1..2 (3) ref w + a",
+                 ":refine flat", ":landscape bad"):
+        r.last_fig = None
+        said = said_by(r, line)
+        assert r.last_fig is not None, (line, said)
+        for text in (said, words(r.last_fig)):
+            assert "NOT" not in text and "reads" not in text, (line, text)
+    r.feed(":panel p")
+    r.feed(":add follow good a = 1..2 (3) plot w + a")
+    r.feed(":add curve h(x) ; x=-1..1")
+    r.feed(":figure")
+    assert "NOT" not in words(r.last_fig) and "reads" not in words(r.last_fig)

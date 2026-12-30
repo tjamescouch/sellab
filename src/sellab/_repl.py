@@ -467,7 +467,7 @@ class Repl:
                 return
             finally:
                 self._drain_notes()
-            line, warn = self._evidence_for(arg)
+            line, warn = self._evidence_for(f"[({parts[0]}), ({parts[1]})]")
             for ln in line.splitlines() + ([f"!! {warn}"] if warn else []):
                 self.say(ln)
             self.say(text)
@@ -552,8 +552,10 @@ class Repl:
             doms[var.strip()] = self._range(rng)
         expr = m["e"].strip()
         arrows = None if m["a"] is None else (m["a"].strip() or True)
-        sp = contour_spec(self._scope_for(f"{expr} {arrows}", doms), expr, doms, arrows)
-        return self._with_evidence(sp, f"{expr} {arrows}", doms)
+        # one expression that reads what both do
+        both = f"[({expr}), {arrows}]" if isinstance(arrows, str) else expr
+        sp = contour_spec(self._scope_for(both, doms), expr, doms, arrows)
+        return self._with_evidence(sp, both, doms)
 
     def _spectrum_view(self, arg: str):
         from selplot import spectrum_spec
@@ -606,7 +608,8 @@ class Repl:
         w, p = self.last_witness, self.s.program
         if getattr(w, "scope", None) is None:
             return p
-        names = set(re.findall(r"[A-Za-z_]\w*", expr)) - set(bound)
+        from ._session import names_read
+        names = names_read(expr) - set(bound)
         # a helper wins over a sel builtin of the same name (H is entropy),
         # but not over the session's own definition
         from selplot._inspect import _where_defs
@@ -626,8 +629,9 @@ class Repl:
         # an artifact's key names one solve's tensor, whoever has its name now
         keys = [k for k in re.findall(r"[A-Za-z_]\w*(?:\.\w+)+", expr) if k in self.s.artifacts]
         for k in keys:
-            expr = re.sub(rf"(?<![\w.]){re.escape(k)}(?![\w.])", " ", expr)
-        names = set(re.findall(r"[A-Za-z_]\w*", expr)) - set(bound)
+            expr = re.sub(rf"(?<![\w.]){re.escape(k)}(?![\w.])", "0", expr)
+        from ._session import names_read
+        names = names_read(expr) - set(bound)
         found = [w for k in keys for w in self.s.artifacts[k].reads] + self.s.sources(names)
         w = self.last_witness
         if w is not None and self._scope_for(expr, bound) is w:
@@ -819,9 +823,13 @@ class Repl:
         lo, hi = min(r.objectives), max(r.objectives)
         methods = " / ".join(dict.fromkeys(str(w.method) for w in ws))
         line = f"objective {lo:.6g} to {hi:.6g} via {methods}, {tally(ws)}"
+        note = r.reads_note()
+        line += f"; {note}" if note else ""
         bad = sum(1 for c in r.converged if c is False)
-        return line, (f"NOT CONVERGED at {bad} of {len(r.values)} values (open red): "
-                      "stalled iterates, not solutions" if bad else "")
+        if bad:
+            return line, (f"NOT CONVERGED at {bad} of {len(r.values)} values (open red): "
+                          "stalled iterates, not solutions")
+        return line, "NOT CONVERGED: the ref curve reads a stalled iterate" if r.ref_stalled() else ""
 
     @staticmethod
     def _why_not(w) -> str:
@@ -847,10 +855,12 @@ class Repl:
     def _say_follow_issues(self, pname: str, r) -> None:
         failed: dict[str, list[float]] = {}
         caveated: dict[str, list[float]] = {}
+        from selplot._inspect import standing
+        note = r.reads_note()
         for v, w, c in zip(r.values, r.witnesses, r.converged):
             if c is False:
                 why = (self._clean_witness_note(w) if w.converged is False
-                       else self._why_not(w))
+                       else self._why_not(w) if standing(w) is False else note)
                 failed.setdefault(why, []).append(v)
             elif c is True and getattr(w, "caveats", None):
                 why = self._clean_witness_note(w)
@@ -866,6 +876,8 @@ class Repl:
             self.say(f"!! not converged at {_fmt_vals(vs)}: {why}")
         for why, vs in caveated.items():
             self.say(f"!! converged but NOT certified at {_fmt_vals(vs)}: {why}")
+        if note and note not in failed:
+            self.say(f"!! {note}")
 
     def refine_command(self, arg: str):
         """:refine [selection] [tol] -- re-solve on a finer Chebyshev basis
@@ -892,7 +904,7 @@ class Repl:
             self._drain_notes()
         self.say(str(r))
         for w in r.witnesses:                # each level read the same answers
-            w.reads = self.s.reads_of(target)
+            w.reads = self.s.reads_of(target, w)
         self.last_fig = self._refine_fig(r)
         self.last_error = None
         self._pop(self.last_fig)

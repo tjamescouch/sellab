@@ -247,9 +247,11 @@ class Builder:
         ok = np.array([c is not False for c in r.converged])
         from selplot._inspect import tally
         self.evidence[f"{m[1]} over {m[2]}"] = f"{m[1]} over {m[2]}: {tally(r.witnesses)}"
+        if note := r.reads_note():
+            self.evidence[f"{m[1]} over {m[2]}"] += f"; {note}"
         if not ok.all():
             self.warn = f"NOT CONVERGED: {int((~ok).sum())} of the sweep's {n} points, left out"
-        x, y = x[ok], y[ok].reshape(int(ok.sum()), -1)
+        x, y = x[ok], y.reshape(n, -1)[ok]
         if opts.pop("path", False):     # the first value against the second
             x, y = y[:, 0], y[:, 1:]
         names = ([label] if y.shape[1] == 1 else _split(label)) or [""] * y.shape[1]
