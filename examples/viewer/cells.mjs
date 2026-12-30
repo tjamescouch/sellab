@@ -119,6 +119,7 @@ export class Notebook {
     this.traces = traces;
     this.files = new Map();
     this.sampled = new Map();
+    this.named = new Set();                 // the names given alone above the cell that runs
     this.asked = new Map();                 // what a selection is made from -> its unknowns
   }
 
@@ -137,13 +138,23 @@ export class Notebook {
   async exec(source, targets, held = new Map()) {
     let message = misread(source, targets);
     if (message) return { ok: false, message };
-    const r = await this.sample(source, targets), text = spelt(source);
+    const text = spelt(source), r = await this.sample(source, targets, this.trained(text, targets));
     for (const { sel, path } of dotted(text, targets)) {
       const w = named(await this.unknowns(text, sel, r.all), path);
       if (w) message = message || refusal(sel, w);
     }
     if (message) return { ok: false, message };
     return r.ok ? { ...r, short: behind(source, targets, r.short, held, r.solved) } : r;
+  }
+
+  // The solves named in a cell above that trained a network `targets` read.
+  // The module runs by itself only those that name the network directly; at
+  // the prompt it keeps what any of them gave it.
+  trained(source, targets) {
+    const nets = this.named.size ? networksOf(source, targets.map(spelt)) : new Set();
+    if (!nets.size) return [];
+    return [...this.named].filter((s) => !targets.includes(s) && [...networksOf(source, [spelt(s)])].some((n) => nets.has(n)) &&
+      entries(source).some((e) => new RegExp(`^${spelt(s)}\\s*=[\\s(]*(@|arg(min|max)\\b|(min|max)\\s*\\[)`).test(e)));
   }
 
   // What selection `sel` solves for, by the solver's own answer: from `all`,
@@ -166,11 +177,11 @@ export class Notebook {
     return own;
   }
 
-  async sample(source, targets) {
+  async sample(source, targets, also = []) {
     const key = (n) => {
       const own = source.match(new RegExp(`^${n}(\\[[^\\]]*\\])? = .*(\\n[ \\t].*)*`, "m"));
       const program = source.replace(/^fig\d+_\w+(\[[^\]]*\])? = .*(\n[ \t].*)*\n?/gm, "");
-      return own ? `${own[0]}\n${program}` : null;
+      return own ? `${own[0]}\n${program}\n-- ${also.join()}` : null;
     };
     const have = new Map(), left = [], short = new Map(), solved = new Map();
     for (const n of targets) {
@@ -183,7 +194,7 @@ export class Notebook {
       } else left.push(n);
     }
     if (left.length === 0) return { ok: true, short, solved, get: (n) => have.get(n) };
-    const r = await this.solve(source, left);
+    const r = await this.solve(source, [...left, ...also]);
     if (!r.ok) return r;
     const now = [...(r.all || new Map())].map(([n, g]) => [n, judged(g).status]).filter(([, s]) => s && !SOLVED.has(s));
     now.forEach(([n, status]) => short.set(n, status));
@@ -264,6 +275,7 @@ export class Notebook {
     const solved = [];                      // selections named above, latest last
     const held = new Map();                 // what :data read above, and from what solve
     let near = "", script = "";
+    this.named = new Set();
     for (let j = 0; j <= k; j += 1) {
       const cell = this.cells[j], r = await this.resolve(cell.text, near);
       near = r.near;
@@ -276,7 +288,7 @@ export class Notebook {
         take(session, cell.effect.map((d) => d.text));
         for (const d of cell.effect) for (const n of d.names) held.set(n, d);
       }
-      for (const e of entries(r.script)) if (bare(e)) solved.push(e.trim());
+      for (const e of entries(r.script)) if (bare(e)) { solved.push(e.trim()); this.named.add(e.trim()); }
     }
     // sel may use a name before the line that defines it, so what only the
     // cells below define is given too
@@ -511,18 +523,57 @@ function local(e, name, at) {
   return !!mine(before.head) || new RegExp(`[[,]\\s*${name}\\s*[:~]|[\\\\λ][^.]*\\b${name}\\b[^.]*\\.|(\\b(sum|prod|min|max|softmin|softmax|int|all|any)|[+*_^%])\\[([^\\]]*,)?\\s*${name}\\s*[,\\]]`).test(before.text);
 }
 
-// The names `targets` need, and what is written of each: onName(name, its
-// definitions, comments left out) is called once for each and says what else
-// to follow.
+const LAYER = new RegExp(`^(${NAME})\\s*(\\([^)]*\\))?\\s*\\?`);         // lin(n, m) ? W[m, n] = ...
+
+// what is written of each name, comments left out: Map name -> [definition]
+function definedIn(source) {
+  const defs = new Map();
+  for (const e of entries(source)) {
+    const layer = LAYER.exec(e);
+    for (const n of layer ? [layer[1]] : names(e)) defs.set(n, [...(defs.get(n) || []), e.replace(/--.*/g, "")]);
+  }
+  return defs;
+}
+
+// The names `targets` need: onName(name, its definitions, all of them) is
+// called once for each and says what else to follow.
 function follow(source, targets, onName) {
-  const defs = new Map(), todo = [...targets], seen = new Set();
-  for (const e of entries(source)) for (const n of names(e)) defs.set(n, [...(defs.get(n) || []), e.replace(/--.*/g, "")]);
+  const defs = definedIn(source), todo = [...targets], seen = new Set();
   while (todo.length) {
     const n = todo.pop();
     if (seen.has(n) || !defs.has(n)) continue;
     seen.add(n);
     todo.push(...onName(n, defs.get(n), defs));
   }
+}
+
+// the names a definition mentions that are not its own
+const mentions = (e) => [...e.matchAll(new RegExp(`(?<![A-Za-z0-9_])${NAME}`, "g"))].filter((m) => !local(e, m[0], m.index)).map((m) => m[0]);
+
+// The networks `targets` read: names that hold weights. `lin(n, m) ? W[m, n]`
+// is a layer to be made, and so is a function that makes one; `net = lin(1, 4)`
+// is one that was made, and whoever names net uses the same weights. What the
+// names in `past` read is not looked into.
+function networksOf(source, targets, past = []) {
+  const makers = new Set(), defs = definedIn(source), out = new Set();
+  const withArgs = new RegExp(`^${NAME}\\s*\\(`);
+  for (const [n, own] of defs) if (own.some((e) => LAYER.test(e))) makers.add(n);
+  for (let more = makers.size > 0; more;) {
+    more = false;
+    for (const [n, own] of defs) {
+      if (!makers.has(n) && own.some((e) => withArgs.test(e) && mentions(e).some((w) => makers.has(w)))) { makers.add(n); more = true; }
+    }
+  }
+  if (makers.size) {
+    follow(source, targets, (n, own) => {
+      if (past.includes(n)) return [];
+      const next = own.flatMap(mentions);
+      // a layer without arguments is there once, whoever names it
+      if (makers.has(n) ? !own.some((e) => withArgs.test(e)) : next.some((w) => makers.has(w))) out.add(n);
+      return next;
+    });
+  }
+  return out;
 }
 
 // In sel a dot between two names is a product: with h = @[w: R] ..., h.w is
@@ -567,11 +618,18 @@ function misread(source, targets) {
 // status. The module solves every selection that shares an unknown's name, so
 // what it solved is more than what was read. Through a name in `held` they
 // read an earlier solve, unless the name has been defined anew since.
-// solved: Map selection -> its unknowns, from the solver's own answers.
+// solved: Map selection -> its unknowns, from the solver's own answers, in the
+// order they were solved. A network's weights are unknowns too (`lin0.W`), of
+// every solve that names it: those it holds are from the last one.
 function behind(program, targets, short, held, solved) {
   const out = new Map();
   if (!short.size && ![...held.values()].some((d) => d.short.size)) return out;
   const source = spelt(program), unknowns = new Map([...unknownsOf(source), ...solved]);
+  const trainer = new Map();
+  const fits = [...solved].filter(([, own]) => own.some((n) => n.includes("."))).map(([s]) => s);
+  for (const s of fits) for (const net of networksOf(source, [s], fits.filter((f) => f !== s))) trainer.set(net, s);
+  // the weights a solve trains are its own answer, not something it read
+  if (fits.length) for (const net of networksOf(source, targets.map(spelt), fits)) if (trainer.has(net)) targets = [...targets, trainer.get(net)];
   // one whose unknowns could not be made out: too much said, not too little
   for (const [n, status] of short) if (!unknowns.has(n)) out.set(n, status);
   follow(source, targets.map(spelt), (n, own, defs) => {

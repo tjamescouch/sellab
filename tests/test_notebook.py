@@ -384,6 +384,64 @@ def test_a_network_s_weight_is_an_unknown_by_the_solver_s_own_answer():
     assert ":data q = fit.lin0.b" in got[3]["error"] and not got[3]["values"], got
 
 
+NET = ("xs[r: 0..31] = r / 16 - 1\nys[r: 0..31] = xs[r]^2\nlin(n, m) ? W[m, n], b[m] = \\x. W x + b\n"
+       "act(d) ? U[d, d] = \\x. tanh(U x)\nnet = lin(1, 4) >> act(4) >> lin(4, 1)")
+FIT = "fit = @ +[r: 0..31] sum((net([xs[r]]) - ys[r])^2)\nfit via lbfgs(5)"
+LINE = "lin(n, m) ? W[m, n], b[m] = \\x. W x + b\nnet = lin(1, 1)"
+EASY = "easy = @ sum((net([1.0]) - [2.0])^2) + sum((net([2.0]) - [3.0])^2)\neasy via lbfgs(200)"
+HARD = "hard = @ sum((net([1.0]) - [5.0])^4) + sum((net([2.0]) - [9.0])^4)\nhard via lbfgs(1)"
+
+
+def says(cell, name):
+    return f"NOT CONVERGED: {name}" in cell["error"] + " ".join(cell["notes"])
+
+
+@node
+@pytest.mark.parametrize("fit", [
+    FIT, FIT.replace("@ +", "@[net] +"),
+    # it names the network through a definition: solved again with what reads it
+    "loss = +[r: 0..31] sum((net([xs[r]]) - ys[r])^2)\nfit = @ loss\nfit via lbfgs(5)"])
+def test_a_network_reads_as_the_fit_that_trained_it(fit):
+    curve = ":panel p\n:add curve net([x])[0] ; x=-1..1\n:figure"
+    cells = [NET, fit, "fit", "n0 = net([1.0])[0]", "n0", curve, ":compare [net([1.0])[0], net([0.5])[0]] ; [ys[31], ys[24]]",
+             "h(x) = net([x])[0]\nn1 = 2 h(1)", "n1", "far = @[z: R] (z - h(1))^2", "far", ":data W = fit.lin0.W", "xs0 = xs[0]", "xs0"]
+    got = told(cells)
+    assert not any(c["error"] for c in got), got
+    for k in (4, 5, 6, 8, 10, 11):
+        assert says(got[k], "fit"), (cells[k], got[k])
+    assert not says(got[13], "fit")                     # the data it was fitted to
+    r = prompt(NET, fit, "fit")
+    assert r.last_witness.converged is False
+    # the same start is not shared with Python, but both are the fitted net's
+    assert got[4]["values"]["n0"][0] == pytest.approx(got[5]["ends"][0]) and got[4]["values"]["n0"][0] > 0
+
+
+@node
+def test_a_network_that_is_untrained_or_well_trained_is_not_blamed():
+    got = told([LINE, EASY, "easy", "y = net([3.0])[0]", "y"])
+    np.testing.assert_allclose(got[4]["values"]["y"], 4, atol=1e-4)
+    assert not got[4]["notes"], got
+    # another network of the same layers, beside one whose fit stalled
+    got = told([NET, "other = lin(1, 4) >> act(4) >> lin(4, 1)", FIT, "fit", "y = other([1.0])[0]", "y", "z = net([1.0])[0]", "z"])
+    assert not got[5]["notes"] and says(got[7], "fit"), got
+
+
+@node
+@pytest.mark.parametrize("first, last, stalled", [(EASY, HARD, True), (HARD, EASY, False)])
+def test_with_two_fits_the_verdict_is_that_of_the_one_whose_weights_are_used(first, last, stalled):
+    names = [t.split(" ")[0] for t in (first, last)]
+    got = told([LINE, first, last, *names, "y = net([3.0])[0]", "y", ":compare net([3.0]) ; [4.0]"])
+    for k in (6, 7):
+        assert says(got[k], "hard") == stalled and not says(got[k], "easy"), got[k]
+    if not stalled:
+        np.testing.assert_allclose(got[6]["values"]["y"], 4, atol=1e-4)
+    r = prompt(LINE, first, last, *names)
+    r.feed(":plot net([x])[0] ; x=0..1")
+    assert ("NOT CONVERGED" in r._evidence_for("net([3.0])")[0]) == stalled
+    # neither fit read the other's weights
+    assert not says(got[3], names[1]) and not says(got[4], names[0]), got
+
+
 BAD = "bad = @[v: R, w: R] (v - 1)^4 + (w - 2)^4 + v^2 w^2\nbad via lbfgs(1)"
 
 
