@@ -6,6 +6,7 @@ import { pretty, ascii, afterInsert } from "./pretty.mjs";
 import { play, sections, defaultScript } from "./figure-script.mjs";
 import { drawFigure } from "./figure.mjs";
 import { bindings, decode } from "./data.mjs";
+import { VARIANTS, CURVE, mathml, program, variantOf, withVariant, slip, curveLines, answer } from "./starter.mjs";
 import { drawView, viewsFor, lineChart, heatmap, histogram, scatter, rgbImage, fmt } from "./plots.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -55,14 +56,17 @@ function estimate(s) {
 // The transcript keeps its last line in view, as a terminal does, unless
 // the reader has scrolled up to look at something.
 let following = true;
+let held = false;               // the opening card is being read from its top
 function scrollDown() {
+  held = false;
   following = true;
   log.scrollTop = log.scrollHeight;
 }
 log.addEventListener("scroll", () => {
+  if (held) return;
   following = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
 });
-const follow = () => { if (following) log.scrollTop = log.scrollHeight; };
+const follow = () => { if (following && !held) log.scrollTop = log.scrollHeight; };
 new MutationObserver(follow).observe(log, { childList: true, subtree: true });
 new ResizeObserver(follow).observe(log);
 
@@ -282,7 +286,7 @@ function showResult(r, result, value, params) {
     r.results.append(w);
     mine.push(w);
   }
-  scrollDown();
+  if (!held) scrollDown();
 }
 
 function finish(r, w, arrays, ms) {
@@ -599,8 +603,125 @@ function definitionsOf(text) {
                           : { values: [], functions: [] };
 }
 
+// ---- what the page opens on: a regression, solved and drawn ----
+
+function openStarter() {
+  held = true;
+  const card = el("section", "starter");
+  card.setAttribute("aria-label", "a first example");
+  const left = el("div", "side-text"), right = el("div", "side-picture");
+  const formula = el("div", "formula"), stale = el("div", "note");
+  const box = el("textarea", "mono");
+  box.spellcheck = false;
+  box.setAttribute("autocapitalize", "off");
+  box.setAttribute("autocomplete", "off");
+  box.setAttribute("aria-label", "the program, in sel: edit it and press Run");
+  const status = el("div", "running"), figs = el("div", "figures"), found = el("p", "answer"), says = el("p", "says");
+  status.setAttribute("aria-live", "polite");
+  const trouble = el("div");      // what went wrong, beside the program it went wrong in
+  trouble.setAttribute("role", "status");
+  const row = el("div", "tries"), again = el("button", "primary", "Run");
+  const buttons = VARIANTS.map((v) => {
+    const b = el("button", "", v.name);
+    b.addEventListener("click", () => {
+      if (running) return;
+      box.value = show(withVariant(ascii(box.value), v));
+      solve();
+    });
+    return b;
+  });
+  const fit = () => { box.style.height = "auto"; box.style.height = `${box.scrollHeight + 2}px`; };
+  // the formula above the sel is always the sel's own, or says that it is not
+  const match = () => {
+    const v = variantOf(ascii(box.value));
+    if (v) formula.innerHTML = mathml(v);
+    formula.classList.toggle("stale", !v);
+    stale.textContent = v ? "" : "You changed the model, so this formula is the one you started from.";
+    VARIANTS.forEach((q, k) => { buttons[k].className = q === v ? "on" : ""; buttons[k].setAttribute("aria-pressed", String(q === v)); });
+    return v;
+  };
+  row.append(...buttons);
+  // on a narrow screen the picture is above the program: Run brings it back
+  again.addEventListener("click", () => {
+    if (right.getBoundingClientRect().top < log.getBoundingClientRect().top) right.scrollIntoView({ block: "start" });
+  });
+  const top = el("div", "side-top");
+  top.append(el("h2", "", "Does studying longer raise your score?"),
+             el("p", "says", "Eight students (made-up numbers). Find the line that best predicts score from hours."));
+  left.append(el("h3", "", "The formula"), formula, stale,
+              el("h3", "", "The same thing in sel"), box, again, trouble,
+              el("p", "note", "Change a number, press Run, and watch the line move."));
+  right.append(figs, row, found, says, status);
+  card.append(top, left, right);
+  log.append(card);
+
+  let kept = [], good = "";     // this card's entries in the session, and the last program that solved
+  const solve = async () => {
+    if (running) return;
+    held = true;
+    const text = ascii(box.value), v = match();
+    fit();
+    trouble.replaceChildren();
+    const wrong = slip(text);
+    const fail = (message) => {
+      status.replaceChildren();
+      trouble.replaceChildren(el("div", "message", message));
+      trouble.scrollIntoView({ block: "nearest" });
+      card.classList.add("old");
+    };
+    if (wrong) { fail(wrong); return; }
+    for (const id of kept) session.drop(id);
+    for (const key of [...tensors.keys()]) if (key.startsWith("fit.")) tensors.delete(key);
+    kept = session.addProgram(text);
+    const curve = curveLines(text);
+    const targets = ["fit", "hours", "score", ...(curve ? [CURVE.x, CURVE.y] : [])];
+    const r = await new Promise((resolve) => {
+      running = { id: nextRun++, action: { id: 0, source: session.source() + (curve || ""), targets, view: null, replaced: [], text: "" },
+                  cell: card, status, trace: el("div"), results: el("div"), shown: new Set(), t0: performance.now(),
+                  points: [], target: "", evals: 0, objective: null, lastTrace: 0, got: new Map(), resolve };
+      running.timer = setInterval(() => tick(running), 200);
+      tick(running);
+      setBusy(true);
+      worker.postMessage({ id: running.id, source: running.action.source, target: targets.join(", "),
+                           backend: backend.value, files: {} });
+    });
+    const get = (n) => r.ok && r.get(n);
+    const f = get("fit"), h = get("hours"), s = get("score");
+    if (!f || !h || !s) {
+      // a program that failed does not stay in the session to spoil later lines
+      for (const id of kept) session.drop(id);
+      kept = good ? session.addProgram(good) : [];
+      fail(r.ok ? "Keep the names hours, score and fit, so the picture knows what to draw." : r.message);
+      return;
+    }
+    good = text;
+    card.classList.remove("old");
+    const x = curve && get(CURVE.x), y = curve && get(CURVE.y);
+    const layers = [{ kind: "points", x: h.data, y: s.data, c: null, label: "one student", opts: { size: 90 } }];
+    if (x && y) layers.push({ kind: "curve", x: x.data, y: y.data, label: "the fit", opts: { width: 2 } });
+    figs.replaceChildren();
+    drawFigure(figs, { panels: [{ title: "", xlabel: "hours studied", ylabel: "score", opts: {}, layers }], missing: [], skipped: [] });
+    const unknowns = Object.fromEntries((f.params || []).filter((p) => p.data.length === 1).map((p) => [p.name, p.data[0]]));
+    found.textContent = answer(unknowns, v);
+    says.textContent = v && ascii(box.value).startsWith(program(v).split("\n\n")[0]) ? v.says : "";
+    status.replaceChildren(badge(f.status), document.createTextNode(" solved in this tab, just now"));
+  };
+  again.addEventListener("click", solve);
+  box.addEventListener("input", () => { match(); fit(); });
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); solve(); }
+  });
+  unicodify.addEventListener("change", () => { box.value = show(ascii(box.value)); fit(); });
+  window.addEventListener("resize", fit);
+  box.value = show(program(VARIANTS[0]));
+  match();
+  fit();
+  solve();
+}
+
 function submit() {
   if (!prompt.value.trim() || running) return;
+  held = false;
   history.push(prompt.value);
   // the session keeps ASCII, whatever the box shows; both are the same tokens
   const text = ascii(prompt.value);
@@ -744,6 +865,11 @@ prompt.addEventListener("keydown", (e) => {
 go.addEventListener("click", () => (running ? stopRun() : submit()));
 $("helpb").addEventListener("click", () => say(HELP));
 $("reset").addEventListener("click", reset);
+// on a narrow screen the tensors are behind a button, so that the page is not
+$("sideb").addEventListener("click", () => {
+  const open = $("main").classList.toggle("with-side");
+  $("sideb").setAttribute("aria-expanded", String(open));
+});
 function stopRun() {
   const r = running;
   if (!r) return;
@@ -788,9 +914,9 @@ try {
   examples = [];
   example.options[0].textContent = "the examples could not be loaded";
 }
-say("sel, solved in this tab. Type a definition and press Enter, or pick an example. :help lists what else there is.\n" +
-    "Times beside the examples were measured on one machine (an M3 Ultra, on the CPU); yours will differ.");
-prompt.focus();
-// ?ex=<name> opens that example
 const asked = new URLSearchParams(location.search).get("ex");
-if (asked) load(asked);
+if (!asked) openStarter();
+else say("sel, solved in this tab. Type a definition and press Enter, or pick an example. :help lists what else there is.\n" +
+    "Times beside the examples were measured on one machine (an M3 Ultra, on the CPU); yours will differ.");
+// ?ex=<name> opens that example
+if (asked) { prompt.focus(); load(asked); }
