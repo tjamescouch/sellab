@@ -119,7 +119,48 @@
   table.nums th { color: var(--ink2); font-weight: 400; }
   pre.witness { margin: 6px 0 0; color: var(--ink2); white-space: pre-wrap; font-size: 12px; }
   @media (max-width: 900px) { #main { flex-direction: column; } #side { width: auto; border-left: 0;
-    border-top: 1px solid var(--line); max-height: 35%; flex: none; order: -1; } }
+    border-top: 1px solid var(--line); max-height: 35%; flex: none; order: -1; display: none; }
+    #main.with-side #side { display: flex; } }
+  /* what the page opens on: formula, sel, picture */
+  .starter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 8px 28px; align-items: start;
+             max-width: 1060px; margin-bottom: 20px; }
+  #log > .starter:first-child { margin-top: 0; }
+  .starter h2 { font-size: 20px; line-height: 1.3; margin: 4px 0 4px; font-weight: 600; text-wrap: balance; }
+  .starter h3 { font-size: 12px; color: var(--ink2); font-weight: 600; margin: 16px 0 6px; }
+  .starter p { margin: 0; }
+  .starter .side-top { grid-column: 1 / -1; }
+  .starter .side-text h3:first-child { margin-top: 6px; }
+  .starter .says { color: #c9c9c9; }
+  .starter .formula { font-size: 19px; padding: 10px 0 12px; overflow-x: auto; overflow-y: hidden; }
+  .starter .formula math { width: max-content; margin: 0; }
+  .starter .formula.stale { opacity: 0.45; }
+  .starter textarea { display: block; width: 100%; resize: none; padding: 10px 12px; line-height: 1.6; overflow: hidden; }
+  .starter .tries { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .starter .tries button { padding: 6px 10px; }
+  .starter .primary { margin: 10px 0 6px; padding: 6px 18px; background: #1f6fbe; border-color: #1f6fbe; color: #fff; font-weight: 600; }
+  .starter .primary:hover:not(:disabled) { background: #2a7fd2; }
+  .starter .figures { min-height: 344px; }
+  .starter .figure { margin: 4px 0 0; }
+  .starter .panel { max-width: 100%; }
+  .starter .panel canvas { max-width: 100%; height: auto !important; }
+  .starter.old .figures, .starter.old .answer, .starter.old .side-picture .says { opacity: 0.35; }
+  .starter .answer { font-size: 15px; font-weight: 600; margin: 8px 0 4px; }
+  .starter .running { font-size: 12px; min-height: 20px; }
+  #sideb { display: none; }
+  @media (max-width: 1180px) { .starter { grid-template-columns: minmax(0, 1fr); } .starter .side-picture { order: 1; } .starter .side-text { order: 2; } }
+  @media (max-width: 900px) {
+    /* Run turns into Stop while it solves, and :backend sets the backend */
+    header #stop, header label:has(#backend), header label:has(#unicodify) { display: none; }
+    header { gap: 8px 12px; padding: 8px 14px; }
+    header label { min-width: 0; }
+    header select { max-width: 190px; }
+    #sideb { display: inline-block; }
+    #log { padding: 12px 14px 6px; }
+    #entry { padding: 10px 14px 12px; }
+    .starter .figures { min-height: 0; }
+    /* a phone zooms the page in on any smaller text box */
+    #prompt, .starter textarea { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -140,6 +181,7 @@
   <button id="stop" disabled>Stop</button>
   <button id="reset">Reset session</button>
   <button id="helpb">Help</button>
+  <button id="sideb" aria-expanded="false" aria-controls="side">Tensors</button>
 </header>
 <div id="main">
   <div id="left">
@@ -149,7 +191,7 @@
       <span class="mark mono">sel&gt;</span>
       <textarea id="prompt" rows="1" spellcheck="false" autocomplete="off"
                 aria-label="sel input; Enter runs, Shift+Enter starts a new line"
-                placeholder="f = @[w: R] (w - 3)^2      Enter runs, Shift+Enter starts a new line, :help"></textarea>
+                placeholder="Type sel here. Enter runs, :help lists more"></textarea>
       <button id="go">Run</button>
     </div>
   </div>

@@ -17,6 +17,14 @@ fails):
 - `data.mjs`: `decode` reads the byte that marks an entry that is not
   finite, and `bindings` leaves out what is not finite and says so.
 - `repl.mjs`: reads an exported tensor with `decode`.
+- `starter.mjs`, and what `repl.mjs` and `index.html` do with it: opened with
+  no `?ex=`, the page starts on a regression that is already filled in, solved
+  and drawn, with its formula in TeX above the sel. The formula follows the
+  model: `variantOf` says which one, and the page says so when the reader has
+  changed it to something else.
+- `index.html`: on a narrow screen the tensors are behind a button and the
+  header is shorter.
+- `figure.mjs`: the pointer's reading allows for a picture drawn smaller.
 
 `examples.json` lists every row of `../manifest.json`:
 

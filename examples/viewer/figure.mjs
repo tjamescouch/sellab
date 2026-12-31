@@ -406,7 +406,8 @@ function drawPanel(parent, panel) {
   // where the pointer is, in the panel's own units
   const read = el("div", "pread", "\u00a0");
   c.addEventListener("mousemove", (e) => {
-    const r = c.getBoundingClientRect(), px = e.clientX - r.left - m.l, py = e.clientY - r.top - m.t;
+    const r = c.getBoundingClientRect(), k = W / r.width;    // drawn smaller on a narrow screen
+    const px = (e.clientX - r.left) * k - m.l, py = (e.clientY - r.top) * k - m.t;
     if (px < 0 || py < 0 || px > pw || py > ph) { read.textContent = "\u00a0"; return; }
     const vx = x0 + px / pw * (x1 - x0), vy = down ? y0 + py / ph * (y1 - y0) : y0 + (1 - py / ph) * (y1 - y0);
     read.textContent = `${panel.xlabel || "x"} = ${fmt(o.logx ? 10 ** vx : vx)},  ${panel.ylabel || "y"} = ${fmt(o.logy ? 10 ** vy : vy)}`;
