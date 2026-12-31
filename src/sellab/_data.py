@@ -281,8 +281,8 @@ def _stories():
     text the first time."""
     import numpy as np
     from sel import data as seldata
-    text = _mod("stories").normalize(
-        open(seldata.fetch("tinystories"), encoding="utf-8").read())
+    with open(seldata.fetch("tinystories"), encoding="utf-8") as fh:
+        text = _mod("stories").normalize(fh.read())
     vocab = sorted(set(text))
     index = {c: i for i, c in enumerate(vocab)}
     ids = np.array([index[c] for c in text], dtype=np.int32)

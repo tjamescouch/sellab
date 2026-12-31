@@ -40,11 +40,17 @@ def _safe(key: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]", "_", key)
 
 
+def _axis_index(n: int, cap: int):
+    """Sample `n` entries down to at most `cap`, keeping both endpoints."""
+    if n <= cap:
+        return slice(None)
+    return np.unique(np.rint(np.linspace(0, n - 1, cap)).astype(int))
+
+
 def _decimate(v: np.ndarray) -> np.ndarray:
-    """Stride each axis down to its cap; endpoints survive striding."""
+    """Reduce each axis to its cap; the first and last entries stay."""
     cap = _MAX_SIDE.get(v.ndim, _MAX_SIDE_VOL)
-    step = [max(1, -(-s // cap)) for s in v.shape]
-    return v[tuple(slice(None, None, k) for k in step)]
+    return v[tuple(_axis_index(s, cap) for s in v.shape)]
 
 
 def _number(v: float):

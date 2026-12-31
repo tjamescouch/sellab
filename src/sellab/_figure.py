@@ -103,25 +103,35 @@ class Builder:
         self._note(expr)
         from sel.parser import parse_expr
         ev, env = w.scope
-        return np.asarray(ev.value(ev.eval(parse_expr(expr), env)), dtype=float)
+        with self.r.s.quadrature_for(expr):
+            return np.asarray(ev.value(ev.eval(parse_expr(expr), env)), dtype=float)
 
     def _line(self, expr, doms, opts):
         (v, (a, b)), = doms.items()
         n = int(opts.pop("n", 401))
-        t = np.geomspace(a, b, n) if opts.pop("log", False) else np.linspace(a, b, n)
+        if opts.pop("log", False):
+            if not (a > 0 and b > 0):
+                raise ValueError("log-spaced sampling needs positive endpoints")
+            t = np.geomspace(a, b, n)
+        else:
+            t = np.linspace(a, b, n)
         f = self._fn(expr, [v])
         try:
-            return t, np.asarray(f(t), dtype=float)
+            with self.r.s.quadrature_for(expr):
+                return t, np.asarray(f(t), dtype=float)
         except Exception as ex:
             if "racer" not in type(ex).__name__ + str(ex):
                 raise
             # a solve inside the expression needs real numbers: one at a time
-            return t, np.array([np.asarray(f(s), dtype=float) for s in t])
+            with self.r.s.quadrature_for(expr):
+                return t, np.array([np.asarray(f(s), dtype=float) for s in t])
 
     def _grid(self, expr, doms, n):
         (v1, (a1, b1)), (v2, (a2, b2)) = doms.items()
         x, y = np.linspace(a1, b1, n), np.linspace(a2, b2, n)
-        return x, y, np.asarray(self._fn(expr, [v1, v2])(*np.meshgrid(x, y)), dtype=float)
+        with self.r.s.quadrature_for(expr):
+            z = np.asarray(self._fn(expr, [v1, v2])(*np.meshgrid(x, y)), dtype=float)
+        return x, y, z
 
     def add(self, arg):
         from selplot._figure import Layer, crossings
@@ -204,7 +214,8 @@ class Builder:
             return put(Layer("bars", np.arange(y.size), y, opts=opts))
         if kind == "zero":
             axes = [np.linspace(a, b, int(opts.pop("n", 44))) for a, b in doms.values()]
-            f = self._fn(expr, list(doms))(*np.meshgrid(*axes, indexing="ij"))
+            with self.r.s.quadrature_for(expr):
+                f = self._fn(expr, list(doms))(*np.meshgrid(*axes, indexing="ij"))
             return put(Layer("points3", crossings(np.asarray(f, dtype=float), axes), opts=opts))
         if kind == "surface" and expr.startswith("["):
             x, y, p = self._grid(expr, doms, int(opts.pop("n", 61)))

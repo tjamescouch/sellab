@@ -15,13 +15,23 @@ import re
 
 def strip_comment(line: str) -> str:
     """Drop a -- comment, but never inside a string: a csv path may hold
-    the marker (my--file.csv)."""
+    the marker (my--file.csv). An escaped quote stays inside the string."""
     in_string = False
-    for i in range(len(line) - 1):
-        if line[i] == '"':
-            in_string = not in_string
-        elif not in_string and line[i] == "-" and line[i + 1] == "-":
+    i = 0
+    n = len(line)
+    while i < n:
+        ch = line[i]
+        if in_string:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch == "-" and i + 1 < n and line[i + 1] == "-":
             return line[:i]
+        i += 1
     return line
 
 
@@ -532,7 +542,8 @@ class Session:
         (file.sel.yaml) is picked up the way sel's own loader picks it
         up."""
         import os
-        text = open(path).read()             # fails before any state moves
+        from pathlib import Path
+        text = Path(path).read_text()        # fails before any state moves
         # one bad line must not poison the session: the load is all or
         # nothing, and a failed load does not capture base_dir
         with self._all_or_nothing():
@@ -696,7 +707,9 @@ class Session:
         degs = [n - 1 for n in ncoef]            # cheb(n) = n coefficients
         names, doms = self._int_axes(label)
         f = selplot.sel_lambda(self.program, expr, *names)
-        pts = [np.cos(np.pi * np.arange(d + 1) / d) for d in degs]
+        # cheb(1) is a constant: one coefficient, sampled at the domain midpoint
+        pts = [np.array([0.0]) if d <= 0
+               else np.cos(np.pi * np.arange(d + 1) / d) for d in degs]
         grids = np.meshgrid(*[0.5 * (b - a) * p + 0.5 * (b + a)
                               for p, (a, b) in zip(pts, doms)], indexing="ij")
         vals = np.asarray(f(*grids), dtype=float)
@@ -1047,14 +1060,15 @@ class Session:
         p = self.program
         names = list(axes)
         node = parse_expr(f"\\{' '.join(names)}. ({expr})")
-        f = p.ev.eval(node, p.scope)
-        grids = [np.asarray(v, dtype=np.float64) for v in axes.values()]
-        mesh = np.meshgrid(*grids, indexing="ij")
-        shape = mesh[0].shape
-        flat = [jnp.asarray(m.ravel()) for m in mesh]
-        out = jax.vmap(
-            lambda *a: jnp.asarray(p.ev.value(f.call(p.ev, a))))(*flat)
-        out = np.asarray(out)
+        with self.quadrature_for(expr):
+            f = p.ev.eval(node, p.scope)
+            grids = [np.asarray(v, dtype=np.float64) for v in axes.values()]
+            mesh = np.meshgrid(*grids, indexing="ij")
+            shape = mesh[0].shape
+            flat = [jnp.asarray(m.ravel()) for m in mesh]
+            out = jax.vmap(
+                lambda *a: jnp.asarray(p.ev.value(f.call(p.ev, a))))(*flat)
+            out = np.asarray(out)
         return out.reshape(shape + out.shape[1:])
 
     @staticmethod
@@ -1155,7 +1169,7 @@ class Session:
         function unknown on `name` grows ~1.5x per step (rounded to even
         counts, e.g. cheb(14, 12) -> cheb(22, 20)) and `quad` scales to at
         least `2 * max_degree + 6` so quadrature never starves the finer
-        basis.
+        basis. A via-line `quad` is never lowered on a later level.
         """
         import dataclasses
 
@@ -1205,10 +1219,17 @@ class Session:
             quads = []
             for lv in range(levels):
                 max_d = max(max(built[u][lv]) for u in built)
-                base_q = cur_quad if (lv == 0 and cur_quad is not None) else 0
-                if lv == 0 and cur_quad is None:
-                    base_q = max(24, 2 * max_d + 4)
-                quads.append(max(base_q, 2 * max_d + 6) if lv > 0 else base_q)
+                need = 2 * max_d + 6
+                if lv == 0:
+                    # keep the solve the user already asked for, even when
+                    # that quadrature is coarser than the later rule
+                    base_q = (cur_quad if cur_quad is not None
+                              else max(24, 2 * max_d + 4))
+                    quads.append(base_q)
+                else:
+                    # never starve the finer basis, and never drop below
+                    # the quadrature the previous level already used
+                    quads.append(max(quads[-1], need))
             built["quad"] = quads
             ladders = {
                 k: ([d[0] if isinstance(d, tuple) and len(d) == 1 else d for d in v])
@@ -1310,21 +1331,67 @@ class Session:
         self.eval(expr)
         return {k: v for k, (_, v) in self._where_regs.items()}
 
-    def eval(self, expr: str):
-        try:
-            return self._capture_where_regs(expr, lambda p: p.eval(expr))
-        except Exception:
-            # an invalidated chain: if a selection publishes a name this
-            # expression uses, solve it (fresh, in the current program)
-            # and retry once -- never serve a stale value
-            mentioned = set(re.findall(r"[A-Za-z_]\w*", expr))
-            ran = False
+    def _strategy_quad(self, label: str) -> int | None:
+        """The `quad N` on `label`'s via line, or None when the strategy
+        leaves sel's default."""
+        stmt = self._strategy(label)
+        if stmt is None:
+            return None
+        p = self.program
+        for o in stmt.options:
+            if o.key == "quad":
+                return int(p.ev.value(p.ev.eval(o.value, p.scope)))
+        return None
+
+    def eval_quad(self, expr: str | None = None) -> int | None:
+        """Quadrature a later evaluation should use so it matches the solve.
+
+        sel applies `quad N` only while the selection is solving, then
+        restores the evaluator default. A REPL check of the same integral
+        would otherwise silently change the rule. Prefer the strategies of
+        the selections the expression reads; if it names none, use the
+        cached solves still in the session."""
+        mentioned = names_read(expr) if expr else set()
+        labels = []
+        if mentioned:
             for label in self.selections():
-                if label in self._witnesses:
-                    continue
                 if mentioned & (self._published_names(label) | {label}):
-                    self.run(label)
-                    ran = True
-            if not ran:
-                raise
-            return self._capture_where_regs(expr, lambda p: p.eval(expr))
+                    labels.append(label)
+        if not labels:
+            labels = list(self._witnesses)
+        quads = [q for label in labels if (q := self._strategy_quad(label)) is not None]
+        return max(quads) if quads else None
+
+    @contextlib.contextmanager
+    def quadrature_for(self, expr: str | None = None):
+        """Evaluate `expr` under the quadrature its solves used."""
+        p = self.program
+        old = p.ev.quad
+        q = self.eval_quad(expr)
+        if q is not None:
+            p.ev.quad = q
+        try:
+            yield
+        finally:
+            if self._program is p:
+                p.ev.quad = old
+
+    def eval(self, expr: str):
+        with self.quadrature_for(expr):
+            try:
+                return self._capture_where_regs(expr, lambda p: p.eval(expr))
+            except Exception:
+                # an invalidated chain: if a selection publishes a name this
+                # expression uses, solve it (fresh, in the current program)
+                # and retry once -- never serve a stale value
+                mentioned = set(re.findall(r"[A-Za-z_]\w*", expr))
+                ran = False
+                for label in self.selections():
+                    if label in self._witnesses:
+                        continue
+                    if mentioned & (self._published_names(label) | {label}):
+                        self.run(label)
+                        ran = True
+                if not ran:
+                    raise
+                return self._capture_where_regs(expr, lambda p: p.eval(expr))

@@ -27,6 +27,12 @@ def layers(r, panel=-1):
     return r._build.panels[panel].layers
 
 
+def test_log_spaced_curve_needs_positive_endpoints():
+    r, said = repl(":panel t ; x ; y", ":add curve exp(x) ; x=-1..1 ; log")
+    assert any("positive endpoints" in ln for ln in said)
+    assert r._build is None or not r._build.panels[0].layers
+
+
 def test_a_curve_samples_its_expression_and_keeps_a_label_with_commas():
     r, _ = repl("f(x) = x^2", ":panel t ; x ; y ; ylim=0..5",
                 ":add curve f(x) ; x=-1..2, n=31 ; dashed, as near, then far")
