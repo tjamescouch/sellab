@@ -121,6 +121,18 @@
   @media (max-width: 900px) { #main { flex-direction: column; } #side { width: auto; border-left: 0;
     border-top: 1px solid var(--line); max-height: 35%; flex: none; order: -1; display: none; }
     #main.with-side #side { display: flex; } }
+  /* an example's formula, above its sel */
+  .tex .formula { font-size: 16px; overflow: auto; padding: 6px 0; }
+  .tex .formula.stale { opacity: 0.45; }
+  .tex math { display: block; width: max-content; margin: 0; }
+  .tex math + math { margin-top: 10px; }
+  .tex mtd { text-align: left; }
+  .tex mtable[columnalign^="center"] mtd { text-align: center; }
+  #tex:not(:empty) { flex: none; border-top: 1px solid var(--line); padding: 8px 18px 0; }
+  #tex .formula { max-height: 30vh; }
+  #tex:not(:empty) + #hint:not(:empty) { border-top: 0; padding-top: 4px; }
+  #tex:not(:empty) ~ #entry { border-top: 0; }
+  .cell details.src .formula { max-height: 420px; }
   /* what the page opens on: formula, sel, picture */
   .starter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 8px 28px; align-items: start;
              max-width: 1060px; margin-bottom: 20px; }
@@ -158,6 +170,7 @@
     #log { padding: 12px 14px 6px; }
     #entry { padding: 10px 14px 12px; }
     .starter .figures { min-height: 0; }
+    #tex .formula { max-height: 26vh; }
     /* a phone zooms the page in on any smaller text box */
     #prompt, .starter textarea { font-size: 16px; }
   }
@@ -186,6 +199,7 @@
 <div id="main">
   <div id="left">
     <div id="log" aria-live="polite"></div>
+    <div id="tex"></div>
     <div id="hint" aria-live="polite"></div>
     <div id="entry">
       <span class="mark mono">sel&gt;</span>

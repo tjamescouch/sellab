@@ -7,12 +7,13 @@ import { play, sections, defaultScript } from "./figure-script.mjs";
 import { drawFigure } from "./figure.mjs";
 import { bindings, decode } from "./data.mjs";
 import { VARIANTS, CURVE, mathml, program, variantOf, withVariant, slip, curveLines, answer } from "./starter.mjs";
+import { formulaOf, says as saysIt, fitFormula } from "./formulas.mjs";
 import { drawView, viewsFor, lineChart, heatmap, histogram, scatter, rgbImage, fmt } from "./plots.mjs";
 
 const $ = (id) => document.getElementById(id);
 const log = $("log"), prompt = $("prompt"), go = $("go"), stop = $("stop");
 const example = $("example"), backend = $("backend");
-const hint = $("hint");
+const hint = $("hint"), tex = $("tex");
 const unicodify = $("unicodify");
 // sel as the page shows it: in the cheat sheet's symbols when the box is ticked
 const show = (text) => (unicodify.checked ? pretty(text) : text);
@@ -169,9 +170,7 @@ function setBusy(busy) {
 function run(action, opts = {}) {
   const cell = el("div", "cell");
   if (opts.title) {
-    const d = el("details", "src");
-    d.append(el("summary", "", opts.title), el("pre", "mono", show(action.text)));
-    cell.append(d);
+    cell.append(folded(opts.title, action.text, opts.formula, action.text));
   } else {
     cell.append(el("pre", "src mono", show(action.text)));
   }
@@ -397,6 +396,54 @@ function say(text, cls = "message plain") {
   scrollDown();
 }
 
+// An example's formula, to go above its sel. `text` is the program as it is
+// now: where it no longer says the same thing, the formula says so.
+function formulaBlock(formula, text) {
+  const block = el("div", "tex"), box = el("div", "formula"), note = el("div", "note");
+  box.innerHTML = formula.math.join("");
+  box.tabIndex = 0;
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "the program as a formula");
+  block.append(box, note);
+  const follow = (now) => {
+    const same = saysIt(formula, now);
+    box.classList.toggle("stale", !same);
+    note.textContent = same ? "The same thing in sel, plus how to solve and draw it:"
+      : "The program has changed, so this formula is the one it started from:";
+  };
+  follow(text);
+  return { block, follow, fit: () => fitFormula(box) };
+}
+
+// the program in the box, without the script that draws its picture
+const programIn = (text) => { const t = ascii(text), cut = t.indexOf(MARK); return cut < 0 ? t : t.slice(0, cut); };
+
+let above = null;      // the formula above the box, while an example is in it
+function showFormula(formula) {
+  above = formula ? formulaBlock(formula, programIn(prompt.value)) : null;
+  tex.replaceChildren(...(above ? [above.block] : []));
+  if (above) above.fit();
+}
+prompt.addEventListener("input", () => {
+  if (!above) return;
+  if (prompt.value.trim()) above.follow(programIn(prompt.value));
+  else showFormula(null);
+});
+window.addEventListener("resize", () => { if (above) { above.fit(); grow(); } });
+
+// The folded program of an example that was run: its formula, then its sel.
+function folded(title, shown, formula, text) {
+  const d = el("details", "src");
+  d.append(el("summary", "", title));
+  if (formula) {
+    const f = formulaBlock(formula, text);
+    d.append(f.block);
+    d.addEventListener("toggle", () => { if (d.open) f.fit(); });
+  }
+  d.append(el("pre", "mono", show(shown)));
+  return d;
+}
+
 // Choosing an example only fills the box. Nothing is printed and nothing
 // runs until Run: the program is there to be read and changed first.
 async function load(name) {
@@ -408,8 +455,10 @@ async function load(name) {
   if (running) return;
   example.value = name;
   preset = null;
+  showFormula(null);
   hint.replaceChildren(el("span", "spin"), document.createTextNode(`Fetching ${name}…`));
   let text = "";
+  const coming = formulaOf(name);
   const url = ex.program || (ex.seconds !== undefined ? `./programs/${name}.sel` : "");
   if (url) {
     const got = await fetch(url).catch(() => null);
@@ -433,8 +482,11 @@ async function load(name) {
     const script = defaultScript(text);
     if (script) text = `${text}\n\n${MARK}\n${script}`;
   }
-  preset = { ex, text };
+  const formula = text ? await coming : null;
+  if (example.value !== name) return;      // another was chosen meanwhile
+  preset = { ex, text, formula };
   prompt.value = show(text) || `${name}`;
+  showFormula(formula);
   grow();
   prompt.focus();
   prompt.setSelectionRange(0, 0);
@@ -450,12 +502,13 @@ async function load(name) {
     : ex.seconds >= 5 ? `${name} takes ${estimate(ex.seconds)} on an M3 Ultra as it stands. Press Run (or Ctrl+Enter); ${ends}`
     : `${name}: ${ex.about} Edit it if you like, then press Run (or Ctrl+Enter): ${estimate(ex.seconds)} as it stands.`));
   if (text.includes(MARK)) hint.append(document.createTextNode(" The lines after the program draw its picture."));
+  grow();
 }
 
 // Run the example in the box as a whole program, in a session of its own,
 // so that what was there before is not solved again beside it.
 async function runPreset(text) {
-  const { ex, text: original } = preset;
+  const { ex, text: original, formula } = preset;
   preset = null;
   hint.textContent = "";
   // an example runs on its own: say so when that empties something
@@ -509,21 +562,20 @@ async function runPreset(text) {
     const program = text.slice(0, cut).trimEnd(), script = text.slice(cut + MARK.length);
     session.addProgram(program);
     playScript(`${ex.name}${changed ? ", as you changed it" : ""}: ${time0}; click to read the program and its figure script`,
-               `${program}\n\n${script.trim()}`, script, ex);
+               `${program}\n\n${script.trim()}`, script, ex, formula);
     return;
   }
   const action = session.add(text, definitionsOf(text), [], null);
   const time = ex.seconds === undefined ? "no measured time" : estimate(ex.seconds) + (changed ? " before your changes" : "");
   run(action, { title: `${ex.name}${changed ? ", as you changed it" : ""}: ${time}; click to read the program`,
-                seconds: ex.seconds, ex });
+                seconds: ex.seconds, ex, formula });
 }
 
 // Play a figure script against the session: the layers are sampled by the
 // solver, a few runs for a whole figure, and the panels are drawn below.
-async function playScript(title, shown, script, ex) {
+async function playScript(title, shown, script, ex, formula = null) {
   const cell = el("div", "cell");
-  const d = el("details", "src");
-  d.append(el("summary", "", title), el("pre", "mono", show(shown)));
+  const d = folded(title, shown, formula, programIn(shown).replace(script.trim(), ""));
   // the picture first; what was solved for it is folded away beneath
   const status = el("div", "running"), trace = el("div"), figs = el("div"), results = el("div", "results");
   const solved = el("details", "solved");
@@ -634,7 +686,7 @@ function openStarter() {
   // the formula above the sel is always the sel's own, or says that it is not
   const match = () => {
     const v = variantOf(ascii(box.value));
-    if (v) formula.innerHTML = mathml(v);
+    if (v) { formula.innerHTML = mathml(v); fitFormula(formula); }
     formula.classList.toggle("stale", !v);
     stale.textContent = v ? "" : "You changed the model, so this formula is the one you started from.";
     VARIANTS.forEach((q, k) => { buttons[k].className = q === v ? "on" : ""; buttons[k].setAttribute("aria-pressed", String(q === v)); });
@@ -712,7 +764,7 @@ function openStarter() {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); solve(); }
   });
   unicodify.addEventListener("change", () => { box.value = show(ascii(box.value)); fit(); });
-  window.addEventListener("resize", fit);
+  window.addEventListener("resize", () => { fit(); fitFormula(formula); });
   box.value = show(program(VARIANTS[0]));
   match();
   fit();
@@ -728,6 +780,7 @@ function submit() {
   swapped = null;
   historyAt = history.length;
   prompt.value = "";
+  showFormula(null);
   grow();
   if (preset) {
     runPreset(text);
@@ -783,7 +836,10 @@ function reset() {
 
 function grow() {
   prompt.style.height = "auto";
-  prompt.style.height = `${Math.min(Math.max(220, Math.round(window.innerHeight * 0.55)), prompt.scrollHeight + 2)}px`;
+  // under a formula it takes what is left, so that Run stays on the screen
+  const left = $("main").clientHeight - tex.offsetHeight - hint.offsetHeight - 40;
+  const most = above ? Math.max(96, Math.min(left, Math.round(window.innerHeight * 0.36))) : Math.max(220, Math.round(window.innerHeight * 0.55));
+  prompt.style.height = `${Math.min(most, prompt.scrollHeight + 2)}px`;
 }
 
 // Put `text` over prompt[start, end) as if it had been typed, so that the
