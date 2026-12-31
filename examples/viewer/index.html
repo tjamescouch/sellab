@@ -147,7 +147,7 @@
   .starter .answer { font-size: 15px; font-weight: 600; margin: 8px 0 4px; }
   .starter .running { font-size: 12px; min-height: 20px; }
   #sideb { display: none; }
-  @media (max-width: 1180px) { .starter { grid-template-columns: minmax(0, 1fr); } .starter .side-picture { order: 1; } .starter .side-text { order: 2; } }
+  @media (max-width: 1290px) { .starter { grid-template-columns: minmax(0, 1fr); } .starter .side-picture { order: 1; } .starter .side-text { order: 2; } }
   @media (max-width: 900px) {
     /* Run turns into Stop while it solves, and :backend sets the backend */
     header #stop, header label:has(#backend), header label:has(#unicodify) { display: none; }
@@ -191,7 +191,7 @@
       <span class="mark mono">sel&gt;</span>
       <textarea id="prompt" rows="1" spellcheck="false" autocomplete="off"
                 aria-label="sel input; Enter runs, Shift+Enter starts a new line"
-                placeholder="Type sel here. Enter runs, :help lists more"></textarea>
+                placeholder="Type sel, or :help"></textarea>
       <button id="go">Run</button>
     </div>
   </div>
