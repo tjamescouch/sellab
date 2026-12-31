@@ -22,6 +22,11 @@ fails):
   and drawn, with its formula in TeX above the sel. The formula follows the
   model: `variantOf` says which one, and the page says so when the reader has
   changed it to something else.
+- `formulas.mjs`, `formulas/`, and what `repl.mjs` and `index.html` do with
+  them: an example's formula, in TeX, is above its sel in the box and in the
+  folded program of a run. When the program is edited the formula is dimmed
+  and says it is the one the program started from. A formula wider than its
+  box is made smaller, down to 12 px, and then scrolls.
 - `index.html`: on a narrow screen the tensors are behind a button and the
   header is shorter.
 - `figure.mjs`: the pointer's reading allows for a picture drawn smaller.
@@ -41,5 +46,10 @@ the page reads that example's section of `../figures.txt` and puts it in
 the box under the program, and Run plays it (`:panel`, `:add`, `:figure`).
 An example sellab has no script for gets one from `figures.txt` here, in the
 same language.
+
+`formulas/<name>.json` is made from the example's program by sel's own
+parser, never by hand: `python tools/make_formulas.py path/to/sel`, with
+KaTeX installed for node (`npm install katex`), after an example is added or
+its program changes in the sel repository. `tests/test_formulas.py` checks them.
 
 Locally: `python -m http.server` in `examples/`, then `localhost:8000/viewer/`.
