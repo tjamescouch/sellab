@@ -586,7 +586,8 @@ class Repl:
         arrows = None if m["a"] is None else (m["a"].strip() or True)
         # one expression that reads what both do
         both = f"[({expr}), {arrows}]" if isinstance(arrows, str) else expr
-        sp = contour_spec(self._scope_for(both, doms), expr, doms, arrows)
+        with self.s.quadrature_for(both):
+            sp = contour_spec(self._scope_for(both, doms), expr, doms, arrows)
         return self._with_evidence(sp, both, doms)
 
     def _spectrum_view(self, arg: str):
@@ -1032,7 +1033,8 @@ class Repl:
             from selplot._draw import draw
             from selplot._spec import expr_spec
             where = self._scope_for(expr, kw)
-            sp = self._with_evidence(expr_spec(where, expr.strip(), kw), expr, kw)
+            with self.s.quadrature_for(expr):
+                sp = self._with_evidence(expr_spec(where, expr.strip(), kw), expr, kw)
             self.last_fig = draw(sp, cmap=self.cmap)
             self.last_error = None
             self._pop(self.last_fig)

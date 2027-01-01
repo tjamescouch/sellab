@@ -81,14 +81,17 @@ def test_volume_quantizes_against_its_recorded_range(tmp_path):
 
 
 def test_a_decimated_tensor_records_the_shape_it_was_sampled_from(tmp_path):
-    """A matrix wider than the cap is written as every k-th entry; the index
-    must say so, or a reader (the viewer binds exported data back into a
-    program) takes the sample for the tensor."""
+    """A matrix wider than the cap is written reduced; the index must say
+    so, or a reader (the viewer binds exported data back into a program)
+    takes the sample for the tensor. Both endpoints stay in the sample."""
     from types import SimpleNamespace
     from sellab._export import _entry
     big = SimpleNamespace(value=np.arange(3 * 1024.0).reshape(3, 1024), origin="data", axes=None)
-    e, _ = _entry(0, "data.X", big, tmp_path)
+    e, nbytes = _entry(0, "data.X", big, tmp_path)
     assert e["shape"] == [3, 512] and e["of"] == [3, 1024]
+    got = np.fromfile(tmp_path / e["file"], dtype="<f4").reshape(3, 512)
+    assert got[0, 0] == 0.0 and got[0, -1] == 1023.0
+    assert got[-1, -1] == 3 * 1024.0 - 1
     small = SimpleNamespace(value=np.arange(3 * 512.0).reshape(3, 512), origin="data", axes=None)
     e, _ = _entry(1, "data.Y", small, tmp_path)
     assert e["shape"] == [3, 512] and "of" not in e

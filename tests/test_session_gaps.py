@@ -257,3 +257,38 @@ def test_a_sweep_over_an_empty_list_is_refused(capsys):
     r.s.define("a = 1\nfit = @[w: R] (w - a)^2")
     r.feed(":follow fit a = []")
     assert "a sweep needs at least one value" in capsys.readouterr().out
+
+
+def test_refine_never_lowers_a_via_line_quad():
+    s = Session()
+    s.define("fit = @[u: R -> R] int[x: 0..1] (u(x) - sin(20 pi x))^2")
+    s.define("fit via newton disc u: cheb(8) quad 80")
+    r = s.refine("fit")
+    assert r.ladders["quad"][0] == 80
+    assert r.ladders["quad"][-1] >= 80
+    assert all(w.converged for w in r.witnesses)
+
+
+def test_eval_uses_the_strategy_quad_the_solve_used():
+    s = Session()
+    s.define("fit = @[v: R -> R] int[x: 0..1] (v(x) - sin(41 pi x))^2")
+    s.define("fit via newton disc v: cheb(20) quad 128")
+    w = s.run("fit")
+    got = float(np.asarray(s.eval("int[x: 0..1] (v(x) - sin(41 pi x))^2")))
+    assert got == pytest.approx(float(w.objective), rel=1e-10, abs=1e-12)
+
+
+def test_a_constant_chebyshev_start_projects():
+    s = Session()
+    s.define("fit = @[u: R -> R] int[x: 0..1] (u(x) - 0.3)^2")
+    s.define("fit via newton disc u: cheb(1)")
+    c = np.asarray(s.set_start("u", "0.3"))
+    assert c.shape == (1,)
+    assert float(c[0]) == pytest.approx(0.3, abs=1e-12)
+    assert s.run("fit").converged
+
+
+def test_an_escaped_quote_does_not_end_a_string_for_comments():
+    from sellab._session import strip_comment
+    assert strip_comment(r'x = "a\"--b"') == r'x = "a\"--b"'
+    assert strip_comment('path = "my--file.csv" -- note') == 'path = "my--file.csv" '
